@@ -736,11 +736,11 @@ class Service implements InjectionAwareInterface
         } catch (\Throwable $e) {
             $di['logger']->error('Invoice: charging saved cards failed: %s', $e->getMessage());
         }
-        // ClientFence core patch: PayU and CCAvenue payments still pending are read back from the gateway until they settle.
+        // ClientFence core patch: PayU, CCAvenue and Mercado Pago payments still pending are read back from the gateway until they settle.
         // processTransaction, not preProcessTransaction: a failed read (gateway down) leaves the row waiting instead of
         // marking it failed, so the next run tries again. A minute per run, longest unchecked first.
         $deadline = microtime(true) + 60;
-        foreach ($di['dbal']->fetchFirstColumn("SELECT id FROM `transaction` WHERE status = ? AND txn_status = 'processing' AND type IN ('payu', 'ccavenue') AND created_at > ? ORDER BY updated_at", [\Model_Transaction::STATUS_RECEIVED, PendingPayments::since()]) as $id) {
+        foreach ($di['dbal']->fetchFirstColumn("SELECT id FROM `transaction` WHERE status = ? AND txn_status = 'processing' AND type IN ('payu', 'ccavenue', 'mercadopago') AND created_at > ? ORDER BY updated_at", [\Model_Transaction::STATUS_RECEIVED, PendingPayments::since()]) as $id) {
             try {
                 $di['mod_service']('Invoice', 'Transaction')->processTransaction((int) $id);
             } catch (\Throwable $e) {
