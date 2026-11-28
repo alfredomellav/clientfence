@@ -96,6 +96,8 @@
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" id="links-tab" data-bs-toggle="tab" data-bs-target="#tab-links" type="button" role="tab" aria-controls="index" aria-selected="true">{{ 'Links'|trans }}</button>
                     </li>
+                    {#- ClientFence core patch: product page widget slots (a module's tab). #}
+                    {{- render_widgets('admin.product.manage.tabs', { product: product }) }}
     {% endblock %}
 
     {% block detail_tab_content %}
@@ -518,6 +520,8 @@
                 {% endblock %}
             {% endembed %}
         </div>
+        {#- ClientFence core patch: product page widget slots (a module's tab content). #}
+        {{- render_widgets('admin.product.manage.panes', { product: product }) }}
     {% endblock %}
 {% endembed %}
 {% endblock %}

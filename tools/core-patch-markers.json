@@ -10590,5 +10590,21 @@
     {
         "file": "modules/Client/Api/Admin.php",
         "done": "ClientFence core patch: staff may choose the new client's site (ClientFence\\Site::onKey())."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_manage.html.twig",
+        "done": "ClientFence core patch: product page widget slots (a module's tab)."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_manage.html.twig",
+        "done": "ClientFence core patch: product page widget slots (a module's tab content)."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "ClientFence core patch: order page widget slots (a module's tab)."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "ClientFence core patch: order page widget slots (a module's tab content)."
     }
 ]

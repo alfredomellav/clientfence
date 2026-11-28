@@ -147,7 +147,8 @@ final class StrictTemplateRenderer
                 // Let the render call surface any meaningful parser/loader error.
             }
 
-            return $twig->render($this->relativeTemplateName($templatePath), $context);
+            // A template in a subfolder of its area (a module's widgets/) keeps it, so render_widgets()'s templates render too.
+            return $twig->render($this->relativeTemplateName($templatePath, true), $context);
         } finally {
             error_reporting($previousLevel);
         }
@@ -487,7 +488,7 @@ final class StrictTemplateRenderer
         return $paths;
     }
 
-    private function relativeTemplateName(string $absolutePath): string
+    private function relativeTemplateName(string $absolutePath, bool $subfolders = false): string
     {
         // Module templates live under `modules/<Module>/templates/<area>/` and
         // are referenced as `@<Module>_<area>/<basename>` (underscore join
@@ -501,7 +502,7 @@ final class StrictTemplateRenderer
                 $module = $parts[0];
                 $area = $parts[2]; // skip 'templates' dir
 
-                return '@' . $module . '_' . $area . '/' . basename($parts[3]);
+                return '@' . $module . '_' . $area . '/' . ($subfolders ? str_replace(DIRECTORY_SEPARATOR, '/', $parts[3]) : basename($parts[3]));
             }
         }
 
