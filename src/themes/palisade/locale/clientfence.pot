@@ -29327,6 +29327,14 @@ msgstr ""
 msgid "The newest database backup is from :time: check that the cron runs and the backups succeed."
 msgstr ""
 
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr ""
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr ""
+
 #: src/themes/palisade/html/mod_serviceapikey_head.html.twig
 msgid "The old key stops working at once."
 msgstr ""

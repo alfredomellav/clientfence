@@ -70,6 +70,7 @@ $paths = [
     'library/ClientFence/IpSeats.php',
     'library/ClientFence/SecretConfig.php',
     'library/ClientFence/Site.php',
+    'library/ClientFence/NumberSeries.php',
     'library/ClientFence/UpdatePatcher/shipped-email-templates.php',
     'library/Server/PackageExistsException.php',
     'clientfence-security-headers.php',

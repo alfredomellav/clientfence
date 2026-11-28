@@ -5,14 +5,14 @@
 {% extends request.ajax ? "layout_blank.html.twig" : "layout_default.html.twig" %}
 {% set active_menu = 'invoices' %}
 
-{% block meta_title %}{{ 'Quote #:id'|trans({ ':id': quote.id }) }}{% endblock %}
+{% block meta_title %}{{ 'Quote #:id'|trans({ ':id': quote.number }) }}{% endblock %}
 {% block body_class %}invoice-quote{% endblock %}
 {% block breadcrumb %}
     {% if quote.mine %}
         <li class="breadcrumb-item"><a href="{{ 'invoice'|url }}">{{ 'Invoices'|trans }}</a></li>
         <li class="breadcrumb-item"><a href="{{ 'invoice/quotes'|url }}">{{ 'Quotes'|trans }}</a></li>
     {% endif %}
-    <li class="breadcrumb-item active" aria-current="page">{{ 'Quote #:id'|trans({ ':id': quote.id }) }}</li>
+    <li class="breadcrumb-item active" aria-current="page">{{ 'Quote #:id'|trans({ ':id': quote.number }) }}</li>
 {% endblock %}
 
 {% block content %}
@@ -31,7 +31,7 @@
 <section class="card bf-card cf-pay-hero mb-4{{ can_answer ? ' is-warn' : (quote.stage == 'accepted' ? ' is-ok' : '') }}">
     <div class="cf-pay-hero-text">
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <h1 class="bf-page-title">{{ 'Quote #:id'|trans({ ':id': quote.id }) }}</h1>
+            <h1 class="bf-page-title">{{ 'Quote #:id'|trans({ ':id': quote.number }) }}</h1>
             <span class="bf-chip {{ chip[0] }}">{{ chip[1] }}</span>
         </div>
         <span class="bf-hint" dir="auto">{{ quote.subject }}</span>

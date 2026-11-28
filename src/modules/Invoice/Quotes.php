@@ -106,6 +106,11 @@ final class Quotes
                 ]);
                 $id = (int) $db->lastInsertId();
                 \ClientFence\Site::stamp($di, 'invoice_quote', $id);
+                // A quote of a site with its own series takes its number with it, once (ClientFence\NumberSeries).
+                $series = \ClientFence\NumberSeries::of($di, 'quote', $id);
+                if ($series !== null) {
+                    $db->update('invoice_quote', ['serie' => $series->quote, 'nr' => \ClientFence\NumberSeries::take($db, $series->quote, $series->quoteNext)], ['id' => $id]);
+                }
             } else {
                 // ClientFence core patch: the stage is read again under the row lock acceptance takes. An acceptance
                 // that landed after the check above was reopened (lines rewritten, accepted again: a second
@@ -169,7 +174,7 @@ final class Quotes
     }
 
     /**
-     * Quotes for the staff list, newest first: `stage`, `client_id` and `search` (number, subject,
+     * Quotes for the staff list, newest first: `stage`, `client_id` and `search` (id or number, subject,
      * name, company or email) filter it.
      *
      * @return array{list: list<array<string, mixed>>, total: int, page: int, per_page: int, pages: int}
@@ -192,9 +197,11 @@ final class Quotes
         if ($search !== '') {
             $like = '%' . addcslashes($search, '%_\\') . '%';
             $platform = $db->getDatabasePlatform();
-            $where[] = '(q.id = ? OR q.subject LIKE ? OR q.email LIKE ? OR q.company LIKE ? OR ' . $platform->getConcatExpression('q.first_name', "' '", 'q.last_name') . ' LIKE ?'
+            // A site's number (serie and nr, NULL for the others) as printed: BQ-12 is serie BQ-, nr 12.
+            preg_match('/^(.*?)0*(\d+)$/', ltrim($search, '#'), $printed);
+            $where[] = '(q.id = ? OR (q.serie = ? AND q.nr = ?) OR q.subject LIKE ? OR q.email LIKE ? OR q.company LIKE ? OR ' . $platform->getConcatExpression('q.first_name', "' '", 'q.last_name') . ' LIKE ?'
                 . ' OR c.email LIKE ? OR c.company LIKE ? OR ' . $platform->getConcatExpression('c.first_name', "' '", 'c.last_name') . ' LIKE ?)';
-            array_push($params, ctype_digit(ltrim($search, '#')) ? (int) ltrim($search, '#') : 0, $like, $like, $like, $like, $like, $like, $like);
+            array_push($params, ctype_digit(ltrim($search, '#')) ? (int) ltrim($search, '#') : 0, $printed[1] ?? '', (int) ($printed[2] ?? 0), $like, $like, $like, $like, $like, $like, $like);
         }
         $sqlWhere = implode(' AND ', $where);
         $total = (int) $db->fetchOne('SELECT COUNT(*) FROM invoice_quote q LEFT JOIN client c ON c.id = q.client_id WHERE ' . $sqlWhere, $params);
@@ -274,7 +281,7 @@ final class Quotes
         }
         $di['mod_service']('email')->sendTemplate($email);
         if ($quote['client_id'] !== null) {
-            \ClientFence\Mod\Clientfence\Notifications::client($di, (int) $quote['client_id'], 'quote_sent', ['number' => '#' . $id], 'invoice/quotes');
+            \ClientFence\Mod\Clientfence\Notifications::client($di, (int) $quote['client_id'], 'quote_sent', ['number' => '#' . $quote['number']], 'invoice/quotes');
         }
         self::db($di)->update('invoice_quote', [
             'stage' => $quote['stage'] === 'draft' ? 'delivered' : $quote['stage'],
@@ -328,7 +335,7 @@ final class Quotes
             $invoiceService = $di['mod_service']('invoice');
             // On the quote's site (ClientFence\Site::on()).
             $invoice = \ClientFence\Site::on($di, 'quote', $id, static fn (): \Model_Invoice => $invoiceService->prepareInvoice($client, [
-                'text_1' => __trans('Quote #:id: :subject', [':id' => $id, ':subject' => $quote['subject']]),
+                'text_1' => __trans('Quote #:id: :subject', [':id' => $quote['number'], ':subject' => $quote['subject']]),
                 'items' => array_map(static fn (array $item): array => [
                     'title' => $item['description'],
                     'price' => $item['unit_price'],
@@ -363,7 +370,7 @@ final class Quotes
         }
         $invoiceService->approveInvoice($invoice, ['id' => $invoice->id]);
         if ($by !== 'staff') {
-            \ClientFence\Mod\Clientfence\Notifications::staff($di, 'quote_accepted', ['number' => '#' . $id], 'invoice/quote/' . $id, 'invoice');
+            \ClientFence\Mod\Clientfence\Notifications::staff($di, 'quote_accepted', ['number' => '#' . $quote['number']], 'invoice/quote/' . $id, 'invoice');
         }
         $di['logger']->info('Quote #%s accepted (%s): invoice #%s', $id, $by, $invoice->id);
 
@@ -394,9 +401,9 @@ final class Quotes
         $quote = self::get($di, $quote['id']);
         if ($quote['client_id'] !== null) {
             \ClientFence\Mod\Client\Users::activity($di, [$quote['client_id']], sprintf(
-                '%s quote #%d (%s) %s, from %s',
+                '%s quote #%s (%s) %s, from %s',
                 $accept ? 'Accepted' : 'Declined',
-                $quote['id'],
+                $quote['number'],
                 $quote['subject'],
                 $by === 'client' ? 'signed in' : 'by the quote link',
                 $ip
@@ -689,9 +696,13 @@ final class Quotes
         // A quote whose client was deleted before deleting a client took its quotes: it opens, but cannot be accepted.
         $deleted = $clientId !== null && $client === false;
         $totals = self::totals($items, (float) $row['taxrate']);
+        // The invoice it made, by the number the invoice prints.
+        $invoice = $row['invoice_id'] !== null ? $db->fetchAssociative('SELECT id, serie, nr FROM invoice WHERE id = ?', [(int) $row['invoice_id']]) : false;
 
         return [
             'id' => (int) $row['id'],
+            // The number shown: a site's own (NumberSeries), else the id.
+            'number' => isset($row['nr']) ? $row['serie'] . $row['nr'] : (string) $row['id'],
             'hash' => (string) $row['hash'],
             'client_id' => $clientId,
             'recipient' => [
@@ -717,6 +728,7 @@ final class Quotes
             'taxname' => (string) $row['taxname'],
             'taxrate' => (float) $row['taxrate'],
             'invoice_id' => $row['invoice_id'] !== null ? (int) $row['invoice_id'] : null,
+            'invoice_number' => $invoice === false ? null : Statement::number($db, $invoice),
             'sent_at' => $row['sent_at'],
             'accepted_at' => $row['accepted_at'],
             'declined_at' => $row['declined_at'],

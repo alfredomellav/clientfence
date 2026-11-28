@@ -913,7 +913,23 @@ class Service implements InjectionAwareInterface
         /** @var \ClientFence\Mod\Currency\Repository\CurrencyRepository $currencyRepository */
         $currencyRepository = $currencyService->getCurrencyRepository();
 
-        $invoice->serie = (string) $systemService->getParamValue('invoice_series_paid');
+        // ClientFence core patch: an invoice of a site with its own series takes its paid prefix, and its next paid number
+        // when the series has one (ClientFence\NumberSeries); only here, so a paid invoice is never numbered twice.
+        $keep = false;
+        try {
+            $series = \ClientFence\NumberSeries::of($this->di, 'invoice', (int) $invoice->id);
+        } catch (\Throwable $e) {
+            // A payment is never refused for its number: the invoice keeps the one it has.
+            $this->di['logger']->warning('Invoice #%s keeps its number when paid: %s', $invoice->id, $e->getMessage());
+            [$series, $keep] = [null, true];
+        }
+        // A site's invoice numbered in that site's series (its module now off) keeps it: the core's paid prefix would
+        // print a number of the primary site's series.
+        $keep = $keep || ($series === null && $invoice->site !== null && (string) $invoice->serie !== (string) $systemService->getParamValue('invoice_series'));
+        // Without a next paid number it keeps its number: one issued before the site had this series keeps its prefix
+        // too, as that number is another counter's.
+        $keep = $keep || ($series !== null && $series->paidNext === null && (string) $invoice->serie !== $series->invoice);
+        $invoice->serie = $keep ? $invoice->serie : ($series?->paid ?? (string) $systemService->getParamValue('invoice_series_paid'));
         $invoice->approved = true;
 
         $currencyRate = $currencyRepository->getRateByCode((string) $invoice->currency);
@@ -925,7 +941,11 @@ class Service implements InjectionAwareInterface
         $invoice->status = \Model_Invoice::STATUS_PAID;
         $invoice->paid_at = date('Y-m-d H:i:s');
         $invoice->updated_at = date('Y-m-d H:i:s');
-        $this->di['db']->store($invoice);
+        if ($series !== null && $series->paidNext !== null) {
+            $this->storeNumbered($invoice, $series->paid, $series->paidNext);
+        } else {
+            $this->di['db']->store($invoice);
+        }
 
         $this->countIncome($invoice);
         $productService = $this->di['mod_service']('Product');
@@ -1379,9 +1399,14 @@ class Service implements InjectionAwareInterface
         $model->text_2 = $data['text_2'] ?? $model->text_2;
         $model->created_at = date('Y-m-d H:i:s');
         $model->updated_at = date('Y-m-d H:i:s');
-        $invoiceId = $this->di['db']->store($model);
+        // ClientFence core patch: saved and numbered in one transaction, so a number that cannot be taken
+        // (ClientFence\NumberSeries) leaves no empty draft behind.
+        $invoiceId = $this->di['db']->transaction(function () use ($model): mixed {
+            $id = $this->di['db']->store($model);
+            $this->setInvoiceDefaults($model);
 
-        $this->setInvoiceDefaults($model);
+            return $id;
+        });
 
         if (isset($data['items']) && is_array($data['items'])) {
             $invoiceItemService = $this->di['mod_service']('Invoice', 'InvoiceItem');
@@ -1486,8 +1511,10 @@ class Service implements InjectionAwareInterface
         $due_time = strtotime("+{$invoice_due_days} day");
         $model->due_at = date('Y-m-d H:i:s', $due_time);
 
+        // ClientFence core patch: an invoice of a site with its own series is numbered in it when it is saved below (ClientFence\NumberSeries).
+        $series = \ClientFence\NumberSeries::of($this->di, 'invoice', (int) $model->id);
         $model->serie = $systemService->getParamValue('invoice_series');
-        $model->nr = $this->getNextInvoiceNumber();
+        $model->nr = $series === null ? $this->getNextInvoiceNumber() : null;
         $model->hash = bin2hex(random_bytes(random_int(15, 30)));
         $model->hash_expires_at = $this->computeHashExpiration();
 
@@ -1506,7 +1533,24 @@ class Service implements InjectionAwareInterface
             $model->text_2 = $defaultNote;
         }
 
-        $this->di['db']->store($model);
+        if ($series !== null) {
+            $this->storeNumbered($model, $series->invoice, $series->invoiceNext);
+        } else {
+            $this->di['db']->store($model);
+        }
+    }
+
+    /**
+     * ClientFence: gives an invoice the next number of `$counter`'s series (with prefix `$serie`, by default `$counter`)
+     * and saves it in one transaction, so a save that fails gives the number back (ClientFence\NumberSeries).
+     */
+    private function storeNumbered(\Model_Invoice $model, string $counter, int $next, ?string $serie = null): void
+    {
+        $this->di['db']->transaction(function () use ($model, $counter, $next, $serie): void {
+            $model->serie = $serie ?? $counter;
+            $model->nr = \ClientFence\NumberSeries::take($this->di['dbal'], $counter, $next);
+            $this->di['db']->store($model);
+        });
     }
 
     public function approveInvoice(\Model_Invoice $invoice, array $data): bool
@@ -2301,7 +2345,11 @@ class Service implements InjectionAwareInterface
                     $this->addNote($new, $note);
                 }
 
-                if ($logic == 'negative_invoice') {
+                // ClientFence core patch: on a site with its own series, the refund invoice takes its paid series, or the paid prefix with the next invoice number (ClientFence\NumberSeries).
+                $series = $logic == 'negative_invoice' ? \ClientFence\NumberSeries::of($this->di, 'invoice', (int) $new->id) : null;
+                if ($series !== null) {
+                    $this->storeNumbered($new, $series->paidNext !== null ? $series->paid : $series->invoice, $series->paidNext ?? $series->invoiceNext, $series->paid);
+                } elseif ($logic == 'negative_invoice') {
                     $new->serie = (string) $systemService->getParamValue('invoice_series_paid') ?: $invoice->serie;
                     // ClientFence core patch: refund documents share the invoice series and must reserve its next number.
                     $new->nr = $this->getNextInvoiceNumber();
@@ -2341,6 +2389,13 @@ class Service implements InjectionAwareInterface
     // is released; a plain read in another request would still see the old counter until then.
     private function numberCreditNote(\Model_Invoice $new): void
     {
+        // ClientFence core patch: a credit note of a site with its own series is numbered in it (ClientFence\NumberSeries).
+        $series = \ClientFence\NumberSeries::of($this->di, 'invoice', (int) $new->id);
+        if ($series !== null) {
+            $this->storeNumbered($new, $series->creditNote, $series->creditNoteNext);
+
+            return;
+        }
         $systemService = $this->di['mod_service']('system');
         Tools::withLock($this->di, 'fb:invoice_cn_number', function () use ($systemService, $new): void {
             $next_nr = $this->di['dbal']->fetchOne('SELECT value FROM setting WHERE param = ? FOR UPDATE', ['invoice_cn_starting_number']) ?: 1;
@@ -3119,9 +3174,12 @@ class Service implements InjectionAwareInterface
             $proforma->approved = false;
             $proforma->created_at = date('Y-m-d H:i:s');
             $proforma->updated_at = date('Y-m-d H:i:s');
-            $this->di['db']->store($proforma);
-
-            $this->setInvoiceDefaults($proforma);
+            // ClientFence core patch: saved and numbered in one transaction, so a renewal whose number cannot be taken
+            // (ClientFence\NumberSeries) leaves no empty draft for the next cron run to add to.
+            $this->di['db']->transaction(function () use ($proforma): void {
+                $this->di['db']->store($proforma);
+                $this->setInvoiceDefaults($proforma);
+            });
         }
 
         $invoiceItemService = $this->di['mod_service']('Invoice', 'InvoiceItem');
@@ -3634,12 +3692,13 @@ class Service implements InjectionAwareInterface
         $proforma->approved = $this->_isAutoApproved();
         $proforma->created_at = date('Y-m-d H:i:s');
         $proforma->updated_at = date('Y-m-d H:i:s');
-        $this->di['db']->store($proforma);
-
-        $this->setInvoiceDefaults($proforma);
-
-        $invoiceItemService = $this->di['mod_service']('Invoice', 'InvoiceItem');
-        $invoiceItemService->generateForAddFunds($proforma, $amount);
+        // ClientFence core patch: saved, numbered and given its line in one transaction: a number that cannot be taken
+        // (ClientFence\NumberSeries) leaves no approved invoice without a number or line in the client's list.
+        $this->di['db']->transaction(function () use ($proforma, $amount): void {
+            $this->di['db']->store($proforma);
+            $this->setInvoiceDefaults($proforma);
+            $this->di['mod_service']('Invoice', 'InvoiceItem')->generateForAddFunds($proforma, $amount);
+        });
         // ClientFence core patch: every new invoice has this event (ClientFence\Site).
         $this->di['events_manager']->fire(['event' => 'onAfterNewInvoice', 'params' => ['id' => (int) $proforma->id], 'isolated' => true]);
 

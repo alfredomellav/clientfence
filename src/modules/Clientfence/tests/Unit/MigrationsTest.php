@@ -148,6 +148,8 @@ test('migration 12 adds the sign-in details to both login histories, once', func
     $db->executeStatement('CREATE TABLE client_id_document (id INTEGER PRIMARY KEY)');
     $db->executeStatement('CREATE TABLE activity_api (id INTEGER PRIMARY KEY)');
     $db->executeStatement('CREATE TABLE client_balance_alert (client_id INTEGER PRIMARY KEY)');
+    // So is 27's counter table.
+    $db->executeStatement('CREATE TABLE invoice_number_counter (prefix TEXT PRIMARY KEY)');
     $db->executeStatement('CREATE TABLE pay_gateway (id INTEGER PRIMARY KEY, gateway TEXT)');
     $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY)');
     $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY)');
@@ -165,8 +167,8 @@ test('migration 12 adds the sign-in details to both login histories, once', func
     $details = ['country', 'asn', 'network', 'browser', 'session_id'];
 
     // 21 adds the invoice's copy of the custom client fields shown on it; 24 (and 25) the RP ID each passkey was made for;
-    // 26 the site of each record (the tables this database lacks are left out).
-    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26])
+    // 26 the site of each record (the tables this database lacks are left out); 27 the counters of the number series.
+    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27])
         ->and($columns('client_order'))->toBe(['id', 'gateway_id', 'site'])
         ->and($columns('client_passkey'))->toBe(['id', 'rp_id'])
         ->and([$columns('pay_gateway'), $columns('client'), $columns('invoice')])->toBe([['id', 'gateway', 'position'], ['id', 'po_number', 'overdue_notices', 'separate_invoices', 'auto_charge', 'allow_sso', 'status_update', 'site'], ['id', 'po_number', 'buyer_custom', 'site']])
@@ -212,6 +214,26 @@ test('migration 26 adds the site of each record as an empty column, once', funct
     }
 });
 
+test('migration 27 adds the number series counters and an empty number to each quote, once', function (): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE invoice_quote (id INTEGER PRIMARY KEY, site TEXT)');
+    $db->insert('invoice_quote', ['id' => 1]);
+    // The table as the MySQL statement makes it (SQLite cannot run that one).
+    $db->executeStatement('CREATE TABLE invoice_number_counter (prefix TEXT PRIMARY KEY, next_nr INTEGER NOT NULL, updated_at TEXT NOT NULL)');
+    $di = Tests\Helpers\container();
+    $di['dbal'] = $db;
+    $migration = new ReflectionMethod(Migrations::class, 'm27NumberSeries');
+
+    // Run twice (an interrupted update repeats it).
+    $migration->invoke(null, $di);
+    $migration->invoke(null, $di);
+
+    expect(array_map(static fn ($c): string => $c->getName(), array_values($db->createSchemaManager()->listTableColumns('invoice_quote'))))->toBe(['id', 'site', 'serie', 'nr'])
+        // Quotes already there keep the core's number, their id.
+        ->and($db->fetchAssociative('SELECT * FROM invoice_quote'))->toBe(['id' => 1, 'site' => null, 'serie' => null, 'nr' => null])
+        ->and(ClientFence\Mod\Clientfence\Service::tables()['invoice_number_counter'])->toStartWith('CREATE TABLE IF NOT EXISTS `invoice_number_counter` (`prefix` varchar(50) NOT NULL');
+});
+
 test('a database at level 24 that ran its first form gets the RP ID from step 25, once', function (): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $db->executeStatement('CREATE TABLE setting (id INTEGER PRIMARY KEY, param TEXT, value TEXT, public INTEGER, category TEXT, hash TEXT, created_at TEXT, updated_at TEXT)');
@@ -220,14 +242,15 @@ test('a database at level 24 that ran its first form gets the RP ID from step 25
     $db->executeStatement('CREATE TABLE client_passkey (id INTEGER PRIMARY KEY, name TEXT, site TEXT)');
     $db->insert('client_passkey', ['id' => 1, 'name' => 'primary']);
     $db->insert('client_passkey', ['id' => 2, 'name' => 'other host', 'site' => 'shop/shop']);
+    $db->executeStatement('CREATE TABLE invoice_number_counter (prefix TEXT PRIMARY KEY)');
     $di = Tests\Helpers\container();
     $di['dbal'] = $db;
     $columns = static fn (): array => array_map(static fn ($c): string => $c->getName(), array_values($db->createSchemaManager()->listTableColumns('client_passkey')));
     // The steps as apply() runs them, through the level check.
     $steps = array_map(static fn (string $method): Closure => static fn () => (new ReflectionMethod(Migrations::class, $method))->invoke(null, $di), (new ReflectionClassConstant(Migrations::class, 'LIST'))->getValue());
 
-    // (26 then finds none of its tables here.)
-    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26])
+    // (26 then finds none of its tables here, and 27 its counter table.)
+    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26, 27])
         ->and($columns())->toBe(['id', 'name', 'rp_id'])
         // The other host's passkey stays (it still counts for two-factor sign-in) with an RP ID no host has.
         ->and($db->fetchAllAssociative('SELECT * FROM client_passkey'))->toBe([['id' => 1, 'name' => 'primary', 'rp_id' => null], ['id' => 2, 'name' => 'other host', 'rp_id' => '']])

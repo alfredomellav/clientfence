@@ -187,6 +187,7 @@ test('after a move the next renewal invoice goes to the new client', function ()
     $invoice->loadBean(new Tests\Helpers\DummyBean());
 
     $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->allows('transaction')->andReturnUsing(fn (callable $work): mixed => $work());
     $dbMock->shouldReceive('getExistingModelById')->with('Client', 9, 'Client not found')->once()->andReturn($client);
     $dbMock->shouldReceive('dispense')->andReturn($invoice);
     $dbMock->shouldReceive('store');

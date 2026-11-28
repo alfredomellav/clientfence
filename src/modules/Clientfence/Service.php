@@ -293,6 +293,8 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
         'activity_api',
         // ClientFence core patch: low balance alerts (Client/BalanceAlert.php).
         'client_balance_alert',
+        // The counters of the sites' own number series (ClientFence/NumberSeries.php).
+        'invoice_number_counter',
     ];
 
     /**

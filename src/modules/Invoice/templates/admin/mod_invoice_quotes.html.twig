@@ -50,7 +50,7 @@
             <tbody>
                 {% for quote in quotes.list %}
                     <tr>
-                        <td><a href="{{ ('invoice/quote/' ~ quote.id)|url }}">{{ quote.id }}</a></td>
+                        <td><a href="{{ ('invoice/quote/' ~ quote.id)|url }}">{{ quote.number }}</a></td>
                         <td class="text-wrap" dir="auto"><a href="{{ ('invoice/quote/' ~ quote.id)|url }}">{{ quote.subject }}</a></td>
                         <td>
                             {% if quote.recipient.deleted %}

@@ -21,8 +21,8 @@ function quotesDb(): Connection
         'CREATE TABLE client (id INTEGER PRIMARY KEY, first_name TEXT, last_name TEXT, company TEXT, email TEXT, country TEXT, state TEXT, currency TEXT, lang TEXT, email_approved INTEGER DEFAULT 0)',
         'CREATE TABLE tax (id INTEGER PRIMARY KEY, name TEXT, taxrate REAL, country TEXT, state TEXT)',
         'CREATE TABLE admin (id INTEGER PRIMARY KEY, name TEXT)',
-        'CREATE TABLE invoice (id INTEGER PRIMARY KEY, hash TEXT, taxname TEXT, taxrate REAL, tax_adjust REAL DEFAULT 0)',
-        'CREATE TABLE invoice_quote (id INTEGER PRIMARY KEY AUTOINCREMENT, hash TEXT NOT NULL UNIQUE, client_id INTEGER, first_name TEXT NOT NULL DEFAULT \'\', last_name TEXT NOT NULL DEFAULT \'\', company TEXT NOT NULL DEFAULT \'\', email TEXT NOT NULL DEFAULT \'\', country TEXT NOT NULL DEFAULT \'\', currency TEXT NOT NULL, subject TEXT NOT NULL, stage TEXT NOT NULL DEFAULT \'draft\', valid_until TEXT, proposal TEXT NOT NULL, customer_notes TEXT NOT NULL, admin_notes TEXT NOT NULL, taxname TEXT NOT NULL DEFAULT \'\', taxrate REAL NOT NULL DEFAULT 0, invoice_id INTEGER, created_by INTEGER, sent_at TEXT, accepted_at TEXT, declined_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, site TEXT)',
+        'CREATE TABLE invoice (id INTEGER PRIMARY KEY, hash TEXT, serie TEXT, nr TEXT, taxname TEXT, taxrate REAL, tax_adjust REAL DEFAULT 0)',
+        'CREATE TABLE invoice_quote (id INTEGER PRIMARY KEY AUTOINCREMENT, hash TEXT NOT NULL UNIQUE, client_id INTEGER, first_name TEXT NOT NULL DEFAULT \'\', last_name TEXT NOT NULL DEFAULT \'\', company TEXT NOT NULL DEFAULT \'\', email TEXT NOT NULL DEFAULT \'\', country TEXT NOT NULL DEFAULT \'\', currency TEXT NOT NULL, subject TEXT NOT NULL, stage TEXT NOT NULL DEFAULT \'draft\', valid_until TEXT, proposal TEXT NOT NULL, customer_notes TEXT NOT NULL, admin_notes TEXT NOT NULL, taxname TEXT NOT NULL DEFAULT \'\', taxrate REAL NOT NULL DEFAULT 0, invoice_id INTEGER, created_by INTEGER, sent_at TEXT, accepted_at TEXT, declined_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, site TEXT, serie TEXT, nr INTEGER)',
         'CREATE TABLE invoice_quote_item (id INTEGER PRIMARY KEY AUTOINCREMENT, quote_id INTEGER NOT NULL, position INTEGER NOT NULL DEFAULT 0, description TEXT NOT NULL, quantity INTEGER NOT NULL DEFAULT 1, price REAL NOT NULL DEFAULT 0, discount REAL NOT NULL DEFAULT 0, taxed INTEGER NOT NULL DEFAULT 0)',
     ] as $sql) {
         $db->executeStatement($sql);
@@ -152,7 +152,7 @@ function quotesContainer(Connection $db, float $clientTax = 0.0): array
                 $invoice = new Model_Invoice();
                 $invoice->loadBean(new Tests\Helpers\DummyBean());
                 $invoice->id = 50 + count($this->log['invoices']);
-                $this->db->insert('invoice', ['id' => $invoice->id, 'hash' => 'inv' . $invoice->id, 'taxname' => 'Current VAT', 'taxrate' => $this->currentTax]);
+                $this->db->insert('invoice', ['id' => $invoice->id, 'hash' => 'inv' . $invoice->id, 'serie' => 'CF', 'nr' => '12', 'taxname' => 'Current VAT', 'taxrate' => $this->currentTax]);
                 $invoice->client_id = $client->id;
                 $invoice->taxname = 'Current VAT';
                 $invoice->taxrate = $this->currentTax;
@@ -354,6 +354,8 @@ test('accepting makes the invoice with the discounted lines and emails it after'
         ->and($log['welcome'])->toBe([])
         ->and($quote['stage'])->toBe('accepted')
         ->and($quote['invoice_id'])->toBe(50)
+        // Shown by the number the invoice prints (the invoice number padding, 5 by default), not its row id.
+        ->and($quote['invoice_number'])->toBe('CF00012')
         ->and($quote['open'])->toBeFalse();
 
     expect(fn () => Quotes::accept($di, $id, 'client'))->toThrow(InformationException::class, 'This quote is already accepted.')
@@ -429,6 +431,73 @@ test('an accepted quote\'s invoice is on the quote\'s site, also when staff acce
     expect(Quotes::accept($di, $id, 'staff'))->toBe(50)
         ->and($invoices->sites)->toBe(['shop/b'])
         ->and(ClientFence\Site::current($di)->key)->toBeNull();
+});
+
+test('a quote of a site with its own series takes the series\' next number once and shows it wherever its number is (ClientFence\\NumberSeries)', function (): void {
+    $db = quotesDb();
+    $db->executeStatement('ALTER TABLE client ADD COLUMN site TEXT');
+    $db->executeStatement('CREATE TABLE invoice_number_counter (prefix TEXT PRIMARY KEY, next_nr INTEGER NOT NULL, updated_at TEXT NOT NULL)');
+    $db->update('client', ['site' => 'shop/b'], ['id' => 1]);
+    [$di, $log] = quotesContainer($db);
+    $di['dbal'] = $db;
+    // The site module "shop" serves site B, whose quotes are numbered BQ-1, BQ-2, ...
+    $services = $di['mod_service'];
+    $shop = new class {
+        public function siteByKey(string $key): ?ClientFence\Site
+        {
+            return $key === 'b' ? new ClientFence\Site('https://b.example.test/', 'b.example.test', 'b') : null;
+        }
+
+        public function numberSeries(string $key): ?ClientFence\NumberSeries
+        {
+            return $key === 'b' ? new ClientFence\NumberSeries('B-', 1, 'BP-', 1, 'BCN-', 1, 'BQ-', 1) : null;
+        }
+
+        public function getCoreAndActiveModules(): array
+        {
+            return ['shop'];
+        }
+    };
+    $di['mod_service'] = $di->protect(fn (string $mod, string $sub = ''): object => in_array(strtolower($mod), ['extension', 'shop'], true) ? $shop : $services($mod, $sub));
+    $di['mod'] = $di->protect(fn (string $mod): object => new class {
+        public function getConfig(): array
+        {
+            return ['default_country' => 'EG'];
+        }
+
+        public function hasManifest(): bool
+        {
+            return true;
+        }
+
+        public function getManifest(): array
+        {
+            return ['sites' => true];
+        }
+
+        public function cannotRun(): ?array
+        {
+            return null;
+        }
+    });
+    $first = Quotes::save($di, quotesForm());
+    $second = Quotes::save($di, quotesForm(['subject' => 'Website']));
+    // A prospect's quote is on the primary site: numbered by the core, it shows its id.
+    $prospect = Quotes::save($di, array_merge(quotesForm(), ['client_id' => 0, 'first_name' => 'Carol', 'last_name' => 'Day', 'email' => 'carol@example.com']));
+    // Saving it again keeps its number.
+    Quotes::save($di, quotesForm(['id' => $first, 'subject' => 'Security hardening and fixes']));
+
+    Quotes::send($di, $first);
+    Quotes::accept($di, $first, 'staff');
+
+    expect([Quotes::get($di, $first)['number'], Quotes::get($di, $second)['number']])->toBe(['BQ-1', 'BQ-2'])
+        ->and(array_column(Quotes::getList($di, ['search' => 'BQ-2'])['list'], 'id'))->toBe([$second])
+        ->and(array_column(Quotes::getList($di, ['search' => '#BQ-1'])['list'], 'id'))->toBe([$first])
+        ->and($log['emails'][0]['quote']['number'])->toBe('BQ-1')
+        ->and($log['emails'][0]['attachment']['name'])->toBe('quote-BQ-1.pdf')
+        ->and($log['invoices'][0]['text_1'])->toBe('Quote #BQ-1: Security hardening and fixes')
+        ->and(Quotes::get($di, $prospect)['number'])->toBe((string) $prospect)
+        ->and($db->fetchAllKeyValue('SELECT prefix, next_nr FROM invoice_number_counter'))->toBe(['BQ-' => 3]);
 });
 
 test('accepting a quote preserves its saved tax after the current rule changes', function (): void {

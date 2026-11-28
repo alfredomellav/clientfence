@@ -26,7 +26,7 @@ final class QuotePdf
 
     public static function fileName(array $quote): string
     {
-        return 'quote-' . $quote['id'] . '.pdf';
+        return 'quote-' . $quote['number'] . '.pdf';
     }
 
     /**
@@ -44,7 +44,7 @@ final class QuotePdf
         $previous = \Locale::getDefault();
         (new \ClientFence\Translate())->setLocale(RtlPdf::labels($locale))->setup();
         try {
-            $title = __trans('Quote #:id', [':id' => $quote['id']]);
+            $title = __trans('Quote #:id', [':id' => $quote['number']]);
             $pdf = RtlPdf::document($di, $locale, $title);
             // The seller name and address in the quote client's language (GitHub #51).
             $company = $di['mod_service']('system')->getCompany(Quotes::recipientLocale($di, $quote));

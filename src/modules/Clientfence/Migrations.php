@@ -51,6 +51,7 @@ final class Migrations
         // Step 24 again, for a database that ran its first form (it is idempotent).
         25 => 'm24PasskeyRpId',
         26 => 'm26RecordSite',
+        27 => 'm27NumberSeries',
     ];
 
     public static function latest(): int
@@ -427,6 +428,26 @@ final class Migrations
             if ($schema->tablesExist([$table]) && !in_array('site', array_map(static fn ($c): string => strtolower($c->getName()), $schema->listTableColumns($table)), true)) {
                 $db->executeStatement("ALTER TABLE `{$table}` ADD COLUMN `site` varchar(255) DEFAULT NULL");
             }
+        }
+    }
+
+    /**
+     * 27: the sites' own number series (ClientFence\NumberSeries): the counter of each prefix, and a quote's own number
+     * (invoice_quote.serie and nr; NULL on every quote there, which shows its id). Safe to run again.
+     */
+    private static function m27NumberSeries(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        $schema = $db->createSchemaManager();
+        if (!$schema->tablesExist(['invoice_number_counter'])) {
+            $db->executeStatement(Service::tables()['invoice_number_counter']);
+        }
+        $columns = $schema->tablesExist(['invoice_quote']) ? array_map(static fn ($c): string => strtolower($c->getName()), $schema->listTableColumns('invoice_quote')) : null;
+        if ($columns !== null && !in_array('serie', $columns, true)) {
+            $db->executeStatement('ALTER TABLE `invoice_quote` ADD COLUMN `serie` varchar(50) DEFAULT NULL');
+        }
+        if ($columns !== null && !in_array('nr', $columns, true)) {
+            $db->executeStatement('ALTER TABLE `invoice_quote` ADD COLUMN `nr` bigint(20) DEFAULT NULL');
         }
     }
 }

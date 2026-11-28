@@ -10606,5 +10606,45 @@
     {
         "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
         "done": "ClientFence core patch: order page widget slots (a module's tab content)."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: an invoice of a site with its own series takes its paid prefix, and its next paid number"
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: an invoice of a site with its own series is numbered in it when it is saved below (ClientFence\\NumberSeries)."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: on a site with its own series, the refund invoice takes its paid series, or the paid prefix with the next invoice number (ClientFence\\NumberSeries)."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: a credit note of a site with its own series is numbered in it (ClientFence\\NumberSeries)."
+    },
+    {
+        "file": "modules/Invoice/Quotes.php",
+        "done": "A quote of a site with its own series takes its number with it, once (ClientFence\\NumberSeries)."
+    },
+    {
+        "file": "install/sql/structure.sql",
+        "done": "-- ClientFence core patch: the counters of the number series of sites (ClientFence/NumberSeries.php)."
+    },
+    {
+        "file": "install/sql/content.sql",
+        "done": "-- ClientFence core patch: fresh installs include the number series migration."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: saved, numbered and given its line in one transaction: a number that cannot be taken"
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: saved and numbered in one transaction, so a number that cannot be taken"
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: saved and numbered in one transaction, so a renewal whose number cannot be taken"
     }
 ]

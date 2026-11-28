@@ -2424,6 +2424,7 @@ test('prepares invoice with undefined currency', function (): void {
 
     $newRecordId = 1;
     $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->allows('transaction')->andReturnUsing(fn (callable $work): mixed => $work());
     $dbMock->shouldReceive('store')
         ->atLeast()->once()
         ->andReturn($newRecordId);
@@ -3945,6 +3946,7 @@ test('reuses an unpaid renewal invoice without invoking the usage provider', fun
     $invoiceModel->status = Model_Invoice::STATUS_UNPAID;
 
     $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->allows('transaction')->andReturnUsing(fn (callable $work): mixed => $work());
     $dbMock->shouldReceive('load')
         ->once()->with('Invoice', 2)
         ->andReturn($invoiceModel);
@@ -3983,6 +3985,7 @@ test('clears stale paid invoice reference when generating for order', function (
     $newInvoice->loadBean(new Tests\Helpers\DummyBean());
 
     $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->allows('transaction')->andReturnUsing(fn (callable $work): mixed => $work());
     $dbMock->shouldReceive('load')
         ->with('Invoice', 2)
         ->once()
@@ -4045,6 +4048,7 @@ test('generates invoice for order', function (): void {
     $invoiceModel->loadBean(new Tests\Helpers\DummyBean());
 
     $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->allows('transaction')->andReturnUsing(fn (callable $work): mixed => $work());
     $dbMock->shouldReceive('getExistingModelById')
         ->atLeast()->once()
         ->andReturn($clientModel);
@@ -4099,6 +4103,7 @@ test('uses the order price and skips usage for activation or a provider without 
         ->never();
 
     $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->allows('transaction')->andReturnUsing(fn (callable $work): mixed => $work());
     $dbMock->shouldReceive('getExistingModelById')
         ->atLeast()->once()
         ->andReturn($clientModel);
@@ -4163,6 +4168,7 @@ test('a domain renewal is billed at the TLD price, or free while its hosting giv
     $currencyService->shouldReceive('getCurrencyRepository')->once()->andReturn($currencies);
 
     $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->allows('transaction')->andReturnUsing(fn (callable $work): mixed => $work());
     $dbMock->shouldReceive('getExistingModelById')->atLeast()->once()->andReturn($clientModel);
     $dbMock->shouldReceive('dispense')->atLeast()->once()->andReturn($invoiceModel);
     $dbMock->shouldReceive('store')->atLeast()->once();
@@ -4217,6 +4223,7 @@ test('a renewal bills the usage of a module that declares "usage", as usage line
     $clientService->shouldReceive('isClientTaxable')->times($fail === null ? 2 : 1)->with($clientModel)->andReturn(true);
 
     $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->allows('transaction')->andReturnUsing(fn (callable $work): mixed => $work());
     $dbMock->shouldReceive('getExistingModelById')->atLeast()->once()->andReturn($clientModel);
     $dbMock->shouldReceive('dispense')->atLeast()->once()->andReturn($invoiceModel);
     $dbMock->shouldReceive('store')->atLeast()->once();
@@ -4594,6 +4601,7 @@ test('generates invoice for zero amount order', function (): void {
     $invoiceModel->loadBean(new Tests\Helpers\DummyBean());
 
     $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->allows('transaction')->andReturnUsing(fn (callable $work): mixed => $work());
     $dbMock->shouldReceive('getExistingModelById')
         ->atLeast()->once()
         ->andReturn($clientModel);
@@ -5438,6 +5446,7 @@ test('generates funds invoice', function (): void {
         ->andReturn($invoiceModel);
     $dbMock->shouldReceive('store')
         ->atLeast()->once();
+    $dbMock->shouldReceive('transaction')->once()->andReturnUsing(fn (callable $work): mixed => $work());
 
     $di = container();
     $currencyRepository = Mockery::mock(ClientFence\Mod\Currency\Repository\CurrencyRepository::class);
