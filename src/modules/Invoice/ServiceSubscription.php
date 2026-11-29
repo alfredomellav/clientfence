@@ -461,8 +461,9 @@ class ServiceSubscription implements InjectionAwareInterface
                     // A domain whose product or TLD price is missing cannot renew by subscription; the invoice lists must still load.
                     try {
                         $product = $productService->findProductById((int) $order->product_id);
-                        $renewalLine = $productService->inCurrency((string) $order->currency)->getProductRenewalLineConfig($product, $config);
-                    } catch (\ClientFence\Exception) {
+                        // ClientFence core patch: the renewal price of the order's site; while it cannot be read, no subscription.
+                        $renewalLine = $productService->inCurrency((string) $order->currency, \ClientFence\Mod\Product\CurrencyPrices::orderSite($this->di, (int) $order->id))->getProductRenewalLineConfig($product, $config);
+                    } catch (\ClientFence\Exception|\ClientFence\SiteUnavailableException) {
                         return null;
                     }
                     $rate = $this->di['mod_service']('Currency')->getCurrencyRepository()->getRateByCode($order->currency);

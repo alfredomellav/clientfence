@@ -3062,7 +3062,8 @@ class Service implements InjectionAwareInterface
         }
 
         // ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php).
-        $renewalLine = $productService->inCurrency((string) $order->currency)->getProductRenewalLineConfig($product, $config);
+        // ClientFence core patch: the renewal price of the order's own site, on the invoice and the domain page alike.
+        $renewalLine = $productService->inCurrency((string) $order->currency, \ClientFence\Mod\Product\CurrencyPrices::orderSite($this->di, (int) $order->id))->getProductRenewalLineConfig($product, $config);
         $price = $renewalLine['price'] * $rate;
         // ClientFence core patch: a free domain renews free while its hosting lasts (WHMCS free domain renewal).
         if ($productService->hasFreeDomainRenewal((int) $order->id)) {
@@ -3106,7 +3107,8 @@ class Service implements InjectionAwareInterface
             // As the renewal invoice: the order's recurring promotion, else the client's recurring automatic one (not stored here).
             $promo = $productService->getRenewalPromoAdjustment($order, (float) $line['price'], (float) $years)
                 ?? $productService->getAutoRenewalPromoAdjustment($order, $client, (float) $line['price'], (float) $years, true);
-        } catch (\ClientFence\Exception) {
+            // ClientFence core patch: a site that cannot price the renewal now leaves the line out too.
+        } catch (\ClientFence\Exception|\ClientFence\SiteUnavailableException) {
             return null; // no renewal price (a TLD not on sale here): the page leaves the line out, the renewal says why
         } finally {
             [$order->period, $order->config] = $kept;

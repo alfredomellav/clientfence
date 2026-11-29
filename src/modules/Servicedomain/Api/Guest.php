@@ -99,7 +99,8 @@ class Guest extends \ClientFence\Api\AbstractApi
             return $tld;
         }
 
-        return \ClientFence\Mod\Product\CurrencyPrices::tld($db, $cart->sessionCurrencyCode(), $tld);
+        // ClientFence core patch: the site's own TLD prices (CurrencyPrices::site()), shown as the cart bills them.
+        return \ClientFence\Mod\Product\CurrencyPrices::tld($db, $cart->sessionCurrencyCode(), $tld, $this->getDi());
     }
 
     /**

@@ -203,9 +203,11 @@ final class BulkPrices
             } else {
                 $productId = (int) $order['product_id'];
                 // ClientFence: in the order's currency, with its fixed prices (Product/CurrencyPrices.php).
-                $catalog[$productId] ??= Upgrades::catalog($di, $productId, false, (string) $filters['currency']) ?? [];
+                // ClientFence core patch: and the order site's own prices (CurrencyPrices::orderSite()).
+                $site = \ClientFence\Mod\Product\CurrencyPrices::orderSite($di, (int) $order['id']);
+                $catalog[$productId . '|' . $site?->key] ??= Upgrades::catalog($di, $productId, false, (string) $filters['currency'], $site) ?? [];
                 $rate ??= self::rate($db, $filters['currency']);
-                $base = $catalog[$productId]['prices'][(string) $order['period']] ?? null;
+                $base = $catalog[$productId . '|' . $site?->key]['prices'][(string) $order['period']] ?? null;
                 if ($base === null || $rate === null) {
                     $skip = self::SKIP_NO_PRODUCT_PRICE;
                 } else {

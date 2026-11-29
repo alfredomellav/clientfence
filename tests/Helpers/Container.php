@@ -422,6 +422,45 @@ function offeringSite(Container $di, array $offers, ?\ClientFence\Site $helpdesk
 }
 
 /**
+ * A switched-on site module "shop" serving the request's site B ("shop/b") whose catalogPrice() answers `$answer`
+ * (resource, id, period, field, currency); `asked` lists what it was asked, with the site key.
+ */
+function sitePrices(Container $di, \Closure $answer): object
+{
+    $shop = new class($answer) {
+        /** @var list<list<mixed>> */
+        public array $asked = [];
+
+        public function __construct(private readonly \Closure $answer)
+        {
+        }
+
+        public function catalogPrice(string $resource, int $id, string $period, string $field, string $currency, \ClientFence\Site $site, ?int $productId = null): mixed
+        {
+            $this->asked[] = [$resource, $id, $period, $field, $currency, $site->key];
+
+            return ($this->answer)($resource, $id, $period, $field, $currency);
+        }
+    };
+    $extension = \Mockery::mock()->shouldIgnoreMissing();
+    $extension->shouldReceive('getCoreAndActiveModules')->andReturn(['shop']);
+    $di['mod_service'] = $di->protect(fn (string $name): object => match ($name) {
+        'extension' => $extension,
+        'shop' => $shop,
+        default => \Mockery::mock()->shouldIgnoreMissing(),
+    });
+    $module = \Mockery::mock(\ClientFence\Module::class);
+    $module->allows('hasManifest')->andReturn(true);
+    $module->allows('getManifest')->andReturn(['id' => 'shop', 'sites' => true]);
+    $module->allows('cannotRun')->andReturn(null);
+    $di['mod'] = $di->protect(fn (string $name): object => $module);
+    $di['logger'] = \Mockery::mock()->shouldIgnoreMissing();
+    $di['site'] = new \ClientFence\Site('https://b.example.test/', 'b.example.test', 'shop/b');
+
+    return $shop;
+}
+
+/**
  * Access a private property on an object using reflection.
  *
  * @return mixed The property value when getting, null when setting

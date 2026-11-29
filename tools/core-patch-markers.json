@@ -11246,5 +11246,93 @@
     {
         "file": "modules/Email/Repository/QueuedEmailRepository.php",
         "done": "ClientFence core patch: mail waiting for its site goes after all other due mail."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: the renewal price of the order's own site, on the invoice and the domain page alike."
+    },
+    {
+        "file": "modules/Invoice/ServiceSubscription.php",
+        "done": "ClientFence core patch: the renewal price of the order's site; while it cannot be read, no subscription."
+    },
+    {
+        "file": "modules/Order/BulkPrices.php",
+        "done": "ClientFence core patch: and the order site's own prices (CurrencyPrices::orderSite())."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch: Recalculate on Save uses the order site's own prices."
+    },
+    {
+        "file": "modules/Order/Upgrades.php",
+        "done": "ClientFence core patch: a change is priced at the order site's own prices (CurrencyPrices::orderSite())."
+    },
+    {
+        "file": "modules/Order/Upgrades.php",
+        "done": "ClientFence core patch: the discount of the order site's own price; a site that cannot price it stops the change."
+    },
+    {
+        "file": "modules/Order/Upgrades.php",
+        "done": "ClientFence core patch: options are priced at the order site's own prices."
+    },
+    {
+        "file": "modules/Order/Upgrades.php",
+        "done": "ClientFence core patch: staff see the option prices of the order's site, as Set options reprices."
+    },
+    {
+        "file": "modules/Order/Upgrades.php",
+        "done": "ClientFence core patch: staff option changes are priced at the order site's own prices."
+    },
+    {
+        "file": "modules/Order/Upgrades.php",
+        "done": "ClientFence core patch: a move is priced at the order site's own prices."
+    },
+    {
+        "file": "modules/Product/Api/Guest.php",
+        "done": "ClientFence core patch: the site's own option prices, in the visitor's currency as the cart bills them."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: site prices (CurrencyPrices::site()) are asked in the currency asked for, on inCurrency()'s site."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: a site's own TLD prices are shown as they are billed."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: a site's own product prices are shown as they are billed."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: also a site's own prices (CurrencyPrices::site())."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: a site's own add-on prices are shown as they are billed."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: the TLD's renewal price of the order's site (CurrencyPrices::orderSite())."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: a site's price in another currency is an unrounded equivalent too."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: option values at the site's own prices, in the currency asked for."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: a site's own price (CurrencyPrices::site()) is billed as shown."
+    },
+    {
+        "file": "modules/Servicedomain/Api/Guest.php",
+        "done": "ClientFence core patch: the site's own TLD prices (CurrencyPrices::site()), shown as the cart bills them."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: a site that cannot price the renewal now leaves the line out too."
     }
 ]

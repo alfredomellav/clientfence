@@ -1870,7 +1870,8 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: Recalculate on Save, as WHMCS: the price of the service's product for its cycle and options (Order\Upgrades::recalculate()); the typed price is ignored.
         $oldPrice = round((float) $this->orderPrice($order), 2);
         $recalculated = Tools::normalizeBoolean($data['recalculate'] ?? false)
-            ? \ClientFence\Mod\Order\Upgrades::recalculate($this->di, (int) $this->orderProductId($order), (string) $this->orderCurrency($order), (string) $this->orderPeriod($order), $this->orderConfig($order))
+            // ClientFence core patch: Recalculate on Save uses the order site's own prices.
+            ? \ClientFence\Mod\Order\Upgrades::recalculate($this->di, (int) $this->orderProductId($order), (string) $this->orderCurrency($order), (string) $this->orderPeriod($order), $this->orderConfig($order), \ClientFence\Mod\Product\CurrencyPrices::orderSite($this->di, $this->orderId($order)))
             : null;
         if ($recalculated !== null) {
             $data['price'] = $recalculated['price'];

@@ -202,7 +202,8 @@ class Admin extends \ClientFence\Api\AbstractApi
                 if ($product->getType() === \ClientFence\Mod\Product\Service::DOMAIN) {
                     // As Invoice\Service::generateForOrder: the TLD's renewal price in the order's currency
                     // (with its fixed prices, Product/CurrencyPrices.php).
-                    $line = $productService->inCurrency((string) $order->currency)->getProductRenewalLineConfig($product, json_decode($order->config ?? '', true) ?? []);
+                    // The renewal price of the order's own site (CurrencyPrices::orderSite()).
+                    $line = $productService->inCurrency((string) $order->currency, \ClientFence\Mod\Product\CurrencyPrices::orderSite($di, (int) $order->id))->getProductRenewalLineConfig($product, json_decode($order->config ?? '', true) ?? []);
                     $price = $productService->hasFreeDomainRenewal((int) $order->id) ? 0.0 : (float) $line['price'] * (float) $currencyService->getCurrencyRepository()->getRateByCode($order->currency);
                     $quantity = (float) $line['quantity'];
                 }

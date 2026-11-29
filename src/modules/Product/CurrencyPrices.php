@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace ClientFence\Mod\Product;
 
 use ClientFence\InformationException;
+use ClientFence\RequestCache;
+use ClientFence\Site;
+use ClientFence\SiteUnavailableException;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -22,6 +25,9 @@ use Doctrine\DBAL\Connection;
  *
  * Rows: product_currency_price (kind, ref_id, currency, period, price, setup_price); a blank price
  * or setup fee (null) converts. Reads never fail: before the table exists everything converts.
+ *
+ * A site module's own prices (site(), the catalogPrice hook of ClientFence\Site) come first, in the
+ * same terms: the shop, the cart, staff orders, upgrades and domain renewals all price through here.
  */
 final class CurrencyPrices
 {
@@ -72,27 +78,97 @@ final class CurrencyPrices
     }
 
     /**
+     * The price of a site (default: Site::current()) for a product or add-on, a configurable option value or a TLD
+     * (`$resource` product, option_value, tld; `$productId` the product an option value is priced for), as a
+     * default-currency equivalent like base(): the site module's catalogPrice(string $resource, int $id, string
+     * $period, string $field, string $currency, Site $site, ?int $productId = null): ?float answers a unit price in
+     * `$currency` (null: the default one), else, asked again, in the default currency (converted at the rate, as the
+     * core converts its own prices). Null: the site has none, the core's price applies. Never asked without a site
+     * module.
+     *
+     * @throws SiteUnavailableException when the module fails or answers with anything but an amount from 0 to MAX_PRICE:
+     *                                  the item cannot be sold or billed on that site now, never at another site's price
+     */
+    public static function site(\Pimple\Container $di, ?Site $site, string $resource, int $id, string $period, string $field, ?string $currency, ?int $productId = null): ?float
+    {
+        if (!Site::active($di)) {
+            return null;
+        }
+        $site ??= Site::current($di);
+        // A site module without the hook prices nothing: no currency read.
+        if (Site::capability($di, $site->key, 'catalogPrice') === null) {
+            return null;
+        }
+        $known = self::currencies($di['dbal']);
+        $code = strtoupper(trim((string) $currency)) ?: $known['default'];
+        $rate = $code === $known['default'] ? 1.0 : ($known['rates'][$code] ?? 0.0);
+        if ($rate <= 0) {
+            return null;
+        }
+        $amount = self::siteAnswer($di, $site, $resource, $id, $period, $field, $code, $productId);
+        if ($amount !== null) {
+            return $amount / $rate;
+        }
+
+        return $code === $known['default'] ? null : self::siteAnswer($di, $site, $resource, $id, $period, $field, $known['default'], $productId);
+    }
+
+    /** The site of order `$orderId`, whose prices its renewals and changes use (Site::forRecordStrict()); null without a site module. */
+    public static function orderSite(\Pimple\Container $di, int $orderId): ?Site
+    {
+        return Site::active($di) ? Site::forRecordStrict($di, 'order', $orderId) : null;
+    }
+
+    /** base() after the site's own price (site()); with a null `$di`, base() alone. */
+    public static function priced(Connection $db, ?\Pimple\Container $di, ?Site $site, string $kind, int $refId, ?string $currency, string $period, string $field, float $base): float
+    {
+        return ($di === null ? null : self::site($di, $site, $kind, $refId, $period, $field, $currency)) ?? self::base($db, $kind, $refId, $currency, $period, $field, $base);
+    }
+
+    private static function siteAnswer(\Pimple\Container $di, Site $site, string $resource, int $id, string $period, string $field, string $currency, ?int $productId): ?float
+    {
+        return RequestCache::remember($di, "site.price.{$site->key}.{$resource}.{$id}.{$period}.{$field}.{$currency}." . ($productId ?? ''), static function () use ($di, $site, $resource, $id, $period, $field, $currency, $productId): ?float {
+            try {
+                // @phpstan-ignore method.notFound (capability() returns only a service that has the method)
+                $answer = Site::capability($di, $site->key, 'catalogPrice')?->catalogPrice($resource, $id, $period, $field, $currency, $site, $productId);
+                if ($answer === null || ((is_int($answer) || is_float($answer)) && $answer >= 0 && $answer <= self::MAX_PRICE)) {
+                    return $answer === null ? null : (float) $answer;
+                }
+                $problem = 'it answered with no valid amount';
+            } catch (\Throwable $e) {
+                $problem = $e->getMessage();
+            }
+            $di['logger']->warning(sprintf('The site %s has no %s price of %s %d (%s) now: %s', $site->host, $currency, $resource, $id, $period, $problem));
+
+            throw new SiteUnavailableException(__trans('This item cannot be ordered or billed on this site now. Please try again later.'));
+        });
+    }
+
+    /**
      * A product's API pricing (Product\Service::toProductPaymentApiArray()) with the fixed prices
      * of $currency as their default-currency equivalents.
+     *
+     * With `$di`, the site's own prices first (priced()).
      *
      * @param array<string, mixed> $pricing
      *
      * @return array<string, mixed>
      */
-    public static function pricing(Connection $db, int $productId, ?string $currency, array $pricing): array
+    public static function pricing(Connection $db, int $productId, ?string $currency, array $pricing, ?\Pimple\Container $di = null, ?Site $site = null): array
     {
-        if (self::rate($db, $currency) === null) {
+        $di = $di !== null && Site::active($di) ? $di : null;
+        if ($di === null && self::rate($db, $currency) === null) {
             return $pricing;
         }
         if (is_array($pricing['once'] ?? null)) {
-            $pricing['once']['price'] = self::base($db, 'product', $productId, $currency, 'once', 'price', (float) ($pricing['once']['price'] ?? 0));
-            $pricing['once']['setup'] = self::base($db, 'product', $productId, $currency, 'once', 'setup_price', (float) ($pricing['once']['setup'] ?? 0));
+            $pricing['once']['price'] = self::priced($db, $di, $site, 'product', $productId, $currency, 'once', 'price', (float) ($pricing['once']['price'] ?? 0));
+            $pricing['once']['setup'] = self::priced($db, $di, $site, 'product', $productId, $currency, 'once', 'setup_price', (float) ($pricing['once']['setup'] ?? 0));
         }
         if (is_array($pricing['recurrent'] ?? null)) {
             foreach ($pricing['recurrent'] as $period => $row) {
                 if (is_array($row) && in_array((string) $period, self::KINDS['product'], true)) {
-                    $pricing['recurrent'][$period]['price'] = self::base($db, 'product', $productId, $currency, (string) $period, 'price', (float) ($row['price'] ?? 0));
-                    $pricing['recurrent'][$period]['setup'] = self::base($db, 'product', $productId, $currency, (string) $period, 'setup_price', (float) ($row['setup'] ?? 0));
+                    $pricing['recurrent'][$period]['price'] = self::priced($db, $di, $site, 'product', $productId, $currency, (string) $period, 'price', (float) ($row['price'] ?? 0));
+                    $pricing['recurrent'][$period]['setup'] = self::priced($db, $di, $site, 'product', $productId, $currency, (string) $period, 'setup_price', (float) ($row['setup'] ?? 0));
                 }
             }
         }
@@ -104,18 +180,21 @@ final class CurrencyPrices
      * A TLD's API array (price_registration, price_renew, price_transfer) with the fixed prices of
      * $currency as their default-currency equivalents.
      *
+     * With `$di`, the site's own prices first (priced()).
+     *
      * @param array<string, mixed> $tld with `id`
      *
      * @return array<string, mixed>
      */
-    public static function tld(Connection $db, ?string $currency, array $tld): array
+    public static function tld(Connection $db, ?string $currency, array $tld, ?\Pimple\Container $di = null, ?Site $site = null): array
     {
-        if (self::rate($db, $currency) === null || !isset($tld['id'])) {
+        $di = $di !== null && Site::active($di) ? $di : null;
+        if (($di === null && self::rate($db, $currency) === null) || !isset($tld['id'])) {
             return $tld;
         }
         foreach (['price_registration' => 'register', 'price_renew' => 'renew', 'price_transfer' => 'transfer'] as $field => $period) {
             if (array_key_exists($field, $tld)) {
-                $tld[$field] = self::base($db, 'tld', (int) $tld['id'], $currency, $period, 'price', (float) $tld[$field]);
+                $tld[$field] = self::priced($db, $di, $site, 'tld', (int) $tld['id'], $currency, $period, 'price', (float) $tld[$field]);
             }
         }
 
