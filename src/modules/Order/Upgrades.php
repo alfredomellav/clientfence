@@ -888,7 +888,7 @@ final class Upgrades
      * prices it has in that currency (Product/CurrencyPrices.php); with $site (an order's:
      * CurrencyPrices::orderSite()), the site's own prices first.
      *
-     * @return array{id: int, title: string, type: string, is_addon: bool, on_sale: bool, config: array<string, mixed>, upgrades: list<int>, upgrades_category: bool, prices: array<string, float>}|null
+     * @return array{id: int, title: string, type: string, is_addon: bool, on_sale: bool, category_id: int|string|null, config: array<string, mixed>, upgrades: list<int>, upgrades_category: bool, prices: array<string, float>}|null
      */
     public static function catalog(\Pimple\Container $di, int $productId, bool $onSale = true, ?string $currency = null, ?\ClientFence\Site $site = null): ?array
     {
