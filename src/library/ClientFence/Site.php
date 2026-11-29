@@ -277,6 +277,8 @@ final readonly class Site
      * Runs `$fn` for a record (a RECORDS type): inside it current() is the record's site (forRecord()), and a record made
      * there takes this record's stored key (stamp()), also while that key's module is switched off. Restored after it,
      * also when it throws; nests. Without a site module it only runs `$fn`.
+     *
+     * @throws SiteUnavailableException when the record's site is lapsed or retired: its work waits (owner 2026-11-29)
      */
     public static function on(\Pimple\Container $di, string $type, int $id, callable $fn): mixed
     {
@@ -284,7 +286,7 @@ final readonly class Site
             return $fn();
         }
         $key = self::storedKey($di, $type, $id, preservePrimary: true);
-        $site = self::byKey($di, $key === '' ? null : $key);
+        $site = self::byKeyStrict($di, $key === '' ? null : $key);
         $before = isset($di['site_on']) ? $di['site_on'] : null;
         $di['site_on'] = [$site, $key];
         try {
