@@ -5,7 +5,7 @@
     {% set productSalesPerPage = '5' %}
 {% endif %}
 {% set productSalesDashboardRequest = request|merge({ 'product_sales_per_page': null, 'dashboard_section': null })|filter(v => v is not null) %}
-{% set productSummary = admin.stats_get_product_summary %}
+{% set productSummary = admin.stats_get_product_summary({ 'site': site|default('') }) %}
 {% set productSalesPageSizeOptions = ['5'] %}
 {% if productSummary|length > 5 %}
     {% set productSalesPageSizeOptions = productSalesPageSizeOptions|merge(['10']) %}

@@ -21,8 +21,12 @@
 
 {% block content %}
     {% import _self as bf %}
+    {% import 'macro_functions.html.twig' as mf %}
     {% set dashboardPageSizes = ['5', '10', '20'] %}
     {% set dashboardSection = request.dashboard_section|default('') %}
+    {# ClientFence core patch: the site picked for the figures; a bookmarked site that is gone shows every site instead of failing the page. #}
+    {% set sites = admin.system_is_allowed({ 'mod': 'stats', 'f': 'view' }) ? admin.clientfence_sites : [] %}
+    {% set site = request.site in sites|keys ? request.site : '' %}
 
     {% if request.ajax and dashboardSection in ['invoices', 'orders', 'product-sales'] %}
         {% if dashboardSection == 'invoices' and admin.system_is_allowed({ 'mod': 'invoice', 'f': 'view' }) %}
@@ -130,6 +134,9 @@
     {% endif %}
 
     {% set layout = admin.clientfence_dashboard_layout_get %}
+    {# ClientFence core patch: the figures of one site (stats_get_* "site"), only with a site module, as in the order list. #}
+    {# The cards that are not narrowed to the picked site say so. #}
+    {% set all_sites_note %}{% if sites is not empty and site %}<span class="bf-muted bf-small me-auto">{{ 'All sites'|trans }}</span>{% endif %}{% endset %}
 <div class="bf-dash">
     <section class="bf-hero">
         <div class="bf-hero-text">
@@ -137,6 +144,12 @@
             <h1 class="bf-h bf-hero-title">{{ greeting }}</h1>
             <p class="bf-muted">{{ 'Here is what needs you today.'|trans }}</p>
         </div>
+        {% if sites is not empty %}
+        <form method="get" action="" class="ms-auto" data-cf-submit-on-change>
+            <label class="form-label text-muted small mb-1" for="bf-site">{{ 'Site'|trans }}</label>
+            {{ mf.selectbox('site', sites, site, 0, 'All sites'|trans, 'bf-site') }}
+        </form>
+        {% endif %}
         {% if layout.can_arrange %}
         <div class="bf-board-bar" data-bf-board-bar>
             <button type="button" class="bf-btn bf-btn-sm" data-bf-arrange aria-pressed="false">
@@ -178,6 +191,7 @@
     <section class="bf-card bf-attention" aria-labelledby="bf-attention-title">
         <div class="bf-card-head">
             <h2 class="bf-h bf-card-title" id="bf-attention-title">{{ 'Needs attention'|trans }}</h2>
+            {{ all_sites_note }}
             <span class="bf-muted bf-small">{{ items|length == 0 ? 'Nothing to do'|trans : (items|length == 1 ? '1 item'|trans : ':count items'|trans({ ':count': items|length })) }}</span>
         </div>
         {% for item in items %}
@@ -211,13 +225,13 @@
        staff member may not open is not set) and placed at the end in two columns. #}
     {% set cards = {} %}
     {% if can.stats %}
-        {% set stats = admin.stats_get_summary %}
-        {% set income = admin.stats_get_summary_income %}
+        {% set stats = admin.stats_get_summary({ 'site': site }) %}
+        {% set income = admin.stats_get_summary_income({ 'site': site }) %}
         {# The all-time total in a quiet footer line (FOSSBilling's summary), with ClientFence its
            companion figure (clientfence_dashboard_totals): active clients, orders pending setup, the
            unpaid amount and the monthly recurring revenue. #}
-        {% set all_time = admin.clientfence_dashboard_totals %}
-        {% set last30 = { 'date_from': '-29 days'|date('Y-m-d'), 'date_to': 'now'|date('Y-m-d') } %}
+        {% set all_time = admin.clientfence_dashboard_totals({ 'site': site }) %}
+        {% set last30 = { 'date_from': '-29 days'|date('Y-m-d'), 'date_to': 'now'|date('Y-m-d'), 'site': site } %}
         {% set kpis = [
             { 'label': 'Income this month'|trans, 'value': income.this_month|format_currency(currency.code), 'now': income.this_month, 'last': income.last_month, 'last_text': income.last_month|format_currency(currency.code), 'url': 'invoice'|url(query: { 'status': 'paid' }),
               'total': income.total|format_currency(currency.code), 'extra': all_time ? all_time.mrr|format_currency(currency.code) : '', 'extra_label': 'MRR'|trans, 'tip': true, 'spark': admin.stats_get_income(last30) },
@@ -271,10 +285,10 @@
         {% set totals = {} %}
         {% for days in ranges %}
             {% if days == 'today' %}
-                {% set series = series|merge({ 'today': admin.clientfence_dashboard_today({ 'metric': 'income' }) }) %}
+                {% set series = series|merge({ 'today': admin.clientfence_dashboard_today({ 'metric': 'income', 'site': site }) }) %}
                 {% set totals = totals|merge({ 'today': income.today }) %}
             {% else %}
-                {% set data = admin.stats_get_income({ 'date_from': ('-' ~ (days - 1) ~ ' days')|date('Y-m-d'), 'date_to': 'now'|date('Y-m-d') }) %}
+                {% set data = admin.stats_get_income({ 'date_from': ('-' ~ (days - 1) ~ ' days')|date('Y-m-d'), 'date_to': 'now'|date('Y-m-d'), 'site': site }) %}
                 {% set series = series|merge({ ('d' ~ days): data }) %}
                 {% set totals = totals|merge({ ('d' ~ days): data|reduce((carry, point) => carry + point[1], 0) }) %}
             {% endif %}
@@ -289,7 +303,7 @@
         {% if can.support %}{% set metrics = metrics|merge({ 'tickets': { 'label': 'Tickets'|trans, 'total': 'New tickets'|trans, 'kind': 'count', 'endpoint': 'stats/get_tickets', 'today': stats.tickets_today } }) %}{% endif %}
         {% set formatted = {} %}
         {% for key, total in totals %}{% set formatted = formatted|merge({ (key): total|format_currency(currency.code) }) %}{% endfor %}
-        {% set products = admin.stats_get_product_summary|default([])|filter(p => p.orders > 0)|sort((a, b) => b.orders <=> a.orders)|slice(0, 5) %}
+        {% set products = admin.stats_get_product_summary({ 'site': site })|default([])|filter(p => p.orders > 0)|sort((a, b) => b.orders <=> a.orders)|slice(0, 5) %}
         {% set top_orders = products|length > 0 ? (products|first).orders : 0 %}
         {% set card %}
         <div class="bf-card bf-income" data-bf-income
@@ -299,6 +313,7 @@
              data-metrics="{{ metrics|json_encode|e('html_attr') }}"
              data-from="{{ '-89 days'|date('Y-m-d') }}"
              data-to="{{ 'now'|date('Y-m-d') }}"
+             {% if site %}data-site="{{ site }}"{% endif %}
              data-label="{{ 'Income'|trans }}"
              data-error="{{ 'The figures could not be loaded.'|trans }}"
              data-range="{{ default_range }}">
@@ -359,6 +374,7 @@
         <div class="bf-card bf-billing">
             <div class="bf-card-head">
                 <h2 class="bf-h bf-card-title">{{ 'Billing'|trans }}</h2>
+                {{ all_sites_note }}
                 <a class="bf-link" href="{{ 'invoice'|url(query: { 'status': 'paid' }) }}">{{ 'Paid invoices'|trans }}</a>
             </div>
             <div class="bf-figures">
@@ -385,6 +401,7 @@
         <div class="bf-card bf-paypal">
             <div class="bf-card-head">
                 <h2 class="bf-h bf-card-title">{{ 'PayPal balance'|trans }}</h2>
+                {{ all_sites_note }}
                 <a class="bf-link" href="{{ 'invoice/gateways'|url }}">{{ 'Payment gateways'|trans }}</a>
             </div>
             {% for paypal in paypals %}
@@ -409,6 +426,7 @@
         <div class="bf-card bf-seen">
             <div class="bf-card-head">
                 <h2 class="bf-h bf-card-title">{{ 'Client activity'|trans }}</h2>
+                {{ all_sites_note }}
                 <a class="bf-link" href="{{ 'client'|url }}">{{ 'View all'|trans }}</a>
             </div>
             <div class="bf-figures">
@@ -453,6 +471,7 @@
         <div class="bf-card">
             <div class="bf-card-head">
                 <h2 class="bf-h bf-card-title">{{ 'Latest orders'|trans }}</h2>
+                {{ all_sites_note }}
                 <a class="bf-link" href="{{ 'order'|url }}">{{ 'View all'|trans }}</a>
             </div>
             {% for order in latest_orders %}
@@ -476,6 +495,7 @@
         <div class="bf-card">
             <div class="bf-card-head">
                 <h2 class="bf-h bf-card-title">{{ 'Latest invoices'|trans }}</h2>
+                {{ all_sites_note }}
                 <a class="bf-link" href="{{ 'invoice'|url }}">{{ 'View all'|trans }}</a>
             </div>
             {% for invoice in latest_invoices %}
@@ -533,6 +553,7 @@
         <div class="bf-card" data-bf-tabset>
             <div class="bf-card-head">
                 <h2 class="bf-h bf-card-title" id="bf-activity-title">{{ 'Recent activity'|trans }}</h2>
+                {{ all_sites_note }}
                 <a class="bf-link" href="{{ (activity_tabs|first).url }}" data-bf-tabset-link>{{ 'View all'|trans }}</a>
                 {% if activity_tabs|length > 1 %}
                 <div class="bf-tabs bf-tabs-wide" role="tablist" aria-labelledby="bf-activity-title">
