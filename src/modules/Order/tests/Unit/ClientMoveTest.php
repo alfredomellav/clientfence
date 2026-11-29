@@ -57,13 +57,18 @@ function clientMoveDb(): Connection
     return $db;
 }
 
-function clientMoveContainer(Connection $db): Pimple\Container
+function clientMoveContainer(Connection $db, ?object $events = null): Pimple\Container
 {
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->shouldReceive('getConnection')->andReturn($db);
     $di = new Pimple\Container();
     $di['em'] = $em;
     $di['dbal'] = $db;
+    $di['events_manager'] = $events ?? new class {
+        public function fire(array $event): void
+        {
+        }
+    };
     $di['logger'] = new class {
         public array $lines = [];
 
@@ -133,6 +138,23 @@ test('the affiliate keeps the moved service, unless the new client is the affili
     $db->update('client_order', ['currency' => 'USD'], ['group_id' => 'g1']);
     ClientMove::move(clientMoveContainer($db), 70, 11, 3);
     expect($db->fetchOne('SELECT COUNT(*) FROM client_affiliate_referral'))->toEqual(0);
+});
+
+test('an extension can refuse a staff service move before any write', function (): void {
+    $db = clientMoveDb();
+    $events = Mockery::mock();
+    $events->shouldReceive('fire')->once()->with([
+        'event' => 'onBeforeOrderClientMove',
+        'params' => ['id' => 70, 'from_client_id' => 5, 'to_client_id' => 9],
+    ])->andReturnUsing(function () use ($db): void {
+        expect($db->fetchFirstColumn('SELECT client_id FROM client_order ORDER BY id'))->toEqual([5, 5, 5])
+            ->and($db->fetchOne('SELECT currency FROM client WHERE id = 9'))->toBeNull()
+            ->and($db->fetchOne('SELECT COUNT(*) FROM client_note'))->toEqual(0);
+        throw new InformationException('Move refused by the extension.');
+    });
+
+    expect(fn () => ClientMove::move(clientMoveContainer($db, $events), 70, 9, 3))
+        ->toThrow(InformationException::class, 'Move refused by the extension.');
 });
 
 test('a move is refused, and nothing changes', function (int $orderId, int $clientId, ?Closure $setup, string $message): void {

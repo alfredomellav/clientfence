@@ -11178,5 +11178,9 @@
     {
         "file": "modules/Servicedomain/Service.php",
         "done": "ClientFence core patch: visibility(tld) limits new registrations and transfers only."
+    },
+    {
+        "file": "modules/Order/ClientMove.php",
+        "done": "ClientFence core patch: extensions can refuse a service move before ownership changes."
     }
 ]
