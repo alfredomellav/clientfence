@@ -252,19 +252,14 @@ test('the grouped invoice is on the site of the invoices it pays, also once its 
         // Pay all on B: only #1 is left there.
         ->and(fn () => $onB(fn (): Model_Invoice => MassPay::create($di, $world->client, [], true)))->toThrow(ClientFence\InformationException::class, 'Choose at least two unpaid invoices to pay together.');
 
-    // A site its module no longer serves resolves to the primary site, where its clients now are: Pay all there pays them.
+    // A site its module no longer serves (lapsed or retired) waits: its invoices are not paid together anywhere.
     foreach ([20 => 30, 21 => 40] as $id => $price) {
         $world->db->insert('invoice', ['id' => $id, 'client_id' => 7, 'serie' => 'INV', 'nr' => (string) $id, 'status' => 'unpaid', 'approved' => 1, 'currency' => 'USD', 'site' => 'shop/gone']);
         $world->db->insert('invoice_item', ['invoice_id' => $id, 'type' => 'custom', 'title' => 'Hosting', 'price' => $price, 'quantity' => 1]);
     }
-    expect(MassPay::lines($di, (int) MassPay::create($di, $world->client, [], true)->id))->toBe([20 => 30.0, 21 => 40.0]);
-
-    // Picked by hand, an invoice with no site and one of the site no longer served are both on the primary site.
-    $world->db->insert('client', ['id' => 8, 'site' => null]);
-    $world->db->update('invoice', ['client_id' => 8, 'site' => null], ['id' => 20]);
-    $world->db->update('invoice', ['client_id' => 8], ['id' => 21]);
-    $world->client->id = 8;
-    expect(MassPay::lines($di, (int) MassPay::create($di, $world->client, [20, 21])->id))->toBe([20 => 30.0, 21 => 40.0]);
+    expect(MassPay::payAllHere($di, 7))->toBeFalse()
+        ->and(fn () => MassPay::create($di, $world->client, [], true))->toThrow(ClientFence\InformationException::class, 'Choose at least two unpaid invoices to pay together.')
+        ->and(fn () => MassPay::create($di, $world->client, [20, 21]))->toThrow(ClientFence\InformationException::class, 'cannot be paid together');
 });
 
 test('without a site module the invoice list offers Pay all as before, and nothing is read for it (ClientFence\\Site)', function (): void {
