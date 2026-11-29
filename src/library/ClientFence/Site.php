@@ -797,7 +797,8 @@ final readonly class Site
 
     private static function resolveStoredKey(\Pimple\Container $di, ?string $key, bool $strict): self
     {
-        if ($key === null) {
+        // '' is a record stamped on the primary site (onKey(PRIMARY)), as null is.
+        if ($key === null || $key === '') {
             return self::primary();
         }
 

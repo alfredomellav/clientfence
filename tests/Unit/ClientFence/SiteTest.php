@@ -1391,6 +1391,10 @@ test('a queued email leaves through the mailer of the site it was queued for; on
     }
 });
 
+test('a record stamped on the primary site (an empty site) resolves to the primary site in a strict lookup', function (): void {
+    expect(Site::byKeyStrict(recordSiteDi(mailSites()), '')->key)->toBeNull();
+});
+
 test('a failed stored-site read blocks queued delivery', function (): void {
     $di = siteDi([], []);
     $di['dbal'] = Mockery::mock(Doctrine\DBAL\Connection::class);
