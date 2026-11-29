@@ -187,7 +187,11 @@ final class Upgrades
         // A retired product can still move to the products it lists, but not to its own cycles.
         // ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php) of the order's currency.
         // ClientFence core patch: a change is priced at the order site's own prices (CurrencyPrices::orderSite()).
-        $site = CurrencyPrices::orderSite($di, (int) $order->id);
+        try {
+            $site = CurrencyPrices::orderSite($di, (int) $order->id);
+        } catch (\ClientFence\SiteUnavailableException) {
+            return $none('There is nothing to change this service to.');
+        }
         $from = self::catalog($di, (int) $order->product_id, false, (string) $order->currency, $site);
         $rate = self::rate($db, (string) $order->currency);
         if ($from === null || $rate === null) {
@@ -1077,8 +1081,15 @@ final class Upgrades
         $order = $di['db']->getExistingModelById('ClientOrder', $orderId, 'Order not found');
         $own = self::orderOptions($order);
 
-        // ClientFence core patch: staff see the option prices of the order's site, as Set options reprices.
-        return ['options' => Options::forProduct($di, (int) $order->product_id, true, (string) $order->currency, CurrencyPrices::orderSite($di, $orderId)), 'choice' => $own['choice'], 'lines' => $own['lines']];
+        // ClientFence core patch: staff see the option prices of the order's site, as Set options reprices; the page of an unavailable site's order still opens, at the main site's prices.
+        try {
+            $site = CurrencyPrices::orderSite($di, $orderId);
+        } catch (\ClientFence\SiteUnavailableException) {
+            // Not null: that would price at the request's site.
+            $site = \ClientFence\Site::primary();
+        }
+
+        return ['options' => Options::forProduct($di, (int) $order->product_id, true, (string) $order->currency, $site), 'choice' => $own['choice'], 'lines' => $own['lines']];
     }
 
     /**

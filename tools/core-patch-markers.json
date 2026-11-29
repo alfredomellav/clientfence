@@ -1744,10 +1744,6 @@
         "done": "CurrencyPrices::forgetIn($this->di, 'product', (int) $id);"
     },
     {
-        "file": "modules/Product/Service.php",
-        "done": "$discountAmount = $this->inCurrency($currency)->getRenewalProductDiscount($product, $promo, $config);"
-    },
-    {
         "file": "modules/Product/Repository/DomainPricingRepository.php",
         "done": "'id' => (int) $tld['id'],"
     },
@@ -1790,18 +1786,6 @@
     {
         "file": "modules/Order/Service.php",
         "done": "$productService = $productService->inCurrency($currency->getCode());"
-    },
-    {
-        "file": "modules/Invoice/Service.php",
-        "done": "$renewalLine = $productService->inCurrency((string) $order->currency)->getProductRenewalLineConfig($product, $config);"
-    },
-    {
-        "file": "modules/Order/Upgrades.php",
-        "done": "$from = self::catalog($di, (int) $order->product_id, false, (string) $order->currency);"
-    },
-    {
-        "file": "modules/Order/BulkPrices.php",
-        "done": "Upgrades::catalog($di, $productId, false, (string) $filters['currency'])"
     },
     {
         "file": "modules/Servicedomain/Api/Guest.php",
@@ -11361,7 +11345,7 @@
     },
     {
         "file": "modules/Order/Upgrades.php",
-        "done": "ClientFence core patch: staff see the option prices of the order's site, as Set options reprices."
+        "done": "ClientFence core patch: staff see the option prices of the order's site, as Set options reprices;"
     },
     {
         "file": "modules/Order/Upgrades.php",
@@ -11649,6 +11633,6 @@
     },
     {
         "file": "library/ClientFence/Site.php",
-        "done": "ClientFence core patch: lists use the same effective record site as direct access."
+        "done": "ClientFence core patch: lists use the same effective record site as direct access;"
     }
 ]

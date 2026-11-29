@@ -1677,8 +1677,6 @@ test('an options change is refused when nothing changes, mixed with a move, or n
 test('upgrade options hide changes for a service on an unavailable site', function (): void {
     $db = upgradesDb();
     $di = upgradesContainer($db);
-    $db->executeStatement('ALTER TABLE client_order ADD site TEXT');
-    $db->executeStatement('ALTER TABLE client ADD site TEXT');
     $db->update('client_order', ['site' => 'shop/retired'], ['id' => 1]);
     $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
     $module = Mockery::mock(ClientFence\Module::class);
@@ -1696,7 +1694,9 @@ test('upgrade options hide changes for a service on an unavailable site', functi
 
     expect(Upgrades::options($di, upgradesOrder($di, 1), UPGRADES_NOW))->toMatchArray([
         'available' => false, 'options' => [], 'options_change' => false,
-    ]);
+    ])
+        // The staff order page opens too (order/options_get), at the main site's prices.
+        ->and(Upgrades::staffView($di, 1))->toHaveKey('options');
 });
 
 test('a service of a product no longer on sale can still change its options', function (): void {
