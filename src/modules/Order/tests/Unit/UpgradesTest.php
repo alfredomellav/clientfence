@@ -40,9 +40,9 @@ function upgradesDb(): Connection
             . ' w_enabled INTEGER DEFAULT 0, m_enabled INTEGER DEFAULT 0, q_enabled INTEGER DEFAULT 0, b_enabled INTEGER DEFAULT 0, a_enabled INTEGER DEFAULT 0, bia_enabled INTEGER DEFAULT 0, tria_enabled INTEGER DEFAULT 0)',
         'CREATE TABLE currency (code TEXT PRIMARY KEY, conversion_rate REAL)',
         'CREATE TABLE client_order_meta (id INTEGER PRIMARY KEY, client_order_id INTEGER, name TEXT, value TEXT, created_at TEXT, updated_at TEXT)',
-        'CREATE TABLE client (id INTEGER PRIMARY KEY, currency TEXT, lang TEXT)',
+        'CREATE TABLE client (id INTEGER PRIMARY KEY, currency TEXT, lang TEXT, site TEXT NULL)',
         'CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, product_id INTEGER, service_id INTEGER, service_type TEXT, title TEXT, status TEXT, period TEXT, price REAL, quantity INTEGER DEFAULT 1,'
-            . ' discount REAL, currency TEXT, expires_at TEXT, unpaid_invoice_id INTEGER, config TEXT, updated_at TEXT)',
+            . ' discount REAL, currency TEXT, expires_at TEXT, unpaid_invoice_id INTEGER, config TEXT, updated_at TEXT, site TEXT NULL)',
         'CREATE TABLE service_hosting (id INTEGER PRIMARY KEY, service_hosting_server_id INTEGER, username TEXT)',
         'CREATE TABLE service_hosting_hp (id INTEGER PRIMARY KEY, config TEXT)',
         'CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, manager TEXT)',

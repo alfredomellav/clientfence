@@ -1745,7 +1745,7 @@
     },
     {
         "file": "modules/Product/Service.php",
-        "done": "$discountAmount = $this->inCurrency($currency)->getRenewalProductDiscount($product, $promo, $config);"
+        "done": "$discountAmount = $this->inCurrency($currency, CurrencyPrices::orderSite($this->di, (int) ($order instanceof Order ? $order->getId() : $order->id)))->getRenewalProductDiscount($product, $promo, $config);"
     },
     {
         "file": "modules/Product/Repository/DomainPricingRepository.php",
@@ -1793,15 +1793,15 @@
     },
     {
         "file": "modules/Invoice/Service.php",
-        "done": "$renewalLine = $productService->inCurrency((string) $order->currency)->getProductRenewalLineConfig($product, $config);"
+        "done": "$renewalLine = $productService->inCurrency((string) $order->currency, \\ClientFence\\Mod\\Product\\CurrencyPrices::orderSite($this->di, (int) $order->id))->getProductRenewalLineConfig($product, $config);"
     },
     {
         "file": "modules/Order/Upgrades.php",
-        "done": "$from = self::catalog($di, (int) $order->product_id, false, (string) $order->currency);"
+        "done": "self::catalog($di, $productId, true, (string) $order->currency, $site)"
     },
     {
         "file": "modules/Order/BulkPrices.php",
-        "done": "Upgrades::catalog($di, $productId, false, (string) $filters['currency'])"
+        "done": "Upgrades::catalog($di, $productId, false, (string) $filters['currency'], $site)"
     },
     {
         "file": "modules/Servicedomain/Api/Guest.php",
