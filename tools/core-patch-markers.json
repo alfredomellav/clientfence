@@ -11310,5 +11310,21 @@
     {
         "file": "modules/Client/Service.php",
         "done": "ClientFence core patch: a shared client's figures count the records of the staff member's sites only (ClientFence\\Site::staffSql())."
+    },
+    {
+        "file": "modules/Invoice/ServiceTransaction.php",
+        "done": "ClientFence core patch: staff see the payments of the invoices of their sites only (ClientFence\\Site::staffSql())."
+    },
+    {
+        "file": "modules/Invoice/ServiceTransaction.php",
+        "done": "ClientFence core patch: of the invoices of the staff member's sites only (ClientFence\\Site::staffSql())."
+    },
+    {
+        "file": "modules/Invoice/ServiceSubscription.php",
+        "done": "ClientFence core patch: staff see the subscriptions of their sites' invoices only (ClientFence\\Site::staffSql())."
+    },
+    {
+        "file": "modules/Email/Api/Admin.php",
+        "done": "ClientFence core patch: staff see the emails built on their sites only (ClientFence\\Site::staffFilter())."
     }
 ]

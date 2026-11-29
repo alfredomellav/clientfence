@@ -140,7 +140,7 @@ function staffSites(array $refused = []): object
 function staffSitesEm(Doctrine\DBAL\Connection $db): EntityManager
 {
     $root = dirname(__DIR__, 3) . '/src/modules';
-    $config = ORMSetup::createAttributeMetadataConfig([$root . '/Client/Entity', $root . '/Support/Entity'], true);
+    $config = ORMSetup::createAttributeMetadataConfig([$root . '/Client/Entity', $root . '/Support/Entity', $root . '/Email/Entity'], true);
     $config->setProxyDir(sys_get_temp_dir());
     $config->setProxyNamespace('ClientFence\\Tests\\DoctrineProxies');
 
@@ -493,18 +493,19 @@ test('no limit for staff the module answers null for, for Super Administrators a
         ->and(Site::staffFilter($world->di, null))->toBeNull();
 });
 
-test('a site that cannot be served now is asked nothing: open to staff whom no site is closed to, closed to the others', function (): void {
+test('a site that cannot be served now (retired) is still asked by its key: the staff member\'s rights decide', function (): void {
     $world = staffSites();
     $world->shop->down = true;
     staffSignedIn($world);
     $open = Site::staffSites($world->di, 'view');
     $world->di['request_cache'] = new ArrayObject();
     $world->shop->asked = [];
-    $world->shop->staff = fn (?string $key): bool => false;
+    // Rights on the primary site only, none on the retired site B.
+    $world->shop->staff = fn (?string $key): bool => $key === null;
 
     expect($open)->toBeNull()
-        ->and(Site::staffSites($world->di, 'view'))->toBe([])
-        ->and($world->shop->asked)->toBe([[3, null, 'view']])
+        ->and(Site::staffSites($world->di, 'view'))->toBe([null])
+        ->and($world->shop->asked)->toBe([[3, null, 'view'], [3, 'shop/b', 'view']])
         ->and(Site::staffMayOpen($world->di, 'order', 1, 'view'))->toBeFalse();
 });
 
@@ -709,4 +710,95 @@ test('a shared client\'s summary counts the records of the staff member\'s sites
     // Invoices, services, recurring amounts, open quotes and open tickets.
     expect($queries)->toHaveCount(5)
         ->and(array_filter($queries, fn (string $sql): bool => !str_contains($sql, "IN ('shop/b')")))->toBe([]);
+});
+
+test('the payments, subscriptions and sent emails staff list keep to their sites (a client\'s tabs too)', function (): void {
+    $world = staffSites();
+    $world->di['em'] = $em = staffSitesEm($world->db);
+    $world->db->insert('invoice', ['id' => 2, 'client_id' => 6]);
+    $world->db->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, gateway_id INTEGER, currency TEXT, amount REAL, type TEXT, status TEXT)');
+    $world->db->executeStatement('CREATE TABLE pay_gateway (id INTEGER PRIMARY KEY, name TEXT)');
+    $world->db->executeStatement('CREATE TABLE subscription (id INTEGER PRIMARY KEY, client_id INTEGER, rel_type TEXT, rel_id INTEGER)');
+    $world->db->executeStatement('CREATE TABLE activity_client_email (id INTEGER PRIMARY KEY, client_id INTEGER, site TEXT)');
+    // Invoice 1 is on site B (client 5), invoice 2 on the primary site (client 6); so are their payment, subscription and email.
+    foreach ([1, 2] as $id) {
+        $world->db->executeStatement('INSERT INTO "transaction" (id, invoice_id) VALUES (?, ?)', [$id, $id]);
+        $world->db->insert('subscription', ['id' => $id, 'client_id' => $id + 4, 'rel_type' => 'invoice', 'rel_id' => $id]);
+    }
+    $world->db->insert('activity_client_email', ['id' => 1, 'client_id' => 5, 'site' => 'shop/b']);
+    $world->db->insert('activity_client_email', ['id' => 2, 'client_id' => 6]);
+    $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
+    staffSignedIn($world);
+    $transactions = new ClientFence\Mod\Invoice\ServiceTransaction();
+    $transactions->setDi($world->di);
+    $subscriptions = new ClientFence\Mod\Invoice\ServiceSubscription();
+    $subscriptions->setDi($world->di);
+    $ids = fn (array $query): array => array_map(intval(...), $world->db->fetchFirstColumn($query[0], $query[1]));
+    $emails = fn (): array => array_map(intval(...), array_column($em->createQuery('SELECT e.id FROM ' . ClientFence\Mod\Email\Entity\ActivityClientEmail::class . ' e ORDER BY e.id')->getScalarResult(), 'id'));
+
+    // SQLite needs the table name "transaction" quoted; MySQL does not.
+    [$sql, $params] = $transactions->getSearchQuery([]);
+
+    expect($ids([str_replace('FROM transaction as m', 'FROM "transaction" as m', $sql), $params]))->toBe([1])
+        ->and($ids($subscriptions->getSearchQuery([])))->toBe([1])
+        ->and(Site::filtered($world->di, Site::staffFilter($world->di, null), 'activity_client_email', $emails))->toBe([1]);
+});
+
+test('calls on a row of another table are checked as its record; whole-account and every-site calls are refused to staff kept to some sites', function (): void {
+    $world = staffSites();
+    $world->db->executeStatement('CREATE TABLE support_ticket_note (id INTEGER PRIMARY KEY, support_ticket_id INTEGER)');
+    $world->db->executeStatement('CREATE TABLE subscription (id INTEGER PRIMARY KEY, rel_id INTEGER, sid TEXT)');
+    $world->db->executeStatement('CREATE TABLE activity_client_email (id INTEGER PRIMARY KEY, site TEXT)');
+    // Note 1 on ticket 1 (site B), note 2 on ticket 2 (primary); email 1 built on site B, email 2 on the primary site.
+    $world->db->insert('support_ticket_note', ['id' => 1, 'support_ticket_id' => 1]);
+    $world->db->insert('support_ticket_note', ['id' => 2, 'support_ticket_id' => 2]);
+    $world->db->insert('subscription', ['id' => 1, 'rel_id' => 1, 'sid' => 'sub_1']);
+    $world->db->insert('activity_client_email', ['id' => 1, 'site' => 'shop/b']);
+    $world->db->insert('activity_client_email', ['id' => 2]);
+    $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
+    staffSignedIn($world);
+    $check = fn (string $mod, string $method, array $data): bool => (function () use ($world, $mod, $method, $data): bool {
+        try {
+            ClientFence\Api\StaffSiteCheck::check($world->di, $mod, $method, $data);
+
+            return true;
+        } catch (InformationException) {
+            return false;
+        }
+    })();
+
+    expect($check('support', 'note_delete', ['id' => 1]))->toBeTrue()
+        ->and($check('support', 'note_delete', ['id' => 2]))->toBeFalse()
+        ->and($check('email', 'email_get', ['id' => 1]))->toBeTrue()
+        ->and($check('email', 'email_get', ['id' => 2]))->toBeFalse()
+        ->and($check('email', 'batch_delete', ['ids' => [1, 2]]))->toBeFalse()
+        ->and($check('invoice', 'subscription_get', ['id' => 1]))->toBeTrue()
+        ->and($check('invoice', 'subscription_get', ['sid' => 'sub_1']))->toBeFalse()
+        ->and($check('invoice', 'statement_pdf', ['client_id' => 5]))->toBeFalse()
+        ->and($check('massmailer', 'get_list', []))->toBeFalse()
+        ->and($check('activity', 'log_get_list', []))->toBeFalse()
+        ->and($check('client', 'login_history_get_list', ['client_id' => 5]))->toBeTrue();
+});
+
+test('the dashboard\'s latest orders are the staff member\'s sites\' only', function (): void {
+    $world = staffSites();
+    $world->di['em'] = staffSitesEm($world->db);
+    $world->db->executeStatement('ALTER TABLE client_order ADD COLUMN created_at TEXT');
+    $world->db->executeStatement('ALTER TABLE client_order ADD COLUMN group_master INTEGER DEFAULT 1');
+    // Order 3 of client 6 on the primary site.
+    $world->db->insert('client_order', ['id' => 3, 'client_id' => 6]);
+    $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
+    staffSignedIn($world);
+    $orderModule = Mockery::mock();
+    $orderModule->allows('getConfig')->andReturn(['show_addons' => true]);
+    $modules = $world->di['mod'];
+    $world->di['mod'] = $world->di->protect(fn (string $name): object => $name === 'order' ? $orderModule : $modules($name));
+    $orders = Mockery::mock();
+    $orders->allows('getBatchForApi')->andReturnUsing(fn (array $ids): array => $ids);
+    $services = $world->di['mod_service'];
+    $world->di['mod_service'] = $world->di->protect(fn (string $name = '', string $sub = ''): object => strtolower($name) === 'order' ? $orders : $services($name, $sub));
+    $api = new ClientFence\Mod\Clientfence\Api\Admin();
+    $api->setDi($world->di);
+
+    expect($api->dashboard_latest_orders())->toBe([2, 1]);
 });

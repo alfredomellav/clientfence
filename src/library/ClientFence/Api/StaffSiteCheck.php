@@ -30,13 +30,32 @@ final class StaffSiteCheck
             'client_hosting_network', 'client_balance_add_funds', 'client_balance_deduct', 'client_summary', 'client_trust_score', 'client_close',
             'client_support_pin', 'client_support_pin_new', 'client_balance_alert_get', 'client_batch_delete'],
         'ticket' => ['support_ticket_get', 'support_ticket_update', 'support_ticket_delete', 'support_ticket_reply', 'support_ticket_close',
-            'support_ticket_merge', 'support_batch_delete', 'support_batch_ticket_close', 'support_batch_ticket_pin', 'support_batch_ticket_unpin'],
+            'support_ticket_merge', 'support_task_complete', 'support_batch_delete', 'support_batch_ticket_close', 'support_batch_ticket_pin',
+            'support_batch_ticket_unpin'],
     ];
 
-    /** Calls whose `id` is a row of an order's (its table, with `client_order_id`): checked as that order. */
-    private const array ORDER_ROWS = ['order_cancel_request_accept' => 'client_order_cancel_request', 'order_cancel_request_stop' => 'client_order_cancel_request',
-        'order_hold_approve' => 'client_order_hold', 'order_hold_refuse' => 'client_order_hold', 'order_failed_action_retry' => 'client_order_action_failure',
-        'order_failed_action_dismiss' => 'client_order_action_failure', 'order_status_history_delete' => 'client_order_status'];
+    /**
+     * Calls whose `id` (and `ids`) are rows of another table: [table, column, RECORDS type] checks each as the record in
+     * that column; a null type checks the row's own `site` column (a sent email).
+     */
+    private const array ROWS = [
+        'order_cancel_request_accept' => ['client_order_cancel_request', 'client_order_id', 'order'],
+        'order_cancel_request_stop' => ['client_order_cancel_request', 'client_order_id', 'order'],
+        'order_hold_approve' => ['client_order_hold', 'client_order_id', 'order'], 'order_hold_refuse' => ['client_order_hold', 'client_order_id', 'order'],
+        'order_failed_action_retry' => ['client_order_action_failure', 'client_order_id', 'order'],
+        'order_failed_action_dismiss' => ['client_order_action_failure', 'client_order_id', 'order'],
+        'order_status_history_delete' => ['client_order_status', 'client_order_id', 'order'],
+        'invoice_item_delete' => ['invoice_item', 'invoice_id', 'invoice'], 'invoice_item_requeue' => ['invoice_item', 'invoice_id', 'invoice'],
+        // A subscription's rel_id is its invoice (rel_type 'invoice', the only one made).
+        'invoice_subscription_get' => ['subscription', 'rel_id', 'invoice'], 'invoice_subscription_update' => ['subscription', 'rel_id', 'invoice'],
+        'invoice_subscription_delete' => ['subscription', 'rel_id', 'invoice'],
+        'support_ticket_message_update' => ['support_ticket_message', 'support_ticket_id', 'ticket'],
+        'support_ticket_message_history_get_list' => ['support_ticket_message', 'support_ticket_id', 'ticket'],
+        'support_note_delete' => ['support_ticket_note', 'support_ticket_id', 'ticket'],
+        'support_ticket_secret_open' => ['support_ticket_secret', 'ticket_id', 'ticket'], 'support_ticket_secret_delete' => ['support_ticket_secret', 'ticket_id', 'ticket'],
+        'email_email_get' => ['activity_client_email', 'site', null], 'email_email_resend' => ['activity_client_email', 'site', null],
+        'email_email_delete' => ['activity_client_email', 'site', null], 'email_batch_delete' => ['activity_client_email', 'site', null],
+    ];
 
     /** Calls of another module that change the client `client_id` names (act on it, not only view its shared profile). */
     private const array CLIENT_CHANGES = ['order_move_client'];
@@ -54,7 +73,16 @@ final class StaffSiteCheck
      */
     private const array EVERY_SITE = ['order_export_csv', 'invoice_export_csv', 'client_export_csv', 'invoice_report', 'invoice_report_csv',
         'order_bulk_price_preview', 'order_bulk_price_apply', 'order_move_services_preview', 'order_move_services', 'order_hold_list',
-        'order_cancel_request_list', 'order_failed_action_get_list', 'client_balance_get_list'];
+        'order_cancel_request_list', 'order_failed_action_get_list', 'client_balance_get_list', 'client_login_history_get_list',
+        'client_affiliate_get_list', 'client_affiliate_payout_get_list', 'client_affiliate_get_pairs', 'support_mail_log_get_list',
+        'support_mail_log_import', 'product_promo_redemption_get_list', 'servicehosting_account_get_list', 'invoice_get_failed_items',
+        'email_get_queue', 'activity_log_get_list', 'activity_api_log_get_list', 'cart_get_list', 'cart_get', 'cart_batch_expire'];
+
+    /**
+     * Calls over a client's whole account (every site's records), refused to staff with a site closed to them even for
+     * one client; so are the accounting sync and mass mail, which work on every site's records.
+     */
+    private const array WHOLE_ACCOUNT = ['invoice_statement_pdf'];
 
     /**
      * @throws InformationException when the call is for a site the staff member may not work on
@@ -74,9 +102,13 @@ final class StaffSiteCheck
         }
         $scoped = isset($data['client_id']) || isset($data['invoice_id']) || isset($data['order_id']);
         if ((!$scoped && (in_array($call, self::EVERY_SITE, true) || ($mod === 'invoice' && str_starts_with($method, 'transaction_'))))
-            || ($idType === null && in_array($mod, ['order', 'invoice', 'client', 'support'], true) && str_starts_with($method, 'batch_'))) {
+            || ($idType === null && !isset(self::ROWS[$call]) && in_array($mod, ['order', 'invoice', 'client', 'support'], true) && str_starts_with($method, 'batch_'))
+            || in_array($call, self::WHOLE_ACCOUNT, true) || $mod === 'massmailer' || ($mod === 'invoice' && str_starts_with($method, 'accounting_'))) {
             throw $refused;
         }
+        $ids = $data['ids'] ?? [];
+        $ids = is_array($ids) ? $ids : (preg_split('/[^0-9]+/', is_scalar($ids) ? (string) $ids : '', -1, PREG_SPLIT_NO_EMPTY) ?: []);
+        $ids = array_map(intval(...), array_filter([$data['id'] ?? null, ...$ids], static fn (mixed $id): bool => is_scalar($id) && (int) $id > 0));
 
         $named = [];
         foreach (self::PARAMS as $param => $type) {
@@ -85,20 +117,27 @@ final class StaffSiteCheck
                 $named[] = [$type, (int) $data[$param], $type === 'client' && $mod !== 'client' && !in_array($call, self::CLIENT_CHANGES, true) ? 'view' : $operation];
             }
         }
-        if ($idType !== null) {
-            $ids = $data['ids'] ?? [];
-            $ids = is_array($ids) ? $ids : (preg_split('/[^0-9]+/', is_scalar($ids) ? (string) $ids : '', -1, PREG_SPLIT_NO_EMPTY) ?: []);
-            foreach ([$data['id'] ?? null, ...$ids] as $id) {
-                if (is_scalar($id) && (int) $id > 0) {
-                    $named[] = [$idType, (int) $id, $operation];
-                }
-            }
+        foreach ($idType === null ? [] : $ids as $id) {
+            $named[] = [$idType, $id, $operation];
         }
-        if (isset(self::ORDER_ROWS[$call], $data['id']) && is_scalar($data['id'])) {
-            // A row that does not exist: its own lookup says so.
-            $order = $di['dbal']->fetchOne('SELECT client_order_id FROM `' . self::ORDER_ROWS[$call] . '` WHERE id = ?', [(int) $data['id']]);
-            if ($order !== false && $order !== null) {
-                $named[] = ['order', (int) $order, $operation];
+        if (isset(self::ROWS[$call])) {
+            [$table, $column, $type] = self::ROWS[$call];
+            // A row named another way (a subscription by its sid) is not checked here: refused.
+            if ($ids === []) {
+                throw $refused;
+            }
+            foreach ($ids as $id) {
+                $parent = $di['dbal']->fetchOne("SELECT `{$column}` FROM `{$table}` WHERE id = ?", [$id]);
+                if ($parent === false) {
+                    // A row that does not exist: its own lookup says so.
+                    continue;
+                }
+                if ($type === null ? !in_array($parent === '' ? null : $parent, $sites, true) : $parent === null) {
+                    throw $refused;
+                }
+                if ($type !== null) {
+                    $named[] = [$type, (int) $parent, $operation];
+                }
             }
         }
         foreach ($named as [$type, $id, $op]) {

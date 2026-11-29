@@ -374,6 +374,10 @@ class ServiceTransaction implements InjectionAwareInterface
             $sql .= ' AND ' . $scope[0];
             $params += $scope[1];
         }
+        // ClientFence core patch: staff see the payments of the invoices of their sites only (ClientFence\Site::staffSql()).
+        if (!$clientArea && ($site = \ClientFence\Site::staffSql($this->di, 'invoice', 'i')) !== null) {
+            $sql .= ' AND ' . $site;
+        }
 
         if ($currency) {
             $sql .= ' AND m.currency = :currency';
@@ -424,14 +428,15 @@ class ServiceTransaction implements InjectionAwareInterface
     public function getClientTotals(int $clientId): array
     {
         // ClientFence core patch: the client page shows total in, total out and balance per currency.
+        // ClientFence core patch: of the invoices of the staff member's sites only (ClientFence\Site::staffSql()).
         $sql = "SELECT COALESCE(NULLIF(m.currency, ''), i.currency) AS cur,
                     SUM(CASE WHEN m.type = 'refund' OR m.amount < 0 THEN 0 ELSE m.amount END) AS total_in,
                     SUM(CASE WHEN m.type = 'refund' OR m.amount < 0 THEN ABS(m.amount) ELSE 0 END) AS total_out
                 FROM transaction as m
                 JOIN invoice as i on m.invoice_id = i.id
-                WHERE i.client_id = ? AND m.status = ?
+                WHERE i.client_id = ? AND m.status = ?" . (($site = \ClientFence\Site::staffSql($this->di, 'invoice', 'i')) === null ? '' : ' AND ' . $site) . '
                 GROUP BY cur
-                ORDER BY cur";
+                ORDER BY cur';
         $rows = $this->di['db']->getAll($sql, [$clientId, \Model_Transaction::STATUS_PROCESSED]);
 
         return array_map(static fn (array $row): array => [

@@ -156,14 +156,16 @@ use Symfony\Component\HttpFoundation\Response;
  * Site $site, string $operation): ?bool, asked for the primary site and each site of names(), once per request, with
  * 'view' (reads) or 'act' (writes, creates, "Log in as client"); null keeps the staff permissions as they are, false
  * (or an error or another answer, logged) closes the site to the staff member. Never asked for cron, the console or a
- * Super Administrator. A site that cannot be served now is not asked: its records are open only to staff whom no site
- * is closed to. The core applies it in the SQL of the order, invoice, client, ticket and quote lists and the client
- * picker (staffFilter(), staffSql()), before pagination, in their status counts and in the Stats figures (a client
- * counted on its own site); to each record an admin API call names (Api\StaffSiteCheck: the record's stored key, a client's own site), the site
+ * Super Administrator. A site that cannot be served now (a retired one) is asked too, with its key and the primary
+ * site's address: the module decides from the key. The core applies it in the SQL of the staff lists before
+ * pagination (staffFilter(), staffSql()): orders, invoices, clients and the client picker, tickets, quotes, payments,
+ * subscriptions and sent emails (by the site each was built on), their status counts, a client's summary, the Stats
+ * figures and the dashboard (a client counted on its own site); to each record an admin API call names
+ * (Api\StaffSiteCheck: the record's stored key, a client's own site, a row of another table as its record), the site
  * a new record is made on and the invoice PDF page. A client's profile is shared: staff may view it where they may
  * view the client's site or one of its orders, invoices, quotes or tickets. Calls that work on every site at once
- * (exports, the batch calls without ids, reports, transactions, the privacy export) are refused to staff with a site
- * closed to them. The staff permissions apply as well.
+ * (exports, reports, logs, carts, mass mail, the accounting sync, batch jobs) and over a client's whole account (the
+ * statement, the privacy export) are refused to staff with a site closed to them. The staff permissions apply as well.
  */
 final readonly class Site
 {
@@ -488,8 +490,8 @@ final readonly class Site
                     try {
                         $site = $service === null ? null : self::byKeyStrict($di, $key);
                     } catch (SiteUnavailableException) {
-                        // Not served now: asked nothing, so open only to staff whom no site is closed to.
-                        continue;
+                        // Not served now (a retired site): the staff member's rights still decide, so it carries only its key.
+                        $site = new self(SYSTEM_URL, self::hostOf(SYSTEM_URL), $key);
                     }
                     // @phpstan-ignore method.notFound (capability() returns only a service that has the method)
                     $answer = $site === null ? null : $service->staffSiteAccess($staffId, $site, $operation);
@@ -602,7 +604,8 @@ final readonly class Site
     }
 
     /**
-     * Runs `$fn` (a Doctrine list query of `$type` 'client' or 'ticket') narrowed to a staffFilter() (Doctrine\SiteFilter),
+     * Runs `$fn` (a Doctrine list query of `$type` 'client', 'ticket' or the email history 'activity_client_email', by
+     * the email's own site) narrowed to a staffFilter() (Doctrine\SiteFilter),
      * then lifts the filter again, also when it throws. Without a filter it only runs `$fn`.
      *
      * @param array{key?: ?string, staff?: list<?string>}|null $filter
@@ -618,7 +621,7 @@ final readonly class Site
         if ($em->getConfiguration()->getFilterClassName(Doctrine\SiteFilter::NAME) === null) {
             $em->getConfiguration()->addFilter(Doctrine\SiteFilter::NAME, Doctrine\SiteFilter::class);
         }
-        $sql = $em->getFilters()->enable(Doctrine\SiteFilter::NAME)->setParameter('table', self::RECORDS[$type]);
+        $sql = $em->getFilters()->enable(Doctrine\SiteFilter::NAME)->setParameter('table', self::RECORDS[$type] ?? $type);
         if (($filter['key'] ?? null) !== null) {
             $sql->setParameter('site', $filter['key']);
         } elseif (array_key_exists('key', $filter)) {
