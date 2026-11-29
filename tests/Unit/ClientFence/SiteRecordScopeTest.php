@@ -31,7 +31,7 @@ function scopeSites(Pimple\Container $di, ?Site $request, mixed $strict, array $
 
         public function siteByKey(string $key): ?Site
         {
-            return $key === 'b' ? new Site('https://b.example.test/', 'b.example.test', 'b') : null;
+            return in_array($key, ['b', 'c'], true) ? new Site("https://{$key}.example.test/", "{$key}.example.test", $key) : null;
         }
 
         public function strictRecords(Site $site): bool

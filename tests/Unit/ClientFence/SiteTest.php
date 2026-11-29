@@ -1263,11 +1263,11 @@ function mailSites(mixed $dsn = 'null://null', mixed $look = ['from_email' => 'h
     };
 }
 
-test('without a site module, and on the primary site, an email keeps the Email settings: no module is asked and nothing is read', function (): void {
+test('without a site module, and on the primary site, an email with no stored site keeps the Email settings', function (): void {
     $settings = ['mailer' => 'smtp', 'smtp_host' => 'mail.example.test'];
     $none = siteDi([], ['client' => mailSites()]);
-    // Any read fails the test.
     $none['dbal'] = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $none['dbal']->expects('fetchOne')->with('SELECT site FROM email_queue WHERE id = ?', [1])->andReturnNull();
     $shop = mailSites();
     $primary = recordSiteDi($shop);
     $primary['dbal']->insert('email_queue', ['id' => 1]);
@@ -1369,7 +1369,7 @@ test('a signature of the email\'s site comes before the Email settings\' one; wi
         ->and($signatureOf(recordSiteDi(mailSites(look: ['company' => ['name' => 'Shop B']])), siteB()))->toBe('The Acme team');
 });
 
-test('a queued email leaves through the mailer of the site it was queued for; an old row, a site its module no longer knows, a switched-off module and a site without its own mailer use the Email settings', function (): void {
+test('a queued email leaves through the mailer of the site it was queued for; only an old row without a site or a site without its own mailer uses the Email settings', function (): void {
     $settings = ['mailer' => 'smtp', 'smtp_host' => 'mail.example.test'];
     $di = recordSiteDi(mailSites());
     foreach ([1 => 'shop/b', 2 => null, 3 => 'shop/c', 4 => 'gone/b'] as $id => $key) {
@@ -1382,12 +1382,23 @@ test('a queued email leaves through the mailer of the site it was queued for; an
 
     expect($transport(1))->toBe($siteB)
         ->and($transport(2))->toBe($settings)
-        ->and($transport(3))->toBe($settings)
-        ->and($transport(4))->toBe($settings)
         // Sent at once (a sign-in email): on the site it is built on.
         ->and(Site::within($di, siteB(), fn (): array => $transport(null)))->toBe($siteB)
         ->and($transport(null))->toBe($settings)
         ->and(ClientFence\Mod\Email\SiteMail::transport($none, 1, $settings))->toBe($settings);
+    foreach ([3, 4] as $id) {
+        expect(fn () => $transport($id))->toThrow(ClientFence\SiteUnavailableException::class);
+    }
+});
+
+test('a failed stored-site read blocks queued delivery', function (): void {
+    $di = siteDi([], []);
+    $di['dbal'] = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $di['dbal']->expects('fetchOne')->with('SELECT site FROM email_queue WHERE id = ?', [1])
+        ->andThrow(new RuntimeException('Database unavailable'));
+
+    expect(fn () => ClientFence\Mod\Email\SiteMail::transport($di, 1, []))
+        ->toThrow(ClientFence\SiteUnavailableException::class);
 });
 
 test('the queue and a client\'s sign-in email send through the site\'s mailer, a staff member\'s through the Email settings', function (): void {

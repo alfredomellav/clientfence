@@ -315,7 +315,7 @@ class Service implements \ClientFence\InjectionAwareInterface
     /**
      * ClientFence core patch: an email is built on its site (ClientFence\Site): a staff email on the primary site, where
      * staff sign in; any other on the site of the invoice, order, ticket or quote it is about, else of its client
-     * (Site::forRecord()); one with neither (a plain address) on the request's.
+     * (Site::forRecordStrict()); one with neither (a plain address) on the request's.
      * A staff email: to_staff or to_admin, or a staff template sent to a plain address (STAFF_TEMPLATES, mod_staff_*).
      * The record: `<type>` with an id (the API arrays), `<type>_id`, or the first of a `<type>s` list.
      */
@@ -330,7 +330,8 @@ class Service implements \ClientFence\InjectionAwareInterface
                 $id = $type === 'client' ? ($data['to_client'] ?? null)
                     : $field($data[$type] ?? null, 'id') ?? $data[$type . '_id'] ?? $field($field($data[$type . 's'] ?? null, 0), 'id');
                 if (is_numeric($id) && (int) $id > 0) {
-                    $site = \ClientFence\Site::forRecord($this->di, $type, (int) $id);
+                    // ClientFence core patch: resolve the stored site before choosing an email template.
+                    $site = \ClientFence\Site::forRecordStrict($this->di, $type, (int) $id);
 
                     break;
                 }
@@ -1568,11 +1569,11 @@ class Service implements \ClientFence\InjectionAwareInterface
 
         $attachment = $this->queuedAttachmentToArray($queue);
         // ClientFence core patch: the email log keeps the site the email was built on (ClientFence\Site::recordScope()).
-        $site = $log && \ClientFence\Site::active($this->di) ? ($this->di['dbal']->fetchOne('SELECT site FROM email_queue WHERE id = ?', [(int) $queue->getId()]) ?: null) : null;
-
+        $site = null;
         try {
             // ClientFence core patch: the transport of the site the email was queued for (SiteMail), else the Email settings'.
             $delivery = SiteMail::transport($this->di, $sensitive ? null : (int) $queue->getId(), $settings);
+            $site = $log ? ($this->di['dbal']->fetchOne('SELECT site FROM email_queue WHERE id = ?', [(int) $queue->getId()]) ?: null) : null;
             $mail = new \ClientFence\Mail($sender, $recipient, $queue->getSubject(), $queue->getContent(), $delivery['mailer'] ?? 'sendmail', $delivery['custom_dsn'] ?? null);
 
             if ($attachment !== null) {
@@ -1627,6 +1628,16 @@ class Service implements \ClientFence\InjectionAwareInterface
             } catch (\Exception $e) {
                 $this->di['logger']->setChannel('email')->error($e->getMessage());
             }
+        } catch (\ClientFence\SiteUnavailableException $e) {
+            // ClientFence core patch: keep queued mail until its stored site can serve it again.
+            $queue->setStatus(QueuedEmail::STATUS_FAILED);
+            $this->di['em']->flush();
+            $this->di['logger']->setChannel('email')->error($e->getMessage());
+            if ($throw_exceptions) {
+                throw $e;
+            }
+
+            return false;
         } catch (\Throwable $e) { // ClientFence core patch: an \Error too, or the email stays 'sending' and the batch stops.
             $message = $e->getMessage();
             $this->di['logger']->setChannel('email')->error($e->getMessage());

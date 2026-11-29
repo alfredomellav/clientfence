@@ -58,6 +58,8 @@ use Symfony\Component\HttpFoundation\Response;
  *   site of that identifier under the same rules as site() (an http(s) base URL, `host` as in that URL, the same `key`).
  *   NULL, an unknown or switched-off module, one that cannot run, and any other answer give the primary site (logged
  *   once per request);
+ * - byKeyStrict() and forRecordStrict() resolve stored sites for isolation. A null key uses primary. A failed
+ *   read, invalid answer or unavailable site reaches the caller as an error.
  * - within($di, $site, $fn): runs $fn with current() as $site (restored after it, also when it throws; nests);
  * - on($di, $type, $id, $fn): within() the site of a record, and what is made inside it takes that record's stored key,
  *   read in SQL, not through byKey(): a switched-off module's key is kept, never replaced by the primary site.
@@ -236,6 +238,18 @@ final readonly class Site
     public static function forRecord(\Pimple\Container $di, string $type, int $id): self
     {
         return self::byKey($di, self::storedKey($di, $type, $id));
+    }
+
+    /** Resolves a record's site for an isolation decision, including the site stamped on queued mail. */
+    public static function forRecordStrict(\Pimple\Container $di, string $type, int $id): self
+    {
+        try {
+            $key = self::readStoredKey($di, $type === 'email_queue' ? $type : self::RECORDS[$type], $id);
+        } catch (\Throwable $e) {
+            throw new SiteUnavailableException(__trans('The stored site could not be read.'), 0, $e);
+        }
+
+        return self::byKeyStrict($di, $key === false ? null : $key);
     }
 
     /**
@@ -632,7 +646,12 @@ final readonly class Site
         return RequestCache::remember($di, 'site.apart.' . ($site->key ?? ''), static function () use ($di, $site): bool {
             try {
                 // @phpstan-ignore method.notFound (capability() returns only a service that has the method)
-                return self::capability($di, $site->key, 'strictRecords')?->strictRecords($site) === true;
+                $answer = self::capability($di, $site->key, 'strictRecords')?->strictRecords($site);
+                if ($answer !== null && !is_bool($answer)) {
+                    throw new \UnexpectedValueException(__trans('The site returned an invalid record isolation policy.'));
+                }
+
+                return $answer === true;
             } catch (\Throwable $e) {
                 // A policy that cannot be read keeps the client area to the site's records.
                 $di['logger']->warning(sprintf('The records of %s are kept to that site: %s', $site->host, $e->getMessage()));
@@ -657,7 +676,7 @@ final readonly class Site
     {
         $scope = self::recordScope($di);
 
-        return $scope === null || ($site ?? '') === $scope;
+        return $scope === null || (self::byKeyStrict($di, $site)->key ?? '') === $scope;
     }
 
     /**
@@ -670,7 +689,7 @@ final readonly class Site
         if ($scope === null) {
             return true;
         }
-        $own = self::ownKey($di, $type, $id);
+        $own = self::ownKey($di, $type, $id, true);
 
         return $own === null ? !$exists : $own === $scope;
     }
@@ -679,14 +698,18 @@ final readonly class Site
      * The record's own `site` ('' for the primary site; its client's is not used, as in recordScope()), or null without a
      * site module (nothing is read) or for a record that does not exist.
      */
-    public static function ownKey(\Pimple\Container $di, string $type, int $id): ?string
+    public static function ownKey(\Pimple\Container $di, string $type, int $id, bool $strict = false): ?string
     {
         if (!self::active($di)) {
             return null;
         }
         $row = $di['dbal']->fetchAssociative('SELECT site FROM `' . self::RECORDS[$type] . '` WHERE id = ?', [$id]);
 
-        return $row === false ? null : (string) ($row['site'] ?? '');
+        if ($row === false) {
+            return null;
+        }
+
+        return $strict ? (self::byKeyStrict($di, $row['site'])->key ?? '') : (string) ($row['site'] ?? '');
     }
 
     /**
@@ -714,9 +737,7 @@ final readonly class Site
             return null;
         }
         try {
-            $key = $table === 'client'
-                ? $di['dbal']->fetchOne('SELECT site FROM client WHERE id = ?', [$id])
-                : $di['dbal']->fetchOne('SELECT ' . self::keySql($di, 'r.site', 'c.site') . " FROM `{$table}` r LEFT JOIN client c ON c.id = r.client_id WHERE r.id = ?", [$id]);
+            $key = self::readStoredKey($di, $table, $id);
         } catch (\Throwable $e) {
             $di['logger']->warning(sprintf('The site of %s #%d could not be read: %s', $type, $id, $e->getMessage()));
 
@@ -724,6 +745,13 @@ final readonly class Site
         }
 
         return is_string($key) ? $key : null;
+    }
+
+    private static function readStoredKey(\Pimple\Container $di, string $table, int $id): mixed
+    {
+        return $table === 'client' || $table === 'email_queue'
+            ? $di['dbal']->fetchOne("SELECT site FROM {$table} WHERE id = ?", [$id])
+            : $di['dbal']->fetchOne('SELECT ' . self::keySql($di, 'r.site', 'c.site') . " FROM `{$table}` r LEFT JOIN client c ON c.id = r.client_id WHERE r.id = ?", [$id]);
     }
 
     /** Whether a site module is switched on: without one every record is on the primary site. */
@@ -735,11 +763,22 @@ final readonly class Site
     /** The site of a stored key (null: the primary site); see the class comment. Worked out once per request. */
     public static function byKey(\Pimple\Container $di, ?string $key): self
     {
+        return self::resolveStoredKey($di, $key, false);
+    }
+
+    /** Resolves a stored key without substituting the primary site for an unavailable one. */
+    public static function byKeyStrict(\Pimple\Container $di, ?string $key): self
+    {
+        return self::resolveStoredKey($di, $key, true);
+    }
+
+    private static function resolveStoredKey(\Pimple\Container $di, ?string $key, bool $strict): self
+    {
         if ($key === null) {
             return self::primary();
         }
 
-        return RequestCache::remember($di, 'site.key.' . $key, static function () use ($di, $key): self {
+        return RequestCache::remember($di, ($strict ? 'site.strict.key.' : 'site.key.') . $key, static function () use ($di, $key, $strict): self {
             [$module, $own] = explode('/', $key, 2) + [1 => ''];
             $problem = in_array($module, self::providers($di), true) ? null : 'its module is not switched on or serves no sites';
             try {
@@ -754,7 +793,13 @@ final readonly class Site
                     $problem = 'its module answered with no valid site';
                 }
             } catch (\Throwable $e) {
+                if ($strict) {
+                    throw new SiteUnavailableException(__trans('This site is not available.'), 0, $e);
+                }
                 $problem = $e->getMessage();
+            }
+            if ($strict) {
+                throw new SiteUnavailableException(__trans('This site is not available.'));
             }
             $di['logger']->warning(sprintf('The site %s is not available, the primary site is used: %s', $key, $problem));
 

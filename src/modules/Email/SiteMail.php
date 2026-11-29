@@ -17,9 +17,9 @@ use ClientFence\Site;
  * - mailTransport(Site $site): ?string, a mailer DSN (as the Email settings' Custom transport, with its rules) that
  *   the site's emails leave through, asked when each email is sent.
  * Null, a missing method or an empty value keeps the core's own. Only a non-primary site is asked: the primary site,
- * staff emails (built on the primary site), an email queued before sites or on a site its module no longer serves (the
- * module is switched off, cannot run or does not know the site) use the Email settings. A module that throws or
- * answers with values of the wrong shape fails the email (a queued one is tried again), never sends it as another site's.
+ * staff emails (built on the primary site), and an email queued with a null site use the Email settings.
+ * A non-null stored site must resolve before either hook is used. A failed lookup or an invalid hook answer fails
+ * the email so queued delivery can be tried again.
  */
 final class SiteMail
 {
@@ -72,14 +72,7 @@ final class SiteMail
      */
     public static function transport(\Pimple\Container $di, ?int $queueId, array $settings): array
     {
-        if ($queueId === null) {
-            $key = Site::current($di)->key;
-        } else {
-            // Without a site module no queued email has a site: nothing is read.
-            $key = Site::active($di) ? $di['dbal']->fetchOne('SELECT site FROM email_queue WHERE id = ?', [$queueId]) : null;
-        }
-        // byKey() gives the primary site for a key whose module is switched off, cannot run or no longer knows it.
-        $site = Site::byKey($di, is_string($key) ? $key : null);
+        $site = $queueId === null ? Site::current($di) : Site::forRecordStrict($di, 'email_queue', $queueId);
         if ($site->key === null) {
             return $settings;
         }

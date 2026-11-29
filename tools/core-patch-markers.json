@@ -10769,6 +10769,14 @@
     },
     {
         "file": "modules/Email/Service.php",
+        "done": "ClientFence core patch: resolve the stored site before choosing an email template."
+    },
+    {
+        "file": "modules/Email/Service.php",
+        "done": "ClientFence core patch: keep queued mail until its stored site can serve it again."
+    },
+    {
+        "file": "modules/Email/Service.php",
         "done": "ClientFence core patch: the transport of the site the email was queued for (SiteMail), else the Email settings'."
     },
     {
