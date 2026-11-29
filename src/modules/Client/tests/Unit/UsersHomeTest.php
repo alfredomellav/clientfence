@@ -93,13 +93,14 @@ test('Google sign-in links only a client account whose email is confirmed; on th
         ->and(fn () => $match->invoke(null, $di, $claims('zero@example.com')))->toThrow(ClientFence\InformationException::class, 'not confirmed');
 });
 
-test('a Google account signs in the login it is linked to that the site may pick; two such accounts are refused; an authorized user\'s link counts in every pool', function (): void {
+test('a Google account signs in the login it is linked to that the site may pick; two such accounts, or a linked one whose email the site may pick twice, are refused; an authorized user\'s link counts in every pool', function (): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-    $db->executeStatement("CREATE TABLE client (id INTEGER PRIMARY KEY, email_scope TEXT NOT NULL DEFAULT '', site TEXT)");
+    $db->executeStatement("CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT, email_scope TEXT NOT NULL DEFAULT '', site TEXT)");
     $db->executeStatement('CREATE TABLE client_google (id INTEGER PRIMARY KEY, kind TEXT, subject_id INTEGER, google_sub TEXT)');
-    // Without a site module the former site "shop/b" is down, so the main site may pick its client #2 too.
-    $db->executeStatement("INSERT INTO client VALUES (1, '', NULL), (2, 'shop/b', 'shop/b')");
-    $db->executeStatement("INSERT INTO client_google (kind, subject_id, google_sub) VALUES ('client', 1, 'g1'), ('client', 2, 'g1'), ('client', 2, 'g3'), ('user', 9, 'g2')");
+    // Without a site module the former sites "shop/b" and "shop/c" are down, so the main site may pick their clients too;
+    // #4 and #5 have one email in two of those pools.
+    $db->executeStatement("INSERT INTO client VALUES (1, 'one@example.com', '', NULL), (2, 'two@example.com', 'shop/b', 'shop/b'), (4, 'twin@example.com', 'shop/b', 'shop/b'), (5, 'twin@example.com', 'shop/c', 'shop/c')");
+    $db->executeStatement("INSERT INTO client_google (kind, subject_id, google_sub) VALUES ('client', 1, 'g1'), ('client', 2, 'g1'), ('client', 2, 'g3'), ('user', 9, 'g2'), ('client', 4, 'g5')");
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->shouldReceive('getConnection')->andReturn($db);
     $di = container();
@@ -110,7 +111,9 @@ test('a Google account signs in the login it is linked to that the site may pick
     expect($login('g3'))->toBe(['client', 2])
         ->and($login('g2'))->toBe(['user', 9])
         ->and($login('g4'))->toBeFalse()
-        ->and(fn () => $login('g1'))->toThrow(ClientFence\InformationException::class, 'More than one account here is linked to this Google account');
+        ->and(fn () => $login('g1'))->toThrow(ClientFence\InformationException::class, 'More than one account here matches this Google account')
+        // Linked to #4 only, but its email is #5's too: no guess.
+        ->and(fn () => $login('g5'))->toThrow(ClientFence\InformationException::class, 'More than one account here matches this Google account');
 });
 
 test('with Allow Single Sign-On off the account owner cannot sign in with Google; an authorized user still can', function (): void {

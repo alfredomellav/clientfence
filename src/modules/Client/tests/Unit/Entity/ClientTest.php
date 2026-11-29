@@ -34,7 +34,8 @@ test('maps client tables without changing their columns', function (): void {
             'custom_11', 'custom_12', 'custom_13', 'custom_14', 'custom_15', 'custom_16',
             'custom_17', 'custom_18', 'custom_19', 'custom_20', 'created_at', 'updated_at',
         ])
-        ->and($client->getFieldMapping('email')['unique'])->toBeTrue()
+        // An email is unique once per pool of accounts (ClientFence\Site::emailScope()).
+        ->and($client->table['uniqueConstraints']['email_scope']['columns'])->toBe(['email', 'email_scope'])
         ->and($client->getFieldMapping('status')['nullable'])->toBeTrue()
         ->and($client->getFieldMapping('taxExempt')['nullable'])->toBeTrue()
         ->and($client->getFieldMapping('gender')['columnDefinition'])->toContain('ENUM')

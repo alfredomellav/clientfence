@@ -911,13 +911,15 @@ final class Google
      */
     private static function linked(\Pimple\Container $di, string $sub): array|false
     {
-        $rows = $di['em']->getConnection()->fetchAllAssociative(
-            'SELECT g.kind, g.subject_id, c.email_scope, c.site FROM client_google g LEFT JOIN client c ON g.kind = ? AND c.id = g.subject_id WHERE g.google_sub = ? ORDER BY g.id',
+        $db = $di['em']->getConnection();
+        $rows = $db->fetchAllAssociative(
+            'SELECT g.kind, g.subject_id, c.email, c.email_scope, c.site FROM client_google g LEFT JOIN client c ON g.kind = ? AND c.id = g.subject_id WHERE g.google_sub = ? ORDER BY g.id',
             ['client', $sub]
         );
         $clients = \ClientFence\Site::emailAccounts($di, array_values(array_filter($rows, static fn (array $row): bool => $row['kind'] === 'client' && $row['email_scope'] !== null)));
-        if (count($clients) > 1) {
-            throw new InformationException('More than one account here is linked to this Google account, so it cannot sign in here. Please contact support.');
+        // An email in more than one pool this site may pick is never guessed, also for a linked Google account (owner 11:10).
+        if (count($clients) > 1 || ($clients !== [] && count(\ClientFence\Site::emailAccounts($di, $db->fetchAllAssociative('SELECT id, email_scope, site FROM client WHERE email = ?', [$clients[0]['email']]))) > 1)) {
+            throw new InformationException('More than one account here matches this Google account, so it cannot sign in here. Please contact support.');
         }
 
         return $clients[0] ?? (array_values(array_filter($rows, static fn (array $row): bool => $row['kind'] === 'user'))[0] ?? false);

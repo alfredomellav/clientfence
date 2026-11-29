@@ -459,11 +459,9 @@ test('mail taken in by a help desk of site B becomes a ticket on site B; while t
         ->and($sites)->toBe(['shop/b']);
 });
 
-test('an email is matched with an account of its pool: a reply with the ticket\'s own client, a new ticket with the pool of the help desk\'s site', function (): void {
-    $db = mailImportDb();
-    // The same address has an account of its own in the pool of site B, with ticket #15.
-    $db->insert('client', ['id' => 7, 'email' => 'alice@client.test', 'email_scope' => 'shop/b', 'status' => 'active']);
-    $db->insert('support_ticket', ['id' => 15, 'support_helpdesk_id' => 1, 'client_id' => 7, 'author_email' => null, 'status' => 'open']);
+/** mailImportContainer() with a switched-on site module "shop" whose site B ("shop/b") has a pool of accounts of its own. */
+function mailImportPools(Connection $db): Pimple\Container
+{
     $di = mailImportContainer($db);
     $pools = new class {
         public function clientEmailScope(ClientFence\Site $site): ?string
@@ -480,6 +478,16 @@ test('an email is matched with an account of its pool: a reply with the ticket\'
     $module->allows('getManifest')->andReturn(['id' => 'shop', 'sites' => true]);
     $module->allows('cannotRun')->andReturn(null);
     $di['mod'] = $di->protect(fn (): object => $module);
+
+    return $di;
+}
+
+test('an email is matched with an account of its pool: a reply with the ticket\'s own client, a new ticket with the pool of the help desk\'s site', function (): void {
+    $db = mailImportDb();
+    // The same address has an account of its own in the pool of site B, with ticket #15.
+    $db->insert('client', ['id' => 7, 'email' => 'alice@client.test', 'email_scope' => 'shop/b', 'status' => 'active']);
+    $db->insert('support_ticket', ['id' => 15, 'support_helpdesk_id' => 1, 'client_id' => 7, 'author_email' => null, 'status' => 'open']);
+    $di = mailImportPools($db);
     $decide = static fn (string $subject): array => MailImport::decide($di, MimeMessage::parse(mailImportEmail('alice@client.test', $subject, 'x')), 1);
 
     expect($decide('Re: [Ticket #15] Down'))->toMatchArray(['status' => MailImport::REPLIED, 'ticket_id' => 15, 'client_id' => 7])
@@ -488,4 +496,15 @@ test('an email is matched with an account of its pool: a reply with the ticket\'
         // The help desk of site B: B's own account.
         ->and(ClientFence\Site::within($di, new ClientFence\Site('https://b.example.test/', 'b.example.test', 'shop/b'), static fn (): array => $decide('Help')))
         ->toMatchArray(['status' => MailImport::IMPORTED, 'client_id' => 7]);
+});
+
+test('a new ticket from an authorized user goes to one of their accounts in the pool of the help desk\'s site only', function (): void {
+    $db = mailImportDb();
+    $di = mailImportPools($db);
+    $decide = static fn (): array => MailImport::decide($di, MimeMessage::parse(mailImportEmail('dev@agency.test', 'Help', 'x')), 1);
+
+    // Dana is a user of client #5, in the shared pool: on the primary site the ticket is #5's; on site B a guest's.
+    expect($decide())->toMatchArray(['status' => MailImport::IMPORTED, 'client_id' => 5])
+        ->and(ClientFence\Site::within($di, new ClientFence\Site('https://b.example.test/', 'b.example.test', 'shop/b'), $decide))
+        ->toMatchArray(['status' => MailImport::IMPORTED, 'client_id' => 0])->not->toHaveKey('user');
 });
