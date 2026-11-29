@@ -11293,7 +11293,7 @@
     },
     {
         "file": "modules/Invoice/Quotes.php",
-        "done": "ClientFence core patch: the prospect's account would be in the pool of accounts of the quote's site."
+        "done": "ClientFence core patch: the prospect's account would be in the pool of accounts of the quote's site; on the"
     },
     {
         "file": "modules/Invoice/Quotes.php",

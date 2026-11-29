@@ -391,18 +391,18 @@ final readonly class Site
 
     /**
      * Of `$rows` (clients with one email, each with its `email_scope` and `site`), those a sign-in, password reset or
-     * Google sign-in on the request's site may pick: the ones in the site's pool (emailScope()), and on the primary site
-     * also the ones whose own site is down (byKey() gives the primary site: its module switched off or unable to run,
-     * the site retired or not served now), so they can still sign in, pay and get support. More than one is ambiguous:
-     * the caller then picks none.
+     * Google sign-in on `$site` (default: the request's) may pick: the ones in the site's pool (emailScope()), and on the
+     * primary site also the ones whose own site is down (byKey() gives the primary site: its module switched off or
+     * unable to run, the site retired or not served now), so they can still sign in, pay and get support. More than one
+     * is ambiguous: the caller then picks none. A new client on the primary site cannot take such an email either.
      *
      * @param list<array<string, mixed>> $rows
      *
      * @return list<array<string, mixed>>
      */
-    public static function emailAccounts(\Pimple\Container $di, array $rows): array
+    public static function emailAccounts(\Pimple\Container $di, array $rows, ?self $site = null): array
     {
-        $site = self::ofRequest($di);
+        $site ??= self::ofRequest($di);
         $scope = self::emailScope($di, $site);
 
         return array_values(array_filter($rows, static fn (array $row): bool => (string) $row['email_scope'] === $scope

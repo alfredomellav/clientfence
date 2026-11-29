@@ -543,8 +543,10 @@ final class Quotes
         if ($email === '' || mb_strlen($email) > 255 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             throw new InformationException('Enter a valid email for the prospect.');
         }
-        // ClientFence core patch: the prospect's account would be in the pool of accounts of the quote's site.
-        $existing = $db->fetchOne('SELECT id FROM client WHERE email = ? AND email_scope = ?', [$email, \ClientFence\Site::emailScope($di)]);
+        // ClientFence core patch: the prospect's account would be in the pool of accounts of the quote's site; on the
+        // primary site an account of a site that is down has the email too (ClientFence\Site::emailAccounts()).
+        $site = \ClientFence\Site::current($di);
+        $existing = \ClientFence\Site::emailAccounts($di, $db->fetchAllAssociative('SELECT id, email_scope, site FROM client WHERE email = ? ORDER BY id', [$email]), $site)[0]['id'] ?? false;
         if ($existing !== false) {
             throw new InformationException('Client #:id has this email: choose that client instead.', [':id' => $existing]);
         }

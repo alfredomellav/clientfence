@@ -18,7 +18,7 @@ function quotesDb(): Connection
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     foreach ([
         'CREATE TABLE currency (code TEXT PRIMARY KEY, is_default INTEGER)',
-        'CREATE TABLE client (id INTEGER PRIMARY KEY, first_name TEXT, last_name TEXT, company TEXT, email TEXT, email_scope TEXT NOT NULL DEFAULT \'\', country TEXT, state TEXT, currency TEXT, lang TEXT, email_approved INTEGER DEFAULT 0)',
+        'CREATE TABLE client (id INTEGER PRIMARY KEY, first_name TEXT, last_name TEXT, company TEXT, email TEXT, email_scope TEXT NOT NULL DEFAULT \'\', site TEXT, country TEXT, state TEXT, currency TEXT, lang TEXT, email_approved INTEGER DEFAULT 0)',
         'CREATE TABLE tax (id INTEGER PRIMARY KEY, name TEXT, taxrate REAL, country TEXT, state TEXT)',
         'CREATE TABLE admin (id INTEGER PRIMARY KEY, name TEXT)',
         'CREATE TABLE invoice (id INTEGER PRIMARY KEY, hash TEXT, serie TEXT, nr TEXT, taxname TEXT, taxrate REAL, tax_adjust REAL DEFAULT 0)',
@@ -364,7 +364,6 @@ test('accepting makes the invoice with the discounted lines and emails it after'
 
 test('an accepted quote\'s invoice is on the quote\'s site, also when staff accept it on the primary site (ClientFence\\Site)', function (): void {
     $db = quotesDb();
-    $db->executeStatement('ALTER TABLE client ADD COLUMN site TEXT');
     [$di, $log] = quotesContainer($db);
     $id = Quotes::save($di, quotesForm());
     $db->update('invoice_quote', ['site' => 'shop/b'], ['id' => $id]);
@@ -435,7 +434,6 @@ test('an accepted quote\'s invoice is on the quote\'s site, also when staff acce
 
 test('a quote of a site with its own series takes the series\' next number once and shows it wherever its number is (ClientFence\\NumberSeries)', function (): void {
     $db = quotesDb();
-    $db->executeStatement('ALTER TABLE client ADD COLUMN site TEXT');
     $db->executeStatement('CREATE TABLE invoice_number_counter (prefix TEXT PRIMARY KEY, next_nr INTEGER NOT NULL, updated_at TEXT NOT NULL)');
     $db->update('client', ['site' => 'shop/b'], ['id' => 1]);
     [$di, $log] = quotesContainer($db);
@@ -550,7 +548,6 @@ test('a prospect who accepts by the link gets an account with a confirmed email 
 
 test('staff accepting a branded prospect quote creates the client on the quote site', function (): void {
     $db = quotesDb();
-    $db->executeStatement('ALTER TABLE client ADD COLUMN site TEXT');
     [$di] = quotesContainer($db);
     $di['dbal'] = $db;
     $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
@@ -704,7 +701,6 @@ test('a link finds its quote only by the full hash; the client area lists sent q
 
 test('a quote from site B carries its terms and public link when read from the primary site', function (): void {
     $db = quotesDb();
-    $db->executeStatement('ALTER TABLE client ADD COLUMN site TEXT');
     $db->executeStatement('CREATE TABLE setting (param TEXT, value TEXT)');
     foreach (array_diff(array_keys(ClientFence\Mod\Clientfence\Service::tables()), ['invoice_quote', 'invoice_quote_item']) as $table) {
         $db->executeStatement("CREATE TABLE {$table} (id INTEGER)");
@@ -861,7 +857,6 @@ test('quote tax is counted on the taxed subtotal, as the invoice made from it', 
 
 test('staff select the site for a new invoice or quote and an edit keeps the quote site', function (): void {
     $db = quotesDb();
-    $db->executeStatement('ALTER TABLE client ADD COLUMN site TEXT');
     $db->executeStatement('ALTER TABLE invoice ADD COLUMN site TEXT');
     $db->executeStatement('ALTER TABLE invoice ADD COLUMN client_id INTEGER');
     $db->update('client', ['site' => 'shop/b'], ['id' => 1]);

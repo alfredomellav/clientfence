@@ -1580,6 +1580,7 @@ test('the same email is one account in each pool of accounts: a site\'s sign-up,
     $service->setDi($di);
     $shared = $make('same@example.test', '');
     $other = $make('other@example.test', 'shop/b');
+    $di['dbal']->update('client', ['site' => 'shop/b'], ['id' => $other->getId()]);
 
     // On site B the shared account is not there: B signs up an account of its own with the same email.
     $di['site'] = siteB();
@@ -1614,4 +1615,28 @@ test('on the primary site an account of a site that is down is found by its emai
     expect(Site::emailAccounts($di, [$shared, $up, $down]))->toBe([$up])
         // With the site module switched off every stored key is the primary site's.
         ->and(Site::emailAccounts(siteDi([]), [$shared, $up]))->toBe([$shared, $up]);
+});
+
+test('on the primary site the email of an account of a site that is down is taken; a served site\'s pool and other sites keep their own', function (): void {
+    $di = recordSiteDi(emailPools(static fn (Site $site): ?string => $site->key === 'shop/b' ? 'b' : null));
+    $em = siteEntityManager($di);
+    $di['em'] = $em;
+    $make = static function (string $email, string $scope) use ($di, $em): void {
+        $client = (new ClientFence\Mod\Client\Entity\Client())->setEmail($email)->setEmailScope($scope);
+        $em->persist($client);
+        $em->flush();
+        $di['dbal']->update('client', ['site' => $scope], ['id' => $client->getId()]);
+    };
+    // Site "gone" is down (its module has no site for it): its client signs in on the primary site. Site B is served.
+    $make('gone@example.test', 'shop/gone');
+    $make('b@example.test', 'shop/b');
+    $service = new ClientFence\Mod\Client\Service();
+    $service->setDi($di);
+
+    expect($service->clientAlreadyExists('gone@example.test'))->toBeTrue()
+        ->and($service->emailAlreadyRegistered('gone@example.test'))->toBeTrue()
+        ->and($service->clientAlreadyExists('b@example.test'))->toBeFalse();
+    $di['site'] = siteB();
+    expect($service->clientAlreadyExists('gone@example.test'))->toBeFalse()
+        ->and($service->clientAlreadyExists('b@example.test'))->toBeTrue();
 });
