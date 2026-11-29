@@ -18,7 +18,8 @@ class Guest extends \ClientFence\Api\AbstractApi
      */
     public function recaptcha($data): array
     {
-        $config = $this->getDi()['mod_config']('Antispam');
+        // ClientFence core patch: the widget uses the same request-site CAPTCHA as verification.
+        $config = \ClientFence\Mod\Antispam\Service::captchaConfig($this->getDi());
 
         return [
             'publickey' => $config['captcha_recaptcha_publickey'] ?? null,

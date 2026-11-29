@@ -124,3 +124,67 @@ test('recaptcha', function (array $config, array $expected): void {
 
     expect($result)->toEqual($expected);
 })->with('recaptcha config');
+
+
+test('CAPTCHA widget and verification use the exact request site and reject invalid overrides', function (string $mode): void {
+    $di = container();
+    $di['site'] = new ClientFence\Site('https://alias.shop.test/', 'alias.shop.test', 'shop/brand');
+    $di['site_within'] = new ClientFence\Site('https://records.shop.test/', 'records.shop.test', 'shop/records');
+    $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+    $di['mod'] = $di->protect(fn (): object => Mockery::mock(['cannotRun' => null]));
+    $di['mod_config'] = $di->protect(fn (): array => [
+        'captcha_enabled' => true, 'captcha_provider' => 'turnstile',
+        'turnstile_site_key' => 'core-public', 'turnstile_secret_key' => 'core-secret',
+    ]);
+    $siteModule = new class($mode) {
+        public function __construct(private readonly string $mode)
+        {
+        }
+
+        public function captchaConfig(ClientFence\Site $site): ?array
+        {
+            expect($site->host)->toBe('alias.shop.test');
+            if ($this->mode === 'unavailable') {
+                throw new ClientFence\SiteUnavailableException('Test site unavailable');
+            }
+
+            return match ($this->mode) {
+                'invalid' => ['provider' => 'turnstile', 'public_key' => 'brand-public'],
+                'inherit' => null,
+                default => ['provider' => 'turnstile', 'public_key' => 'brand-public', 'secret_key' => 'brand-secret'],
+            };
+        }
+    };
+    $di['mod_service'] = $di->protect(fn (): object => $siteModule);
+    $http = new Symfony\Component\HttpClient\MockHttpClient(function (string $method, string $url, array $options) use ($mode): Symfony\Component\HttpClient\Response\MockResponse {
+        parse_str($options['body'], $body);
+        expect($method)->toBe('POST')
+            ->and($url)->toBe('https://challenges.cloudflare.com/turnstile/v0/siteverify')
+            ->and($body['secret'])->toBe($mode === 'inherit' ? 'core-secret' : 'brand-secret');
+
+        return new Symfony\Component\HttpClient\Response\MockResponse('{"success":true}');
+    });
+    $di['http_client'] = $http;
+    $guest = new ClientFence\Mod\Antispam\Api\Guest();
+    $guest->setDi($di);
+    $service = new ClientFence\Mod\Antispam\Service();
+    $service->setDi($di);
+    $check = fn () => $service->checkCaptcha(['cf-turnstile-response' => 'response']);
+
+    if ($mode === 'invalid' || $mode === 'unavailable') {
+        $exception = $mode === 'invalid' ? ClientFence\InformationException::class : ClientFence\SiteUnavailableException::class;
+        expect(fn () => $guest->recaptcha([]))->toThrow($exception)
+            ->and($check)->toThrow($exception)
+            ->and($http->getRequestsCount())->toBe(0);
+
+        return;
+    }
+    $widget = $guest->recaptcha([]);
+    expect($widget)->toBe([
+        'publickey' => null, 'enabled' => true, 'version' => null, 'captcha_provider' => 'turnstile',
+        'recaptcha_v3_threshold' => 0.5, 'turnstile_site_key' => $mode === 'inherit' ? 'core-public' : 'brand-public',
+        'hcaptcha_site_key' => null,
+    ]);
+    $check();
+    expect($http->getRequestsCount())->toBe(1);
+})->with(['override', 'inherit', 'invalid', 'unavailable']);

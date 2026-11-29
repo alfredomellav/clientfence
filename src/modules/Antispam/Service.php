@@ -206,10 +206,51 @@ class Service implements InjectionAwareInterface
         }
     }
 
+    /**
+     * Optional site module hook: captchaConfig(Site $site): ?array supplies provider, public_key, secret_key
+     * and optionally recaptcha_v3_threshold (a number in [0, 1]). Null keeps the installation settings.
+     * Both the widget and verification use the request's site, including the hostname of an alias.
+     */
+    public static function captchaConfig(\Pimple\Container $di): array
+    {
+        // ClientFence core patch: CAPTCHA credentials follow the request host.
+        $site = \ClientFence\Site::ofRequest($di);
+        // @phpstan-ignore method.notFound (capability() returns only a service that has the method)
+        $answer = \ClientFence\Site::capability($di, $site->key, 'captchaConfig')?->captchaConfig($site);
+        if ($answer === null) {
+            return $di['mod_config']('Antispam');
+        }
+
+        $answer = is_array($answer) ? $answer : [];
+        $provider = $answer['provider'] ?? null;
+        $public = $answer['public_key'] ?? null;
+        $secret = $answer['secret_key'] ?? null;
+        $threshold = $answer['recaptcha_v3_threshold'] ?? 0.5;
+        $keys = match ($provider) {
+            'recaptcha_v2', 'recaptcha_v3' => ['captcha_recaptcha_publickey', 'captcha_recaptcha_privatekey'],
+            'turnstile' => ['turnstile_site_key', 'turnstile_secret_key'],
+            'hcaptcha' => ['hcaptcha_site_key', 'hcaptcha_secret_key'],
+            default => null,
+        };
+        if ($keys === null || !is_string($public) || trim($public) === '' || !is_string($secret) || trim($secret) === ''
+            || (!is_int($threshold) && !is_float($threshold)) || !is_finite($threshold) || $threshold < 0 || $threshold > 1) {
+            throw new \ClientFence\InformationException(__trans('CAPTCHA is unavailable on this site.'), [], 503);
+        }
+
+        return [
+            'captcha_enabled' => true,
+            'captcha_provider' => $provider,
+            'captcha_version' => match ($provider) { 'recaptcha_v2' => 2, 'recaptcha_v3' => 3, default => null },
+            'captcha_recaptcha_v3_threshold' => $threshold,
+            $keys[0] => $public,
+            $keys[1] => $secret,
+        ];
+    }
+
     public function checkCaptcha(array $params): void
     {
         $di = $this->di;
-        $config = $di['mod_config']('Antispam');
+        $config = self::captchaConfig($di);
 
         if (isset($config['captcha_enabled']) && $config['captcha_enabled']) {
             $provider = $config['captcha_provider'] ?? 'recaptcha_v2';

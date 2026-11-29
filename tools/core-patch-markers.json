@@ -6296,6 +6296,14 @@
         "done": "ClientFence core patch: the two-factor setup a client may be required to finish first (Client/TwoFactor.php REQUIRED)."
     },
     {
+        "file": "modules/Antispam/Api/Guest.php",
+        "done": "ClientFence core patch: the widget uses the same request-site CAPTCHA as verification."
+    },
+    {
+        "file": "modules/Antispam/Service.php",
+        "done": "ClientFence core patch: CAPTCHA credentials follow the request host."
+    },
+    {
         "file": "modules/Antispam/Service.php",
         "done": "ClientFence core patch: banned emails and phones (CF-117, Banned.php) and hosting networks (CF-119, Networks.php), before the outside check."
     },
