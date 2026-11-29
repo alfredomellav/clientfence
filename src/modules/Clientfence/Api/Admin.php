@@ -97,6 +97,7 @@ class Admin extends \ClientFence\Api\AbstractApi
         // ClientFence core patch: the hourly chart must match the selected site's daily figures.
         $site = self::staffSites($di, Site::staffFilter($di, $data['site'] ?? null));
         $db = $di['em']->getConnection();
+        $params = [];
         if ($metric === 'income') {
             $siteSql = $site('invoice', 'invoice', $params);
             $rows = $db->fetchAllKeyValue(
@@ -194,6 +195,7 @@ class Admin extends \ClientFence\Api\AbstractApi
         $currencyService = $di['mod_service']('currency');
 
         $unpaid = 0.0;
+        $invoiceParams = $orderParams = $clientParams = [];
         $invoiceSite = $site('invoice', 'i', $invoiceParams);
         // Per invoice as Invoice\Service::getTotalWithTax: items price × quantity, plus the
         // invoice's tax rate on the taxed items, rounded to cents. Not an unpaid Mass Pay invoice: its invoices are counted.
