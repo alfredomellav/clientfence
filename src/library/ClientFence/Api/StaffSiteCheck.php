@@ -49,6 +49,8 @@ final class StaffSiteCheck
         // A subscription's rel_id is its invoice (rel_type 'invoice', the only one made).
         'invoice_subscription_get' => ['subscription', 'rel_id', 'invoice'], 'invoice_subscription_update' => ['subscription', 'rel_id', 'invoice'],
         'invoice_subscription_delete' => ['subscription', 'rel_id', 'invoice'],
+        'invoice_transaction_get' => ['transaction', 'invoice_id', 'invoice'], 'invoice_transaction_update' => ['transaction', 'invoice_id', 'invoice'],
+        'invoice_transaction_delete' => ['transaction', 'invoice_id', 'invoice'], 'invoice_transaction_process' => ['transaction', 'invoice_id', 'invoice'],
         'support_ticket_message_update' => ['support_ticket_message', 'support_ticket_id', 'ticket'],
         'support_ticket_message_history_get_list' => ['support_ticket_message', 'support_ticket_id', 'ticket'],
         'support_note_delete' => ['support_ticket_note', 'support_ticket_id', 'ticket'],
@@ -57,18 +59,22 @@ final class StaffSiteCheck
         'email_email_delete' => ['activity_client_email', 'site', null], 'email_batch_delete' => ['activity_client_email', 'site', null],
     ];
 
-    /** Calls of another module that change the client `client_id` names (act on it, not only view its shared profile). */
-    private const array CLIENT_CHANGES = ['order_move_client'];
+    /**
+     * Calls of another module that change the client `client_id` names or act as its site (act on the client, not only
+     * view its shared profile): moving a service in, sending mail with its site's sender.
+     */
+    private const array CLIENT_CHANGES = ['order_move_client', 'email_send'];
 
     /** Parameters that name a record in any admin call. */
     private const array PARAMS = ['order_id' => 'order', 'invoice_id' => 'invoice', 'ticket_id' => 'ticket', 'support_ticket_id' => 'ticket', 'quote_id' => 'quote', 'client_id' => 'client'];
 
     /** Calls that make a record for `client_id` (with no `id`): on the chosen `site`, else on the client's own site. */
-    private const array CREATES = ['order_create', 'order_create_many', 'support_ticket_create', 'invoice_prepare', 'invoice_funds_invoice', 'invoice_quote_save'];
+    private const array CREATES = ['order_create', 'order_create_many', 'support_ticket_create', 'invoice_prepare', 'invoice_funds_invoice', 'invoice_quote_save',
+        'invoice_subscription_create'];
 
     /**
      * Calls that work on every site at once unless they name a client, invoice or order (then checked as such): for
-     * staff whom no site is closed to. So are the invoice module's transaction calls, and the four modules' batch calls
+     * staff whom no site is closed to. So are the invoice module's other transaction calls, and the four modules' batch calls
      * not in IDS (jobs over every record, or rows of no site's).
      */
     private const array EVERY_SITE = ['order_export_csv', 'invoice_export_csv', 'client_export_csv', 'invoice_report', 'invoice_report_csv',
@@ -101,7 +107,9 @@ final class StaffSiteCheck
             $idType = in_array($call, $calls, true) ? $type : $idType;
         }
         $scoped = isset($data['client_id']) || isset($data['invoice_id']) || isset($data['order_id']);
-        if ((!$scoped && (in_array($call, self::EVERY_SITE, true) || ($mod === 'invoice' && str_starts_with($method, 'transaction_'))))
+        // The transaction list keeps to the staff member's sites in its own SQL; its rows are checked as their invoices.
+        $transactions = $mod === 'invoice' && str_starts_with($method, 'transaction_') && $method !== 'transaction_get_list' && !isset(self::ROWS[$call]);
+        if ((!$scoped && (in_array($call, self::EVERY_SITE, true) || $transactions))
             || ($idType === null && !isset(self::ROWS[$call]) && in_array($mod, ['order', 'invoice', 'client', 'support'], true) && str_starts_with($method, 'batch_'))
             || in_array($call, self::WHOLE_ACCOUNT, true) || $mod === 'massmailer' || ($mod === 'invoice' && str_starts_with($method, 'accounting_'))) {
             throw $refused;

@@ -51,15 +51,16 @@ class Admin extends \ClientFence\Api\AbstractApi
             }
         };
         $out = ['domains_expiring' => null, 'invoices_overdue' => null, 'cron_last' => null, 'email_queue' => null];
+        $site = self::staffSites($di);
         if ($can('order', 'view')) {
             $out['domains_expiring'] = (int) $db->fetchOne(
                 "SELECT COUNT(*) FROM service_domain d JOIN client_order o ON o.service_type = 'domain' AND o.service_id = d.id
-                 WHERE o.status = 'active' AND d.expires_at BETWEEN NOW() AND NOW() + INTERVAL 30 DAY"
+                 WHERE o.status = 'active' AND d.expires_at BETWEEN NOW() AND NOW() + INTERVAL 30 DAY" . $site('order', 'o')
             );
         }
         if ($can('invoice', 'view')) {
             // Not an unpaid Mass Pay invoice: the invoices it lists are counted (Invoice/MassPay.php).
-            $out['invoices_overdue'] = (int) $db->fetchOne("SELECT COUNT(*) FROM invoice WHERE status = 'unpaid' AND due_at < NOW() AND NOT " . \ClientFence\Mod\Invoice\MassPay::sql('invoice.id'));
+            $out['invoices_overdue'] = (int) $db->fetchOne("SELECT COUNT(*) FROM invoice WHERE status = 'unpaid' AND due_at < NOW() AND NOT " . \ClientFence\Mod\Invoice\MassPay::sql('invoice.id') . $site('invoice', 'invoice'));
         }
         if ($can('system', 'manage_settings')) {
             $last = $di['mod_service']('system')->getParamValue('last_cron_exec');
@@ -95,13 +96,14 @@ class Admin extends \ClientFence\Api\AbstractApi
             $rows = $db->fetchAllKeyValue(
                 "SELECT HOUR(paid_at) AS h, COALESCE(SUM(base_income), 0) - COALESCE(SUM(base_refund), 0)
                    FROM invoice
-                  WHERE approved = 1 AND (status = 'paid' OR status = 'refunded') AND DATE(paid_at) = CURDATE()
-                  GROUP BY h"
+                  WHERE approved = 1 AND (status = 'paid' OR status = 'refunded') AND DATE(paid_at) = CURDATE()" . self::staffSites($this->getDi())('invoice', 'invoice') . '
+                  GROUP BY h'
             );
         } else {
             [$table, $module] = $counts[$metric];
             $this->checkPermissions($module, 'view');
-            $rows = $db->fetchAllKeyValue("SELECT HOUR(created_at) AS h, COUNT(1) FROM `{$table}` WHERE DATE(created_at) = CURDATE() GROUP BY h");
+            $site = self::staffSites($this->getDi())((string) array_search($table, \ClientFence\Site::RECORDS, true), $table);
+            $rows = $db->fetchAllKeyValue("SELECT HOUR(created_at) AS h, COUNT(1) FROM `{$table}` WHERE DATE(created_at) = CURDATE(){$site} GROUP BY h");
         }
         $midnight = (int) strtotime('today');
         $last = max(1, (int) date('G'));

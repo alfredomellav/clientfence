@@ -572,7 +572,10 @@ test('a new record goes on a site the staff member may act on: the chosen one, e
         // A cancellation request is checked as its order.
         ->and($check('order_cancel_request_accept', ['id' => 1]))->toBeFalse()
         ->and($check('order_cancel_request_stop', ['id' => 2]))->toBeTrue()
-        ->and($check('order_cancel_request_accept', ['id' => 9]))->toBeTrue();
+        ->and($check('order_cancel_request_accept', ['id' => 9]))->toBeTrue()
+        // Sending a client mail uses its site's sender: act on the client's own site.
+        ->and($check('email_send', ['client_id' => 6, 'to' => 'x@example.test']))->toBeFalse()
+        ->and($check('email_send', ['client_id' => 5, 'to' => 'x@example.test']))->toBeTrue();
 });
 
 test('the client and ticket lists keep to the staff member\'s sites in their Doctrine query', function (): void {
@@ -755,6 +758,8 @@ test('calls on a row of another table are checked as its record; whole-account a
     $world->db->insert('subscription', ['id' => 1, 'rel_id' => 1, 'sid' => 'sub_1']);
     $world->db->insert('activity_client_email', ['id' => 1, 'site' => 'shop/b']);
     $world->db->insert('activity_client_email', ['id' => 2]);
+    $world->db->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER)');
+    $world->db->executeStatement('INSERT INTO "transaction" (id, invoice_id) VALUES (1, 1)');
     $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
     staffSignedIn($world);
     $check = fn (string $mod, string $method, array $data): bool => (function () use ($world, $mod, $method, $data): bool {
@@ -777,7 +782,11 @@ test('calls on a row of another table are checked as its record; whole-account a
         ->and($check('invoice', 'statement_pdf', ['client_id' => 5]))->toBeFalse()
         ->and($check('massmailer', 'get_list', []))->toBeFalse()
         ->and($check('activity', 'log_get_list', []))->toBeFalse()
-        ->and($check('client', 'login_history_get_list', ['client_id' => 5]))->toBeTrue();
+        ->and($check('client', 'login_history_get_list', ['client_id' => 5]))->toBeTrue()
+        // The Transactions page: the list keeps to the sites in its SQL; a payment is checked as its invoice (1: site B).
+        ->and($check('invoice', 'transaction_get_list', []))->toBeTrue()
+        ->and($check('invoice', 'transaction_get', ['id' => 1]))->toBeTrue()
+        ->and($check('invoice', 'transaction_process_all', []))->toBeFalse();
 });
 
 test('the dashboard\'s latest orders are the staff member\'s sites\' only', function (): void {
@@ -801,4 +810,33 @@ test('the dashboard\'s latest orders are the staff member\'s sites\' only', func
     $api->setDi($world->di);
 
     expect($api->dashboard_latest_orders())->toBe([2, 1]);
+});
+
+test('the dashboard alerts count the staff member\'s sites only', function (): void {
+    $world = staffSites();
+    $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
+    staffSignedIn($world);
+    $queries = [];
+    $connection = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $connection->allows('fetchOne')->andReturnUsing(function (string $sql) use (&$queries): int {
+        $queries[] = $sql;
+
+        return 0;
+    });
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->allows('getConnection')->andReturn($connection);
+    $world->di['em'] = $em;
+    $system = Mockery::mock();
+    $system->allows('getParamValue')->andReturn(null);
+    $services = $world->di['mod_service'];
+    $world->di['mod_service'] = $world->di->protect(fn (string $name = '', string $sub = ''): object => strtolower($name) === 'system' ? $system : $services($name, $sub));
+    $api = new ClientFence\Mod\Clientfence\Api\Admin();
+    $api->setDi($world->di);
+
+    $api->dashboard_get();
+
+    // Expiring domains and overdue invoices; the email queue count is the install's.
+    expect($queries)->toHaveCount(3)
+        ->and($queries[0])->toContain("IN ('shop/b')")
+        ->and($queries[1])->toContain("IN ('shop/b')");
 });
