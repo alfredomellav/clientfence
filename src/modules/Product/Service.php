@@ -59,33 +59,48 @@ class Service implements InjectionAwareInterface
     protected ?ProductOrderRepository $productOrderRepository = null;
     /** ClientFence: the currency of inCurrency() (null: the default currency). */
     private ?string $priceCurrency = null;
+    // ClientFence core patch: site prices (CurrencyPrices::site()) are asked in the currency asked for, on inCurrency()'s site.
+    private ?string $askedCurrency = null;
+    private ?\ClientFence\Site $priceSite = null;
 
     /**
      * ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php). This service with
      * product and TLD prices in $currency: its fixed prices as their default-currency equivalents,
      * the rest unchanged. Callers convert at the rate as before; null or a currency without fixed
-     * prices returns the service as it is.
+     * prices returns the service as it is. With a site module, the prices of `$site` (null:
+     * Site::current() when priced; an order's: CurrencyPrices::orderSite()) come first.
      */
-    public function inCurrency(?string $currency): static
+    public function inCurrency(?string $currency, ?\ClientFence\Site $site = null): static
     {
-        $currency = $currency !== null && $currency !== '' && CurrencyPrices::rate($this->getDbalConnection(), $currency) !== null ? strtoupper($currency) : null;
-        if ($currency === $this->priceCurrency) {
+        $asked = $currency !== null && $currency !== '' ? strtoupper($currency) : null;
+        $currency = $asked !== null && CurrencyPrices::rate($this->getDbalConnection(), $asked) !== null ? $asked : null;
+        // Only a site module prices a currency without fixed prices: without one the service stays as it is.
+        $asked = $currency ?? ($this->di !== null && \ClientFence\Site::active($this->di) ? $asked : null);
+        if ($currency === $this->priceCurrency && $asked === $this->askedCurrency && $site === $this->priceSite) {
             return $this;
         }
         $copy = clone $this;
         $copy->priceCurrency = $currency;
+        $copy->askedCurrency = $asked;
+        $copy->priceSite = $site;
 
         return $copy;
     }
 
-    /** ClientFence: a default-currency amount, or the fixed price of inCurrency()'s currency (CurrencyPrices.php). */
+    /** ClientFence: whether prices go through CurrencyPrices: fixed prices of inCurrency()'s currency, or a site module's. */
+    private function exactPrices(): bool
+    {
+        return $this->priceCurrency !== null || ($this->di !== null && \ClientFence\Site::active($this->di));
+    }
+
+    /** ClientFence: a default-currency amount, or the site's or fixed price of inCurrency()'s currency (CurrencyPrices.php). */
     private function currencyBase(string $kind, int $refId, string $period, string $field, float $base): float
     {
-        if ($this->priceCurrency === null) {
+        if (!$this->exactPrices()) {
             return $base;
         }
 
-        return CurrencyPrices::base($this->getDbalConnection(), $kind, $refId, $this->priceCurrency, $period, $field, $base);
+        return CurrencyPrices::priced($this->getDbalConnection(), $this->di, $this->priceSite, $kind, $refId, $this->askedCurrency, $period, $field, $base);
     }
 
     /** ClientFence: a TLD's price for an action (register, renew, transfer), per year, in inCurrency()'s terms. */
@@ -496,9 +511,10 @@ class Service implements InjectionAwareInterface
     {
         $pricing = $this->getDomainPricingRepository()->getActivePricingByTld();
         // ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php).
-        if ($this->priceCurrency !== null) {
+        if ($this->exactPrices()) {
             foreach ($pricing as $key => $tld) {
-                $pricing[$key] = CurrencyPrices::tld($this->getDbalConnection(), $this->priceCurrency, $tld);
+                // ClientFence core patch: a site's own TLD prices are shown as they are billed.
+                $pricing[$key] = CurrencyPrices::tld($this->getDbalConnection(), $this->askedCurrency, $tld, $this->di, $this->priceSite);
             }
         }
 
@@ -515,7 +531,8 @@ class Service implements InjectionAwareInterface
             $productPayment = $this->getProductPaymentById((int) $product->getProductPaymentId());
 
             // ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php).
-            return CurrencyPrices::pricing($this->getDbalConnection(), (int) $product->getId(), $this->priceCurrency, $this->toProductPaymentApiArray($productPayment));
+            // ClientFence core patch: a site's own product prices are shown as they are billed.
+            return CurrencyPrices::pricing($this->getDbalConnection(), (int) $product->getId(), $this->askedCurrency, $this->toProductPaymentApiArray($productPayment), $this->di, $this->priceSite);
         }
 
         throw new \ClientFence\Exception('Product pricing could not be determined.');
@@ -956,7 +973,8 @@ class Service implements InjectionAwareInterface
     {
         // ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php): the lowest
         // price as the pricing in that currency has it.
-        if ($this->priceCurrency !== null) {
+        // ClientFence core patch: also a site's own prices (CurrencyPrices::site()).
+        if ($this->exactPrices()) {
             return $this->startingFromPricing($model);
         }
 
@@ -1422,7 +1440,8 @@ class Service implements InjectionAwareInterface
     {
         $productPayment = $this->getProductPaymentById((int) $model->getProductPaymentId());
         // ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php).
-        $pricing = CurrencyPrices::pricing($this->getDbalConnection(), (int) $model->getId(), $this->priceCurrency, $this->toProductPaymentApiArray($productPayment));
+        // ClientFence core patch: a site's own add-on prices are shown as they are billed.
+        $pricing = CurrencyPrices::pricing($this->getDbalConnection(), (int) $model->getId(), $this->askedCurrency, $this->toProductPaymentApiArray($productPayment), $this->di, $this->priceSite);
         $config = json_decode($model->getConfig() ?? '', true) ?? [];
 
         $result = [
@@ -1910,7 +1929,8 @@ class Service implements InjectionAwareInterface
             $config = json_decode($configValue ?? '', true) ?? [];
             // ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php): a percentage of
             // the TLD's renewal price in the order's currency.
-            $discountAmount = $this->inCurrency($currency)->getRenewalProductDiscount($product, $promo, $config);
+            // ClientFence core patch: the TLD's renewal price of the order's site (CurrencyPrices::orderSite()).
+            $discountAmount = $this->inCurrency($currency, CurrencyPrices::orderSite($this->di, (int) ($order instanceof Order ? $order->getId() : $order->id)))->getRenewalProductDiscount($product, $promo, $config);
 
             $currencyService = $this->di['mod_service']('Currency');
             $currencyRepository = $currencyService->getCurrencyRepository();
@@ -2199,7 +2219,8 @@ class Service implements InjectionAwareInterface
         if ($options !== null) {
             // ClientFence: a fixed currency price (CurrencyPrices.php) is an unrounded default-currency
             // equivalent; rounding it to cents here would miss the fixed price after conversion.
-            $places = $this->priceCurrency === null ? 2 : 8;
+            // ClientFence core patch: a site's price in another currency is an unrounded equivalent too.
+            $places = $this->exactPrices() ? 8 : 2;
             $line['price'] = round($line['price'] + $options['price'], $places);
             $line['setup_price'] = round($line['setup_price'] + $options['setup_price'], $places);
             $line['options_price'] = $options['price'];
@@ -2232,7 +2253,8 @@ class Service implements InjectionAwareInterface
         if (!isset($config['options']) || !is_array($config['options'])) {
             return null;
         }
-        $resolved = \ClientFence\Mod\Product\Options::resolve($this->di, (int) $product->getId(), $config['options'], $this->optionsPeriod($product, $config));
+        // ClientFence core patch: option values at the site's own prices, in the currency asked for.
+        $resolved = \ClientFence\Mod\Product\Options::resolve($this->di, (int) $product->getId(), $config['options'], $this->optionsPeriod($product, $config), currency: $this->askedCurrency, site: $this->priceSite);
 
         return ['price' => $resolved['price'], 'setup_price' => $resolved['setup_price'], 'lines' => $resolved['lines']];
     }
@@ -2303,7 +2325,8 @@ class Service implements InjectionAwareInterface
 
         // ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php) via inCurrency().
         if ($pp->getType() == ProductPayment::ONCE) {
-            return $this->priceCurrency === null ? $pp->getOncePrice() : $this->currencyBase('product', (int) $product->getId(), 'once', 'price', (float) $pp->getOncePrice());
+            // ClientFence core patch: a site's own price (CurrencyPrices::site()) is billed as shown.
+            return $this->exactPrices() ? $this->currencyBase('product', (int) $product->getId(), 'once', 'price', (float) $pp->getOncePrice()) : $pp->getOncePrice();
         }
 
         if ($pp->getType() == ProductPayment::RECURRENT) {
@@ -2314,7 +2337,7 @@ class Service implements InjectionAwareInterface
             $period = new \ClientFence\Period((string) $config['period']);
             $key = $this->getProductPaymentPeriodKey($period);
 
-            return $this->priceCurrency === null ? $pp->getPeriodPrice($key) : $this->currencyBase('product', (int) $product->getId(), self::periodOfKey($key), 'price', (float) $pp->getPeriodPrice($key));
+            return $this->exactPrices() ? $this->currencyBase('product', (int) $product->getId(), self::periodOfKey($key), 'price', (float) $pp->getPeriodPrice($key)) : $pp->getPeriodPrice($key);
         }
 
         throw new \ClientFence\Exception('Unknown Period selected for price');

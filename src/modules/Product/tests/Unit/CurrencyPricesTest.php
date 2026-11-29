@@ -19,6 +19,8 @@ use ClientFence\Mod\Product\Service;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 
+use function Tests\Helpers\sitePrices;
+
 function currencyPricesDb(): Connection
 {
     CurrencyPrices::reset();
@@ -167,4 +169,84 @@ test('upgrades and bulk price updates read the fixed prices of the order currenc
     expect($egp['prices']['1M'])->toBe(10.0)
         ->and(round($egp['prices']['1Y'] * 51.81, 2))->toBe(4800.0)
         ->and(Upgrades::catalog($di, 10)['prices'])->toBe(['1M' => 10.0, '1Y' => 100.0]);
+});
+
+test('a site\'s own prices are shown and billed: in the currency asked, else the default one, else the core\'s', function (): void {
+    $db = currencyPricesDb();
+    CurrencyPrices::save($db, 'product', 10, ['EGP' => ['1M' => ['price' => '500']]]);
+    $service = currencyPricesService($db);
+    $shop = sitePrices($service->getDi(), fn (string $resource, int $id, string $period, string $field, string $currency): ?float => [
+        'product.1M.price.EUR' => 9.0, 'product.1Y.price.USD' => 90.0, 'tld.renew.price.EUR' => 18.4,
+    ]["{$resource}.{$period}.{$field}.{$currency}"] ?? null);
+    $product = currencyPricesProduct();
+    $eur = $service->inCurrency('EUR');
+
+    expect(round($eur->getProductOrderLineConfig($product, ['period' => '1M'])['price'] * 0.92, 2))->toBe(9.0)
+        ->and(round($eur->getProductPricingArray($product)['recurrent']['1M']['price'] * 0.92, 2))->toBe(9.0)
+        // No EUR price: the site's USD price, converted.
+        ->and($eur->getProductOrderLineConfig($product, ['period' => '1Y'])['price'])->toBe(90.0)
+        ->and($eur->getProductPricingArray($product)['recurrent']['1Y']['price'])->toBe(90.0)
+        // No site price at all: the core's own, fixed currency prices included.
+        ->and($eur->getProductOrderLineConfig($product, ['period' => '1M'])['setup_price'])->toBe(5.0)
+        ->and(round($service->inCurrency('EGP')->getProductOrderLineConfig($product, ['period' => '1M'])['price'] * 51.81, 2))->toBe(500.0)
+        ->and(round(CurrencyPrices::tld($db, 'EUR', ['id' => 3, 'price_renew' => 15.0, 'price_transfer' => 12.0], $service->getDi())['price_renew'] * 0.92, 2))->toBe(18.4)
+        ->and(CurrencyPrices::tld($db, 'EUR', ['id' => 3, 'price_renew' => 15.0, 'price_transfer' => 12.0], $service->getDi())['price_transfer'])->toBe(12.0);
+
+    // An order's work is priced on the order's site, whatever site the request is on.
+    $shop->asked = [];
+    $service->inCurrency('USD', new ClientFence\Site('https://c.example.test/', 'c.example.test', 'shop/c'))->getProductPrice($product, ['period' => '1M']);
+    expect($shop->asked)->toBe([['product', 10, '1M', 'price', 'USD', 'shop/c']]);
+});
+
+test('a site module that fails or answers no amount makes the item unavailable, never the core\'s price', function (mixed $answer): void {
+    $db = currencyPricesDb();
+    $service = currencyPricesService($db);
+    sitePrices($service->getDi(), fn (): mixed => $answer instanceof Throwable ? throw $answer : $answer);
+
+    expect(fn () => $service->getProductPrice(currencyPricesProduct(), ['period' => '1M']))->toThrow(ClientFence\SiteUnavailableException::class)
+        ->and(fn () => $service->getProductPricingArray(currencyPricesProduct()))->toThrow(ClientFence\SiteUnavailableException::class);
+})->with([
+    'an exception' => [new RuntimeException('database down')],
+    'a negative amount' => [-1.0],
+    'a text' => ['9.99'],
+    'not finite' => [INF],
+    'not a number' => [NAN],
+]);
+
+test('upgrades read the prices of the site they are given', function (): void {
+    $db = currencyPricesDb();
+    $db->executeStatement('CREATE TABLE product (id INTEGER PRIMARY KEY, product_category_id INTEGER, title TEXT, type TEXT, status TEXT, is_addon INTEGER, config TEXT, upgrades TEXT, product_payment_id INTEGER)');
+    $columns = implode(', ', array_map(fn (string $k): string => "{$k}_price REAL NOT NULL DEFAULT 0, {$k}_enabled INTEGER NOT NULL DEFAULT 0", array_keys(Upgrades::PERIODS)));
+    $db->executeStatement("CREATE TABLE product_payment (id INTEGER PRIMARY KEY, type TEXT, {$columns})");
+    $db->insert('product_payment', ['id' => 1, 'type' => 'recurrent', 'm_price' => 10, 'm_enabled' => 1, 'a_price' => 100, 'a_enabled' => 1]);
+    $db->insert('product', ['id' => 10, 'title' => 'Licence', 'type' => 'license', 'status' => 'enabled', 'is_addon' => 0, 'config' => '{}', 'upgrades' => '[]', 'product_payment_id' => 1]);
+    $di = new Pimple\Container();
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->shouldReceive('getConnection')->andReturn($db);
+    $di['em'] = $em;
+    $di['dbal'] = $db;
+    $shop = sitePrices($di, fn (string $resource, int $id, string $period): ?float => $period === '1Y' ? 80.0 : null);
+    $order = new ClientFence\Site('https://c.example.test/', 'c.example.test', 'shop/c');
+
+    expect(Upgrades::catalog($di, 10, true, 'USD', $order)['prices'])->toBe(['1M' => 10.0, '1Y' => 80.0])
+        ->and(array_unique(array_column($shop->asked, 5)))->toBe(['shop/c']);
+});
+
+test('an upgrade offers a cycle the site prices though the core\'s amount is 0, as checkout does', function (): void {
+    $db = currencyPricesDb();
+    $db->executeStatement('CREATE TABLE product (id INTEGER PRIMARY KEY, product_category_id INTEGER, title TEXT, type TEXT, status TEXT, is_addon INTEGER, config TEXT, upgrades TEXT, product_payment_id INTEGER)');
+    $columns = implode(', ', array_map(fn (string $k): string => "{$k}_price REAL NOT NULL DEFAULT 0, {$k}_enabled INTEGER NOT NULL DEFAULT 0", array_keys(Upgrades::PERIODS)));
+    $db->executeStatement("CREATE TABLE product_payment (id INTEGER PRIMARY KEY, type TEXT, {$columns})");
+    $db->insert('product_payment', ['id' => 1, 'type' => 'recurrent', 'm_price' => 10, 'm_enabled' => 1, 'q_price' => 0, 'q_enabled' => 1, 'a_price' => 0, 'a_enabled' => 1]);
+    $db->insert('product', ['id' => 10, 'title' => 'Licence', 'type' => 'license', 'status' => 'enabled', 'is_addon' => 0, 'config' => '{}', 'upgrades' => '[]', 'product_payment_id' => 1]);
+    $di = new Pimple\Container();
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->shouldReceive('getConnection')->andReturn($db);
+    $di['em'] = $em;
+    $di['dbal'] = $db;
+    sitePrices($di, fn (string $resource, int $id, string $period): ?float => $period === '1Y' ? 80.0 : null);
+
+    // 3M stays out: 0 at the core and no site price.
+    expect(Upgrades::catalog($di, 10, true, 'USD', new ClientFence\Site('https://c.example.test/', 'c.example.test', 'shop/c'))['prices'])->toBe(['1M' => 10.0, '1Y' => 80.0])
+        ->and(Upgrades::catalog($di, 10, true, 'USD')['prices'])->toBe(['1M' => 10.0]);
 });

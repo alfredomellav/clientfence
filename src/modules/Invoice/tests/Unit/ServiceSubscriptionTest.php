@@ -653,7 +653,7 @@ test('a domain invoice can subscribe only at its renewal price in the order curr
     $product = (new Product())->setType(ProductService::DOMAIN);
     $productService = Mockery::mock(ProductService::class);
     $productService->shouldReceive('findProductById')->once()->with(5)->andReturn($product);
-    $productService->shouldReceive('inCurrency')->once()->with('EUR')->andReturnSelf();
+    $productService->shouldReceive('inCurrency')->once()->with('EUR', null)->andReturnSelf();
     $renewal = $productService->shouldReceive('getProductRenewalLineConfig')->once()->with($product, $config);
     $priced ? $renewal->andReturn(['price' => 10.0, 'quantity' => 1]) : $renewal->andThrow(new ClientFence\Exception('Unknown TLD. Could not determine registration price'));
     $currencies = Mockery::mock(CurrencyRepository::class);

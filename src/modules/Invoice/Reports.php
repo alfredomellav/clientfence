@@ -682,7 +682,8 @@ final class Reports
                 if ($productService->hasFreeDomainRenewal((int) $order['id'])) {
                     return 0.0;
                 }
-                $productService = $productService->inCurrency((string) $order['currency']);
+                // The renewal price of the order's own site (CurrencyPrices::orderSite()).
+                $productService = $productService->inCurrency((string) $order['currency'], \ClientFence\Mod\Product\CurrencyPrices::orderSite($di, (int) $order['id']));
             }
             $line = $productService->getProductRenewalLineConfig($product, json_decode((string) $order['config'], true) ?: []);
 

@@ -198,7 +198,13 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('order', 'view');
 
-        return \ClientFence\Mod\Order\AddonOrders::offers($this->getDi(), $this->getDi()['db']->getExistingModelById('ClientOrder', (int) $data['id'], 'Order Not Found'));
+        $order = $this->getDi()['db']->getExistingModelById('ClientOrder', (int) $data['id'], 'Order Not Found');
+        // ClientFence core patch: priced on the client's site, where create_many orders the add-on; none while it cannot price them.
+        try {
+            return \ClientFence\Site::onClientSite($this->getDi(), (int) $order->client_id, null, fn (): array => \ClientFence\Mod\Order\AddonOrders::offers($this->getDi(), $order));
+        } catch (\ClientFence\SiteUnavailableException) {
+            return [];
+        }
     }
 
     private function staffOrder(array $data, ?array $staff): array

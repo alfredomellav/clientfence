@@ -125,6 +125,12 @@ class Guest extends \ClientFence\Api\AbstractApi
      */
     private function pricedService(): \ClientFence\Mod\Product\Service
     {
+        return $this->getService()->inCurrency($this->visitorCurrency());
+    }
+
+    /** ClientFence: the visitor's currency (the cart's), null for the default one. */
+    private function visitorCurrency(): ?string
+    {
         try {
             $cart = $this->getDi()['mod_service']('cart');
         } catch (\Throwable) {
@@ -132,13 +138,13 @@ class Guest extends \ClientFence\Api\AbstractApi
         }
 
         // ClientFence core patch: a failed site currency choice must reach the catalogue caller.
-        return $this->getService()->inCurrency($cart instanceof \ClientFence\Mod\Cart\Service ? $cart->sessionCurrencyCode() : null);
+        return $cart instanceof \ClientFence\Mod\Cart\Service ? $cart->sessionCurrencyCode() : null;
     }
 
     /**
      * ClientFence core patch: configurable options (Product/Options.php). The options an active product
      * offers on the order form, with their values and prices in the default currency (keys per
-     * Options::PRICE_KEYS). `product_id`.
+     * Options::PRICE_KEYS; a site's own prices as their equivalents). `product_id`.
      */
     public function options($data): array
     {
@@ -147,6 +153,7 @@ class Guest extends \ClientFence\Api\AbstractApi
             throw new \ClientFence\InformationException('Product not found');
         }
 
-        return \ClientFence\Mod\Product\Options::forProduct($this->getDi(), (int) $model->getId());
+        // ClientFence core patch: the site's own option prices, in the visitor's currency as the cart bills them.
+        return \ClientFence\Mod\Product\Options::forProduct($this->getDi(), (int) $model->getId(), currency: $this->visitorCurrency());
     }
 }

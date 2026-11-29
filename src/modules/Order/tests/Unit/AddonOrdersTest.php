@@ -13,9 +13,13 @@ use ClientFence\Mod\Product\Entity\Product;
 use function Tests\Helpers\container;
 use function Tests\Helpers\moduleService;
 
-/** A service on product 1 with add-on 2 (monthly), 3 (yearly only) and 4 (one time). */
-function addonOrdersDi(bool $parentIsAddon = false): Pimple\Container
+/**
+ * A service on product 1 with add-on 2 (monthly), 3 (yearly only) and 4 (one time). `$siteMonthly`: add-on 2's monthly
+ * price (or what pricing it throws) on the site with that key, as Site::current() has it.
+ */
+function addonOrdersDi(bool $parentIsAddon = false, array $siteMonthly = []): Pimple\Container
 {
+    $di = container();
     $product = fn (int $id, bool $addon = false): Product => Mockery::mock(Product::class, [
         'getId' => $id,
         'getProductCategoryId' => 1,
@@ -29,15 +33,21 @@ function addonOrdersDi(bool $parentIsAddon = false): Pimple\Container
     $products->shouldReceive('isRecurrentProductPricing')->andReturnUsing(fn (Product $p): bool => $p !== $once);
     $products->shouldReceive('isProductPeriodEnabled')->andReturnUsing(fn (Product $p, string $period): bool => $p === $monthly ? $period === '1M' : $period === '1Y');
     $products->shouldReceive('inCurrency')->andReturnSelf();
-    $products->shouldReceive('toAddonArray')->andReturnUsing(fn (Product $p): array => ['title' => 'Add-on ' . $p->getId(), 'description' => '', 'pricing' => $p === $once
-        ? ['type' => 'once', 'once' => ['price' => 4, 'setup' => 0]]
-        : ['type' => 'recurrent', 'recurrent' => ['1M' => ['price' => 10, 'setup' => 1]]]]);
+    $products->shouldReceive('toAddonArray')->andReturnUsing(function (Product $p) use ($once, $di, $siteMonthly): array {
+        $monthly = $siteMonthly[ClientFence\Site::current($di)->key] ?? 10;
+        if ($monthly instanceof Throwable) {
+            throw $monthly;
+        }
+
+        return ['title' => 'Add-on ' . $p->getId(), 'description' => '', 'pricing' => $p === $once
+            ? ['type' => 'once', 'once' => ['price' => 4, 'setup' => 0]]
+            : ['type' => 'recurrent', 'recurrent' => ['1M' => ['price' => $monthly, 'setup' => 1]]]];
+    });
     // Prices come in default-currency terms; the service is billed in EGP at 50.
     $currencies = Mockery::mock(['getCurrencyRepository' => Mockery::mock(['getRateByCode' => 50.0])]);
 
     $db = Mockery::mock(Doctrine\DBAL\Connection::class);
     $db->shouldReceive('fetchAssociative')->andReturn(false); // no plan change: periods count from the due date
-    $di = container();
     $di['em'] = Mockery::mock(['getConnection' => $db]);
     $di['mod_service'] = $di->protect(moduleService(['currency' => $currencies, 'product' => $products]));
 
@@ -124,4 +134,23 @@ test('an add-on of a prorata service is charged over the period from the prorata
 
     expect($anchor)->toBe('2027-03-31')
         ->and(ClientFence\Mod\Order\Proration::daysTotal('1M', (string) $order->expires_at, $anchor, true))->toBe(30);
+});
+
+test('staff see the add-on prices of the client\'s site, where create_many bills them; none while it cannot price them', function (): void {
+    $priced = function (array $siteMonthly): array {
+        $di = addonOrdersDi(false, $siteMonthly);
+        Tests\Helpers\offeringSite($di, []);
+        // The client's own site is site B.
+        $di['dbal'] = Mockery::mock(['fetchOne' => 'shop/b']);
+        $order = addonOrdersService();
+        $order->client_id = 5;
+        $di['db'] = Mockery::mock(['getExistingModelById' => $order]);
+        $api = new ClientFence\Mod\Order\Api\Admin();
+        $api->setDi($di);
+
+        return array_column($api->addon_offers(['id' => 7]), 'price', 'id');
+    };
+
+    expect($priced(['shop/b' => 12]))->toBe([2 => 600.0, 4 => 200.0])
+        ->and($priced(['shop/b' => new ClientFence\SiteUnavailableException('no price')]))->toBe([]);
 });

@@ -296,3 +296,19 @@ test('nothing is applied when no service gets a new price', function (): void {
     expect(fn () => BulkPrices::apply($di, $filters, BulkPrices::preview($di, $filters)['fingerprint'], false, null))
         ->toThrow(InformationException::class, 'No service gets a new price.');
 });
+
+test('a service whose site cannot price it now is left out of a product-price update; the others are priced', function (): void {
+    $db = bulkDb();
+    $db->executeStatement('ALTER TABLE client ADD site TEXT NULL');
+    $db->executeStatement('ALTER TABLE client_order ADD site TEXT NULL');
+    // Order 2 is on a site no switched-on module serves now.
+    $db->update('client_order', ['site' => 'shop/gone'], ['id' => 2]);
+    $di = bulkContainer($db);
+    $di['dbal'] = $db;
+    Tests\Helpers\offeringSite($di, []);
+    $rows = bulkRows(BulkPrices::preview($di, bulkFilters($di, ['product_ids' => [1], 'mode' => 'product'])));
+
+    expect($rows[2])->toMatchArray(['state' => 'skipped', 'skip' => BulkPrices::SKIP_SITE_UNAVAILABLE])
+        ->and($rows[1]['state'])->toBe('unchanged')
+        ->and($rows[3]['state'])->toBe('unchanged');
+});

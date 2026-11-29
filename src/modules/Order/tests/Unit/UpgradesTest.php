@@ -29,6 +29,8 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use ClientFence\InformationException;
 
+use function Tests\Helpers\sitePrices;
+
 const UPGRADES_NOW = '2026-10-16 09:00:00';
 
 function upgradesDb(): Connection
@@ -40,9 +42,9 @@ function upgradesDb(): Connection
             . ' w_enabled INTEGER DEFAULT 0, m_enabled INTEGER DEFAULT 0, q_enabled INTEGER DEFAULT 0, b_enabled INTEGER DEFAULT 0, a_enabled INTEGER DEFAULT 0, bia_enabled INTEGER DEFAULT 0, tria_enabled INTEGER DEFAULT 0)',
         'CREATE TABLE currency (code TEXT PRIMARY KEY, conversion_rate REAL)',
         'CREATE TABLE client_order_meta (id INTEGER PRIMARY KEY, client_order_id INTEGER, name TEXT, value TEXT, created_at TEXT, updated_at TEXT)',
-        'CREATE TABLE client (id INTEGER PRIMARY KEY, currency TEXT, lang TEXT)',
+        'CREATE TABLE client (id INTEGER PRIMARY KEY, currency TEXT, lang TEXT, site TEXT NULL)',
         'CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, product_id INTEGER, service_id INTEGER, service_type TEXT, title TEXT, status TEXT, period TEXT, price REAL, quantity INTEGER DEFAULT 1,'
-            . ' discount REAL, currency TEXT, expires_at TEXT, unpaid_invoice_id INTEGER, config TEXT, updated_at TEXT)',
+            . ' discount REAL, currency TEXT, expires_at TEXT, unpaid_invoice_id INTEGER, config TEXT, updated_at TEXT, site TEXT NULL)',
         'CREATE TABLE service_hosting (id INTEGER PRIMARY KEY, service_hosting_server_id INTEGER, username TEXT)',
         'CREATE TABLE service_hosting_hp (id INTEGER PRIMARY KEY, config TEXT)',
         'CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, manager TEXT)',
@@ -2364,6 +2366,24 @@ test('Recalculate on Save prices a service from its own product for its cycle, i
         ->and(Upgrades::recalculate($di, 1, 'USD', '1M', $config)['config']['options'])->not->toHaveKey($added);
     $db->executeStatement('DELETE FROM product_option_group_product WHERE product_id = 1 AND group_id = (SELECT group_id FROM product_option WHERE id = ?)', [$o['support']]);
     expect(fn () => Upgrades::recalculate($di, 1, 'USD', '1M', $config))->toThrow(InformationException::class, 'no longer fit');
+});
+
+test('Recalculate on Save keeps a site\'s option price in another currency exact: EGP 1.25 at a rate of 50', function (): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    $o = upgradesWithOptions($di);
+    // The currency table as the core has it (CurrencyPrices reads id and is_default).
+    $db->executeStatement('DROP TABLE currency');
+    $db->executeStatement('CREATE TABLE currency (id INTEGER PRIMARY KEY, code TEXT NOT NULL, conversion_rate REAL NOT NULL, is_default INTEGER NOT NULL DEFAULT 0)');
+    $db->insert('currency', ['code' => 'USD', 'conversion_rate' => 1, 'is_default' => 1]);
+    $db->insert('currency', ['code' => 'EGP', 'conversion_rate' => 50]);
+    ClientFence\Mod\Product\CurrencyPrices::reset();
+    $backups = (int) $db->fetchOne('SELECT id FROM product_option_value WHERE option_id = ?', [$o['backups']]);
+    sitePrices($di, fn (string $resource, int $id, string $period, string $field, string $currency): ?float => [$resource, $id, $period, $field, $currency] === ['option_value', $backups, '1M', 'price', 'EGP'] ? 1.25 : null);
+    $config = (string) $db->fetchOne('SELECT config FROM client_order WHERE id = 1');
+
+    // Starter 5 and RAM 4 GB 5 (USD, converted) and the site's Backups at EGP 1.25: 501.25, not 501.50.
+    expect(Upgrades::recalculate($di, 1, 'EGP', '1M', $config, new ClientFence\Site('https://b.example.test/', 'b.example.test', 'shop/b'))['price'])->toBe(501.25);
 });
 
 function upgradesOrderService(Pimple\Container $di, array &$notes): ClientFence\Mod\Order\Service

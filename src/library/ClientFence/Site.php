@@ -152,6 +152,18 @@ use Symfony\Component\HttpFoundation\Response;
  * invoice, an order's invoices and previews (on the order's site), an invoice staff edit or discount (on the invoice's),
  * and quotes, a prospect's too. Null keeps the Tax settings; a failed or invalid answer stops the calculation.
  *
+ * A site's prices (Mod\Product\CurrencyPrices::site()). catalogPrice(string $resource, int $id, string $period, string
+ * $field, string $currency, Site $site, ?int $productId = null): ?float answers a unit price in `$currency`, before
+ * quantity, discount and tax, for a product or add-on (`product`: period `once` or a billing period code such as 1M,
+ * field `price` or `setup_price`), a configurable option value (`option_value`, with the product it is priced for) or a
+ * TLD (`tld`: period `register`, `transfer` or `renew`, field `price`). Null: none in that currency; the core asks again
+ * in the default currency (converted at the rate), then uses its own price (fixed currency prices included). The store,
+ * the cart and checkout and staff orders price on the site the order is made on; upgrades, option changes, Recalculate
+ * on Save, bulk price updates and domain renewals (the invoice, the domain page, subscriptions, reports) on the order's
+ * site (forRecordStrict()). Other services renew at their saved price: a later site price applies to new orders and
+ * changes only. A module that throws or answers with anything but an amount from 0 to 999999999.99 makes the item
+ * unavailable there (SiteUnavailableException, logged): it is never sold or billed at another site's price.
+ *
  * For staff. A site module names its sites with siteNames(): array (its own identifier => the name staff see), read
  * once per request (names()). Staff lists show each row's site (named()) and can be narrowed to one site, or to the
  * primary site with PRIMARY (staffFilter(), then where() in SQL or filtered() for a Doctrine query); new clients, orders

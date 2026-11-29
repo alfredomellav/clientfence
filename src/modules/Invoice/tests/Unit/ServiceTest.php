@@ -4216,7 +4216,7 @@ test('a domain renewal is billed at the TLD price, or free while its hosting giv
     $product = (new Product())->setType(ProductService::DOMAIN);
     $productService = Mockery::mock(ProductService::class);
     $productService->shouldReceive('findProductById')->once()->with(2)->andReturn($product);
-    $productService->shouldReceive('inCurrency')->once()->with('EUR')->andReturnSelf();
+    $productService->shouldReceive('inCurrency')->once()->with('EUR', null)->andReturnSelf();
     $productService->shouldReceive('getProductRenewalLineConfig')->once()->andReturn(['price' => 12.0, 'quantity' => 1]);
     $productService->shouldReceive('hasFreeDomainRenewal')->once()->with(20)->andReturn($free);
     $currencies = Mockery::mock(CurrencyRepository::class);
@@ -4527,7 +4527,7 @@ test('domainRenewal gives the next renewal of an active domain: 9 years at most,
 
     $productService = Mockery::mock(ProductService::class);
     $productService->shouldReceive('findProductById')->with(2)->andReturn((new Product())->setType(ProductService::DOMAIN));
-    $productService->shouldReceive('inCurrency')->with('EUR')->andReturnSelf();
+    $productService->shouldReceive('inCurrency')->with('EUR', null)->andReturnSelf();
     $productService->shouldReceive('getProductRenewalLineConfig')->once()
         ->with(Mockery::any(), Mockery::on(fn (array $config): bool => $config['period'] === "{$years}Y"))->andReturn(['price' => $price, 'quantity' => $years]);
     $productService->shouldReceive('hasFreeDomainRenewal')->with(20)->andReturn($free);
@@ -4608,7 +4608,7 @@ test('domainRenewal is null when the renewal has no price', function (): void {
     $order->config = json_encode(['action' => 'register', 'register_tld' => '.zz', 'period' => '1Y']);
     $productService = Mockery::mock(ProductService::class);
     $productService->shouldReceive('findProductById')->with(2)->andReturn((new Product())->setType(ProductService::DOMAIN));
-    $productService->shouldReceive('inCurrency')->with('EUR')->andReturnSelf();
+    $productService->shouldReceive('inCurrency')->with('EUR', null)->andReturnSelf();
     $productService->shouldReceive('getProductRenewalLineConfig')->once()->andThrow(new ClientFence\Exception('Unknown TLD. Could not determine registration price'));
     $currencies = Mockery::mock(CurrencyRepository::class);
     $currencies->shouldReceive('getRateByCode')->with('EUR')->andReturn(1.0);
