@@ -31,7 +31,13 @@ final class StatementPdf
     {
         // On the client's site (ClientFence\Site::forRecord()).
         return \ClientFence\Site::within($di, \ClientFence\Site::forRecord($di, 'client', (int) $statement['client']['id']), static fn (): string => \ClientFence\Translate::with(RtlPdf::labels($locale), static function () use ($di, $statement, $locale): string {
+            // ClientFence core patch: PDF presentation uses the statement's owning site.
+            $presentation = PdfPresentation::resolve($di, 'statement', $locale);
             $pdf = RtlPdf::document($di, $locale, __trans('Account statement'));
+            if (isset($presentation['logo'])) {
+                $pdf->Image($presentation['logo'], null, null, 0, 15, 'PNG', '', 'N');
+                $pdf->Ln(3);
+            }
             // The seller name and address in the statement client's language (GitHub #51).
             $company = $di['mod_service']('system')->getCompany($statement['client']['lang'] ?: null);
             $money = static fn (float $amount): string => RtlPdf::money($di, $amount, $statement['currency']);

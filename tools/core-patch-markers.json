@@ -11130,5 +11130,17 @@
     {
         "file": "modules/Product/Api/Guest.php",
         "done": "ClientFence core patch: a failed site currency choice must reach the catalogue caller."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: PDF presentation uses the invoice's owning site."
+    },
+    {
+        "file": "modules/Invoice/QuotePdf.php",
+        "done": "ClientFence core patch: PDF presentation uses the quote's owning site."
+    },
+    {
+        "file": "modules/Invoice/StatementPdf.php",
+        "done": "ClientFence core patch: PDF presentation uses the statement's owning site."
     }
 ]

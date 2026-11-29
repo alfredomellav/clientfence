@@ -44,8 +44,14 @@ final class QuotePdf
         $previous = \Locale::getDefault();
         (new \ClientFence\Translate())->setLocale(RtlPdf::labels($locale))->setup();
         try {
+            // ClientFence core patch: PDF presentation uses the quote's owning site.
+            $presentation = PdfPresentation::resolve($di, 'quote', $locale);
             $title = __trans('Quote #:id', [':id' => $quote['number']]);
             $pdf = RtlPdf::document($di, $locale, $title);
+            if (isset($presentation['logo'])) {
+                $pdf->Image($presentation['logo'], null, null, 0, 15, 'PNG', '', 'N');
+                $pdf->Ln(3);
+            }
             // The seller name and address in the quote client's language (GitHub #51).
             $company = $di['mod_service']('system')->getCompany(Quotes::recipientLocale($di, $quote));
             $money = static fn (float $amount): string => RtlPdf::money($di, $amount, $quote['currency']);

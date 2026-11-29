@@ -3862,6 +3862,10 @@ class Service implements InjectionAwareInterface
     {
         $systemService = $this->di['mod_service']('system');
         $locale ??= ($invoice['client']['lang'] ?? '') ?: \Locale::getDefault();
+        // ClientFence core patch: PDF presentation uses the invoice's owning site.
+        $creditNote = $invoiceModel->status === \Model_Invoice::STATUS_REFUNDED
+            && (($invoice['total'] ?? 0) < 0 || array_intersect(array_column($invoice['lines'] ?? [], 'task'), [self::CREDIT_NOTE_TASK, self::CREDIT_NOTE_TAKEN_BACK_TASK]) !== []);
+        $presentation = PdfPresentation::resolve($this->di, $creditNote ? 'credit_note' : 'invoice', $locale);
         // ClientFence core patch (GitHub #51): the footer and bank block name the seller as the invoice stored it, in its client's language.
         $c = $systemService->getCompany(($invoice['client']['lang'] ?? '') ?: null);
         // The document title and signature in the PDF's language, as its labels (forum #181); the seller's name stays as above.
@@ -3876,9 +3880,9 @@ class Service implements InjectionAwareInterface
 
         $sellerLines = 0;
         $buyerLines = 0;
-        $logoSource = '';
+        $logoSource = $presentation['logo'] ?? '';
 
-        if (!empty($c['logo_url'])) {
+        if ($logoSource === '' && !empty($c['logo_url'])) {
             [$logoSource] = $this->getPdfLogoSource($c['logo_url']);
         }
 
@@ -3896,7 +3900,7 @@ class Service implements InjectionAwareInterface
             'locale' => $locale,
         ];
 
-        $template = $this->getPdfTemplate();
+        $template = isset($presentation['template']) ? $presentation['template'] . '-invoice.twig' : $this->getPdfTemplate();
         if ($template !== 'custom-invoice.twig') {
             return InvoicePdf::render($this->di, $vars, $locale);
         }
