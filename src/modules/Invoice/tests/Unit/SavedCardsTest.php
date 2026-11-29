@@ -253,6 +253,44 @@ test('a saved method charged by cron or staff is on the invoice\'s site; the cli
         ->and(ClientFence\Site::current($di)->key)->toBe('shop/a');
 });
 
+test('a lapsed or retired brand\'s invoice is left untried by cron and staff: no attempt counted, not held, nothing charged', function (): void {
+    $world = savedCardsWorld();
+    $db = $world->db;
+    $db->executeStatement('ALTER TABLE invoice ADD COLUMN site TEXT');
+    $db->executeStatement('ALTER TABLE client ADD COLUMN site TEXT');
+    $db->insert('invoice', ['id' => 20, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d 00:00:00'), 'site' => 'shop/c']);
+    $di = $world->di;
+    // The module "shop" is switched on but no longer serves site C.
+    $sites = new class {
+        public function siteByKey(string $key): ?ClientFence\Site
+        {
+            return null;
+        }
+    };
+    $extension = Mockery::mock();
+    $extension->allows('getConfig')->andReturn([]);
+    $extension->allows('getCoreAndActiveModules')->andReturn(['shop']);
+    $services = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $mod, string $sub = ''): object => match (strtolower($mod)) {
+        'extension' => $extension,
+        'shop' => $sites,
+        default => $services($mod, $sub),
+    });
+    $modules = $di['mod'];
+    $shop = Mockery::mock(ClientFence\Module::class);
+    $shop->allows('hasManifest')->andReturn(true);
+    $shop->allows('getManifest')->andReturn(['sites' => true]);
+    $shop->allows('cannotRun')->andReturn(null);
+    $di['mod'] = $di->protect(fn (string $name): object => $name === 'shop' ? $shop : $modules($name));
+    $stripe = Mockery::mock(Payment_Adapter_Stripe::class);
+    $stripe->allows('gatewayId')->andReturn(1);
+    $stripe->shouldNotReceive('chargeSavedCard');
+
+    expect(SavedCards::charge($di, $di['db']->load('Invoice', 20), $stripe, false)['paid'])->toBeFalse()
+        ->and(SavedCards::charge($di, $di['db']->load('Invoice', 20), $stripe, true)['paid'])->toBeFalse()
+        ->and($db->fetchAllAssociative('SELECT * FROM invoice_card_charge'))->toBe([]);
+});
+
 test('a draft invoice is never charged, by staff either', function (): void {
     $world = savedCardsWorld();
     $world->db->insert('invoice', ['id' => 7, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 0, 'due_at' => date('Y-m-d 00:00:00'), 'gateway_id' => null]);

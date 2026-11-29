@@ -3957,6 +3957,24 @@ test('processes batch pay with credits, leaving invoices staff kept off credit',
     'staff chose not to apply credit' => [['7'], 0],
 ]);
 
+test('a staff batch renewal leaves a lapsed or retired brand\'s order out and still renews the other selected orders', function (): void {
+    $orders = [];
+    foreach ([1, 2] as $id) {
+        $orders[$id] = new Model_ClientOrder();
+        $orders[$id]->loadBean(new Tests\Helpers\DummyBean());
+        $orders[$id]->id = $id;
+        $orders[$id]->client_id = 7;
+    }
+    $di = container();
+    $di['dbal']->allows('fetchOne')->andReturn(false);
+    $di['db']->allows('getExistingModelById')->andReturnUsing(fn (string $model, int $id): Model_ClientOrder => $orders[$id]);
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->allows('renewInvoice')->andReturnUsing(fn (Model_ClientOrder $order): int => $order->id === 1 ? throw new ClientFence\SiteUnavailableException('This site is not available.') : 50);
+    $service->setDi($di);
+
+    expect($service->batchRenewalInvoice([1, 2]))->toBe(['invoice_ids' => [50], 'skipped_order_ids' => [1]]);
+});
+
 test('pays invoice with credits', function (): void {
     $service = new Service();
     $invoiceModel = new Model_Invoice();
@@ -6136,8 +6154,9 @@ test('generateRenewalInvoiceForSubscriptionPayment uses the original order and n
         ->andReturn($originalOrder);
 
     $serviceMock = Mockery::mock(Service::class)->makePartial();
+    // The gateway has taken the payment: the renewal is made also for a lapsed or retired brand (not strict).
     $serviceMock->shouldReceive('generateForOrder')
-        ->with(Mockery::on(fn ($order): bool => $order === $originalOrder))
+        ->with(Mockery::on(fn ($order): bool => $order === $originalOrder), null, false)
         ->times($endsAtPeriodEnd ? 0 : 1)
         ->andReturn($renewalInvoice);
     $serviceMock->shouldReceive('approveInvoice')

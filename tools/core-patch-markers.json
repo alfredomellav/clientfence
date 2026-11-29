@@ -11246,5 +11246,17 @@
     {
         "file": "modules/Email/Repository/QueuedEmailRepository.php",
         "done": "ClientFence core patch: mail waiting for its site goes after all other due mail."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: a refund is recorded also for a lapsed or retired brand: the money has moved."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: the gateway has taken this payment, so its renewal is made also for a lapsed or retired brand."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: a lapsed or retired brand's order waits; the other selected orders still renew."
     }
 ]

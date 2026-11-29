@@ -1391,12 +1391,13 @@ test('a queued email leaves through the mailer of the site it was queued for; on
         ->and($transport(4))->toBe($settings);
 });
 
-test('on() refuses the work of a record whose site is lapsed or retired; a switched-off module\'s record runs on the primary site', function (): void {
+test('on() refuses the work of a record whose site is lapsed or retired, unless not strict; a switched-off module\'s record runs on the primary site', function (): void {
     $di = recordSiteDi(mailSites());
     $di['dbal']->insert('client_order', ['id' => 1, 'site' => 'shop/c']);
     $di['dbal']->insert('client_order', ['id' => 2, 'site' => 'gone/b']);
 
     expect(fn () => Site::on($di, 'order', 1, fn (): string => 'ran'))->toThrow(ClientFence\SiteUnavailableException::class)
+        ->and(Site::on($di, 'order', 1, fn (): ?string => Site::current($di)->key, false))->toBeNull()
         ->and(Site::on($di, 'order', 2, fn (): ?string => Site::current($di)->key))->toBeNull();
 });
 

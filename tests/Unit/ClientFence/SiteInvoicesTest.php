@@ -122,12 +122,12 @@ test('an order\'s invoice is on the order\'s site: from cron, from a request on 
         ->and($seen)->toBe(['shop/b', 'shop/b', 'shop/a', null]);
 });
 
-test('a credit note and a refund invoice are on the site of the invoice they are for, also when staff make them on the primary site', function (): void {
+test('a credit note and a refund invoice are on the site of the invoice they are for, also when staff make them on the primary site', function (string $stored, ?string $on): void {
     $source = siteInvoiceModel(Model_Invoice::class, ['id' => 70, 'client_id' => 7, 'currency' => 'USD', 'status' => Model_Invoice::STATUS_PAID]);
     $new = siteInvoiceModel(Model_Invoice::class, ['id' => 90]);
     $line = siteInvoiceModel(Model_InvoiceItem::class, []);
     $di = container();
-    $di['dbal'] = siteInvoiceDbal(['invoice 70' => 'shop/b']);
+    $di['dbal'] = siteInvoiceDbal(['invoice 70' => $stored]);
     $made = [];
     $di['db']->allows('getExistingModelById')->andReturn($source);
     $di['db']->allows('dispense')->andReturnUsing(fn (string $type): object => $type === 'Invoice' ? $new : $line);
@@ -154,10 +154,14 @@ test('a credit note and a refund invoice are on the site of the invoice they are
     $made = [];
     $service->refundInvoice($source);
 
-    expect($creditNote[0] ?? false)->toBe('shop/b')
-        ->and($made[0] ?? false)->toBe('shop/b')
+    expect($creditNote[0] ?? false)->toBe($on)
+        ->and($made[0] ?? false)->toBe($on)
         ->and(Site::current($di)->key)->toBeNull();
-});
+})->with([
+    'its site' => ['shop/b', 'shop/b'],
+    // The money has moved: a lapsed or retired brand's refund is recorded on the primary site, never left waiting.
+    'a lapsed or retired brand' => ['shop/c', null],
+]);
 
 test('an upgrade\'s invoice is on the order\'s site', function (): void {
     $di = container();
