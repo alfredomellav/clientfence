@@ -901,6 +901,14 @@ test('a site viewer can read the support PIN on a shared client profile', functi
     expect(fn () => ClientFence\Api\StaffSiteCheck::check($world->di, 'client', 'support_pin', ['id' => 6]))->not->toThrow(InformationException::class);
 });
 
+test('a site viewer can open the DNS zone and licence log of an order on that site', function (string $mod, string $method): void {
+    $world = staffSites();
+    $world->shop->staff = fn (?string $key, string $operation): bool => $key === 'shop/b' && $operation === 'view';
+    staffSignedIn($world);
+
+    expect(fn () => ClientFence\Api\StaffSiteCheck::check($world->di, $mod, $method, ['order_id' => 2]))->not->toThrow(InformationException::class);
+})->with([['servicednshosting', 'zone'], ['servicelicense', 'check_log']]);
+
 test('an export stays refused even when it names an open site’s client', function (): void {
     $world = staffSites();
     $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';

@@ -105,6 +105,7 @@ final class StaffSiteCheck
         'invoice_report_csv', 'invoice_export_csv', 'invoice_paypal_balances', 'client_export_csv', 'client_affiliate_settings',
         'client_affiliate_order', 'client_affiliate_invoice_earned', 'support_ticket_assignable_staff',
         'support_ticket_feedback_report', 'support_ticket_pinned_ids', 'email_get_queue', 'email_template_render',
+        'servicednshosting_zone', 'servicelicense_check_log',
     ];
 
     /**
