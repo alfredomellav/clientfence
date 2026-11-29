@@ -25,8 +25,21 @@ function staffSites(array $refused = []): object
     $world->shop = new class($refused) {
         public array $asked = [];
 
+        /** strictRecords(): whether the primary site keeps its records apart. */
+        public bool $strict = false;
+
+        /** Called each time strictRecords() is asked. */
+        public ?Closure $onAsk = null;
+
         public function __construct(private readonly array $refused)
         {
+        }
+
+        public function strictRecords(Site $site): bool
+        {
+            $this->onAsk?->__invoke();
+
+            return $this->strict;
         }
 
         public function site(string $host): ?Site
@@ -207,6 +220,45 @@ test('staff list rows get their site and its name; a key no module names now is 
         ['id' => 2, 'site' => 'shop/b', 'site_name' => 'Shop B'],
         ['id' => 3, 'site' => 'gone/x', 'site_name' => 'gone/x'],
     ])->and(Site::named($world->di, 'client', [['id' => 6]]))->toBe([['id' => 6, 'site' => null, 'site_name' => 'Primary site']]);
+});
+
+test('while the primary site keeps its records apart, staff filters and labels count a row without its own site as the primary site\'s', function (): void {
+    $world = staffSites();
+    $world->shop->strict = true;
+    $world->db->executeStatement('CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, rel_id INTEGER, title TEXT)');
+    $world->di['em'] = $em = staffSitesEm($world->db);
+    $orders = new ClientFence\Mod\Order\Service();
+    $orders->setDi($world->di);
+    $invoices = new ClientFence\Mod\Invoice\Service();
+    $invoices->setDi($world->di);
+    $ids = fn (array $query): array => array_map(intval(...), $world->db->fetchFirstColumn($query[0], $query[1]));
+    $tickets = fn (): array => array_map(intval(...), array_column($em->createQuery('SELECT t.id FROM ' . ClientFence\Mod\Support\Entity\SupportTicket::class . ' t ORDER BY t.id')->getScalarResult(), 'id'));
+
+    // Order 1, invoice 1 and ticket 1 of client 5 (site B) have no site of their own: the primary site's.
+    expect($ids($orders->getSearchQuery([Site::FILTER => ['key' => 'shop/b']])))->toBe([2])
+        ->and($ids($orders->getSearchQuery([Site::FILTER => ['key' => null]])))->toBe([1])
+        ->and($ids($invoices->getSearchQuery([Site::FILTER => ['key' => 'shop/b']])))->toBe([])
+        ->and($ids($invoices->getSearchQuery([Site::FILTER => ['key' => null]])))->toBe([1])
+        ->and(Site::filtered($world->di, ['key' => 'shop/b'], 'ticket', $tickets))->toBe([])
+        ->and(Site::filtered($world->di, ['key' => null], 'ticket', $tickets))->toBe([1, 2])
+        ->and(Site::named($world->di, 'order', [['id' => 1], ['id' => 2]]))->toBe([
+            ['id' => 1, 'site' => null, 'site_name' => 'Primary site'],
+            ['id' => 2, 'site' => 'shop/b', 'site_name' => 'Shop B'],
+        ]);
+});
+
+test('the primary site\'s keep-apart answer is asked before a staff ticket filter narrows Doctrine', function (): void {
+    $world = staffSites();
+    $world->shop->strict = true;
+    $world->di['em'] = $em = staffSitesEm($world->db);
+    $filterOn = [];
+    $world->shop->onAsk = function () use ($em, &$filterOn): void {
+        $filterOn[] = $em->getFilters()->isEnabled(ClientFence\Doctrine\SiteFilter::NAME);
+    };
+
+    Site::filtered($world->di, ['key' => 'shop/b'], 'ticket', fn (): array => []);
+
+    expect($filterOn)->toBe([false]);
 });
 
 test('staff make an order or a ticket on a site the client may use; another site is refused before anything is made', function (): void {

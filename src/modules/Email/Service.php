@@ -1034,13 +1034,17 @@ class Service implements \ClientFence\InjectionAwareInterface
         }
 
         $systemService = $this->di['mod_service']('system');
-        // ClientFence core patch: a client's email is queued again on the client's site, with that site's sender name and transport (SiteMail).
+        // ClientFence core patch: a logged email is queued again on the site it was built on (its own, else its client's: ClientFence\Site::keySql()), with that site's sender name and transport (SiteMail).
+        // Its own site also without a strict primary site: the copy leaves as the email it repeats did.
         $send = function () use ($email, $to_name, $systemService): void {
             $from_name = SiteMail::presentation($this->di)['from_name'] ?? $systemService->getParamValue('company_name');
             $this->sendMail($email->getRecipients(), $email->getSender(), $email->getSubject(), $email->getContentHtml(), $to_name, $from_name, $email->getClientId(), null, false, false, $this->loggedAttachmentToArray($email));
         };
-        if ($email->getClientId() !== null) {
-            \ClientFence\Site::within($this->di, \ClientFence\Site::forRecord($this->di, 'client', (int) $email->getClientId()), $send);
+        $active = \ClientFence\Site::active($this->di);
+        $key = $active ? $this->di['dbal']->fetchOne('SELECT ' . \ClientFence\Site::keySql($this->di, 'e.site', 'c.site') . ' FROM activity_client_email e LEFT JOIN client c ON c.id = e.client_id WHERE e.id = ?', [(int) $email->getId()]) : null;
+        // On the email's own site (no key: the primary site's), never the request's.
+        if ($active) {
+            \ClientFence\Site::within($this->di, \ClientFence\Site::byKey($this->di, is_string($key) ? $key : null), $send);
         } else {
             $send();
         }

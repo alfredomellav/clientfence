@@ -213,13 +213,23 @@ final readonly class Site
 
     /**
      * The site a record made now for client `$clientId` goes on, as stamp() saves it: current(), on the primary site the
-     * client's own (so a checkout or Add Funds offers what the new invoice's site offers).
+     * client's own, unless a client makes it on a primary site that keeps its records apart (so a checkout or Add Funds
+     * offers what the new invoice's site offers).
      */
     public static function forNew(\Pimple\Container $di, int $clientId): self
     {
         $current = self::current($di);
 
-        return $current->key !== null ? $current : self::forRecord($di, 'client', $clientId);
+        return $current->key !== null || self::clientOnApartPrimary($di) ? $current : self::forRecord($di, 'client', $clientId);
+    }
+
+    /**
+     * Whether a client (not staff signed in as one, nor a cron run) works on a primary site that keeps its records apart
+     * (recordScope()): what it makes there is the primary site's, where the client opens and pays it.
+     */
+    private static function clientOnApartPrimary(\Pimple\Container $di): bool
+    {
+        return self::current($di)->key === null && self::recordScope($di) === '' && empty($di['is_cron']) && isset($di['auth']) && $di['auth']->isClientLoggedIn() && !$di['auth']->isAdminLoggedIn();
     }
 
     /** The site of a record (a RECORDS type): its own stored key, else its client's; the primary site without one. */
@@ -339,8 +349,8 @@ final readonly class Site
     }
 
     /**
-     * Staff list rows (each with `id`) of a RECORDS type with `site` (the stored key: its own, else its client's; null for
-     * the primary site) and `site_name` added, in one query. Rows stay as they are without a site module.
+     * Staff list rows (each with `id`) of a RECORDS type with `site` (the stored key, as storedKey(); null for the
+     * primary site) and `site_name` added, in one query. Rows stay as they are without a site module.
      *
      * @param array<int|string, mixed> $rows
      *
@@ -356,7 +366,7 @@ final readonly class Site
         try {
             $keys = $di['dbal']->fetchAllKeyValue($table === 'client'
                 ? 'SELECT id, site FROM client WHERE id IN (?)'
-                : "SELECT r.id, COALESCE(r.site, c.site) FROM `{$table}` r LEFT JOIN client c ON c.id = r.client_id WHERE r.id IN (?)", [$ids], [\Doctrine\DBAL\ArrayParameterType::INTEGER]);
+                : 'SELECT r.id, ' . self::keySql($di, 'r.site', 'c.site') . " FROM `{$table}` r LEFT JOIN client c ON c.id = r.client_id WHERE r.id IN (?)", [$ids], [\Doctrine\DBAL\ArrayParameterType::INTEGER]);
         } catch (\Throwable $e) {
             $di['logger']->warning(sprintf('The sites of the %s list could not be read: %s', $type, $e->getMessage()));
 
@@ -400,17 +410,18 @@ final readonly class Site
 
     /**
      * The SQL condition of a staffFilter() for a row's own site column `$own` (the core's, e.g. "co.site") and its
-     * client's `$client` (null for the client table): [condition, named parameters], or null for no filter (also for
-     * any value that is not a staffFilter(); the key is only ever a bound parameter).
+     * client's `$client` (null for the client table), on the row's stored key (keySql()): [condition, named
+     * parameters], or null for no filter (also for any value that is not a staffFilter(); the key is only ever a bound
+     * parameter).
      *
      * @return array{0: string, 1: array<string, string>}|null
      */
-    public static function where(mixed $filter, string $own, ?string $client): ?array
+    public static function where(\Pimple\Container $di, mixed $filter, string $own, ?string $client): ?array
     {
         if (!is_array($filter) || !array_key_exists('key', $filter) || !($filter['key'] === null || is_string($filter['key']))) {
             return null;
         }
-        $site = $client === null ? $own : "COALESCE({$own}, {$client})";
+        $site = $client === null ? $own : self::keySql($di, $own, $client);
 
         return $filter['key'] === null ? [$site . ' IS NULL', []] : [$site . ' = :cf_site', ['cf_site' => $filter['key']]];
     }
@@ -426,6 +437,8 @@ final readonly class Site
         if ($filter === null) {
             return $fn();
         }
+        // Asked before the filter is on: the site module's own lookups must not run narrowed to the filter's site.
+        $apart = self::keepsApart($di, self::primary());
         $em = $di['em'];
         if ($em->getConfiguration()->getFilterClassName(Doctrine\SiteFilter::NAME) === null) {
             $em->getConfiguration()->addFilter(Doctrine\SiteFilter::NAME, Doctrine\SiteFilter::class);
@@ -433,6 +446,10 @@ final readonly class Site
         $sql = $em->getFilters()->enable(Doctrine\SiteFilter::NAME)->setParameter('table', self::RECORDS[$type]);
         if ($filter['key'] !== null) {
             $sql->setParameter('site', $filter['key']);
+        }
+        // While the primary site keeps its records apart, a ticket without its own site is the primary site's (keySql()).
+        if ($apart) {
+            $sql->setParameter('apart', '1');
         }
         try {
             return $fn();
@@ -771,9 +788,8 @@ final readonly class Site
                     // That record is the primary site's (keySql()), and so is this row: not its client's site.
                     return;
                 }
-            } elseif ($key === null && self::recordScope($di) === '' && empty($di['is_cron']) && isset($di['auth']) && $di['auth']->isClientLoggedIn() && !$di['auth']->isAdminLoggedIn()) {
-                // A client on a primary site that keeps its records apart makes them there, where the client opens and
-                // pays them (recordScope()): not on the client's own site.
+            } elseif (self::clientOnApartPrimary($di)) {
+                // Not on the client's own site.
                 return;
             }
             $di['dbal']->executeStatement("UPDATE `{$table}` SET site = COALESCE(?, (SELECT c.site FROM client c WHERE c.id = `{$table}`.client_id)) WHERE id = ?", [$key, $id]);

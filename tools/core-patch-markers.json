@@ -10773,7 +10773,7 @@
     },
     {
         "file": "modules/Email/Service.php",
-        "done": "ClientFence core patch: a client's email is queued again on the client's site, with that site's sender name and transport (SiteMail)."
+        "done": "ClientFence core patch: a logged email is queued again on the site it was built on (its own, else its client's: ClientFence\\Site::keySql()), with that site's sender name and transport (SiteMail)."
     },
     {
         "file": "library/ClientFence/Twig/TwigFactory.php",
@@ -10997,7 +10997,7 @@
     },
     {
         "file": "modules/Invoice/Service.php",
-        "done": "if (($site = \\ClientFence\\Site::where($data[\\ClientFence\\Site::FILTER] ?? null, 'p.site', 'cl.site')) !== null) {"
+        "done": "if (isset($data[\\ClientFence\\Site::FILTER]) && ($site = \\ClientFence\\Site::where($this->di, $data[\\ClientFence\\Site::FILTER], 'p.site', 'cl.site')) !== null) {"
     },
     {
         "file": "modules/Invoice/templates/admin/mod_invoice_index.html.twig",
@@ -11025,7 +11025,7 @@
     },
     {
         "file": "modules/Order/Service.php",
-        "done": "if (($site = \\ClientFence\\Site::where($data[\\ClientFence\\Site::FILTER] ?? null, 'co.site', 'c.site')) !== null) {"
+        "done": "if (isset($data[\\ClientFence\\Site::FILTER]) && ($site = \\ClientFence\\Site::where($this->di, $data[\\ClientFence\\Site::FILTER], 'co.site', 'c.site')) !== null) {"
     },
     {
         "file": "modules/Order/templates/admin/mod_order_index.html.twig",

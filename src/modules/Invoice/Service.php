@@ -251,7 +251,7 @@ class Service implements InjectionAwareInterface
         }
 
         // ClientFence core patch: a staff list narrowed to one site (ClientFence\Site::where(), checked by the admin API).
-        if (($site = \ClientFence\Site::where($data[\ClientFence\Site::FILTER] ?? null, 'p.site', 'cl.site')) !== null) {
+        if (isset($data[\ClientFence\Site::FILTER]) && ($site = \ClientFence\Site::where($this->di, $data[\ClientFence\Site::FILTER], 'p.site', 'cl.site')) !== null) {
             $sql .= ' AND ' . $site[0];
             $params += $site[1];
         }
@@ -942,6 +942,7 @@ class Service implements InjectionAwareInterface
         // Without a next paid number it keeps its number: one issued before the site had this series keeps its prefix
         // too, as that number is another counter's.
         $keep = $keep || ($series !== null && $series->paidNext === null && (string) $invoice->serie !== $series->invoice);
+        // @phpstan-ignore nullsafe.neverNull (the invoice's site column may be NULL: then $series is null and $keep false)
         $invoice->serie = $keep ? $invoice->serie : ($series?->paid ?? (string) $systemService->getParamValue('invoice_series_paid'));
         $invoice->approved = true;
 

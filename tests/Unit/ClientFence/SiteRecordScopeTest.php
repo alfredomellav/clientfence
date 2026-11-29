@@ -672,3 +672,62 @@ test('the client bell and the Emails page on a site that keeps its records apart
         ->and($listed)->toBe([1])
         ->and([$open(1), $open(3)])->toBe(['{"id":1}', 'Email not found']);
 });
+
+test('checkout and Add funds offer the methods of the site the new invoice goes on: a client on a strict primary site the primary site\'s', function (bool $strict, bool $client, ?string $expected): void {
+    // Client #7 is on site B (ClientFence\Site::forNew(), as stamp() saves the invoice).
+    expect(scopePrimary($strict, $client, static fn (Pimple\Container $di): ?string => Site::forNew($di, 7)->key))->toBe($expected);
+})->with([
+    'a client on a strict primary site' => [true, true, null],
+    'no client signed in on a strict primary site' => [true, false, 'shop/b'],
+    'a client on a primary site that does not keep records apart' => [false, true, 'shop/b'],
+]);
+
+test('a logged email is sent again on the site it was built on: one without a site is the primary site\'s while the primary site keeps its records apart', function (bool $strict, ?int $clientId, ?string $own, bool $onSiteB, ?string $expected): void {
+    $di = container();
+    $db = scopeDb();
+    $db->executeStatement('CREATE TABLE activity_client_email (id INTEGER PRIMARY KEY, client_id INTEGER, site TEXT)');
+    // Client #7 is on site B, client #8 on the primary site; email #2 is theirs (or a guest's) with its own site `$own`.
+    $db->insert('client', ['id' => 8, 'site' => null]);
+    $db->insert('activity_client_email', ['id' => 2, 'client_id' => $clientId, 'site' => $own]);
+    $di['dbal'] = $db;
+    // The app logger takes printf-style arguments (the container's PSR logger does not).
+    $di['logger'] = new class {
+        public function __call(string $name, array $arguments): static
+        {
+            return $this;
+        }
+    };
+    $client = Mockery::mock(ClientFence\Mod\Client\Service::class);
+    $client->allows('get')->andReturn(scopeClient());
+    $client->allows('toApiArray')->andReturn(['first_name' => 'A', 'last_name' => 'B']);
+    scopeSites($di, $onSiteB ? scopeSiteB() : null, $strict, ['client' => $client]);
+    $services = $di['mod_service'];
+    $extension = Mockery::mock();
+    $extension->allows('getCoreAndActiveModules')->andReturn(['shop']);
+    $extension->allows('isExtensionActive')->andReturn(false);
+    $di['mod_service'] = $di->protect(fn (string $module, string $sub = ''): object => strtolower($module) === 'extension' ? $extension : $services($module, $sub));
+    $sentOn = [];
+    $service = Mockery::mock(ClientFence\Mod\Email\Service::class)->makePartial();
+    $service->allows('sendMail')->andReturnUsing(static function () use ($di, &$sentOn): bool {
+        $sentOn[] = Site::current($di)->key;
+
+        return true;
+    });
+    $service->setDi($di);
+    $email = new ClientFence\Mod\Email\Entity\ActivityClientEmail();
+    Tests\Helpers\setEntityId($email, 2);
+    $email->setClientId($clientId);
+    $email->setSender('sender@example.test');
+    $email->setRecipients('client@example.test');
+    $email->setSubject('Invoice');
+    $email->setContentHtml('<p>Body</p>');
+
+    expect(withAppEnv('prod', fn (): bool => $service->resend($email)))->toBeTrue()
+        ->and($sentOn)->toBe([$expected]);
+})->with([
+    'a client of site B, no site of its own, a strict primary site' => [true, 7, null, false, null],
+    'a client of site B, no site of its own, a primary site that does not keep records apart' => [false, 7, null, false, 'shop/b'],
+    'a client of the primary site, built on site B' => [false, 8, 'shop/b', false, 'shop/b'],
+    'a guest, no site of its own, staff on site B, a strict primary site' => [true, null, null, true, null],
+    'a guest, no site of its own, staff on site B, a primary site that does not keep records apart' => [false, null, null, true, null],
+]);
