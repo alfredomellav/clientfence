@@ -33,6 +33,11 @@ final class StaffSiteCheck
             'support_ticket_merge', 'support_batch_delete', 'support_batch_ticket_close', 'support_batch_ticket_pin', 'support_batch_ticket_unpin'],
     ];
 
+    /** Calls whose `id` is a row of an order's (its table, with `client_order_id`): checked as that order. */
+    private const array ORDER_ROWS = ['order_cancel_request_accept' => 'client_order_cancel_request', 'order_cancel_request_stop' => 'client_order_cancel_request',
+        'order_hold_approve' => 'client_order_hold', 'order_hold_refuse' => 'client_order_hold', 'order_failed_action_retry' => 'client_order_action_failure',
+        'order_failed_action_dismiss' => 'client_order_action_failure', 'order_status_history_delete' => 'client_order_status'];
+
     /** Calls of another module that change the client `client_id` names (act on it, not only view its shared profile). */
     private const array CLIENT_CHANGES = ['order_move_client'];
 
@@ -87,6 +92,13 @@ final class StaffSiteCheck
                 if (is_scalar($id) && (int) $id > 0) {
                     $named[] = [$idType, (int) $id, $operation];
                 }
+            }
+        }
+        if (isset(self::ORDER_ROWS[$call], $data['id']) && is_scalar($data['id'])) {
+            // A row that does not exist: its own lookup says so.
+            $order = $di['dbal']->fetchOne('SELECT client_order_id FROM `' . self::ORDER_ROWS[$call] . '` WHERE id = ?', [(int) $data['id']]);
+            if ($order !== false && $order !== null) {
+                $named[] = ['order', (int) $order, $operation];
             }
         }
         foreach ($named as [$type, $id, $op]) {

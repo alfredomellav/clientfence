@@ -541,6 +541,11 @@ test('an admin call on a record of a closed site is refused; a shared client is 
 
 test('a new record goes on a site the staff member may act on: the chosen one, else the client\'s own', function (): void {
     $world = staffSites();
+    // Order 3 of client 6 on the primary site; cancellation requests 1 (order 3) and 2 (order 2, site B).
+    $world->db->insert('client_order', ['id' => 3, 'client_id' => 6]);
+    $world->db->executeStatement('CREATE TABLE client_order_cancel_request (id INTEGER PRIMARY KEY, client_order_id INTEGER)');
+    $world->db->insert('client_order_cancel_request', ['id' => 1, 'client_order_id' => 3]);
+    $world->db->insert('client_order_cancel_request', ['id' => 2, 'client_order_id' => 2]);
     $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
     staffSignedIn($world);
     $check = fn (string $method, array $data): bool => (function () use ($world, $method, $data): bool {
@@ -562,7 +567,11 @@ test('a new record goes on a site the staff member may act on: the chosen one, e
         ->and($check('client_create', []))->toBeFalse()
         // Moving order 2 (site B) into a client changes that client: act on its own site.
         ->and($check('order_move_client', ['id' => 2, 'client_id' => 6]))->toBeFalse()
-        ->and($check('order_move_client', ['id' => 2, 'client_id' => 5]))->toBeTrue();
+        ->and($check('order_move_client', ['id' => 2, 'client_id' => 5]))->toBeTrue()
+        // A cancellation request is checked as its order.
+        ->and($check('order_cancel_request_accept', ['id' => 1]))->toBeFalse()
+        ->and($check('order_cancel_request_stop', ['id' => 2]))->toBeTrue()
+        ->and($check('order_cancel_request_accept', ['id' => 9]))->toBeTrue();
 });
 
 test('the client and ticket lists keep to the staff member\'s sites in their Doctrine query', function (): void {
@@ -633,9 +642,9 @@ test('Suspend all on a client suspends only the orders of the sites the staff me
 
     $result = $api->client_services_action(['client_id' => 6, 'action' => 'suspend']);
 
+    // Order 3 is left out, not named among the failures.
     expect($done)->toBe([2])
-        ->and($result['done'])->toBe(1)
-        ->and(array_column($result['failed'], 'id'))->toBe([3]);
+        ->and($result)->toBe(['done' => 1, 'failed' => []]);
 });
 
 test('the Ratings and Feedback report shows the tickets of the staff member\'s sites only', function (): void {
@@ -659,4 +668,45 @@ test('the Ratings and Feedback report shows the tickets of the staff member\'s s
     expect(array_column($report['comments'], 'ticket_id'))->toBe([1])
         ->and($report['ratings'][0]['total'])->toBe(1)
         ->and($report['feedback'][0]['total'])->toBe(1);
+});
+
+test('a shared client\'s summary counts the records of the staff member\'s sites only', function (): void {
+    $world = staffSites();
+    $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
+    staffSignedIn($world);
+    // Worked out on the test tables, then the summary's own queries are caught.
+    Site::staffSites($world->di, 'view');
+    Site::staffSql($world->di, 'order', 'client_order');
+    $queries = [];
+    $db = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $db->allows('fetchAssociative')->andReturn(['currency' => 'USD']);
+    $db->allows('fetchAllAssociative')->andReturnUsing(function (string $sql) use (&$queries): array {
+        $queries[] = $sql;
+
+        return [];
+    });
+    $db->allows('fetchOne')->andReturnUsing(function (string $sql) use (&$queries): int {
+        $queries[] = $sql;
+
+        return 0;
+    });
+    $world->di['dbal'] = $db;
+    $product = Mockery::mock();
+    $product->allows('getTypes')->andReturn([]);
+    $invoice = Mockery::mock();
+    $invoice->allows('getFreeCredit')->andReturn(0.0);
+    $services = $world->di['mod_service'];
+    $world->di['mod_service'] = $world->di->protect(fn (string $name = '', string $sub = ''): object => match (strtolower($name)) {
+        'product' => $product,
+        'invoice' => $invoice,
+        default => $services($name, $sub),
+    });
+    $clients = new ClientFence\Mod\Client\Service();
+    $clients->setDi($world->di);
+
+    $clients->summary(6);
+
+    // Invoices, services, recurring amounts, open quotes and open tickets.
+    expect($queries)->toHaveCount(5)
+        ->and(array_filter($queries, fn (string $sql): bool => !str_contains($sql, "IN ('shop/b')")))->toBe([]);
 });

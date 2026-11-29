@@ -11301,10 +11301,14 @@
     },
     {
         "file": "modules/Order/Api/Admin.php",
-        "done": "ClientFence core patch: each order is checked as its own call would be (ClientFence\\Site::staffMayOpen())."
+        "done": "ClientFence core patch: only the orders the staff member may act on, the others left out unnamed (ClientFence\\Site::staffMayOpen())."
     },
     {
         "file": "modules/Support/TicketFeedback.php",
         "done": "ClientFence core patch: only the tickets of the sites the staff member may view (ClientFence\\Site::staffSql())."
+    },
+    {
+        "file": "modules/Client/Service.php",
+        "done": "ClientFence core patch: a shared client's figures count the records of the staff member's sites only (ClientFence\\Site::staffSql())."
     }
 ]
