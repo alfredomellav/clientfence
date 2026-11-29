@@ -3601,8 +3601,10 @@ class Service implements InjectionAwareInterface
 
     public function counter(): array
     {
+        // ClientFence core patch: the counts keep to the sites the staff member may view (ClientFence\Site::staffSql()).
+        $site = \ClientFence\Site::staffSql($this->di, 'invoice', 'invoice');
         $sql = 'SELECT status, count(id) as counter
-                 FROM invoice
+                 FROM invoice' . ($site === null ? '' : ' WHERE ' . $site) . '
                  group by status';
         $rows = $this->di['db']->getAll($sql);
         $data = [];

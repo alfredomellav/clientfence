@@ -197,6 +197,10 @@ final class Quotes
             $where[] = 'q.client_id = ?';
             $params[] = (int) $filters['client_id'];
         }
+        // ClientFence core patch: the staff list keeps to the sites the staff member may view (ClientFence\Site::staffSql()).
+        if (($site = \ClientFence\Site::staffSql($di, 'quote', 'q')) !== null) {
+            $where[] = $site;
+        }
         $search = trim((string) ($filters['search'] ?? ''));
         if ($search !== '') {
             $like = '%' . addcslashes($search, '%_\\') . '%';

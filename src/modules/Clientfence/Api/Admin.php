@@ -51,15 +51,16 @@ class Admin extends \ClientFence\Api\AbstractApi
             }
         };
         $out = ['domains_expiring' => null, 'invoices_overdue' => null, 'cron_last' => null, 'email_queue' => null];
+        $site = self::staffSites($di);
         if ($can('order', 'view')) {
             $out['domains_expiring'] = (int) $db->fetchOne(
                 "SELECT COUNT(*) FROM service_domain d JOIN client_order o ON o.service_type = 'domain' AND o.service_id = d.id
-                 WHERE o.status = 'active' AND d.expires_at BETWEEN NOW() AND NOW() + INTERVAL 30 DAY"
+                 WHERE o.status = 'active' AND d.expires_at BETWEEN NOW() AND NOW() + INTERVAL 30 DAY" . $site('order', 'o')
             );
         }
         if ($can('invoice', 'view')) {
             // Not an unpaid Mass Pay invoice: the invoices it lists are counted (Invoice/MassPay.php).
-            $out['invoices_overdue'] = (int) $db->fetchOne("SELECT COUNT(*) FROM invoice WHERE status = 'unpaid' AND due_at < NOW() AND NOT " . \ClientFence\Mod\Invoice\MassPay::sql('invoice.id'));
+            $out['invoices_overdue'] = (int) $db->fetchOne("SELECT COUNT(*) FROM invoice WHERE status = 'unpaid' AND due_at < NOW() AND NOT " . \ClientFence\Mod\Invoice\MassPay::sql('invoice.id') . $site('invoice', 'invoice'));
         }
         if ($can('system', 'manage_settings')) {
             $last = $di['mod_service']('system')->getParamValue('last_cron_exec');
@@ -95,13 +96,14 @@ class Admin extends \ClientFence\Api\AbstractApi
             $rows = $db->fetchAllKeyValue(
                 "SELECT HOUR(paid_at) AS h, COALESCE(SUM(base_income), 0) - COALESCE(SUM(base_refund), 0)
                    FROM invoice
-                  WHERE approved = 1 AND (status = 'paid' OR status = 'refunded') AND DATE(paid_at) = CURDATE()
-                  GROUP BY h"
+                  WHERE approved = 1 AND (status = 'paid' OR status = 'refunded') AND DATE(paid_at) = CURDATE()" . self::staffSites($this->getDi())('invoice', 'invoice') . '
+                  GROUP BY h'
             );
         } else {
             [$table, $module] = $counts[$metric];
             $this->checkPermissions($module, 'view');
-            $rows = $db->fetchAllKeyValue("SELECT HOUR(created_at) AS h, COUNT(1) FROM `{$table}` WHERE DATE(created_at) = CURDATE() GROUP BY h");
+            $site = self::staffSites($this->getDi())((string) array_search($table, \ClientFence\Site::RECORDS, true), $table);
+            $rows = $db->fetchAllKeyValue("SELECT HOUR(created_at) AS h, COUNT(1) FROM `{$table}` WHERE DATE(created_at) = CURDATE(){$site} GROUP BY h");
         }
         $midnight = (int) strtotime('today');
         $last = max(1, (int) date('G'));
@@ -143,6 +145,12 @@ class Admin extends \ClientFence\Api\AbstractApi
         ]);
     }
 
+    /** " AND <condition>" keeping a dashboard figure to the sites the staff member may view (ClientFence\Site::staffSql()), else ''. */
+    private static function staffSites(\Pimple\Container $di): \Closure
+    {
+        return static fn (string $type, string $alias): string => ($sql = \ClientFence\Site::staffSql($di, $type, $alias)) === null ? '' : ' AND ' . $sql;
+    }
+
     /**
      * The all-time footer of the dashboard's four key figures (the totals themselves come from
      * stats_get_summary and stats_get_summary_income). Needs the Statistics view permission, as
@@ -163,6 +171,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('stats', 'view');
         $di = $this->getDi();
+        $site = self::staffSites($di);
         $db = $di['em']->getConnection();
         $currencyService = $di['mod_service']('currency');
 
@@ -177,7 +186,7 @@ class Admin extends \ClientFence\Api\AbstractApi
                                  THEN ROUND(CAST(SUM(CASE WHEN ii.taxed THEN ii.price * ii.quantity ELSE 0 END) AS DECIMAL(20, 2)) * CAST(i.taxrate AS DECIMAL(20, 10)) / 100, 2) + CAST(i.tax_adjust AS DECIMAL(20, 2))
                                  ELSE 0 END AS tax
                        FROM invoice i JOIN invoice_item ii ON ii.invoice_id = i.id
-                      WHERE i.status = 'unpaid' AND NOT " . \ClientFence\Mod\Invoice\MassPay::sql('i.id') . '
+                      WHERE i.status = 'unpaid' AND NOT " . \ClientFence\Mod\Invoice\MassPay::sql('i.id') . $site('invoice', 'i') . '
                       GROUP BY i.id, i.currency, i.taxrate, i.tax_adjust) t
               GROUP BY t.currency'
         );
@@ -191,7 +200,7 @@ class Admin extends \ClientFence\Api\AbstractApi
         $orders = $di['db']->find(
             'ClientOrder',
             "status = 'active' AND invoice_option = 'issue-invoice' AND period IS NOT NULL AND period <> '' AND expires_at IS NOT NULL
-             AND NOT EXISTS (SELECT 1 FROM client_order_meta m WHERE m.client_order_id = client_order.id AND m.name = ? AND m.value = '1')",
+             AND NOT EXISTS (SELECT 1 FROM client_order_meta m WHERE m.client_order_id = client_order.id AND m.name = ? AND m.value = '1')" . $site('order', 'client_order'),
             [\ClientFence\Mod\Order\Service::META_CANCEL_AT_PERIOD_END]
         );
         foreach ($orders as $order) {
@@ -221,8 +230,8 @@ class Admin extends \ClientFence\Api\AbstractApi
         }
 
         return [
-            'active_clients' => (int) $db->fetchOne("SELECT COUNT(*) FROM client WHERE status = 'active'"),
-            'pending_orders' => (int) $db->fetchOne("SELECT COUNT(*) FROM client_order WHERE status = 'pending_setup'"),
+            'active_clients' => (int) $db->fetchOne("SELECT COUNT(*) FROM client WHERE status = 'active'" . $site('client', 'client')),
+            'pending_orders' => (int) $db->fetchOne("SELECT COUNT(*) FROM client_order WHERE status = 'pending_setup'" . $site('order', 'client_order')),
             'unpaid' => round($unpaid, 2),
             'mrr' => round($mrr, 2),
             'mrr_orders' => $counted,
@@ -244,7 +253,7 @@ class Admin extends \ClientFence\Api\AbstractApi
         $config = $di['mod']('order')->getConfig();
         $hideAddons = !(isset($config['show_addons']) && $config['show_addons']);
         $ids = $di['em']->getConnection()->fetchFirstColumn(
-            'SELECT id FROM client_order' . ($hideAddons ? ' WHERE group_master = 1' : '') . ' ORDER BY created_at DESC, id DESC LIMIT 5'
+            'SELECT id FROM client_order WHERE 1 = 1' . ($hideAddons ? ' AND group_master = 1' : '') . self::staffSites($di)('order', 'client_order') . ' ORDER BY created_at DESC, id DESC LIMIT 5'
         );
 
         return $di['mod_service']('order')->getBatchForApi(array_map('intval', $ids), $this->getIdentity());
@@ -263,7 +272,7 @@ class Admin extends \ClientFence\Api\AbstractApi
         $di = $this->getDi();
         $service = $di['mod_service']('invoice');
         $out = [];
-        foreach ($di['em']->getConnection()->fetchFirstColumn('SELECT id FROM invoice ORDER BY created_at DESC, id DESC LIMIT 5') as $id) {
+        foreach ($di['em']->getConnection()->fetchFirstColumn('SELECT id FROM invoice WHERE 1 = 1' . self::staffSites($di)('invoice', 'invoice') . ' ORDER BY created_at DESC, id DESC LIMIT 5') as $id) {
             $out[] = $service->toApiArray($di['db']->getExistingModelById('Invoice', (int) $id, 'Invoice not found'), true, $this->getIdentity());
         }
 
@@ -308,12 +317,13 @@ class Admin extends \ClientFence\Api\AbstractApi
         }
         $seen = implode(' UNION ALL ', $sources);
         $since = static fn (int $seconds): array => array_fill(0, count($sources), date('Y-m-d H:i:s', time() - $seconds));
-        $out['active_hour'] = (int) $db->fetchOne("SELECT COUNT(DISTINCT s.client_id) FROM ({$seen}) s JOIN client c ON c.id = s.client_id", $since(3600));
+        $site = self::staffSites($di)('client', 'c');
+        $out['active_hour'] = (int) $db->fetchOne("SELECT COUNT(DISTINCT s.client_id) FROM ({$seen}) s JOIN client c ON c.id = s.client_id WHERE 1 = 1{$site}", $since(3600));
         $rows = $db->fetchAllAssociative(
             "SELECT t.client_id, t.ip, t.at, c.first_name, c.last_name, c.company
                FROM (SELECT s.client_id, s.ip, s.at, ROW_NUMBER() OVER (PARTITION BY s.client_id ORDER BY s.at DESC) AS n FROM ({$seen}) s) t
                JOIN client c ON c.id = t.client_id
-              WHERE t.n = 1
+              WHERE t.n = 1{$site}
               ORDER BY t.at DESC, t.client_id DESC
               LIMIT 6",
             $since(30 * 86400)

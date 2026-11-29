@@ -1,7 +1,9 @@
 {% extends "layout_default.html.twig" %}
 
 {% set active_menu = 'client' %}
-{% set can_edit = has_permission('massmailer', 'create_and_edit') %}
+{# ClientFence core patch: staff kept to some sites get no Mass Mail messages, writing or settings (it mails every site, StaffSiteCheck). #}
+{% set every_site = not staff_site_limited() %}
+{% set can_edit = every_site and has_permission('massmailer', 'create_and_edit') %}
 {% set can_delete = has_permission('massmailer', 'delete') %}
 {% set status_badges = {
     draft: ['bg-secondary-lt', 'Draft'|trans],
@@ -41,7 +43,7 @@
                     <a href="#tab-index" class="nav-link active" data-bs-toggle="tab" aria-selected="true" role="tab">{{ 'Messages'|trans }}</a>
                 </li>
                 {# ClientFence: the Settings tab only for staff who may manage Mass Mail settings (the page was a 500 without). #}
-                {% set can_settings = has_permission('massmailer', 'manage_settings') %}
+                {% set can_settings = every_site and has_permission('massmailer', 'manage_settings') %}
                 {% if can_settings %}
                 <li class="nav-item" role="presentation">
                     <a href="#tab-settings" class="nav-link" data-bs-toggle="tab" aria-selected="false" role="tab">
@@ -55,7 +57,7 @@
 
         <div class="tab-content">
             <div class="tab-pane fade show active" id="tab-index" role="tabpanel">
-                {% set msgs = admin.massmailer_get_list({ per_page: 500 }).list %}
+                {% set msgs = every_site ? admin.massmailer_get_list({ per_page: 500 }).list : [] %}
                 <div class="table-responsive" id="massmailer-table"{% if not msgs %} hidden{% endif %}>
                     <table class="table card-table table-vcenter">
                         <thead>

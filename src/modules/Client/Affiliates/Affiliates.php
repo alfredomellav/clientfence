@@ -219,9 +219,15 @@ final class Affiliates
                 (SELECT COUNT(*) FROM client_affiliate_payout p WHERE p.affiliate_id = a.id AND p.status = 'requested') AS requests
                 FROM client_affiliate a JOIN client c ON c.id = a.client_id";
         $params = [];
+        // ClientFence core patch: limit the affiliates list to clients on the staff member's sites.
+        $site = \ClientFence\Site::staffSql($di, 'client', 'c');
+        $where = $site === null ? [] : [$site];
         if (in_array($data['status'] ?? null, self::STATUSES, true)) {
-            $sql .= ' WHERE a.status = ?';
+            $where[] = 'a.status = ?';
             $params[] = $data['status'];
+        }
+        if ($where !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
         }
 
         return $di['pager']->getPaginatedResultSet($sql . ' ORDER BY a.id DESC', $params, PaginationOptions::fromArray($data));

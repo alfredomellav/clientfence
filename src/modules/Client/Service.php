@@ -360,7 +360,8 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
             throw new InformationException('Invalid per page number');
         }
 
-        return $this->clientRepository->getIdNamePairs($data, (int) $limit);
+        // ClientFence core patch: the client picker keeps to the sites the staff member may view (ClientFence\Site::staffFilter()).
+        return \ClientFence\Site::filtered($this->di, \ClientFence\Site::staffFilter($this->di, null), 'client', fn (): array => $this->clientRepository->getIdNamePairs($data, (int) $limit));
     }
 
     public function toSessionArray(Client|\Model_Client $model): array
@@ -490,7 +491,9 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
         $date_from = $data['date_from'] ?? null;
         $date_to = $data['date_to'] ?? null;
 
-        $where = [];
+        // ClientFence core patch: limit this list to clients on the staff member's sites.
+        $site = \ClientFence\Site::staffSql($this->getDi(), 'client', 'c');
+        $where = $site === null ? [] : ['c.id IS NOT NULL AND ' . $site];
         $params = [];
 
         if ($id !== null && $id !== '') {
@@ -537,7 +540,8 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
 
     public function counter(): array
     {
-        $counts = $this->clientRepository->getStatusCounts();
+        // ClientFence core patch: the counts keep to the sites the staff member may view (ClientFence\Site::staffSql()).
+        $counts = $this->clientRepository->getStatusCounts(\ClientFence\Site::staffSql($this->di, 'client', 'client'));
 
         return [
             'total' => array_sum($counts),
@@ -1074,6 +1078,8 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
         if ($client === false) {
             throw new InformationException('Client not found');
         }
+        // ClientFence core patch: a shared client's figures count the records of the staff member's sites only (ClientFence\Site::staffSql()).
+        $site = fn (string $type, string $alias): string => ($sql = \ClientFence\Site::staffSql($this->di, $type, $alias)) === null ? '' : ' AND ' . $sql;
         $invoices = $db->fetchAllAssociative(
             "SELECT CASE WHEN i.status = 'canceled' THEN 'cancelled'
                          WHEN i.status = 'unpaid' AND i.approved = 0 THEN 'draft' ELSE i.status END AS status,
@@ -1085,7 +1091,7 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
                                  SUM(CASE WHEN ii.taxed <> 0 THEN ii.price * ii.quantity ELSE 0 END) AS taxable
                             FROM invoice_item ii JOIN invoice ci ON ci.id = ii.invoice_id
                            WHERE ci.client_id = ? GROUP BY ii.invoice_id) li ON li.invoice_id = i.id
-              WHERE i.client_id = ? AND i.currency = ?
+              WHERE i.client_id = ? AND i.currency = ?" . $site('invoice', 'i') . "
                 AND NOT (i.status = 'refunded' AND COALESCE(li.subtotal, 0) < 0)"
             // ClientFence core patch (CF-182): nor an unpaid Mass Pay invoice: the invoices it lists are counted (Invoice/MassPay.php).
             . " AND NOT (i.status = 'unpaid' AND " . \ClientFence\Mod\Invoice\MassPay::sql('i.id') . ') GROUP BY 1',
@@ -1100,7 +1106,7 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
                     SUM(CASE WHEN status = 'active' AND (group_master = 1 OR group_id IS NULL) THEN 1 ELSE 0 END) AS active,
                     SUM(CASE WHEN group_master = 1 OR group_id IS NULL THEN 1 ELSE 0 END) AS total,
                     SUM(CASE WHEN (group_master = 0 OR group_master IS NULL) AND group_id IS NOT NULL THEN 1 ELSE 0 END) AS addons
-               FROM client_order WHERE client_id = ? GROUP BY service_type",
+               FROM client_order WHERE client_id = ?" . $site('order', 'client_order') . ' GROUP BY service_type',
             [$clientId]
         );
         // ClientFence core patch: the active services' amount a year by type, and what renews within 30 days (client page).
@@ -1109,7 +1115,7 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
         $soon = date('Y-m-d H:i:s', strtotime('+30 days'));
         foreach ($db->fetchAllAssociative(
             "SELECT service_type, price, quantity, period, expires_at FROM client_order
-              WHERE client_id = ? AND status = 'active' AND currency = ? AND period IS NOT NULL AND period <> ''",
+              WHERE client_id = ? AND status = 'active' AND currency = ? AND period IS NOT NULL AND period <> ''" . $site('order', 'client_order'),
             [$clientId, $client['currency']]
         ) as $row) {
             $amount = (float) $row['price'] * (int) $row['quantity'];
@@ -1132,8 +1138,8 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
             'credit_balance' => $this->di['mod_service']('Invoice')->getFreeCredit($clientId),
             'services' => array_column(array_map(static fn (array $row): array => ['type' => $row['type'], 'title' => $types[$row['type']] ?? ucfirst((string) $row['type']), 'active' => (int) $row['active'], 'total' => (int) $row['total']], $services), null, 'type'),
             'addon_count' => (int) array_sum(array_column($services, 'addons')),
-            'open_quotes' => (int) $db->fetchOne('SELECT COUNT(*) FROM invoice_quote WHERE client_id = ? AND stage IN (?, ?, ?)', [$clientId, ...\ClientFence\Mod\Invoice\Quotes::OPEN_STAGES]),
-            'open_tickets' => (int) $db->fetchOne("SELECT COUNT(*) FROM support_ticket WHERE client_id = ? AND status <> 'closed'", [$clientId]),
+            'open_quotes' => (int) $db->fetchOne('SELECT COUNT(*) FROM invoice_quote WHERE client_id = ? AND stage IN (?, ?, ?)' . $site('quote', 'invoice_quote'), [$clientId, ...\ClientFence\Mod\Invoice\Quotes::OPEN_STAGES]),
+            'open_tickets' => (int) $db->fetchOne("SELECT COUNT(*) FROM support_ticket WHERE client_id = ? AND status <> 'closed'" . $site('ticket', 'support_ticket'), [$clientId]),
         ];
     }
 

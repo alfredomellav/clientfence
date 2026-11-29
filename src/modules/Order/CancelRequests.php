@@ -85,10 +85,13 @@ final class CancelRequests
     /** The waiting requests, oldest first, with their service and client. */
     public static function pendingList(\Pimple\Container $di): array
     {
+        // ClientFence core patch: limit this list to orders on the staff member’s sites.
+        $site = \ClientFence\Site::staffSql($di, 'order', 'o');
+
         return self::db($di)->fetchAllAssociative(
             'SELECT r.*, o.title AS order_title, o.status AS order_status, o.expires_at, c.first_name AS client_first_name, c.last_name AS client_last_name
              FROM ' . self::TABLE . ' r LEFT JOIN client_order o ON o.id = r.client_order_id LEFT JOIN client c ON c.id = r.client_id
-             WHERE r.status = ? ORDER BY r.id',
+             WHERE r.status = ?' . ($site === null ? '' : ' AND o.id IS NOT NULL AND ' . $site) . ' ORDER BY r.id',
             [self::STATUS_PENDING],
         );
     }

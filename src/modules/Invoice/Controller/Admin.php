@@ -248,6 +248,12 @@ class Admin implements \ClientFence\InjectionAwareInterface
             throw new \ClientFence\InformationException('Language not found', [], 400);
         }
 
+        // ClientFence core patch: staff open the PDFs of the sites they may view only (ClientFence\Site::staffMayOpen()).
+        if (\ClientFence\Site::staffSites($this->di, 'view') !== null
+            && !\ClientFence\Site::staffMayOpen($this->di, 'invoice', (int) $this->di['dbal']->fetchOne('SELECT id FROM invoice WHERE hash = ?', [(string) $hash]), 'view')) {
+            throw new \ClientFence\InformationException('Invoice not found', [], 404);
+        }
+
         return $this->di['mod_service']('invoice')->generatePDF($hash, $this->di['loggedin_admin'], $locale);
     }
 

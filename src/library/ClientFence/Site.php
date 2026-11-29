@@ -174,6 +174,21 @@ use Symfony\Component\HttpFoundation\Response;
  * once per request (names()). Staff lists show each row's site (named()) and can be narrowed to one site, or to the
  * primary site with PRIMARY (staffFilter(), then where() in SQL or filtered() for a Doctrine query); new clients, orders
  * and tickets can be made on a chosen site (onKey(), onClientSite()). Without a site module nothing is shown or asked.
+ *
+ * Staff per site (staffSites()). A site module may keep a staff member to some sites: staffSiteAccess(int $staffId,
+ * Site $site, string $operation): ?bool, asked for the primary site and each site of names(), once per request, with
+ * 'view' (reads) or 'act' (writes, creates, "Log in as client"); null keeps the staff permissions as they are, false
+ * (or an error or another answer, logged) closes the site to the staff member. Never asked for cron, the console or a
+ * Super Administrator. A site that cannot be served now (a retired one) is asked too, with its key and the primary
+ * site's address: the module decides from the key. The core applies it in the SQL of the staff lists before
+ * pagination (staffFilter(), staffSql()): orders, invoices, clients and the client picker, tickets, quotes, payments,
+ * subscriptions and sent emails (by the site each was built on), their status counts, a client's summary, the Stats
+ * figures and the dashboard (a client counted on its own site); to each record an admin API call names
+ * (Api\StaffSiteCheck: the record's stored key, a client's own site, a row of another table as its record), the site
+ * a new record is made on and the invoice PDF page. A client's profile is shared: staff may view it where they may
+ * view the client's site or one of its orders, invoices, quotes or tickets. Calls that work on every site at once
+ * (exports, reports, API logs, carts, mass mail, the accounting sync, batch jobs) and over a client's whole account (the
+ * statement, the privacy export) are refused to staff with a site closed to them. The staff permissions apply as well.
  */
 final readonly class Site
 {
@@ -534,48 +549,174 @@ final readonly class Site
      * The site a staff list is narrowed to, from its `site` value: null for every site (no value, or no site module),
      * ['key' => null] for PRIMARY, ['key' => a stored key] for a site names() has.
      *
-     * @return array{key: ?string}|null
+     * With `staff`, the list also keeps to the sites the signed-in staff member may view (staffSites()).
+     *
+     * @return array{key?: ?string, staff?: list<?string>}|null
      *
      * @throws InformationException for any other value
      */
     public static function staffFilter(\Pimple\Container $di, mixed $value): ?array
     {
-        if ($value === null || $value === '' || self::providers($di) === []) {
+        if (self::providers($di) === []) {
             return null;
         }
+        $staff = self::staffSites($di, 'view');
+        $filter = $staff === null ? [] : ['staff' => $staff];
+        if ($value === null || $value === '') {
+            return $filter === [] ? null : $filter;
+        }
         if ($value === self::PRIMARY) {
-            return ['key' => null];
+            return ['key' => null] + $filter;
         }
         if (!is_string($value) || !isset(self::names($di)[$value])) {
             throw new InformationException('This site is not available.');
         }
 
-        return ['key' => $value];
+        return ['key' => $value] + $filter;
+    }
+
+    /**
+     * The sites the signed-in staff member may `$operation` ('view' or 'act'): null for every site (also without a site
+     * module, for cron, the console and a Super Administrator), else the stored keys, null for the primary site. See
+     * "Staff per site" in the class comment.
+     *
+     * @return list<?string>|null
+     */
+    public static function staffSites(\Pimple\Container $di, string $operation): ?array
+    {
+        $staffId = self::staffMember($di);
+        if ($staffId === null) {
+            return null;
+        }
+
+        return RequestCache::remember($di, 'site.staff.' . $operation, static function () use ($di, $staffId, $operation): ?array {
+            $sites = [];
+            $closed = false;
+            foreach ([null, ...array_keys(self::names($di))] as $key) {
+                try {
+                    $service = self::capability($di, $key, 'staffSiteAccess');
+                    try {
+                        $site = $service === null ? null : self::byKeyStrict($di, $key);
+                    } catch (SiteUnavailableException) {
+                        // Not served now (a retired site): the staff member's rights still decide, so it carries only its key.
+                        $site = new self(SYSTEM_URL, self::hostOf(SYSTEM_URL), $key);
+                    }
+                    // @phpstan-ignore method.notFound (capability() returns only a service that has the method)
+                    $answer = $site === null ? null : $service->staffSiteAccess($staffId, $site, $operation);
+                    if ($answer !== null && !is_bool($answer)) {
+                        throw new \UnexpectedValueException('it answered with no true, false or null');
+                    }
+                } catch (\Throwable $e) {
+                    $di['logger']->warning(sprintf('Staff member #%d is kept off the site %s: %s', $staffId, $key ?? 'primary', $e->getMessage()));
+                    $answer = false;
+                }
+                if ($answer === false) {
+                    $closed = true;
+                } else {
+                    $sites[] = $key;
+                }
+            }
+
+            return $closed ? $sites : null;
+        });
+    }
+
+    /**
+     * Whether the signed-in staff member may `$operation` record `$id` of `$type` (a RECORDS type): its stored key (a
+     * client's own site) is one of staffSites(). A client's profile may also be viewed where one of its records may. A
+     * record that does not exist may (its own lookup says so); a key that cannot be read may not.
+     */
+    public static function staffMayOpen(\Pimple\Container $di, string $type, int $id, string $operation): bool
+    {
+        $sites = self::staffSites($di, $operation);
+        if ($sites === null) {
+            return true;
+        }
+        try {
+            $key = self::readStoredKey($di, self::RECORDS[$type], $id);
+            if ($key === false || in_array(is_string($key) && $key !== '' ? $key : null, $sites, true)) {
+                return true;
+            }
+            if ($type !== 'client' || $operation !== 'view') {
+                return false;
+            }
+            foreach (self::RECORDS as $table) {
+                if ($table !== 'client' && $di['dbal']->fetchOne("SELECT 1 FROM `{$table}` r LEFT JOIN client c ON c.id = r.client_id WHERE r.client_id = ? AND "
+                    . self::amongSql(self::keySql($di, 'r.site', 'c.site'), $sites), [$id]) !== false) {
+                    return true;
+                }
+            }
+        } catch (\Throwable $e) {
+            $di['logger']->warning(sprintf('The site of %s #%d could not be read for staff: %s', $type, $id, $e->getMessage()));
+        }
+
+        return false;
+    }
+
+    /**
+     * The SQL condition that keeps rows of `$type` (a RECORDS type; table or alias `$alias`) on the sites the signed-in
+     * staff member may `$operation` (staffSites()), a client by its own site; null for every site.
+     */
+    public static function staffSql(\Pimple\Container $di, string $type, string $alias, string $operation = 'view'): ?string
+    {
+        $sites = self::staffSites($di, $operation);
+
+        return $sites === null ? null : self::amongSql($type === 'client' ? "{$alias}.site"
+            : self::keySql($di, "{$alias}.site", "(SELECT cf_sc.site FROM client cf_sc WHERE cf_sc.id = {$alias}.client_id)"), $sites);
+    }
+
+    /**
+     * The condition "stored key `$expr` is one of `$sites`" (null: the primary site, also an empty key). The keys are
+     * written into the SQL, so only keys of the shape a stored key has are; any other is left out.
+     *
+     * @param list<?string> $sites
+     */
+    private static function amongSql(string $expr, array $sites): string
+    {
+        $keys = array_filter($sites, static fn (?string $key): bool => $key !== null && preg_match('#^[a-z0-9_]+/[a-z0-9_-]{1,50}\z#', $key) === 1);
+
+        return '(' . (in_array(null, $sites, true) ? "NULLIF({$expr}, '') IS NULL OR " : '')
+            . ($keys === [] ? '1 = 0' : "{$expr} IN ('" . implode("', '", $keys) . "')") . ')';
+    }
+
+    /** The id of the signed-in staff member a site module may limit: null without a site module, for cron, the console or a Super Administrator. */
+    private static function staffMember(\Pimple\Container $di): ?int
+    {
+        if (self::providers($di) === [] || !empty($di['is_cron']) || !isset($di['auth']) || !$di['auth']->isAdminLoggedIn()) {
+            return null;
+        }
+        $admin = $di['loggedin_admin'];
+
+        return $admin->isCron() || $di['mod_service']('Staff')->isSuperAdministrator($admin->id) ? null : (int) $admin->id;
     }
 
     /**
      * The SQL condition of a staffFilter() for a row's own site column `$own` (the core's, e.g. "co.site") and its
      * client's `$client` (null for the client table), on the row's stored key (keySql()): [condition, named
      * parameters], or null for no filter (also for any value that is not a staffFilter(); the key is only ever a bound
-     * parameter).
+     * parameter, the staff member's sites are checked keys, amongSql()).
      *
      * @return array{0: string, 1: array<string, string>}|null
      */
     public static function where(\Pimple\Container $di, mixed $filter, string $own, ?string $client): ?array
     {
-        if (!is_array($filter) || !array_key_exists('key', $filter) || !($filter['key'] === null || is_string($filter['key']))) {
+        $key = is_array($filter) && array_key_exists('key', $filter) && ($filter['key'] === null || is_string($filter['key']));
+        $staff = is_array($filter) && isset($filter['staff']) && is_array($filter['staff']);
+        if (!$key && !$staff) {
             return null;
         }
         $site = $client === null ? $own : self::keySql($di, $own, $client);
+        $where = $key ? ($filter['key'] === null ? [$site . ' IS NULL', []] : [$site . ' = :cf_site', ['cf_site' => $filter['key']]]) : ['1 = 1', []];
 
-        return $filter['key'] === null ? [$site . ' IS NULL', []] : [$site . ' = :cf_site', ['cf_site' => $filter['key']]];
+        return $staff ? [$where[0] . ' AND ' . self::amongSql($site, $filter['staff']), $where[1]] : $where;
     }
 
     /**
-     * Runs `$fn` (a Doctrine list query of `$type` 'client' or 'ticket') narrowed to a staffFilter() (Doctrine\SiteFilter),
+     * Runs `$fn` (a Doctrine list query of `$type` 'client', 'ticket' or the email history 'activity_client_email', by
+     * the email's own site) narrowed to a staffFilter() (Doctrine\SiteFilter),
      * then lifts the filter again, also when it throws. Without a filter it only runs `$fn`.
      *
-     * @param array{key: ?string}|null $filter
+     * @param array{key?: ?string, staff?: list<?string>}|null $filter
      */
     public static function filtered(\Pimple\Container $di, ?array $filter, string $type, callable $fn): mixed
     {
@@ -588,9 +729,17 @@ final readonly class Site
         if ($em->getConfiguration()->getFilterClassName(Doctrine\SiteFilter::NAME) === null) {
             $em->getConfiguration()->addFilter(Doctrine\SiteFilter::NAME, Doctrine\SiteFilter::class);
         }
-        $sql = $em->getFilters()->enable(Doctrine\SiteFilter::NAME)->setParameter('table', self::RECORDS[$type]);
-        if ($filter['key'] !== null) {
+        $sql = $em->getFilters()->enable(Doctrine\SiteFilter::NAME)->setParameter('table', self::RECORDS[$type] ?? $type);
+        if (($filter['key'] ?? null) !== null) {
             $sql->setParameter('site', $filter['key']);
+        } elseif (array_key_exists('key', $filter)) {
+            $sql->setParameter('primary', '1');
+        }
+        if (isset($filter['staff'])) {
+            $sql->setParameterList('staff', array_values(array_filter($filter['staff'], is_string(...))));
+            if (in_array(null, $filter['staff'], true)) {
+                $sql->setParameter('staff_primary', '1');
+            }
         }
         // While the primary site keeps its records apart, a ticket without its own site is the primary site's (keySql()).
         if ($apart) {

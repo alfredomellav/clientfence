@@ -383,7 +383,8 @@
                             </tr>
                             </thead>
                             <tbody>
-                            {% set queue = admin.email_get_queue({ 'per_page': 100, 'page': request.page }|merge(request)) %}
+                            {# ClientFence core patch: staff kept to some sites see an empty email queue (it covers every site, StaffSiteCheck). #}
+                            {% set queue = staff_site_limited() ? { list: [] } : admin.email_get_queue({ 'per_page': 100, 'page': request.page }|merge(request)) %}
                             {% for i, queuedEmail in queue.list %}
                                 <tr>
                                     <td>

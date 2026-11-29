@@ -128,8 +128,10 @@
         </div>
     </div>
 {% else %}
+    {# ClientFence core patch: staff kept to some sites have no Mass Mail test client (Mass Mail covers every site, StaffSiteCheck). #}
+    {% set test_client = staff_site_limited() ? '' : admin.massmailer_get_test_client %}
     <form id="mm-form" novalidate data-id="{{ msg.id|default('') }}" data-url="{{ 'massmailer/message'|url }}"
-          data-test-client="{{ admin.massmailer_get_test_client }}"
+          data-test-client="{{ test_client }}"
           data-text-required="{{ 'Required'|trans }}"
           data-text-count="{{ 'Recipients: %count%'|trans }}"
           data-text-opted="{{ '%count% opted out of marketing email and will be skipped.'|trans }}"
@@ -295,7 +297,7 @@
                                     <svg class="icon me-1"><use href="#mail" /></svg>
                                     {{ 'Send test'|trans }}
                                 </button>
-                                <div class="form-text">{{ 'Goes to the test client set in the Mass Mail settings:'|trans }} <span dir="ltr">{{ admin.massmailer_get_test_client }}</span></div>
+                                <div class="form-text">{{ 'Goes to the test client set in the Mass Mail settings:'|trans }} <span dir="ltr">{{ test_client }}</span></div>
                             </div>
                             <button type="button" class="btn btn-primary w-100 mb-3" id="mm-send">{{ 'Send now'|trans }}</button>
                             <label class="form-label" for="mm-schedule-at">{{ 'Or send it later'|trans }}</label>

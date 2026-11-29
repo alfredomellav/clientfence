@@ -132,6 +132,11 @@ class ServiceSubscription implements InjectionAwareInterface
         $sql = 'SELECT *
             FROM subscription
             WHERE 1 ';
+        // ClientFence core patch: staff see the subscriptions of their sites' invoices only, one without an invoice by its client's site (ClientFence\Site::staffSql()).
+        if (($site = \ClientFence\Site::staffSql($this->di, 'invoice', 'cf_i')) !== null) {
+            $sql .= " AND ((rel_id IS NOT NULL AND EXISTS (SELECT 1 FROM invoice cf_i WHERE cf_i.id = subscription.rel_id AND {$site}))"
+                . ' OR (rel_id IS NULL AND EXISTS (SELECT 1 FROM client cf_c WHERE cf_c.id = subscription.client_id AND ' . \ClientFence\Site::staffSql($this->di, 'client', 'cf_c') . ')))';
+        }
 
         $id = $data['id'] ?? null;
         $sid = $data['sid'] ?? null;

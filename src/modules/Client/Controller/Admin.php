@@ -149,6 +149,10 @@ class Admin implements \ClientFence\InjectionAwareInterface
         if (!is_string($token) || !is_string($session) || $session === '' || !hash_equals($session, $token)) {
             throw new \ClientFence\InformationException('CSRF token invalid', null, 403);
         }
+        // ClientFence core patch: the export has the client's records of every site: only for staff whom no site is closed to.
+        if (\ClientFence\Site::staffSites($this->di, 'view') !== null) {
+            throw new \ClientFence\InformationException('You cannot work on this site.', [], 403);
+        }
         $json = json_encode(\ClientFence\Mod\Client\Privacy::export($this->di, (int) $id, true), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         $this->di['logger']->setChannel('privacy')->info(sprintf('Data of client #%d exported by staff', (int) $id));
 

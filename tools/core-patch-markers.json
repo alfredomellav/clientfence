@@ -11498,5 +11498,149 @@
     {
         "file": "modules/Support/MailImport.php",
         "done": "ClientFence core patch: an authorized user's new ticket goes to one of their accounts in that same pool only."
+    },
+    {
+        "file": "library/ClientFence/Api/Dispatcher.php",
+        "done": "ClientFence core patch: staff work only on the sites a site module opens to them (ClientFence\\Site::staffSites())."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch: the counts keep to the sites the staff member may view (ClientFence\\Site::staffSql())."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: the counts keep to the sites the staff member may view (ClientFence\\Site::staffSql())."
+    },
+    {
+        "file": "modules/Client/Service.php",
+        "done": "ClientFence core patch: the counts keep to the sites the staff member may view (ClientFence\\Site::staffSql())."
+    },
+    {
+        "file": "modules/Client/Repository/ClientRepository.php",
+        "done": "ClientFence core patch: an optional SQL condition on the client table (ClientFence\\Site::staffSql())."
+    },
+    {
+        "file": "modules/Support/Service.php",
+        "done": "ClientFence core patch: the counts keep to the sites the staff member may view (ClientFence\\Site::staffFilter())."
+    },
+    {
+        "file": "modules/Invoice/Quotes.php",
+        "done": "ClientFence core patch: the staff list keeps to the sites the staff member may view (ClientFence\\Site::staffSql())."
+    },
+    {
+        "file": "modules/Stats/Service.php",
+        "done": "ClientFence core patch: every count keeps to the sites the staff member may view (siteSql())."
+    },
+    {
+        "file": "modules/Stats/Service.php",
+        "done": "ClientFence core patch: the income of the sites the staff member may view (siteSql())."
+    },
+    {
+        "file": "modules/Stats/Service.php",
+        "done": "ClientFence core patch: \" AND <condition>\" keeping a RECORDS table (alias `$alias`) to the sites the staff member may view (ClientFence\\Site::staffSql()), else ''."
+    },
+    {
+        "file": "modules/Invoice/Controller/Admin.php",
+        "done": "ClientFence core patch: staff open the PDFs of the sites they may view only (ClientFence\\Site::staffMayOpen())."
+    },
+    {
+        "file": "modules/Client/Controller/Admin.php",
+        "done": "ClientFence core patch: the export has the client's records of every site: only for staff whom no site is closed to."
+    },
+    {
+        "file": "modules/Client/Service.php",
+        "done": "ClientFence core patch: the client picker keeps to the sites the staff member may view (ClientFence\\Site::staffFilter())."
+    },
+    {
+        "file": "modules/Order/Api/Admin.php",
+        "done": "ClientFence core patch: only the orders the staff member may act on, the others left out unnamed (ClientFence\\Site::staffMayOpen())."
+    },
+    {
+        "file": "modules/Support/TicketFeedback.php",
+        "done": "ClientFence core patch: only the tickets of the sites the staff member may view (ClientFence\\Site::staffSql())."
+    },
+    {
+        "file": "modules/Client/Service.php",
+        "done": "ClientFence core patch: a shared client's figures count the records of the staff member's sites only (ClientFence\\Site::staffSql())."
+    },
+    {
+        "file": "modules/Invoice/ServiceTransaction.php",
+        "done": "ClientFence core patch: staff see the payments of the invoices of their sites only (ClientFence\\Site::staffSql())."
+    },
+    {
+        "file": "modules/Invoice/ServiceTransaction.php",
+        "done": "ClientFence core patch: of the invoices of the staff member's sites only (ClientFence\\Site::staffSql())."
+    },
+    {
+        "file": "modules/Invoice/ServiceSubscription.php",
+        "done": "ClientFence core patch: staff see the subscriptions of their sites' invoices only, one without an invoice by its client's site (ClientFence\\Site::staffSql())."
+    },
+    {
+        "file": "modules/Email/Api/Admin.php",
+        "done": "ClientFence core patch: staff see the emails built on their sites only (ClientFence\\Site::staffFilter())."
+    },
+    {
+        "file": "modules/Invoice/ServiceTransaction.php",
+        "done": "ClientFence core patch: the counts keep to the payments of the staff member's sites' invoices (ClientFence\\Site::staffSql())."
+    },
+    {
+        "file": "modules/Order/Holds.php",
+        "done": "ClientFence core patch: limit this list to orders on the staff member’s sites."
+    },
+    {
+        "file": "modules/Order/CancelRequests.php",
+        "done": "ClientFence core patch: limit this list to orders on the staff member’s sites."
+    },
+    {
+        "file": "modules/Client/Service.php",
+        "done": "ClientFence core patch: limit this list to clients on the staff member's sites."
+    },
+    {
+        "file": "modules/Activity/Service.php",
+        "done": "ClientFence core patch: limit this list to clients on the staff member's sites."
+    },
+    {
+        "file": "modules/Client/Affiliates/Affiliates.php",
+        "done": "ClientFence core patch: limit the affiliates list to clients on the staff member's sites."
+    },
+    {
+        "file": "modules/Activity/templates/admin/mod_activity_api_log.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites see an empty API log (it covers every site, StaffSiteCheck)."
+    },
+    {
+        "file": "modules/Client/templates/admin/mod_client_affiliates_list.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites skip the payout requests, a list over every site (StaffSiteCheck)."
+    },
+    {
+        "file": "modules/Email/templates/admin/mod_email_settings.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites see an empty email queue (it covers every site, StaffSiteCheck)."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_failed_items.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites see no failed invoice items (the list covers every site, StaffSiteCheck)."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_settings_accounting.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites skip the accounting sync, which covers every site (StaffSiteCheck)."
+    },
+    {
+        "file": "modules/Massmailer/templates/admin/mod_massmailer_index.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites get no Mass Mail messages, writing or settings (it mails every site, StaffSiteCheck)."
+    },
+    {
+        "file": "modules/Massmailer/templates/admin/mod_massmailer_message.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites have no Mass Mail test client (Mass Mail covers every site, StaffSiteCheck)."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_failed_actions.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites see an empty list of failed actions (it covers every site, StaffSiteCheck)."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_promo.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites skip the redemption history, a list over every site (StaffSiteCheck)."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_mail_log.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites see an empty email import log (it covers every site, StaffSiteCheck)."
     }
 ]

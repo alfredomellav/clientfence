@@ -512,6 +512,7 @@ test('the settings form keeps each gateway under its own id', function (): void 
     $twig->addTest(new Twig\TwigTest('rtl', static fn (?string $locale): bool => ClientFence\Twig\Extension\RtlDateExtension::isRtl((string) $locale)));
     $twig->addFilter(new Twig\TwigFilter('format_datetime', static fn (mixed $date): string => (string) $date));
     $twig->addFunction(new Twig\TwigFunction('fb_api_form', static fn (): string => '', ['is_safe' => ['html']]));
+    $twig->addFunction(new Twig\TwigFunction('staff_site_limited', static fn (): bool => false));
 
     $html = $twig->render('mod_invoice_settings_accounting.html.twig', ['admin' => ['invoice_accounting_get' => $world->sync->get()]]);
 

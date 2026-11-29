@@ -388,6 +388,11 @@ class Admin extends \ClientFence\Api\AbstractApi
                 continue;
             }
 
+            // ClientFence core patch: only the orders the staff member may act on, the others left out unnamed (ClientFence\Site::staffMayOpen()).
+            if (!\ClientFence\Site::staffMayOpen($this->getDi(), 'order', (int) $order['id'], 'act')) {
+                continue;
+            }
+
             try {
                 match ($data['action']) {
                     'suspend' => $this->suspend(['id' => $order['id'], 'reason' => $data['reason'] ?? null]),

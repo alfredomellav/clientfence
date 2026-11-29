@@ -38,7 +38,8 @@
         </ul>
     </div>
 
-    {% set failures = admin.order_failed_action_get_list({ 'status': status, 'page': request.page|default(1), 'per_page': request.per_page|default(25) }) %}
+    {# ClientFence core patch: staff kept to some sites see an empty list of failed actions (it covers every site, StaffSiteCheck). #}
+    {% set failures = staff_site_limited() ? { list: [] } : admin.order_failed_action_get_list({ 'status': status, 'page': request.page|default(1), 'per_page': request.per_page|default(25) }) %}
     <div class="table-responsive">
         {# ClientFence core patch: the attempts as a red chip, order numbers isolated for right-to-left languages (CF-135 redesign). #}
         <table class="table card-table table-vcenter">

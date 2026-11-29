@@ -42,7 +42,8 @@
         </ul>
     </div>
 
-    {% set log = admin.support_mail_log_get_list({ 'filter': filter, 'page': request.page|default(1), 'per_page': request.per_page|default(25) }) %}
+    {# ClientFence core patch: staff kept to some sites see an empty email import log (it covers every site, StaffSiteCheck). #}
+    {% set log = staff_site_limited() ? { list: [] } : admin.support_mail_log_get_list({ 'filter': filter, 'page': request.page|default(1), 'per_page': request.per_page|default(25) }) %}
     <div class="table-responsive">
         <table class="table card-table table-vcenter">
             <thead>

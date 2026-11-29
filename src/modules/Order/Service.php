@@ -322,10 +322,12 @@ class Service implements InjectionAwareInterface
 
     public function counter(): array
     {
+        // ClientFence core patch: the counts keep to the sites the staff member may view (ClientFence\Site::staffSql()).
+        $site = \ClientFence\Site::staffSql($this->di, 'order', 'client_order');
         $sql = '
         SELECT status, COUNT(id) as counter
         FROM client_order
-        WHERE group_master = 1
+        WHERE group_master = 1' . ($site === null ? '' : ' AND ' . $site) . '
         GROUP BY status
         ';
 

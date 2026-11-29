@@ -100,10 +100,13 @@ final class Holds
     /** The orders waiting for review, oldest first, with their client (an order staff deleted is left out). */
     public static function heldList(\Pimple\Container $di): array
     {
+        // ClientFence core patch: limit this list to orders on the staff member’s sites.
+        $site = \ClientFence\Site::staffSql($di, 'order', 'o');
+
         return self::db($di)->fetchAllAssociative(
             'SELECT h.*, o.title AS order_title, c.first_name AS client_first_name, c.last_name AS client_last_name, c.email AS client_email
              FROM ' . self::TABLE . ' h JOIN client_order o ON o.id = h.client_order_id LEFT JOIN client c ON c.id = h.client_id
-             WHERE h.status = ? ORDER BY h.id',
+             WHERE h.status = ?' . ($site === null ? '' : ' AND ' . $site) . ' ORDER BY h.id',
             [self::STATUS_HELD],
         );
     }

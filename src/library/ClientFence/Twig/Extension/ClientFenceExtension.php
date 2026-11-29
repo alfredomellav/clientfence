@@ -145,6 +145,12 @@ class ClientFenceExtension
         return $this->di['filesystem']->readFile($spritePath);
     }
 
+    #[AsTwigFunction('staff_site_limited')]
+    public function staffSiteLimited(): bool
+    {
+        return \ClientFence\Site::staffSites($this->di, 'view') !== null;
+    }
+
     #[AsTwigFunction('has_permission')]
     public function hasPermission(string $module, ?string $permission = null): bool
     {

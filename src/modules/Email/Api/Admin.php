@@ -32,10 +32,11 @@ class Admin extends \ClientFence\Api\AbstractApi
 
         $repo = $this->getService()->getActivityClientEmailRepository();
 
-        return $this->getDi()['pager']->paginateDoctrineQuery(
+        // ClientFence core patch: staff see the emails built on their sites only (ClientFence\Site::staffFilter()).
+        return \ClientFence\Site::filtered($this->getDi(), \ClientFence\Site::staffFilter($this->getDi(), null), 'activity_client_email', fn (): array => $this->getDi()['pager']->paginateDoctrineQuery(
             $repo->getSearchQueryBuilder($data),
             PaginationOptions::fromArray($data),
-        );
+        ));
     }
 
     /**
