@@ -2038,6 +2038,10 @@ msgstr ""
 msgid "Accounts are created by our team. Need help? Email"
 msgstr ""
 
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr ""
+
 #: src/library/Registrar/Adapter/Opensrs.php
 msgid "Accreditation body"
 msgstr ""
@@ -3818,6 +3822,10 @@ msgstr ""
 msgid "An option can have at most :max values."
 msgstr ""
 
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr ""
+
 #: src/modules/Product/Options.php
 msgid "An option needs at least one value."
 msgstr ""
@@ -5020,6 +5028,10 @@ msgstr ""
 
 #: src/modules/Antispam/templates/admin/mod_antispam_settings.html.twig
 msgid "CAPTCHA Provider"
+msgstr ""
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
 msgstr ""
 
 #: src/modules/Antispam/Service.php
@@ -8324,6 +8336,10 @@ msgstr ""
 
 #: src/modules/Client/Affiliates/Affiliates.php
 msgid "Currency rate for :code is not configured."
+msgstr ""
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
 msgstr ""
 
 #: src/modules/Theme/templates/admin/mod_theme_settings.html.twig src/themes/palisade/html/mod_order_manage.html.twig
@@ -14386,6 +14402,10 @@ msgstr ""
 msgid "Invalid IP address"
 msgstr ""
 
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr ""
+
 #: src/library/ClientFence/UpdatePatcher.php
 msgid "Invalid SQL WHERE clause fragment."
 msgstr ""
@@ -14790,7 +14810,7 @@ msgstr ""
 msgid "Invoice lines"
 msgstr ""
 
-#: src/modules/Invoice/Api/Guest.php src/modules/Invoice/PaymentReversal.php src/modules/Invoice/Receipts.php …
+#: src/modules/Invoice/Api/Guest.php src/modules/Invoice/Controller/Admin.php src/modules/Invoice/PaymentReversal.php …
 msgid "Invoice not found"
 msgstr ""
 
@@ -14992,6 +15012,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Csv.php
 msgid "Its services and domains become ClientFence orders."
+msgstr ""
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_gateways.html.twig
@@ -17252,6 +17276,10 @@ msgstr ""
 
 #: src/modules/Servicelicense/templates/admin/mod_servicelicense_config.html.twig
 msgid "More than"
+msgstr ""
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
 msgstr ""
 
 #: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
@@ -27494,7 +27522,7 @@ msgstr ""
 msgid "TLD is used by :count: domains"
 msgstr ""
 
-#: src/modules/Product/Api/Admin.php src/modules/Servicedomain/Api/Admin.php src/modules/Servicedomain/Api/Guest.php …
+#: src/modules/Cart/Service.php src/modules/Product/Api/Admin.php src/modules/Servicedomain/Api/Admin.php …
 msgid "TLD not found"
 msgstr ""
 
@@ -27612,6 +27640,10 @@ msgstr ""
 
 #: src/modules/Invoice/Reports.php
 msgid "Tax amount"
+msgstr ""
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
 msgstr ""
 
 #: src/themes/palisade/html/mod_cart_index.html.twig src/themes/palisade/html/mod_order_product.html.twig
@@ -29615,7 +29647,7 @@ msgstr ""
 msgid "The products could not be read."
 msgstr ""
 
-#: src/modules/Cart/Api/Guest.php
+#: src/modules/Cart/Api/Guest.php src/modules/Cart/Service.php
 msgid "The promo code has expired or does not exist"
 msgstr ""
 
@@ -29751,6 +29783,14 @@ msgstr ""
 msgid "The secret shown with the new API key."
 msgstr ""
 
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr ""
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr ""
+
 #: src/modules/Support/templates/admin/mod_support_tickets_bulk.html.twig
 msgid "The senders of tickets %list% go on the blocked senders list of the email import (Support settings), so their emails no longer open tickets, and the tickets are deleted. This cannot be undone."
 msgstr ""
@@ -29823,6 +29863,14 @@ msgstr ""
 msgid "The sign-in choice reads the sign-in history: keep the activity log at least 90 days (Activity settings)."
 msgstr ""
 
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr ""
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr ""
+
 #: src/modules/Clientfence/Whmcs/Csv.php
 msgid "The source could not be read, so this check is left out."
 msgstr ""
@@ -29853,6 +29901,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Api/Admin.php
 msgid "The store title can have :title characters and the subtitle :subtitle."
+msgstr ""
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
 msgstr ""
 
 #: src/modules/Invoice/Quotes.php
@@ -30605,6 +30657,10 @@ msgstr ""
 
 #: src/modules/Serviceapikey/templates/email/mod_serviceapikey_canceled.html.twig src/modules/Servicecustom/templates/email/mod_servicecustom_canceled.html.twig src/modules/Servicelicense/templates/email/mod_servicelicense_canceled.html.twig
 msgid "This is to confirm that your service %title% has been cancelled."
+msgstr ""
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
 msgstr ""
 
 #: src/modules/Cart/Service.php
@@ -34437,6 +34493,10 @@ msgstr ""
 
 #: src/modules/Invoice/Api/Client.php
 msgid "You cannot pay this invoice with a saved card."
+msgstr ""
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
 msgstr ""
 
 #: src/library/ClientFence/Api/Dispatcher.php

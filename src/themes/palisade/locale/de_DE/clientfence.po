@@ -33591,3 +33591,64 @@ msgstr "Die Website des Kunden ist derzeit nicht verfügbar, deshalb sind Sie au
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "Diese Anmeldeadresse funktioniert nicht mehr. Öffnen Sie \"Als Kunde anmelden\" erneut."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "Kundenkonten auf dieser Website sind derzeit nicht verfügbar. Bitte versuchen Sie es später erneut."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "Eine Option in Ihrem Warenkorb wird nicht mehr angeboten."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "CAPTCHA ist auf dieser Website nicht verfügbar."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "Auf dieser Website kann keine Währung ausgewählt werden."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "Ungültige Einstellungen für die PDF-Darstellung."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "Die Website der Bestellung kann den Preis derzeit nicht ermitteln"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "Dieses Google-Konto entspricht mehreren Kundenkonten auf dieser Website und kann daher hier nicht zur Anmeldung verwendet werden. Bitte kontaktieren Sie den Support."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "Die Steuer kann auf dieser Website derzeit nicht berechnet werden."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "Das ausgewählte PDF-Layout ist für dieses Dokument nicht verfügbar."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "Das ausgewählte PDF-Logo ist für diese Website nicht verfügbar."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "Die Website %s hat ungültige E-Mail-Kopfzeilen zurückgegeben."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "Die Website hat eine ungültige Richtlinie zur Isolierung von Datensätzen zurückgegeben."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "Die gespeicherte Website konnte nicht gelesen werden."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "Dieser Artikel kann derzeit auf dieser Website weder bestellt noch abgerechnet werden. Bitte versuchen Sie es später erneut."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "Sie haben keine Berechtigung, auf dieser Website zu arbeiten."

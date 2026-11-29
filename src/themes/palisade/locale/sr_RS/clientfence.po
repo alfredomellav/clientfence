@@ -34093,3 +34093,64 @@ msgstr "Sajt klijenta trenutno nije dostupan, pa ste na ovom sajtu prijavljeni k
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "Ova adresa za prijavu više ne radi. Ponovo otvorite \"Prijavi se kao klijent\"."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "Nalozi na ovom sajtu trenutno nisu dostupni. Pokušajte ponovo kasnije."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "Jedna od opcija u vašoj korpi više nije u ponudi."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "CAPTCHA nije dostupna na ovom sajtu."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "Na ovom sajtu nije moguće izabrati valutu."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "Nevažeća podešavanja izgleda PDF dokumenta."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "Sajt porudžbine trenutno ne može da izračuna cenu"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "Ovom Google nalogu odgovara više naloga na sajtu, pa ne možete da ga koristite za prijavu ovde. Kontaktirajte podršku."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "Na ovom sajtu trenutno nije moguće izračunati porez."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "Izabrani PDF raspored nije dostupan za ovaj dokument."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "Izabrani logotip za PDF nije dostupan za ovaj sajt."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "Sajt %s je vratio nevažeća zaglavlja e-pošte."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "Sajt je vratio nevažeća pravila za izolaciju zapisa."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "Sačuvani sajt nije mogao da se pročita."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "Ova stavka trenutno ne može da se naruči ni fakturiše na ovom sajtu. Pokušajte ponovo kasnije."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "Nemate dozvolu za rad na ovom sajtu."

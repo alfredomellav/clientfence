@@ -32202,3 +32202,64 @@ msgstr "Mijozning saytidan hozir foydalanib bo'lmaydi, shuning uchun bu saytga s
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "Bu kirish manzili endi ishlamaydi. \"Mijoz sifatida kirish\" bandini qayta oching."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "Bu saytdagi hisoblar hozircha mavjud emas. Iltimos, keyinroq qayta urinib ko'ring."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "Savatingizdagi variantlardan biri endi taklif etilmaydi."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "Bu saytda CAPTCHA mavjud emas."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "Bu saytda valyuta tanlab bo'lmaydi."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "PDF ko'rinishi sozlamalari yaroqsiz."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "Buyurtma sayti hozir narxni hisoblay olmaydi"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "Bu Google hisobi saytdagi bir nechta hisobga mos keladi, shuning uchun u orqali bu yerda tizimga kirib bo'lmaydi. Iltimos, qo'llab-quvvatlashga murojaat qiling."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "Bu saytda hozir soliqni hisoblab bo'lmaydi."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "Tanlangan PDF maketi bu hujjat uchun mavjud emas."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "Tanlangan PDF logotipi bu sayt uchun mavjud emas."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "%s sayti yaroqsiz elektron xat sarlavhalarini qaytardi."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "Sayt yozuvlarni ajratish bo'yicha yaroqsiz siyosatni qaytardi."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "Saqlangan saytni o'qib bo'lmadi."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "Hozir bu saytda ushbu mahsulotni buyurtma qilib yoki unga hisob-faktura chiqarib bo'lmaydi. Iltimos, keyinroq qayta urinib ko'ring."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "Bu saytda ishlashga ruxsatingiz yo'q."

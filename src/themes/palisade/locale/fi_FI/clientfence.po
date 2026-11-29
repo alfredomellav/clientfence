@@ -34533,3 +34533,64 @@ msgstr "Asiakkaan sivusto ei ole nyt käytettävissä, joten olet kirjautunut as
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "Tämä kirjautumisosoite ei enää toimi. Avaa \"Kirjaudu asiakkaana\" uudelleen."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "Tämän sivuston tilit eivät ole juuri nyt käytettävissä. Yritä myöhemmin uudelleen."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "Yksi ostoskorisi valinnoista ei ole enää saatavilla."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "CAPTCHA ei ole käytettävissä tällä sivustolla."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "Tällä sivustolla ei voi valita valuuttaa."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "Virheelliset PDF-ulkoasun asetukset."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "Tilauksen sivusto ei voi laskea hintaa juuri nyt"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "Tätä Google-tiliä vastaa tällä sivustolla useampi kuin yksi tili, joten sillä ei voi kirjautua täällä. Ota yhteyttä tukeen."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "Veroa ei voi laskea tällä sivustolla juuri nyt."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "Valittu PDF-asettelu ei ole käytettävissä tässä asiakirjassa."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "Valittu PDF-logo ei ole käytettävissä tällä sivustolla."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "Sivusto %s palautti virheelliset sähköpostin otsaketiedot."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "Sivusto palautti virheellisen tietueiden eristyskäytännön."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "Tallennettua sivustoa ei voitu lukea."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "Tätä tuotetta ei voi juuri nyt tilata eikä laskuttaa tällä sivustolla. Yritä myöhemmin uudelleen."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "Sinulla ei ole oikeutta työskennellä tällä sivustolla."

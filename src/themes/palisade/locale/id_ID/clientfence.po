@@ -34257,3 +34257,64 @@ msgstr "Situs klien sedang tidak tersedia, jadi Anda masuk sebagai klien di situ
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "Alamat masuk ini sudah tidak berfungsi. Buka kembali \"Masuk sebagai klien\"."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "Akun di situs ini tidak tersedia saat ini. Silakan coba lagi nanti."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "Salah satu opsi di keranjang Anda tidak lagi ditawarkan."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "CAPTCHA tidak tersedia di situs ini."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "Mata uang tidak dapat dipilih di situs ini."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "Pengaturan tampilan PDF tidak valid."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "Situs pesanan ini tidak dapat menghitung harganya saat ini"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "Akun Google ini cocok dengan lebih dari satu akun di situs ini sehingga tidak dapat digunakan untuk masuk. Silakan hubungi dukungan."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "Pajak tidak dapat dihitung di situs ini saat ini."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "Tata letak PDF yang dipilih tidak tersedia untuk dokumen ini."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "Logo PDF yang dipilih tidak tersedia untuk situs ini."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "Situs %s mengembalikan header email yang tidak valid."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "Situs mengembalikan kebijakan yang tidak valid untuk pemisahan catatan."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "Situs yang tersimpan tidak dapat dibaca."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "Item ini tidak dapat dipesan atau ditagihkan di situs ini saat ini. Silakan coba lagi nanti."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "Anda tidak memiliki izin untuk bekerja di situs ini."

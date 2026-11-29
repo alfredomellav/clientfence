@@ -36568,3 +36568,64 @@ msgstr "고객의 사이트를 지금 이용할 수 없어, 이 사이트에 고
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "이 로그인 주소는 더 이상 작동하지 않습니다. \"고객으로 로그인\"을 다시 여세요."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "현재 이 사이트의 계정을 이용할 수 없습니다. 나중에 다시 시도해 주세요."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "장바구니에 담긴 옵션 중 하나가 더 이상 제공되지 않습니다."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "이 사이트에서는 CAPTCHA를 사용할 수 없습니다."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "이 사이트에서는 통화를 선택할 수 없습니다."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "PDF 표시 설정이 올바르지 않습니다."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "현재 주문이 속한 사이트에서 가격을 계산할 수 없음"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "이 Google 계정과 일치하는 계정이 이 사이트에 여러 개 있어 여기에서 이 계정으로 로그인할 수 없습니다. 지원팀에 문의하세요."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "현재 이 사이트에서는 세금을 계산할 수 없습니다."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "선택한 PDF 레이아웃은 이 문서에 사용할 수 없습니다."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "선택한 PDF 로고는 이 사이트에 사용할 수 없습니다."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "%s 사이트에서 잘못된 이메일 헤더를 반환했습니다."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "사이트에서 잘못된 레코드 격리 정책을 반환했습니다."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "저장된 사이트를 읽을 수 없습니다."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "현재 이 사이트에서는 이 항목을 주문하거나 청구할 수 없습니다. 나중에 다시 시도해 주세요."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "이 사이트에서 작업할 권한이 없습니다."

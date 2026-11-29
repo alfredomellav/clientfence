@@ -33375,3 +33375,64 @@ msgstr "موقع العميل غير متاح الآن، لذا تم تسجيل 
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "عنوان تسجيل الدخول هذا لم يعد يعمل. افتح \"تسجيل الدخول كعميل\" مرة أخرى."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "الحسابات على هذا الموقع غير متاحة الآن. يُرجى المحاولة مرة أخرى لاحقًا."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "لم يعد أحد الخيارات في سلة التسوق متاحًا."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "CAPTCHA غير متاح على هذا الموقع."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "اختيار العملة غير متاح على هذا الموقع."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "إعدادات عرض PDF غير صالحة."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "يتعذر حساب السعر حاليًا على موقع الطلب"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "يتطابق أكثر من حساب على هذا الموقع مع حساب Google هذا، لذا لا يمكن استخدامه لتسجيل الدخول هنا. الرجاء الاتصال بالدعم."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "يتعذر حساب الضريبة على هذا الموقع الآن."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "تنسيق PDF المحدد غير متاح لهذا المستند."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "شعار PDF المحدد غير متاح لهذا الموقع."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "أعاد الموقع %s ترويسات بريد إلكتروني غير صالحة."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "أعاد الموقع سياسة غير صالحة لعزل السجلات."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "تعذرت قراءة الموقع المحفوظ."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "لا يمكن طلب هذا العنصر أو إصدار فاتورة له على هذا الموقع الآن. يُرجى المحاولة مرة أخرى لاحقًا."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "لا يمكنك العمل على هذا الموقع."

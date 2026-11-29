@@ -34102,3 +34102,64 @@ msgstr "Az ügyfél webhelye jelenleg nem érhető el, ezért Ön ezen a webhely
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "Ez a bejelentkezési cím már nem működik. Nyissa meg újra a \"Bejelentkezés ügyfélként\" lehetőséget."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "A fiókok jelenleg nem érhetők el ezen a webhelyen. Kérjük, próbálja meg később."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "A kosarában lévő egyik opció már nem érhető el."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "A CAPTCHA nem érhető el ezen a webhelyen."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "Ezen a webhelyen nem lehet pénznemet választani."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "Érvénytelen PDF-megjelenítési beállítások."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "A rendelés webhelye jelenleg nem tudja kiszámítani az árat"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "Ehhez a Google-fiókhoz több fiók is tartozik ezen a webhelyen, ezért nem lehet vele itt bejelentkezni. Kérjük, lépjen kapcsolatba a támogatással."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "Az adó jelenleg nem számítható ki ezen a webhelyen."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "A kiválasztott PDF-elrendezés nem érhető el ehhez a dokumentumhoz."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "A kiválasztott PDF-logó nem érhető el ehhez a webhelyhez."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "A(z) %s webhely érvénytelen e-mail-fejléceket adott vissza."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "A webhely érvénytelen szabályt adott vissza a rekordok elkülönítéséhez."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "A mentett webhelyet nem sikerült beolvasni."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "Ez a tétel jelenleg nem rendelhető meg és nem számlázható ezen a webhelyen. Kérjük, próbálja meg később."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "Nincs jogosultsága ezen a webhelyen dolgozni."

@@ -31867,3 +31867,64 @@ msgstr "Müşterinin sitesi şu anda kullanılamıyor, bu nedenle bu sitede mü�
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "Bu giriş adresi artık çalışmıyor. \"Müşteri olarak giriş yap\" seçeneğini yeniden açın."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "Bu sitedeki hesaplar şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "Sepetinizdeki seçeneklerden biri artık sunulmuyor."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "CAPTCHA bu sitede kullanılamıyor."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "Bu sitede para birimi seçilemiyor."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "Geçersiz PDF görünüm ayarları."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "Siparişin sitesi şu anda fiyatı hesaplayamıyor"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "Bu Google hesabı sitedeki birden fazla hesapla eşleşiyor, bu yüzden burada oturum açmak için kullanılamıyor. Lütfen destek ile iletişime geçin."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "Bu sitede şu anda vergi hesaplanamıyor."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "Seçilen PDF düzeni bu belge için kullanılamıyor."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "Seçilen PDF logosu bu site için kullanılamıyor."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "%s sitesi geçersiz e-posta üst bilgileri döndürdü."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "Site geçersiz bir kayıt yalıtımı politikası döndürdü."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "Kaydedilen site okunamadı."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "Bu ürün şu anda bu sitede sipariş edilemiyor veya faturalandırılamıyor. Lütfen daha sonra tekrar deneyin."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "Bu sitede işlem yapma yetkiniz yok."

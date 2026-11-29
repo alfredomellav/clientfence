@@ -36576,3 +36576,64 @@ msgstr "Kundens webbplats är inte tillgänglig just nu, så du är inloggad som
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "Den här inloggningsadressen fungerar inte längre. Öppna \"Logga in som kund\" igen."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "Konton på den här webbplatsen är inte tillgängliga just nu. Försök igen senare."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "Ett alternativ i din varukorg erbjuds inte längre."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "CAPTCHA är inte tillgängligt på den här webbplatsen."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "Det går inte att välja valuta på den här webbplatsen."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "Ogiltiga inställningar för PDF-utseende."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "Beställningens webbplats kan inte beräkna priset just nu"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "Det här Google-kontot matchar flera konton på webbplatsen och kan därför inte användas för att logga in här. Kontakta supporten."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "Skatten kan inte beräknas på den här webbplatsen just nu."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "Den valda PDF-layouten är inte tillgänglig för det här dokumentet."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "Den valda PDF-logotypen är inte tillgänglig för den här webbplatsen."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "Webbplatsen %s returnerade ogiltiga e-posthuvuden."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "Webbplatsen returnerade en ogiltig policy för isolering av poster."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "Det gick inte att läsa den sparade webbplatsen."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "Den här artikeln kan inte beställas eller faktureras på webbplatsen just nu. Försök igen senare."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "Du har inte behörighet att arbeta på den här webbplatsen."

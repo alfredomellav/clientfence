@@ -37765,3 +37765,64 @@ msgstr "אתר הלקוח אינו זמין כרגע, ולכן התחברתם ל
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "כתובת ההתחברות הזו כבר לא פועלת. פתחו שוב את \"כניסה כלקוח\"."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "החשבונות באתר זה אינם זמינים כרגע. נסו שוב מאוחר יותר."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "אחת האפשרויות בעגלת הקניות שלכם אינה מוצעת עוד."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "CAPTCHA אינו זמין באתר זה."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "בחירת מטבע אינה זמינה באתר זה."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "הגדרות התצוגה של PDF אינן תקינות."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "האתר של ההזמנה לא יכול לחשב את המחיר כרגע"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "חשבון Google זה תואם ליותר מחשבון אחד באתר, ולכן אי אפשר להתחבר באמצעותו כאן. פנו לתמיכה."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "לא ניתן לחשב את המס באתר זה כרגע."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "פריסת ה-PDF שנבחרה אינה זמינה למסמך זה."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "הלוגו שנבחר ל-PDF אינו זמין לאתר זה."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "האתר %s החזיר כותרות דוא״ל לא תקינות."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "האתר החזיר מדיניות לא תקינה לבידוד רשומות."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "לא ניתן היה לקרוא את האתר השמור."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "לא ניתן להזמין פריט זה או לחייב עבורו באתר זה כרגע. נסו שוב מאוחר יותר."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "אין לכם הרשאה לעבוד באתר זה."

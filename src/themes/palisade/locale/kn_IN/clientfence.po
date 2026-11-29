@@ -36576,3 +36576,64 @@ msgstr "ಕ್ಲೈಂಟ್‌ನ ಸೈಟ್ ಈಗ ಲಭ್ಯವಿಲ್
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "ಈ ಸೈನ್-ಇನ್ ಲಿಂಕ್ ಇನ್ನು ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ. \"ಕ್ಲೈಂಟ್ ಆಗಿ ಸೈನ್ ಇನ್ ಮಾಡಿ\" ಆಯ್ಕೆಯನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "ಈ ಸೈಟ್‌ನಲ್ಲಿ ಖಾತೆಗಳು ಸದ್ಯಕ್ಕೆ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "ನಿಮ್ಮ ಕಾರ್ಟ್‌ನಲ್ಲಿರುವ ಒಂದು ಆಯ್ಕೆ ಇನ್ನು ಲಭ್ಯವಿಲ್ಲ."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "ಈ ಸೈಟ್‌ನಲ್ಲಿ CAPTCHA ಲಭ್ಯವಿಲ್ಲ."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "ಈ ಸೈಟ್‌ನಲ್ಲಿ ಕರೆನ್ಸಿ ಆಯ್ಕೆ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "PDF ರೂಪದ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಮಾನ್ಯವಾಗಿಲ್ಲ."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "ಆರ್ಡರ್‌ಗೆ ಸಂಬಂಧಿಸಿದ ಸೈಟ್‌ನಲ್ಲಿ ಈಗ ಬೆಲೆ ಲೆಕ್ಕ ಹಾಕಲು ಸಾಧ್ಯವಿಲ್ಲ"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "ಈ Google ಖಾತೆಯು ಈ ಸೈಟ್‌ನ ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಖಾತೆಗಳಿಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತದೆ. ಆದ್ದರಿಂದ ಇದನ್ನು ಬಳಸಿ ಇಲ್ಲಿ ಸೈನ್-ಇನ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ಬೆಂಬಲವನ್ನು ಸಂಪರ್ಕಿಸಿ."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "ಈ ಸೈಟ್‌ನಲ್ಲಿ ಸದ್ಯಕ್ಕೆ ತೆರಿಗೆಯನ್ನು ಲೆಕ್ಕ ಹಾಕಲು ಸಾಧ್ಯವಿಲ್ಲ."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "ಆಯ್ಕೆ ಮಾಡಿದ PDF ವಿನ್ಯಾಸವು ಈ ಡಾಕ್ಯುಮೆಂಟ್‌ಗೆ ಲಭ್ಯವಿಲ್ಲ."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "ಆಯ್ಕೆ ಮಾಡಿದ PDF ಲೋಗೋ ಈ ಸೈಟ್‌ಗೆ ಲಭ್ಯವಿಲ್ಲ."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "%s ಸೈಟ್ ಅಮಾನ್ಯ ಇಮೇಲ್ ಹೆಡರ್‌ಗಳನ್ನು ಹಿಂತಿರುಗಿಸಿದೆ."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "ಸೈಟ್ ದಾಖಲೆಗಳನ್ನು ಪ್ರತ್ಯೇಕಿಸುವ ಅಮಾನ್ಯ ನೀತಿಯನ್ನು ಹಿಂತಿರುಗಿಸಿದೆ."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "ಉಳಿಸಿದ ಸೈಟ್ ಅನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "ಈ ಸೈಟ್‌ನಲ್ಲಿ ಸದ್ಯಕ್ಕೆ ಈ ಐಟಂ ಅನ್ನು ಆರ್ಡರ್ ಮಾಡಲು ಅಥವಾ ಬಿಲ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "ಈ ಸೈಟ್‌ನಲ್ಲಿ ಕೆಲಸ ಮಾಡಲು ನಿಮಗೆ ಅನುಮತಿ ಇಲ್ಲ."

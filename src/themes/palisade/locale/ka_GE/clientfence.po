@@ -36576,3 +36576,64 @@ msgstr "კლიენტის საიტი ამჟამად მიუ
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "შესვლის ეს მისამართი აღარ მუშაობს. კვლავ გახსენით \"კლიენტად შესვლა\"."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "ამ საიტზე ანგარიშები ამჟამად მიუწვდომელია. გთხოვთ, მოგვიანებით სცადოთ ხელახლა."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "თქვენს კალათაში არსებული ერთ-ერთი ვარიანტი აღარ არის ხელმისაწვდომი."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "ამ საიტზე CAPTCHA მიუწვდომელია."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "ამ საიტზე ვალუტის არჩევა შეუძლებელია."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "PDF-ის გაფორმების პარამეტრები არასწორია."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "შეკვეთის საიტზე ფასი ამჟამად ვერ გამოითვლება"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "ეს Google ანგარიში ამ საიტზე ერთზე მეტ ანგარიშს ემთხვევა, ამიტომ აქ მისი გამოყენებით ვერ შეხვალთ. გთხოვთ, დაუკავშირდეთ მხარდაჭერას."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "ამ საიტზე გადასახადის გამოთვლა ამჟამად შეუძლებელია."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "არჩეული PDF-ის განლაგება ამ დოკუმენტისთვის მიუწვდომელია."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "PDF-ისთვის არჩეული ლოგო ამ საიტისთვის მიუწვდომელია."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "საიტმა %s ელფოსტის არასწორი სათაურები დააბრუნა."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "საიტმა ჩანაწერების იზოლაციის არასწორი პოლიტიკა დააბრუნა."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "შენახული საიტის წაკითხვა ვერ მოხერხდა."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "ამ საიტზე ამ ერთეულის შეკვეთა ან მისთვის ინვოისის გამოწერა ახლა შეუძლებელია. გთხოვთ, მოგვიანებით სცადოთ ხელახლა."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "ამ საიტზე მუშაობის უფლება არ გაქვთ."

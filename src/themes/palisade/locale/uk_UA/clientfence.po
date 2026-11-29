@@ -34146,3 +34146,64 @@ msgstr "Сайт клієнта зараз недоступний, тому ви
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "Ця адреса для входу більше не працює. Відкрийте \"Увійти як клієнт\" ще раз."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "Облікові записи на цьому сайті зараз недоступні. Спробуйте ще раз пізніше."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "Одна з опцій у вашому кошику більше не пропонується."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "CAPTCHA недоступна на цьому сайті."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "На цьому сайті не можна вибрати валюту."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "Неприпустимі налаштування оформлення PDF."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "Сайт замовлення зараз не може розрахувати ціну"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "Цьому обліковому запису Google відповідає кілька облікових записів на сайті, тож увійти за його допомогою тут неможливо. Зверніться до підтримки."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "На цьому сайті зараз неможливо розрахувати податок."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "Вибраний макет PDF недоступний для цього документа."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "Вибраний логотип для PDF недоступний для цього сайту."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "Сайт %s повернув неприпустимі заголовки електронного листа."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "Сайт повернув неприпустиму політику ізоляції записів."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "Не вдалося прочитати збережений сайт."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "Зараз на цьому сайті неможливо замовити цю позицію або виставити за неї рахунок. Спробуйте ще раз пізніше."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "У вас немає дозволу працювати на цьому сайті."

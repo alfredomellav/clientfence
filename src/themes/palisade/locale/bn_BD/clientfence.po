@@ -36576,3 +36576,64 @@ msgstr "ক্লায়েন্টের সাইট এখন উপলভ
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "এই সাইন-ইন লিংকটি আর কাজ করে না। \"ক্লায়েন্ট হিসেবে সাইন ইন করুন\" আবার খুলুন।"
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "এই সাইটে অ্যাকাউন্টগুলো এখন ব্যবহার করা যাচ্ছে না। অনুগ্রহ করে পরে আবার চেষ্টা করুন।"
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "আপনার কার্টে থাকা একটি অপশন আর পাওয়া যাচ্ছে না।"
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "এই সাইটে CAPTCHA উপলভ্য নয়।"
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "এই সাইটে মুদ্রা নির্বাচন করা যাচ্ছে না।"
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "PDF-এর উপস্থাপনা সেটিংস বৈধ নয়।"
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "অর্ডারটির সাইট এখন এর মূল্য নির্ধারণ করতে পারছে না"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "এই সাইটের একাধিক অ্যাকাউন্টের সঙ্গে এই Google অ্যাকাউন্টটি মেলে, তাই এটি দিয়ে এখানে সাইন-ইন করা যাবে না। অনুগ্রহ করে সাপোর্টে যোগাযোগ করুন।"
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "এই সাইটে এখন কর হিসাব করা যাচ্ছে না।"
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "নির্বাচিত PDF লেআউটটি এই নথির জন্য উপলভ্য নয়।"
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "নির্বাচিত PDF লোগোটি এই সাইটের জন্য উপলভ্য নয়।"
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "%s সাইটটি অবৈধ ইমেইল হেডার ফেরত দিয়েছে।"
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "সাইটটি রেকর্ড আলাদা রাখার একটি অবৈধ নীতি ফেরত দিয়েছে।"
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "সংরক্ষিত সাইটটি পড়া যায়নি।"
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "এই সাইটে এখন এই আইটেমটি অর্ডার করা বা এর বিল তৈরি করা যাচ্ছে না। অনুগ্রহ করে পরে আবার চেষ্টা করুন।"
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "এই সাইটে কাজ করার অনুমতি আপনার নেই।"

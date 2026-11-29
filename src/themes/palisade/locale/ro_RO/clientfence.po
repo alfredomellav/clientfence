@@ -33631,3 +33631,64 @@ msgstr "Site-ul clientului nu este disponibil momentan, așa că v-ați autentif
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "Această adresă de autentificare nu mai funcționează. Deschideți din nou \"Autentifică-te ca client\"."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "Conturile de pe acest site nu sunt disponibile momentan. Încercați din nou mai târziu."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "O opțiune din coșul dumneavoastră nu mai este oferită."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "CAPTCHA nu este disponibil pe acest site."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "Nu se poate selecta moneda pe acest site."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "Setări de prezentare PDF nevalide."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "Site-ul comenzii nu poate calcula momentan prețul"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "Acest cont Google corespunde mai multor conturi de pe site, așa că nu poate fi folosit pentru autentificare aici. Contactați suportul."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "Taxa nu poate fi calculată momentan pe acest site."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "Aspectul selectat pentru PDF nu este disponibil pentru acest document."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "Sigla PDF selectată nu este disponibilă pentru acest site."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "Site-ul %s a returnat antete de e-mail nevalide."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "Site-ul a returnat o politică nevalidă de izolare a înregistrărilor."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "Site-ul salvat nu a putut fi citit."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "Acest articol nu poate fi comandat sau facturat momentan pe acest site. Încercați din nou mai târziu."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "Nu aveți permisiunea de a lucra pe acest site."

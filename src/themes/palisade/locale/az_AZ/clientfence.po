@@ -36576,3 +36576,64 @@ msgstr "Müştərinin saytı hazırda əlçatan deyil, buna görə bu sayta mü�
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "Bu giriş ünvanı artıq işləmir. \"Müştəri kimi daxil ol\" seçimini yenidən açın."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "Bu saytda hesablar hazırda əlçatan deyil. Zəhmət olmasa, daha sonra yenidən cəhd edin."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "Səbətinizdəki seçimlərdən biri artıq təklif edilmir."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "CAPTCHA bu saytda əlçatan deyil."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "Bu saytda valyuta seçimi mümkün deyil."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "PDF görünüş ayarları etibarsızdır."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "Sifarişin saytı hazırda qiyməti hesablaya bilmir"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "Bu Google hesabı bu saytda birdən çox hesaba uyğun gəldiyi üçün onunla burada giriş etmək olmur. Zəhmət olmasa, dəstəklə əlaqə saxlayın."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "Bu saytda hazırda vergini hesablamaq olmur."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "Seçilmiş PDF tərtibatı bu sənəd üçün əlçatan deyil."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "Seçilmiş PDF loqosu bu sayt üçün əlçatan deyil."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "%s saytı etibarsız e-poçt başlıqları qaytardı."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "Sayt etibarsız qeyd izolyasiyası siyasəti qaytardı."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "Saxlanmış saytı oxumaq mümkün olmadı."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "Bu məhsulu hazırda bu saytda sifariş etmək və ya onun üçün faktura yaratmaq olmur. Zəhmət olmasa, daha sonra yenidən cəhd edin."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "Bu saytda işləmək icazəniz yoxdur."

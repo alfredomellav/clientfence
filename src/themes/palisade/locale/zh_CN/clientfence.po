@@ -33597,3 +33597,64 @@ msgstr "客户的站点暂时不可用，因此您已在此站点以该客户的
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "此登录地址已失效。请重新打开“以客户身份登录”。"
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "此站点的账户暂不可用。请稍后重试。"
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "您的购物车中有一个选项已不再提供。"
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "此站点无法使用 CAPTCHA。"
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "此站点无法选择货币。"
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "PDF 外观设置无效。"
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "订单所属站点暂时无法计算价格"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "此 Google 账户与该站点上的多个账户匹配，因此无法用它在此登录。请联系支持。"
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "此站点暂时无法计算税费。"
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "此文档无法使用所选的 PDF 版式。"
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "此站点无法使用所选的 PDF 标志。"
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "站点 %s 返回了无效的邮件标头。"
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "站点返回了无效的记录隔离策略。"
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "无法读取已保存的站点。"
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "此商品暂时无法在此站点订购或开具账单。请稍后重试。"
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "您无权在此站点进行操作。"

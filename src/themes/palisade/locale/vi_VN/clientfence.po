@@ -34107,3 +34107,64 @@ msgstr "Trang web của khách hàng hiện không khả dụng, nên quý vị 
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "Địa chỉ đăng nhập này không còn hoạt động. Vui lòng mở lại \"Đăng nhập với tư cách khách hàng\"."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "Tài khoản trên trang web này hiện không khả dụng. Vui lòng thử lại sau."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "Một tùy chọn trong giỏ hàng của bạn không còn được cung cấp."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "CAPTCHA không khả dụng trên trang web này."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "Không thể chọn đơn vị tiền tệ trên trang web này."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "Cài đặt trình bày PDF không hợp lệ."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "Trang web của đơn hàng hiện không thể tính giá"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "Tài khoản Google này khớp với nhiều tài khoản trên trang web, nên không thể dùng để đăng nhập tại đây. Vui lòng liên hệ với bộ phận hỗ trợ."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "Hiện không thể tính thuế trên trang web này."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "Bố cục PDF đã chọn không khả dụng cho tài liệu này."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "Logo PDF đã chọn không khả dụng cho trang web này."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "Trang web %s trả về các trường tiêu đề email không hợp lệ."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "Trang web trả về chính sách cách ly bản ghi không hợp lệ."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "Không thể đọc trang web đã lưu."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "Hiện không thể đặt mua hoặc lập hóa đơn cho mặt hàng này trên trang web này. Vui lòng thử lại sau."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "Bạn không có quyền làm việc trên trang web này."

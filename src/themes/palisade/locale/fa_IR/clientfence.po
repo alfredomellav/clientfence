@@ -33619,3 +33619,64 @@ msgstr "سایت مشتری در حال حاضر در دسترس نیست، بن
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "این نشانی ورود دیگر کار نمی‌کند. دوباره «ورود به‌عنوان مشتری» را باز کنید."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "حساب‌های این سایت در حال حاضر در دسترس نیستند. لطفاً بعداً دوباره تلاش کنید."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "یکی از گزینه‌های سبد خرید شما دیگر ارائه نمی‌شود."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "CAPTCHA در این سایت در دسترس نیست."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "امکان انتخاب ارز در این سایت وجود ندارد."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "تنظیمات ظاهر PDF نامعتبر است."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "سایت سفارش فعلاً نمی‌تواند قیمت آن را محاسبه کند"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "این حساب Google با بیش از یک حساب در این سایت مطابقت دارد، بنابراین نمی‌توانید با آن وارد شوید. لطفاً با پشتیبانی تماس بگیرید."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "در حال حاضر امکان محاسبهٔ مالیات در این سایت وجود ندارد."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "طرح‌بندی PDF انتخاب‌شده برای این سند در دسترس نیست."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "لوگوی PDF انتخاب‌شده برای این سایت در دسترس نیست."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "سایت %s سربرگ‌های ایمیل نامعتبر برگرداند."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "سایت خط‌مشی نامعتبری برای جداسازی رکوردها برگرداند."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "خواندن سایت ذخیره‌شده ممکن نبود."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "در حال حاضر نمی‌توان این مورد را در این سایت سفارش داد یا برای آن صورتحساب صادر کرد. لطفاً بعداً دوباره تلاش کنید."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "شما اجازهٔ کار در این سایت را ندارید."

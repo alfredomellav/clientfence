@@ -36584,3 +36584,64 @@ msgstr "Web klienta teraz nie je dostupný, preto ste na tomto webe prihlásení
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "Táto prihlasovacia adresa už nefunguje. Znova otvorte \"Prihlásiť sa ako klient\"."
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/Site.php
+msgid "Accounts on this site are not available right now. Please try again later."
+msgstr "Účty na tomto webe momentálne nie sú dostupné. Skúste to znova neskôr."
+
+#: src/modules/Cart/Service.php
+msgid "An option in your cart is no longer offered."
+msgstr "Jedna z možností vo vašom košíku už nie je v ponuke."
+
+#: src/modules/Antispam/Service.php
+msgid "CAPTCHA is unavailable on this site."
+msgstr "CAPTCHA nie je na tomto webe dostupná."
+
+#: src/modules/Currency/Service.php
+msgid "Currency selection is unavailable on this site."
+msgstr "Na tomto webe nie je možné vybrať menu."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "Invalid PDF presentation settings."
+msgstr "Neplatné nastavenia vzhľadu PDF."
+
+#: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
+msgid "Its site cannot price it now"
+msgstr "Web objednávky momentálne nemôže vypočítať cenu"
+
+#: src/modules/Client/Google.php
+msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr "Tomuto účtu Google zodpovedá na tomto webe viac účtov, preto ho tu nemožno použiť na prihlásenie. Kontaktujte podporu."
+
+#: src/modules/Invoice/ServiceTax.php
+msgid "Tax cannot be calculated on this site right now."
+msgstr "Na tomto webe momentálne nie je možné vypočítať daň."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF layout is unavailable for this document."
+msgstr "Vybrané rozloženie PDF nie je pre tento dokument dostupné."
+
+#: src/modules/Invoice/PdfPresentation.php
+msgid "The selected PDF logo is unavailable for this site."
+msgstr "Vybrané logo pre PDF nie je pre tento web dostupné."
+
+#: src/modules/Email/SiteMail.php
+msgid "The site %s returned invalid mail headers."
+msgstr "Web %s vrátil neplatné hlavičky e-mailu."
+
+#: src/library/ClientFence/Site.php
+msgid "The site returned an invalid record isolation policy."
+msgstr "Web vrátil neplatné pravidlá izolácie záznamov."
+
+#: src/library/ClientFence/Site.php
+msgid "The stored site could not be read."
+msgstr "Uložený web sa nepodarilo načítať."
+
+#: src/modules/Product/CurrencyPrices.php
+msgid "This item cannot be ordered or billed on this site now. Please try again later."
+msgstr "Túto položku momentálne nie je možné na tomto webe objednať ani fakturovať. Skúste to znova neskôr."
+
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+msgid "You cannot work on this site."
+msgstr "Na tomto webe nemáte oprávnenie pracovať."
