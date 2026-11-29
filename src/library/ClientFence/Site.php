@@ -108,8 +108,8 @@ use Symfony\Component\HttpFoundation\Response;
  * Records kept apart (recordScope()). A site module may keep each site's client area to that site's own records: it
  * answers strictRecords(Site $site): bool for the request's site (ofRequest(); on the primary site the one site module
  * that has it), once a request. True: a client (or staff signed in as one) on that site lists, opens, pays and acts on
- * only the orders, invoices, quotes and tickets whose own `site` is the site's key, a row without one counting as the
- * primary site's (the client's own key is not used). A module that fails keeps the client area to the site's records.
+ * only records whose key matches the site by keySql(): their own site, else the client's, except that a row without a
+ * site belongs to the primary site while it keeps records apart. A module that fails keeps the client area to the site's records.
  * The core applies it where the client area reads them: the lists, counts and totals (orders, invoices, transactions,
  * Mass Pay, the statement, quotes, tickets, the dashboard, hosting accounts, the bell: the notices about the site's
  * records and about none; the Emails page: the emails built on the site), every record a client or guest call names
@@ -954,12 +954,12 @@ final readonly class Site
         return $preservePrimary ? $key : "NULLIF({$key}, '')";
     }
 
-    /** Whether a client-area record whose own `site` is `$site` (null: the primary site's) is in recordScope(). */
+    /** Whether a client-area record with effective key `$site` (null or empty for primary) is in recordScope(). */
     public static function inScope(\Pimple\Container $di, ?string $site): bool
     {
         $scope = self::recordScope($di);
 
-        return $scope === null || (self::byKeyStrict($di, $site)->key ?? '') === $scope;
+        return $scope === null || ($site ?? '') === $scope;
     }
 
     /**
@@ -972,40 +972,43 @@ final readonly class Site
         if ($scope === null) {
             return true;
         }
-        $own = self::ownKey($di, $type, $id, true);
+        $own = self::ownKey($di, $type, $id);
 
         return $own === null ? !$exists : $own === $scope;
     }
 
     /**
-     * The record's own `site` ('' for the primary site; its client's is not used, as in recordScope()), or null without a
+     * The record's effective key as in keySql() ('' for the primary site), or null without a
      * site module (nothing is read) or for a record that does not exist.
      */
-    public static function ownKey(\Pimple\Container $di, string $type, int $id, bool $strict = false): ?string
+    public static function ownKey(\Pimple\Container $di, string $type, int $id): ?string
     {
         if (!self::active($di)) {
             return null;
         }
-        $row = $di['dbal']->fetchAssociative('SELECT site FROM `' . self::RECORDS[$type] . '` WHERE id = ?', [$id]);
+        $key = self::readStoredKey($di, self::RECORDS[$type], $id);
 
-        if ($row === false) {
-            return null;
-        }
-
-        return $strict ? (self::byKeyStrict($di, $row['site'])->key ?? '') : (string) ($row['site'] ?? '');
+        return $key === false ? null : ($key ?? '');
     }
 
     /**
-     * The condition a client-area list adds for recordScope() on `$column` (a record's `site`), with its parameter: named
-     * `:$name` when given, else positional; null while the records are not kept apart.
+     * The condition a client-area list adds for recordScope() on the effective key (keySql() of `$column` and the
+     * client of `$clientId`; null: the row's own `$column` only), with its parameter: named `:$name` when given, else
+     * positional; null while the records are not kept apart.
      *
      * @return array{0: string, 1: array<int|string, string>}|null
      */
-    public static function scopeSql(\Pimple\Container $di, string $column, ?string $name = null): ?array
+    public static function scopeSql(\Pimple\Container $di, string $column, ?string $clientId, ?string $name = null): ?array
     {
         $scope = self::recordScope($di);
 
-        return $scope === null ? null : ["COALESCE({$column}, '') = " . ($name === null ? '?' : ':' . $name), $name === null ? [$scope] : [$name => $scope]];
+        if ($scope === null) {
+            return null;
+        }
+        // ClientFence core patch: lists use the same effective record site as direct access; a null $clientId (emails, stamped where they were built) compares the row's own site.
+        $key = $clientId === null ? $column : self::keySql($di, $column, "(SELECT cf_scope.site FROM client cf_scope WHERE cf_scope.id = {$clientId})", preservePrimary: true);
+
+        return ["COALESCE({$key}, '') = " . ($name === null ? '?' : ':' . $name), $name === null ? [$scope] : [$name => $scope]];
     }
 
     /**

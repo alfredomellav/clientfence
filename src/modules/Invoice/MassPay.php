@@ -78,15 +78,15 @@ final class MassPay
     public static function create(\Pimple\Container $di, \Model_Client $client, array $ids, bool $all = false): \Model_Invoice
     {
         $db = $di['dbal'];
-        $scope = \ClientFence\Site::scopeSql($di, 'm.site');
+        $scope = \ClientFence\Site::scopeSql($di, 'm.site', 'm.client_id');
         if ($all) {
             $ids = $db->fetchFirstColumn("SELECT id FROM invoice WHERE client_id = ? AND status = 'unpaid' AND approved = 1 ORDER BY id", [(int) $client->id]);
         }
         $lines = [];
         foreach (array_unique(array_map('intval', $ids)) as $id) {
-            $row = $db->fetchAssociative('SELECT id, serie, nr, status, approved, currency, ' . \ClientFence\Site::keySql($di, 'site', '(SELECT c.site FROM client c WHERE c.id = invoice.client_id)') . ' AS site, site AS own_site FROM invoice WHERE id = ? AND client_id = ?', [$id, (int) $client->id]);
+            $row = $db->fetchAssociative('SELECT id, serie, nr, status, approved, currency, ' . \ClientFence\Site::keySql($di, 'site', '(SELECT c.site FROM client c WHERE c.id = invoice.client_id)') . ' AS site FROM invoice WHERE id = ? AND client_id = ?', [$id, (int) $client->id]);
             // On a site that keeps its records apart, that site's invoices only (ClientFence\Site::recordScope()).
-            if ($row !== false && !\ClientFence\Site::inScope($di, $row['own_site'])) {
+            if ($row !== false && !\ClientFence\Site::inScope($di, $row['site'])) {
                 if ($all) {
                     continue;
                 }
@@ -164,7 +164,7 @@ final class MassPay
         }
         $here = \ClientFence\Site::current($di)->key;
         // On a site that keeps its records apart, that site's invoices only (ClientFence\Site::recordScope()).
-        $scope = \ClientFence\Site::scopeSql($di, 'i.site');
+        $scope = \ClientFence\Site::scopeSql($di, 'i.site', 'i.client_id');
         $keys = $di['dbal']->fetchFirstColumn('SELECT ' . \ClientFence\Site::keySql($di, 'i.site', 'c.site') . " FROM invoice i LEFT JOIN client c ON c.id = i.client_id WHERE i.client_id = ? AND i.status = 'unpaid' AND i.approved = 1
              AND NOT EXISTS (SELECT 1 FROM invoice_item d WHERE d.invoice_id = i.id AND d.type = 'deposit')" . ($scope === null ? '' : ' AND ' . $scope[0]), [$clientId, ...($scope[1] ?? [])]);
 

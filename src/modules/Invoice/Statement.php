@@ -50,7 +50,7 @@ final class Statement
             $currency = $code === false ? 'USD' : (string) $code;
         }
 
-        $lines = self::lines($db, $clientId, $currency, $clientArea ? \ClientFence\Site::recordScope($di) : null);
+        $lines = self::lines($db, $clientId, $currency, $clientArea ? \ClientFence\Site::scopeSql($di, 'i.site', 'i.client_id') : null);
         usort($lines, static fn (array $a, array $b): int => [$a['at'], $a['order'], $a['seq']] <=> [$b['at'], $b['order'], $b['seq']]);
 
         $opening = 0.0;
@@ -100,7 +100,7 @@ final class Statement
      *
      * @return list<array<string, mixed>>
      */
-    private static function lines(Connection $db, int $clientId, string $currency, ?string $scope = null): array
+    private static function lines(Connection $db, int $clientId, string $currency, ?array $scope = null): array
     {
         $invoices = $db->fetchAllAssociative(
             'SELECT i.id, i.serie, i.nr, i.status, i.created_at, i.paid_at, g.name AS gateway, ' . MassPay::sql('i.id') . ' AS mass_pay, '
@@ -111,8 +111,8 @@ final class Statement
              WHERE i.client_id = ? AND i.approved = 1 AND i.currency = ? AND i.status IN (?, ?)"
             // An unpaid Mass Pay invoice is not billed again: the invoices it lists are on the statement (MassPay.php).
             . " AND NOT (i.status = 'unpaid' AND " . MassPay::sql('i.id') . ')'
-            . ($scope === null ? '' : " AND COALESCE(i.site, '') = ?"),
-            [$clientId, $currency, 'unpaid', 'paid', ...($scope === null ? [] : [$scope])]
+            . ($scope === null ? '' : ' AND ' . $scope[0]),
+            [$clientId, $currency, 'unpaid', 'paid', ...($scope[1] ?? [])]
         );
         $balanceRows = $db->fetchAllAssociative('SELECT id, type, rel_id, amount, description, created_at FROM client_balance WHERE client_id = ?', [$clientId]);
 
@@ -129,7 +129,7 @@ final class Statement
             // A site that keeps its records apart: only the balance rows of that site's invoices.
             $rowInvoice = static fn (array $r): ?int => $r['type'] === 'transaction' ? ($txInvoice[(int) $r['rel_id']] ?? null) : ($r['type'] === 'invoice' ? (int) $r['rel_id'] : null);
             $related = array_values(array_unique(array_filter(array_map($rowInvoice, $balanceRows), static fn (?int $id): bool => $id !== null)));
-            $own = $related === [] ? [] : array_flip(array_map('intval', $db->fetchFirstColumn('SELECT id FROM invoice WHERE id IN (' . implode(',', $related) . ") AND COALESCE(site, '') = ?", [$scope])));
+            $own = $related === [] ? [] : array_flip(array_map('intval', $db->fetchFirstColumn('SELECT i.id FROM invoice i WHERE i.id IN (' . implode(',', $related) . ') AND ' . $scope[0], $scope[1])));
             $balanceRows = array_values(array_filter($balanceRows, static fn (array $r): bool => isset($own[$rowInvoice($r) ?? 0])));
         }
         $received = $usedFor = [];

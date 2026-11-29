@@ -238,7 +238,7 @@ final class Quotes
      */
     public static function forClient(\Pimple\Container $di, int $clientId): array
     {
-        $scope = \ClientFence\Site::scopeSql($di, 'site');
+        $scope = \ClientFence\Site::scopeSql($di, 'site', 'invoice_quote.client_id');
         $rows = self::db($di)->fetchAllAssociative("SELECT * FROM invoice_quote WHERE client_id = ? AND stage <> 'draft'" . ($scope === null ? '' : ' AND ' . $scope[0]) . ' ORDER BY id DESC', [$clientId, ...($scope[1] ?? [])]);
 
         return array_map(static fn (array $row): array => self::forViewer(self::toArray($di, $row)), $rows);

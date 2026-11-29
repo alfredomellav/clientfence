@@ -170,7 +170,7 @@ class Service implements InjectionAwareInterface
         }
 
         // ClientFence core patch: the client area of a site that keeps its records apart lists that site's invoices only (ClientFence\Site::recordScope()).
-        if ($clientArea && ($scope = \ClientFence\Site::scopeSql($this->di, 'p.site', 'site_scope')) !== null) {
+        if ($clientArea && ($scope = \ClientFence\Site::scopeSql($this->di, 'p.site', 'p.client_id', 'site_scope')) !== null) {
             $sql .= ' AND ' . $scope[0];
             $params += $scope[1];
         }
@@ -4261,7 +4261,7 @@ class Service implements InjectionAwareInterface
             throw new InformationException('Invoice was not found', [], 404);
         }
         // ClientFence core patch: on a site that keeps its records apart, only that site's invoices (ClientFence\Site::recordScope()).
-        if (!\ClientFence\Site::inScope($this->di, $invoice->site)) {
+        if (!\ClientFence\Site::recordInScope($this->di, 'invoice', (int) $invoice->id)) {
             throw new InformationException('Invoice was not found', [], 404);
         }
 

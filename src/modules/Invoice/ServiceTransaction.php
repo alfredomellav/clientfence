@@ -370,7 +370,7 @@ class ServiceTransaction implements InjectionAwareInterface
         }
 
         // ClientFence core patch: the client area of a site that keeps its records apart lists the payments of that site's invoices only (ClientFence\Site::recordScope()).
-        if ($clientArea && ($scope = \ClientFence\Site::scopeSql($this->di, 'i.site', 'site_scope')) !== null) {
+        if ($clientArea && ($scope = \ClientFence\Site::scopeSql($this->di, 'i.site', 'i.client_id', 'site_scope')) !== null) {
             $sql .= ' AND ' . $scope[0];
             $params += $scope[1];
         }

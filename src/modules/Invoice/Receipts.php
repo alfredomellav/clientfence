@@ -150,7 +150,7 @@ class Receipts
             ? $di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1', [$hash, $clientId])
             : null;
         // On a site that keeps its records apart, that site's invoices only (ClientFence\Site::recordScope()).
-        if (!$invoice instanceof \Model_Invoice || !\ClientFence\Site::inScope($di, $invoice->site)) {
+        if (!$invoice instanceof \Model_Invoice || !\ClientFence\Site::recordInScope($di, 'invoice', (int) $invoice->id)) {
             throw new InformationException('Invoice not found');
         }
         if ($invoice->status !== \Model_Invoice::STATUS_UNPAID) {

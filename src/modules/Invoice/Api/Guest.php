@@ -190,7 +190,7 @@ class Guest extends \ClientFence\Api\AbstractApi
         $taxed = filter_var($data['taxed'] ?? null, FILTER_VALIDATE_FLOAT);
 
         // ClientFence core patch: another site's invoice is not read on a site that keeps its records apart (ClientFence\Site::recordScope()).
-        return \ClientFence\Mod\Invoice\Receipts::paymentMethods($this->getDi(), (float) $amount, $currency, (bool) ($data['subscribable'] ?? false), $invoice instanceof \Model_Invoice && strtoupper((string) $invoice->currency) === $currency && \ClientFence\Site::inScope($this->getDi(), $invoice->site) ? $invoice : null, $taxed === false ? null : max(0.0, $taxed));
+        return \ClientFence\Mod\Invoice\Receipts::paymentMethods($this->getDi(), (float) $amount, $currency, (bool) ($data['subscribable'] ?? false), $invoice instanceof \Model_Invoice && strtoupper((string) $invoice->currency) === $currency && \ClientFence\Site::recordInScope($this->getDi(), 'invoice', (int) $invoice->id) ? $invoice : null, $taxed === false ? null : max(0.0, $taxed));
     }
 
     /**

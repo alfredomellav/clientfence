@@ -155,7 +155,7 @@ final class Panels
      */
     public static function clientAccounts(\Pimple\Container $di, int $clientId): array
     {
-        $scope = \ClientFence\Site::scopeSql($di, 'o.site');
+        $scope = \ClientFence\Site::scopeSql($di, 'o.site', 'o.client_id');
         $rows = $di['em']->getConnection()->fetchAllAssociative(
             "SELECT o.id, o.title, o.status, o.expires_at, CONCAT(COALESCE(h.sld, ''), COALESCE(h.tld, '')) AS domain, COALESCE(hp.name, '') AS plan, hp.max_pop
              FROM client_order o LEFT JOIN service_hosting h ON h.id = o.service_id

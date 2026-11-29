@@ -11646,5 +11646,9 @@
     {
         "file": "modules/Support/templates/admin/mod_support_mail_log.html.twig",
         "done": "ClientFence core patch: staff kept to some sites see an empty email import log (it covers every site, StaffSiteCheck)."
+    },
+    {
+        "file": "library/ClientFence/Site.php",
+        "done": "ClientFence core patch: lists use the same effective record site as direct access."
     }
 ]
