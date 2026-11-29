@@ -140,7 +140,8 @@ use Symfony\Component\HttpFoundation\Response;
  * before), payment gateways for a new payment (the lists, the invoice's choice and pay pages, a saved method's Pay now,
  * on the invoice's site; recorded payments, notices, refunds and cron charges keep their gateway), help desks (the
  * ticket forms and the guest's default one; tickets already open stay as they are), knowledge base categories (with
- * their articles) and announcements. Staff pages and the admin API are never limited by it. A module that throws or
+ * their articles), announcements, product groups (including their products), option choices, TLDs for new purchases,
+ * and promotions for new applications. Staff pages and the admin API are never limited by it. A module that throws or
  * answers with anything else offers nothing on that site (logged).
  *
  * For staff. A site module names its sites with siteNames(): array (its own identifier => the name staff see), read
@@ -153,8 +154,8 @@ final readonly class Site
     /** The record types whose table keeps the site a row was made on (column `site`). */
     public const array RECORDS = ['client' => 'client', 'order' => 'client_order', 'invoice' => 'invoice', 'quote' => 'invoice_quote', 'ticket' => 'support_ticket'];
 
-    /** What visible() limits: the ids of products (add-ons too), payment gateways, help desks, knowledge base categories and announcements, and currency codes. */
-    public const array VISIBILITY = ['product', 'gateway', 'helpdesk', 'kb_category', 'post', 'currency'];
+    /** What visible() limits: the ids of products (add-ons too), payment gateways, help desks, knowledge base categories and announcements, currency codes, and the ids of product categories, options, option values, TLDs and promotions. */
+    public const array VISIBILITY = ['product', 'gateway', 'helpdesk', 'kb_category', 'post', 'currency', 'product_category', 'option', 'option_value', 'tld', 'promo'];
 
     /** The $di['cache'] key of the site modules' list (providers()). */
     private const string PROVIDERS = 'clientfence_site_providers';

@@ -11142,5 +11142,41 @@
     {
         "file": "modules/Invoice/StatementPdf.php",
         "done": "ClientFence core patch: PDF presentation uses the statement's owning site."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch: visibility rechecks saved option and domain selections at checkout."
+    },
+    {
+        "file": "modules/Order/AddonOrders.php",
+        "done": "ClientFence core patch: visibility(product_category) also limits new add-ons."
+    },
+    {
+        "file": "modules/Order/Upgrades.php",
+        "done": "ClientFence core patch: visibility(product_category) limits new plans, not the plan already owned."
+    },
+    {
+        "file": "modules/Product/Api/Guest.php",
+        "done": "ClientFence core patch: visibility(product_category) limits store products and groups."
+    },
+    {
+        "file": "modules/Product/Repository/ProductCategoryRepository.php",
+        "done": "ClientFence core patch: visibility(product_category) limits category pagination."
+    },
+    {
+        "file": "modules/Product/Repository/ProductRepository.php",
+        "done": "ClientFence core patch: visibility(product_category) limits products before pagination."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: visibility(promo) limits new applications, including code lookups."
+    },
+    {
+        "file": "modules/Servicedomain/Api/Guest.php",
+        "done": "ClientFence core patch: visibility(tld) applies to prices and all lookups, including resumed searches."
+    },
+    {
+        "file": "modules/Servicedomain/Service.php",
+        "done": "ClientFence core patch: visibility(tld) limits new registrations and transfers only."
     }
 ]

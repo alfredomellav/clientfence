@@ -76,6 +76,11 @@ class ProductRepository extends EntityRepository
         }
 
         // ClientFence core patch: only the products the site offers (ClientFence\Site::visible(); none for an empty list).
+        // ClientFence core patch: visibility(product_category) limits products before pagination.
+        if (isset($data['visible_category_ids'])) {
+            $qb->andWhere('p.productCategoryId IN (:visible_category_ids)')
+                ->setParameter('visible_category_ids', $data['visible_category_ids'] ?: [0]);
+        }
         if (isset($data['visible_ids'])) {
             $qb->andWhere('p.id IN (:visible_ids)')
                 ->setParameter('visible_ids', $data['visible_ids'] ?: [0]);
@@ -122,6 +127,11 @@ class ProductRepository extends EntityRepository
         }
 
         // ClientFence core patch: only the store products the site offers, before paginating (ClientFence\Site::visible()).
+        // ClientFence core patch: visibility(product_category) limits products before pagination.
+        if (isset($data['visible_category_ids'])) {
+            $qb->andWhere('p.productCategoryId IN (:visible_category_ids)')
+                ->setParameter('visible_category_ids', $data['visible_category_ids'] ?: [0]);
+        }
         if (isset($data['visible_ids'])) {
             $qb->andWhere('p.id IN (:visible_ids)')
                 ->setParameter('visible_ids', $data['visible_ids'] ?: [0]);

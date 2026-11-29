@@ -404,7 +404,7 @@ class Service implements InjectionAwareInterface
             // ClientFence core patch: selected add-ons bypass the active product finders.
             // ClientFence core patch: nor one the site does not offer (ClientFence\Site::visible()).
             if (!$addon instanceof Product || $addon->getStatus() !== 'enabled' || !in_array((int) $addonId, $validAddons)
-                || \ClientFence\ServiceTypes::isSwitchedOff($this->di, $addon->getType()) || !\ClientFence\Site::shows($this->di, 'product', (int) $addonId)) {
+                || \ClientFence\ServiceTypes::isSwitchedOff($this->di, $addon->getType()) || !\ClientFence\Site::shows($this->di, 'product', (int) $addonId) || !\ClientFence\Site::shows($this->di, 'product_category', $addon->getProductCategoryId())) {
                 throw new \ClientFence\InformationException('One or more of your selected add-ons are invalid for the associated product.');
             }
 
@@ -884,7 +884,7 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: the staff category page counts products from this serializer.
         if (!$isStaff) {
             // ClientFence core patch: and only the products the site offers (ClientFence\Site::visible()).
-            $pr = array_filter($pr, fn (Product $product): bool => !\ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) && \ClientFence\Site::shows($this->di, 'product', $product->getId()));
+            $pr = array_filter($pr, fn (Product $product): bool => !\ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) && \ClientFence\Site::shows($this->di, 'product', $product->getId()) && \ClientFence\Site::shows($this->di, 'product_category', $product->getProductCategoryId()));
         }
 
         $type = null; // identified by first product in category
@@ -928,7 +928,7 @@ class Service implements InjectionAwareInterface
         $product = $this->getProductRepository()->findActiveById((int) $id);
 
         // ClientFence core patch: and a product the site offers (ClientFence\Site::visible()); only clients and guests look products up here.
-        return $product !== null && (\ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) || !\ClientFence\Site::shows($this->di, 'product', $product->getId())) ? null : $product;
+        return $product !== null && (\ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) || !\ClientFence\Site::shows($this->di, 'product', $product->getId()) || !\ClientFence\Site::shows($this->di, 'product_category', $product->getProductCategoryId())) ? null : $product;
     }
 
     /**
@@ -940,7 +940,7 @@ class Service implements InjectionAwareInterface
         $product = $this->getProductRepository()->findActiveBySlug((string) $slug);
 
         // ClientFence core patch: a store link of a product the site does not offer is not found (ClientFence\Site::visible()).
-        return $product !== null && (\ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) || !\ClientFence\Site::shows($this->di, 'product', $product->getId())) ? null : $product;
+        return $product !== null && (\ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) || !\ClientFence\Site::shows($this->di, 'product', $product->getId()) || !\ClientFence\Site::shows($this->di, 'product_category', $product->getProductCategoryId())) ? null : $product;
     }
 
     public function getPaginatedProductCategories(array $data, $identity = null): array
@@ -991,6 +991,14 @@ class Service implements InjectionAwareInterface
         $pairs = $this->getUpgradablePairs($this->findProductById($productId));
         // ClientFence core patch: only products the site offers (ClientFence\Site::visible()).
         $pairs = array_filter($pairs, fn (int|string $id): bool => \ClientFence\Site::shows($this->di, 'product', (int) $id), ARRAY_FILTER_USE_KEY);
+        $categories = \ClientFence\Site::visible($this->di, 'product_category');
+        if ($categories !== null && $pairs !== []) {
+            foreach ($this->getProductRepository()->findByIds(array_map(intval(...), array_keys($pairs))) as $candidate) {
+                if (!in_array($candidate->getProductCategoryId(), $categories, true)) {
+                    unset($pairs[$candidate->getId()]);
+                }
+            }
+        }
         foreach ($pairs as $id => $title) {
             $pairs[$id] = Translations::text($this->di, 'product', (int) $id, 'title', $title);
         }
@@ -1053,7 +1061,7 @@ class Service implements InjectionAwareInterface
     public function getProductCategorySearchQueryBuilder(array $data): QueryBuilder
     {
         // ClientFence core patch: the site's products (visible_ids, ClientFence\Site::visible()).
-        return $this->getProductCategoryRepository()->getEnabledVisibleSearchQueryBuilder(isset($data['visible_ids']) && is_array($data['visible_ids']) ? array_map(intval(...), $data['visible_ids']) : null);
+        return $this->getProductCategoryRepository()->getEnabledVisibleSearchQueryBuilder(isset($data['visible_ids']) && is_array($data['visible_ids']) ? array_map(intval(...), $data['visible_ids']) : null, $data['visible_category_ids'] ?? null);
     }
 
     public function findProductCategoryById(int $id): ProductCategory
@@ -1284,7 +1292,7 @@ class Service implements InjectionAwareInterface
         foreach ($this->getProductAddons($model, $isAdmin) as $addon) {
             // ClientFence core patch: the store offers no add-on its cart would refuse (a switched-off or paused type).
             // ClientFence core patch: nor one the site does not offer (ClientFence\Site::visible()).
-            if (!$isAdmin && (\ClientFence\ServiceTypes::isSwitchedOff($this->di, $addon->getType()) || !\ClientFence\Site::shows($this->di, 'product', $addon->getId()))) {
+            if (!$isAdmin && (\ClientFence\ServiceTypes::isSwitchedOff($this->di, $addon->getType()) || !\ClientFence\Site::shows($this->di, 'product', $addon->getId()) || !\ClientFence\Site::shows($this->di, 'product_category', $addon->getProductCategoryId()))) {
                 continue;
             }
             $d = $this->toAddonArray($addon, true, $isAdmin);
@@ -1517,9 +1525,12 @@ class Service implements InjectionAwareInterface
         return $promoId;
     }
 
+    /** ClientFence core patch: visibility(promo) limits new applications, including code lookups. */
     public function findActivePromoByCode($code): ?Promo
     {
-        return $this->getPromoRepository()->findActiveByCode((string) $code);
+        $promo = $this->getPromoRepository()->findActiveByCode((string) $code);
+
+        return $promo !== null && \ClientFence\Site::shows($this->di, 'promo', $promo->getId()) ? $promo : null;
     }
 
     public function findPromoById(int $id): Promo
@@ -1600,7 +1611,9 @@ class Service implements InjectionAwareInterface
         $best = null;
         $bestDiscount = 0.0;
         foreach ($this->getPromoRepository()->findBy(['active' => true, 'autoApply' => true] + ($recurringOnly ? ['recurring' => true] : []), ['id' => 'ASC']) as $promo) {
-            if (!$this->isPromoAvailableForClientGroup($promo, $client) || !$this->canClientUsePromo($client, $promo)
+            // ClientFence core patch: visibility(promo) also limits automatic promotions.
+            if (!\ClientFence\Site::shows($this->di, 'promo', $promo->getId())
+                || !$this->isPromoAvailableForClientGroup($promo, $client) || !$this->canClientUsePromo($client, $promo)
                 || ($promo->isOncePerClient() && $this->di['dbal']->fetchOne('SELECT 1 FROM promo_redemption WHERE promo_id = ? AND client_id = ? AND status <> ?', [$promo->getId(), $client instanceof Client ? $client->getId() : $client->id, PromoRedemption::STATUS_RELEASED]))) {
                 continue;
             }
@@ -1650,7 +1663,11 @@ class Service implements InjectionAwareInterface
         }
         $currency = (string) $order->currency;
         $rate = (float) $this->di['mod_service']('Currency')->getCurrencyRepository()->getRateByCode($currency);
-        $promo = $this->findAutoPromo($client, [['product_id' => (int) $order->product_id, 'config' => $config, 'order' => ['price' => $price, 'quantity' => $quantity, 'rate' => $rate]]], true);
+        $promo = \ClientFence\Site::within(
+            $this->di,
+            \ClientFence\Site::forRecord($this->di, 'order', (int) $order->id),
+            fn (): ?Promo => $this->findAutoPromo($client, [['product_id' => (int) $order->product_id, 'config' => $config, 'order' => ['price' => $price, 'quantity' => $quantity, 'rate' => $rate]]], true),
+        );
         if ($promo === null) {
             return null;
         }

@@ -23,6 +23,7 @@ class Guest extends \ClientFence\Api\AbstractApi
      * Get paginated list of products.
      *
      * @return array
+     * ClientFence core patch: visibility(product_category) limits store products and groups.
      */
     public function get_list($data)
     {
@@ -32,6 +33,7 @@ class Guest extends \ClientFence\Api\AbstractApi
         $data['show_hidden'] = false;
         // ClientFence core patch: only the products this site offers (ClientFence\Site::visible()).
         $data['visible_ids'] = \ClientFence\Site::visible($this->getDi(), 'product');
+        $data['visible_category_ids'] = \ClientFence\Site::visible($this->getDi(), 'product_category');
 
         return $this->pricedService()->getPaginatedProducts($data);
     }
@@ -52,6 +54,7 @@ class Guest extends \ClientFence\Api\AbstractApi
         $data['show_hidden'] = false;
         // ClientFence core patch: the store pairs follow the site's products as the store list does.
         $data['visible_ids'] = \ClientFence\Site::visible($this->getDi(), 'product');
+        $data['visible_category_ids'] = \ClientFence\Site::visible($this->getDi(), 'product_category');
         $service = $this->getService();
 
         return $service->getPairs($data);
@@ -98,6 +101,7 @@ class Guest extends \ClientFence\Api\AbstractApi
         $data['status'] = 'enabled';
         // ClientFence core patch: only the categories with a product this site offers (ClientFence\Site::visible()).
         $data['visible_ids'] = \ClientFence\Site::visible($this->getDi(), 'product');
+        $data['visible_category_ids'] = \ClientFence\Site::visible($this->getDi(), 'product_category');
 
         return $this->pricedService()->getPaginatedProductCategories($data);
     }
@@ -109,7 +113,10 @@ class Guest extends \ClientFence\Api\AbstractApi
      */
     public function category_get_pairs($data)
     {
-        return $this->getService()->getProductCategoryPairs($data);
+        $pairs = $this->getService()->getProductCategoryPairs($data);
+        $visible = \ClientFence\Site::visible($this->getDi(), 'product_category');
+
+        return $visible === null ? $pairs : array_intersect_key($pairs, array_flip($visible));
     }
 
     /**

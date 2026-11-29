@@ -215,6 +215,10 @@ final class Upgrades
         foreach (array_unique(array_merge([(int) $order->product_id], $targets)) as $productId) {
             // ClientFence: a plan the client's site does not offer is no choice there (ClientFence\Site::visible()).
             $to = $productId === (int) $order->product_id ? ($from['on_sale'] ? $from : null) : (\ClientFence\Site::shows($di, 'product', $productId) ? self::catalog($di, $productId, true, (string) $order->currency) : null);
+            // ClientFence core patch: visibility(product_category) limits new plans, not the plan already owned.
+            if ($to !== null && $productId !== (int) $order->product_id && !\ClientFence\Site::shows($di, 'product_category', $to['category_id'])) {
+                continue;
+            }
             if ($to === null || !self::compatible($from, $to) || !self::hostingPlanFitsOrderServer($db, $order, $to)) {
                 continue;
             }
@@ -889,7 +893,7 @@ final class Upgrades
             $columns[] = "pp.{$key}_price, pp.{$key}_enabled";
         }
         $row = $db->fetchAssociative(
-            'SELECT p.id, p.title, p.type, p.status, p.is_addon, p.config, p.upgrades, pp.type AS payment_type, ' . implode(', ', $columns)
+            'SELECT p.id, p.title, p.type, p.status, p.is_addon, p.config, p.upgrades, p.product_category_id, pp.type AS payment_type, ' . implode(', ', $columns)
             . ' FROM product p JOIN product_payment pp ON pp.id = p.product_payment_id WHERE p.id = ?',
             [$productId]
         );
@@ -912,6 +916,7 @@ final class Upgrades
             'type' => (string) $row['type'],
             'is_addon' => (bool) (int) $row['is_addon'],
             'on_sale' => $row['status'] === 'enabled',
+            'category_id' => $row['product_category_id'] ?? null,
             'config' => is_array($config) ? $config : [],
             'upgrades' => is_array($upgrades) ? array_values(array_filter(array_map('intval', $upgrades), static fn (int $id): bool => $id > 0)) : [],
             'upgrades_category' => is_array($upgrades) && in_array(self::CATEGORY, $upgrades, true),

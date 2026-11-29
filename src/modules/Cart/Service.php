@@ -470,6 +470,9 @@ class Service implements InjectionAwareInterface
         if (method_exists($productService, 'getDomainProductFromConfig')) {
             $dc = $productService->getDomainProductFromConfig($product, $data);
             if (isset($dc['config']) && ($dc['product'] ?? null) instanceof Product) {
+                if (!$this->staffOrder && !\ClientFence\Site::shows($this->di, 'product_category', $dc['product']->getProductCategoryId())) {
+                    throw new \ClientFence\InformationException('Unable to complete order. One or more of the selected products are invalid.');
+                }
                 $list[] = $dc;
             }
         }
@@ -715,7 +718,11 @@ class Service implements InjectionAwareInterface
 
     public function applyPromo(Cart|\Model_Cart $cart, Promo $promo): bool
     {
+        // ClientFence core patch: visibility(promo) limits codes applied to a cart.
         $promoId = $promo->getId();
+        if (!\ClientFence\Site::shows($this->di, 'promo', $promoId)) {
+            throw new \ClientFence\InformationException('The promo code has expired or does not exist');
+        }
         $promoCode = $promo->getCode();
 
         if ($this->cartPromoId($cart) == $promoId) {
@@ -799,7 +806,7 @@ class Service implements InjectionAwareInterface
         if ($promoId) {
             $promo = $this->getProductService()->findPromoById($promoId);
             $promocode = $promo->getCode();
-            $promoRecurring = $promo->isRecurring();
+            $promoRecurring = \ClientFence\Site::shows($this->di, 'promo', $promoId) && $promo->isRecurring();
         } else {
             $promocode = null;
             $promoRecurring = $autoPromo?->isRecurring() ?? false;
@@ -1137,6 +1144,9 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: without a code, the client's automatic promotion that toApiArray() found is used as a code would be.
         $promoProductService = $promoId || !empty($ca['auto_promo']) ? $this->getProductService() : null;
         $promo = $promoId ? $promoProductService?->findPromoById($promoId) : ($promoProductService?->findActivePromoByCode($ca['auto_promo']));
+        if ($staff === null && $promo instanceof Promo && !\ClientFence\Site::shows($this->di, 'promo', $promo->getId())) {
+            throw new \ClientFence\InformationException('The promo code has expired or does not exist');
+        }
         $autoPromo = $promoId ? null : $promo;
 
         $reservedOrderIds = [];
@@ -1204,8 +1214,26 @@ class Service implements InjectionAwareInterface
                     // ClientFence core patch: a client's saved cart may predate a product or service module switch-off.
                     // ClientFence core patch: or hold a product (add-ons too) the site does not offer (ClientFence\Site::visible()).
                     if ($staff === null && ($product->getStatus() !== 'enabled'
-                        || \ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) || !\ClientFence\Site::shows($this->di, 'product', $product->getId()))) {
+                        || \ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) || !\ClientFence\Site::shows($this->di, 'product', $product->getId())
+                        || !\ClientFence\Site::shows($this->di, 'product_category', $product->getProductCategoryId()))) {
                         throw new \ClientFence\InformationException('Unable to complete order. One or more of the selected products are invalid.');
+                    }
+
+                    // ClientFence core patch: visibility rechecks saved option and domain selections at checkout.
+                    if ($staff === null) {
+                        foreach ($item['option_lines'] ?? [] as $line) {
+                            if (!\ClientFence\Site::shows($this->di, 'option', $line['option_id'])
+                                || !\ClientFence\Site::shows($this->di, 'option_value', $line['value_id'])) {
+                                throw new \ClientFence\InformationException(__trans('An option in your cart is no longer offered.'));
+                            }
+                        }
+                        if ($item['type'] === 'domain' && in_array($item['action'] ?? null, ['register', 'transfer'], true)
+                            && \ClientFence\Site::visible($this->di, 'tld') !== null) {
+                            $tld = $this->di['mod_service']('servicedomain')->tldFindOneByTld($item[$item['action'] . '_tld']);
+                            if (!$tld instanceof \Model_Tld || !\ClientFence\Site::shows($this->di, 'tld', $tld->id)) {
+                                throw new \ClientFence\InformationException('TLD not found');
+                            }
+                        }
                     }
 
                     $requestedQty = $this->getRequestedQuantity($item);
@@ -1876,7 +1904,7 @@ class Service implements InjectionAwareInterface
         $discount_setup = 0;
         $promo = $this->cartPromoId($cart) ? $this->getProductService()->findPromoById((int) $this->cartPromoId($cart)) : $this->autoPromo;
         $promoLine = false;
-        if ($promo instanceof Promo) {
+        if ($promo instanceof Promo && \ClientFence\Site::shows($this->di, 'promo', $promo->getId())) {
             $promoDiscount = $this->getItemPromoDiscount($cartProduct, $promo);
             $promoApplies = $this->getProductService()->isPromoApplicableToProductById(
                 (int) $this->cartProductProductId($cartProduct),

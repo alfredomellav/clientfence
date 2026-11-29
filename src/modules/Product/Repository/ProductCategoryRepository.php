@@ -40,7 +40,7 @@ class ProductCategoryRepository extends EntityRepository
     /**
      * @param list<int>|null $visibleIds ClientFence core patch: only categories with one of these products (ClientFence\Site::visible())
      */
-    public function getEnabledVisibleSearchQueryBuilder(?array $visibleIds = null): QueryBuilder
+    public function getEnabledVisibleSearchQueryBuilder(?array $visibleIds = null, ?array $categoryIds = null): QueryBuilder
     {
         // Arbitrary joins are treated as additional roots by Doctrine's paginator, which adds
         // their identifiers to the SELECT and breaks this aggregate under ONLY_FULL_GROUP_BY.
@@ -61,6 +61,10 @@ class ProductCategoryRepository extends EntityRepository
         );
 
         $queryBuilder = $this->createQueryBuilder('c');
+        // ClientFence core patch: visibility(product_category) limits category pagination.
+        if ($categoryIds !== null) {
+            $queryBuilder->andWhere('c.id IN (:categoryIds)')->setParameter('categoryIds', $categoryIds ?: [0]);
+        }
         if ($visibleIds !== null) {
             $queryBuilder->setParameter('visibleIds', $visibleIds ?: [0]);
         }

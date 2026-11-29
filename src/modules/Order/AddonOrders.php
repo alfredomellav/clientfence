@@ -38,8 +38,9 @@ final class AddonOrders
         }
         $offered = [];
         foreach ($products->getProductAddons($parent) as $addon) {
-            // Nor one the client's site does not offer (ClientFence\Site::visible(); staff see them all).
-            if (\ClientFence\ServiceTypes::isSwitchedOff($di, $addon->getType()) || !\ClientFence\Site::shows($di, 'product', $addon->getId())) {
+            // ClientFence core patch: visibility(product_category) also limits new add-ons.
+            if (\ClientFence\ServiceTypes::isSwitchedOff($di, $addon->getType()) || !\ClientFence\Site::shows($di, 'product', $addon->getId())
+                || !\ClientFence\Site::shows($di, 'product_category', $addon->getProductCategoryId())) {
                 continue;
             }
             if (!$products->isRecurrentProductPricing($addon) || $products->isProductPeriodEnabled($addon, (string) $order->period)) {

@@ -16,8 +16,8 @@ use function Tests\Helpers\container;
 use function Tests\Helpers\createEntity;
 use function Tests\Helpers\offeringSite;
 
-test('a product by id or slug is found only on a site that offers it; without a site module as before', function (?array $offered, bool $found): void {
-    $product = createEntity(Product::class, ['id' => 5, 'type' => 'custom', 'status' => 'enabled']);
+test('a product by id or slug is found only on a site that offers it; without a site module as before', function (?array $offered, bool $found, ?array $categories = null): void {
+    $product = createEntity(Product::class, ['id' => 5, 'type' => 'custom', 'status' => 'enabled', 'productCategoryId' => 2]);
     $repo = Mockery::mock(ProductRepository::class);
     $repo->allows('findActiveById')->with(5)->andReturn($product);
     $repo->allows('findActiveBySlug')->with('mailbox')->andReturn($product);
@@ -33,7 +33,7 @@ test('a product by id or slug is found only on a site that offers it; without a 
         }
     };
     if ($offered !== null) {
-        offeringSite($di, ['product' => $offered]);
+        offeringSite($di, ['product' => $offered, 'product_category' => $categories]);
     }
     $service = new Service();
     $service->setDi($di);
@@ -44,6 +44,7 @@ test('a product by id or slug is found only on a site that offers it; without a 
     'no site module' => [null, true],
     'offered on site B' => [[5, 6], true],
     'not offered on site B' => [[6], false],
+    'product offered but its category is hidden' => [[5], false, [3]],
 ]);
 
 test('the store list and pairs ask only for the site\'s products', function (): void {

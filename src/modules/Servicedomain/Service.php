@@ -94,7 +94,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         return \ClientFence\Mod\Product\Translations::title($this->di, $product);
     }
 
-    public function validateOrderData(&$data, ?Product $product = null): void
+    /** ClientFence core patch: visibility(tld) limits new registrations and transfers only. */
+    public function validateOrderData(&$data, ?Product $product = null, bool $newPurchase = true): void
     {
         $validator = $this->di['validator'];
 
@@ -147,7 +148,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             }
 
             $tld = $this->tldFindOneByTld($data['transfer_tld']);
-            if (!$tld instanceof \Model_Tld) {
+            if (!$tld instanceof \Model_Tld || ($newPurchase && !\ClientFence\Site::shows($this->di, 'tld', $tld->id))) {
                 throw new \ClientFence\InformationException('TLD not found');
             }
             if (!$tld->active) {
@@ -185,7 +186,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             }
 
             $tld = $this->tldFindOneByTld($data['register_tld']);
-            if (!$tld instanceof \Model_Tld) {
+            if (!$tld instanceof \Model_Tld || ($newPurchase && !\ClientFence\Site::shows($this->di, 'tld', $tld->id))) {
                 throw new \ClientFence\InformationException('TLD not found');
             }
             if (!$tld->active) {
@@ -337,7 +338,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         $orderService = $this->di['mod_service']('order');
         $c = $orderService->getConfig($order);
 
-        $this->validateOrderData($c);
+        $this->validateOrderData($c, newPurchase: false);
 
         [$sld, $tld] = $this->_getTuple($c);
         // ClientFence core patch: the validated period keeps registrar duration aligned with renewal billing.
@@ -1417,6 +1418,11 @@ class Service implements \ClientFence\InjectionAwareInterface
     {
         $saved = json_decode((string) $this->di['mod_service']('system')->getParamValue(self::PINNED_TLDS, '[]'), true);
         $onSale = $this->di['db']->getAssoc('SELECT id, tld FROM tld WHERE active = 1 AND allow_register = 1');
+
+        $visible = \ClientFence\Site::visible($this->di, 'tld');
+        if ($visible !== null) {
+            $onSale = array_intersect_key($onSale, array_flip($visible));
+        }
 
         return array_slice(array_values(array_intersect(is_array($saved) ? $saved : [], $onSale)), 0, self::PINNED_MAX);
     }

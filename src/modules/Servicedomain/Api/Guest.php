@@ -30,6 +30,7 @@ class Guest extends \ClientFence\Api\AbstractApi
      * @optional bool $allow_transfer - shows only these TLDs which can be transferred
      *
      * @return array - list of TLDs
+     * ClientFence core patch: visibility(tld) applies to prices and all lookups, including resumed searches.
      */
     public function tlds($data = []): array
     {
@@ -52,6 +53,9 @@ class Guest extends \ClientFence\Api\AbstractApi
         $tlds = $this->getDi()['db']->find('Tld', $query, []);
         $result = [];
         foreach ($tlds as $model) {
+            if (!\ClientFence\Site::shows($this->getDi(), 'tld', $model->id)) {
+                continue;
+            }
             $result[] = $this->visitorPrices($this->getService()->tldToApiArray($model));
         }
 
@@ -67,7 +71,7 @@ class Guest extends \ClientFence\Api\AbstractApi
     public function pricing($data)
     {
         $model = $this->getService()->tldFindOneByTld($data['tld']);
-        if (!$model instanceof \Model_Tld) {
+        if (!$model instanceof \Model_Tld || !\ClientFence\Site::shows($this->getDi(), 'tld', $model->id)) {
             throw new \ClientFence\InformationException('TLD not found');
         }
 
@@ -119,7 +123,7 @@ class Guest extends \ClientFence\Api\AbstractApi
         }
 
         $tld = $this->getService()->tldFindOneByTld($data['tld']);
-        if (!$tld instanceof \Model_Tld) {
+        if (!$tld instanceof \Model_Tld || !\ClientFence\Site::shows($this->getDi(), 'tld', $tld->id)) {
             throw new \ClientFence\InformationException('Domain availability could not be determined. TLD is not configured.');
         }
         if (!$tld->active) {
@@ -175,7 +179,7 @@ class Guest extends \ClientFence\Api\AbstractApi
         $results = [];
         foreach ($batch as $name) {
             $tld = $this->getService()->tldFindOneByTld($name);
-            if (!$tld instanceof \Model_Tld) {
+            if (!$tld instanceof \Model_Tld || !\ClientFence\Site::shows($this->getDi(), 'tld', $tld->id)) {
                 continue;
             }
             try {
@@ -215,7 +219,7 @@ class Guest extends \ClientFence\Api\AbstractApi
         $names = [];
         foreach ($tlds as $name) {
             $tld = $this->getService()->tldFindOneByTld($name);
-            if (!$tld instanceof \Model_Tld) {
+            if (!$tld instanceof \Model_Tld || !\ClientFence\Site::shows($this->getDi(), 'tld', $tld->id)) {
                 throw new \ClientFence\InformationException('Domain availability could not be determined. TLD is not configured.');
             }
             if (!$tld->active || !$tld->allow_register) {
@@ -243,7 +247,7 @@ class Guest extends \ClientFence\Api\AbstractApi
         $this->checkLookupCaptcha($data);
 
         $tld = $this->getService()->tldFindOneByTld($data['tld']);
-        if (!$tld instanceof \Model_Tld) {
+        if (!$tld instanceof \Model_Tld || !\ClientFence\Site::shows($this->getDi(), 'tld', $tld->id)) {
             throw new \ClientFence\InformationException('TLD is not configured.');
         }
         if (!$tld->active) {

@@ -298,7 +298,8 @@ final class Options
 
     /**
      * The options of a product, in group and position order, each with its values. Without
-     * $withHidden, hidden options and values are left out (the order form).
+     * $withHidden, hidden options and values are left out (the order form), including choices
+     * restricted by visibility(option) or visibility(option_value).
      *
      * @return list<array<string, mixed>>
      */
@@ -310,7 +311,24 @@ final class Options
         $db = self::db($di);
         $groups = array_map('intval', $db->fetchFirstColumn('SELECT group_id FROM product_option_group_product WHERE product_id = ? ORDER BY group_id', [$productId]));
 
-        return $groups === [] ? [] : self::optionsOf($db, $groups, $withHidden);
+        $options = $groups === [] ? [] : self::optionsOf($db, $groups, $withHidden);
+        if ($withHidden) {
+            return $options;
+        }
+
+        // visibility(option) and visibility(option_value) limit choices on the order form.
+        $offered = [];
+        foreach ($options as $option) {
+            if (!\ClientFence\Site::shows($di, 'option', $option['id'])) {
+                continue;
+            }
+            $option['values'] = array_values(array_filter($option['values'], fn (array $value): bool => \ClientFence\Site::shows($di, 'option_value', $value['id'])));
+            if ($option['values'] !== []) {
+                $offered[] = $option;
+            }
+        }
+
+        return $offered;
     }
 
     /**
@@ -347,10 +365,11 @@ final class Options
             // quantity option can always be switched off.
             $allowedHidden = fn (mixed $value): bool => $staff || ($kept !== null && (int) $kept === (int) $value)
                 || (in_array($option['type'], ['yesno', 'quantity'], true) && (int) $value === 0 && (int) $option['qty_min'] === 0);
-            if ($option['hidden'] && $given === null && $kept === null) {
+            $optionHidden = $option['hidden'] || (!$staff && !\ClientFence\Site::shows($di, 'option', $optionId));
+            if ($optionHidden && $given === null && $kept === null) {
                 continue;
             }
-            if ($option['hidden'] && !$allowedHidden($given ?? $kept)) {
+            if ($optionHidden && !$allowedHidden($given ?? $kept)) {
                 if ($given !== null) {
                     throw new InformationException(':option is no longer offered.', [':option' => $option['title']]);
                 }
@@ -362,7 +381,7 @@ final class Options
 
             if ($option['type'] === 'select' || $option['type'] === 'radio') {
                 if ($given === null || $given === '') {
-                    $first = array_values(array_filter($option['values'], fn (array $v): bool => !$v['hidden']))[0] ?? null;
+                    $first = array_values(array_filter($option['values'], fn (array $v): bool => !$v['hidden'] && ($staff || \ClientFence\Site::shows($di, 'option_value', $v['id']))))[0] ?? null;
                     if ($first === null) {
                         continue;
                     }
@@ -372,7 +391,7 @@ final class Options
                 if ($value === null || (!is_int($given) && !ctype_digit((string) $given))) {
                     throw new InformationException('Choose a value for :option.', [':option' => $option['title']]);
                 }
-                if ($value['hidden'] && !$allowedHidden($given)) {
+                if (($value['hidden'] || (!$staff && !\ClientFence\Site::shows($di, 'option_value', $value['id']))) && !$allowedHidden($given)) {
                     throw new InformationException(':value is no longer offered.', [':value' => $value['title']]);
                 }
                 $qty = 1;
@@ -394,6 +413,12 @@ final class Options
                     if ($qty < (int) $option['qty_min'] || $qty > $max) {
                         throw new InformationException(':option must be between :min and :max.', [':option' => $option['title'], ':min' => (int) $option['qty_min'], ':max' => $max]);
                     }
+                }
+                if (!$staff && !\ClientFence\Site::shows($di, 'option_value', $value['id']) && !$allowedHidden($qty)) {
+                    if ($given === null) {
+                        continue;
+                    }
+                    throw new InformationException(':value is no longer offered.', [':value' => $value['title']]);
                 }
                 $chosen = $qty;
             }
