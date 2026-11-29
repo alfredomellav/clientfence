@@ -790,3 +790,74 @@ test('quote tax is counted on the taxed subtotal, as the invoice made from it', 
     expect($totals['tax'])->toBe(0.19)
         ->and($totals['total'])->toBe(11.18);
 });
+
+
+test('staff select the site for a new invoice or quote and an edit keeps the quote site', function (): void {
+    $db = quotesDb();
+    $db->executeStatement('ALTER TABLE client ADD COLUMN site TEXT');
+    $db->executeStatement('ALTER TABLE invoice ADD COLUMN site TEXT');
+    $db->executeStatement('ALTER TABLE invoice ADD COLUMN client_id INTEGER');
+    $db->update('client', ['site' => 'shop/b'], ['id' => 1]);
+    foreach (array_keys(\ClientFence\Mod\Clientfence\Service::tables()) as $table) {
+        $db->executeStatement("CREATE TABLE IF NOT EXISTS {$table} (id INTEGER PRIMARY KEY)");
+    }
+
+    [$di] = quotesContainer($db);
+    $di['dbal'] = $db;
+    $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+    $di['mod'] = $di->protect(fn (): object => Mockery::mock(['cannotRun' => null]));
+    $shop = new class {
+        public function siteByKey(string $key): ?\ClientFence\Site
+        {
+            return in_array($key, ['b', 'other'], true) ? new \ClientFence\Site("https://{$key}.example.test/", "{$key}.example.test", $key) : null;
+        }
+
+        public function clientSiteAccess(int $clientId, \ClientFence\Site $site, string $operation): ?bool
+        {
+            return $operation === 'staff' && $site->key === 'shop/other' ? false : null;
+        }
+    };
+    $services = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $module, string $sub = ''): object => match (strtolower($module)) {
+        'shop' => $shop,
+        'staff' => Mockery::mock(['checkPermissionsAndThrowException' => null]),
+        default => $services($module, $sub),
+    });
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $client->id = 1;
+    $di['db'] = Mockery::mock(['getExistingModelById' => $client, 'load' => $client]);
+    $invoices = Mockery::mock(\ClientFence\Mod\Invoice\Service::class);
+    $invoices->allows('prepareInvoice')->andReturnUsing(function (Model_Client $client) use ($di, $db): Model_Invoice {
+        $db->insert('invoice', ['client_id' => $client->id]);
+        $invoice = new Model_Invoice();
+        $invoice->loadBean(new Tests\Helpers\DummyBean());
+        $invoice->id = (int) $db->lastInsertId();
+        \ClientFence\Site::stamp($di, 'invoice', $invoice->id);
+
+        return $invoice;
+    });
+    $admin = new Model_Admin();
+    $admin->loadBean(new Tests\Helpers\DummyBean());
+    $admin->id = 7;
+    $api = new \ClientFence\Mod\Invoice\Api\Admin();
+    $api->setDi($di);
+    $api->setIdentity($admin);
+    $api->setService($invoices);
+
+    $invoice = $api->prepare(['client_id' => 1, 'site' => \ClientFence\Site::PRIMARY]);
+    $quote = $api->quote_save(quotesForm(['site' => 'shop/b']));
+    $prospect = ['client_id' => 0, 'first_name' => 'Bob', 'email' => 'bob@example.com', 'country' => 'EG'] + quotesForm();
+    $prospectId = $api->quote_save(['site' => 'shop/other'] + $prospect);
+    $db->update('invoice_quote', ['site' => null], ['id' => $quote]);
+    $api->quote_save(['id' => $quote, 'site' => \ClientFence\Site::PRIMARY] + $prospect);
+    $derived = \ClientFence\Site::on($di, 'invoice', $invoice, fn (): int => $invoices->prepareInvoice($client, [])->id);
+
+    expect(\ClientFence\Site::storedKey($di, 'invoice', $invoice))->toBeNull()
+        ->and(\ClientFence\Site::storedKey($di, 'invoice', $derived))->toBeNull()
+        ->and(\ClientFence\Site::storedKey($di, 'quote', $quote))->toBe('shop/b')
+        ->and(\ClientFence\Site::storedKey($di, 'quote', $prospectId))->toBe('shop/other')
+        ->and(fn () => $api->prepare(['client_id' => 1, 'site' => 'shop/other']))->toThrow(InformationException::class, 'The client cannot use this site.')
+        ->and(fn () => $api->quote_save(quotesForm(['site' => 'shop/other'])))->toThrow(InformationException::class, 'The client cannot use this site.')
+        ->and(fn () => $api->quote_save(['site' => 'shop/gone', 'email' => 'alice@example.com'] + $prospect))->toThrow(InformationException::class, 'This site is not available.');
+});

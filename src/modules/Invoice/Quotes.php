@@ -127,6 +127,10 @@ final class Quotes
                 if ((int) $current['client_id'] !== (int) $row['client_id'] || strtolower((string) $current['email']) !== $row['email']) {
                     $row['hash'] = bin2hex(random_bytes(20));
                 }
+                // ClientFence core patch: an edited legacy quote keeps its original site when its client changes.
+                if ($current['site'] === null && (int) $current['client_id'] !== (int) $row['client_id'] && \ClientFence\Site::active($di)) {
+                    $row['site'] = \ClientFence\Site::storedKey($di, 'quote', $id) ?? '';
+                }
                 $db->update('invoice_quote', $row, ['id' => $id]);
                 $db->delete('invoice_quote_item', ['quote_id' => $id]);
             }

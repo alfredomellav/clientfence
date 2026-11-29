@@ -269,30 +269,34 @@ class Admin extends \ClientFence\Api\AbstractApi
         }
         $data['send_welcome_email'] = Tools::normalizeBoolean($data['send_welcome_email'] ?? true, true);
 
-        $service = $this->getService();
-        if ($service->emailAlreadyRegistered($data['email'])) {
-            throw new InformationException('This email address is already registered.');
-        }
-
-        $password = trim((string) ($data['password'] ?? ''));
-        $status = $data['status'] ?? Client::ACTIVE;
-        if (!$data['send_welcome_email'] && $password === '') {
-            throw new InformationException('A password is required when the welcome email is disabled.');
-        }
-
-        if ($data['send_welcome_email'] && !in_array($status, Client::OPEN, true)) {
-            throw new InformationException('Welcome email can only be sent for active clients.');
-        }
-
-        if ($password !== '') {
-            $validator->isPasswordStrong($data['password']);
-        }
-
-        // ClientFence core patch: the custom field answers fit their type and Validation (Client/CustomFields.php).
-        $data = \ClientFence\Mod\Client\CustomFields::input($this->getDi()['mod_config']('client'), $data, \ClientFence\Mod\Client\CustomFields::STAFF, [], false, $this->getDi());
-        $this->getDi()['events_manager']->fire(['event' => 'onBeforeAdminClientCreate', 'params' => $data]);
         // ClientFence core patch: staff may choose the new client's site (ClientFence\Site::onKey()).
-        $id = \ClientFence\Site::onKey($this->getDi(), is_string($data['site'] ?? null) ? $data['site'] : null, fn (): int => $service->adminCreateClient($data));
+        // ClientFence core patch: a new client’s site is selected before checking email uniqueness.
+        $id = \ClientFence\Site::onKey($this->getDi(), is_string($data['site'] ?? null) ? $data['site'] : null, function () use (&$data, $validator): int {
+            $service = $this->getService();
+            if ($service->emailAlreadyRegistered($data['email'])) {
+                throw new InformationException('This email address is already registered.');
+            }
+
+            $password = trim((string) ($data['password'] ?? ''));
+            $status = $data['status'] ?? Client::ACTIVE;
+            if (!$data['send_welcome_email'] && $password === '') {
+                throw new InformationException('A password is required when the welcome email is disabled.');
+            }
+
+            if ($data['send_welcome_email'] && !in_array($status, Client::OPEN, true)) {
+                throw new InformationException('Welcome email can only be sent for active clients.');
+            }
+
+            if ($password !== '') {
+                $validator->isPasswordStrong($data['password']);
+            }
+
+            // ClientFence core patch: the custom field answers fit their type and Validation (Client/CustomFields.php).
+            $data = \ClientFence\Mod\Client\CustomFields::input($this->getDi()['mod_config']('client'), $data, \ClientFence\Mod\Client\CustomFields::STAFF, [], false, $this->getDi());
+            $this->getDi()['events_manager']->fire(['event' => 'onBeforeAdminClientCreate', 'params' => $data]);
+
+            return $service->adminCreateClient($data);
+        });
         $this->getDi()['events_manager']->fire(['event' => 'onAfterAdminClientCreate', 'params' => $data]);
 
         return $id;

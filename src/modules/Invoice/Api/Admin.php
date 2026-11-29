@@ -138,6 +138,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * Uses clients details, such as currency assigned to client.
      * If client currency is not defined, sets default currency for client.
      *
+     * @optional string $site - A site the client may use (Site::onClientSite()); defaults to the client’s site.
      * @optional bool $approve - set true to approve invoice after preparation. Defaults to false
      * @optional int $gateway_id - Selected payment gateway id
      * @optional array $items - list of invoice lines. One line is array of line parameters
@@ -154,7 +155,9 @@ class Admin extends \ClientFence\Api\AbstractApi
         $client = $this->getDi()['db']->getExistingModelById('Client', $data['client_id'], 'Client not found');
 
         // ClientFence core patch (CF-137): the lines are staff's, so with prices that include tax their prices do too.
-        $invoice = $this->getService()->prepareInvoice($client, ['staff_lines' => true, 'prices_include_tax' => false] + $data);
+        // ClientFence core patch: staff may choose the site for a new invoice.
+        $invoice = \ClientFence\Site::onClientSite($this->getDi(), (int) $data['client_id'], $data['site'] ?? null,
+            fn () => $this->getService()->prepareInvoice($client, ['staff_lines' => true, 'prices_include_tax' => false] + $data));
 
         return $invoice->id;
     }
@@ -1477,13 +1480,29 @@ class Admin extends \ClientFence\Api\AbstractApi
 
     /**
      * ClientFence: creates or updates a quote (Quotes::save()). Returns its id.
+     *
+     * @optional string $site - Site::onClientSite() checks a client's choice; Site::onKey() selects a prospect's site.
+     *                        Edits keep the stored site.
      */
     public function quote_save($data): int
     {
         $this->checkPermissions('invoice', 'manage_invoices');
-        \ClientFence\Mod\Invoice\Quotes::ensure($this->getDi());
+        $di = $this->getDi();
+        Quotes::ensure($di);
+        $data = is_array($data) ? $data : [];
+        $adminId = (int) $this->getIdentity()->id;
+        $save = static fn (): int => Quotes::save($di, $data, $adminId);
+        $id = (int) ($data['id'] ?? 0);
+        // ClientFence core patch: site selection applies to new quotes before validating the recipient.
+        if ($id > 0) {
+            return \ClientFence\Site::on($di, 'quote', $id, $save);
+        }
+        $clientId = (int) ($data['client_id'] ?? 0);
+        $site = $data['site'] ?? null;
 
-        return \ClientFence\Mod\Invoice\Quotes::save($this->getDi(), is_array($data) ? $data : [], (int) $this->getIdentity()->id);
+        return $clientId > 0
+            ? \ClientFence\Site::onClientSite($di, $clientId, $site, $save)
+            : \ClientFence\Site::onKey($di, is_string($site) ? $site : null, $save);
     }
 
     /**

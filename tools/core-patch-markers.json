@@ -11182,5 +11182,29 @@
     {
         "file": "modules/Order/ClientMove.php",
         "done": "ClientFence core patch: extensions can refuse a service move before ownership changes."
+    },
+    {
+        "file": "modules/Invoice/Api/Admin.php",
+        "done": "ClientFence core patch: staff may choose the site for a new invoice."
+    },
+    {
+        "file": "modules/Invoice/Api/Admin.php",
+        "done": "ClientFence core patch: site selection applies to new quotes before validating the recipient."
+    },
+    {
+        "file": "modules/Client/Api/Admin.php",
+        "done": "ClientFence core patch: a new client’s site is selected before checking email uniqueness."
+    },
+    {
+        "file": "library/ClientFence/Site.php",
+        "done": "ClientFence core patch: explicit primary records keep their site even for a client on a brand."
+    },
+    {
+        "file": "library/ClientFence/Doctrine/SiteFilter.php",
+        "done": "ClientFence core patch: an explicitly primary ticket also matches the primary staff filter."
+    },
+    {
+        "file": "modules/Invoice/Quotes.php",
+        "done": "ClientFence core patch: an edited legacy quote keeps its original site when its client changes."
     }
 ]

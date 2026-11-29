@@ -32,7 +32,8 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * The site of a record. The client, client_order, invoice (credit notes too), invoice_quote, support_ticket and
  * email_queue tables have a `site` column: the stored key of the site the row was made on, NULL for the primary site
- * (and every row of an install without a site module, which writes none). It is written once, when the row is made
+ * (and every row of an install without a site module, which writes none). An empty key pins a record to the primary
+ * site even where a null would follow its client. It is written once, when the row is made
  * (stamp()): inside on() the stored key of the record it is made for, else the current site's key, else (on the primary
  * site: cron, the console, staff on the primary site, the API) the key of the row's client, so a ticket from email
  * piping or a staff order is on its client's site; a client has no parent, and the email queue keeps the site its email
@@ -44,7 +45,8 @@ use Symfony\Component\HttpFoundation\Response;
  * invoices (checkout, Add funds, staff's free-form invoice) are on the current site, else the client's; what a client
  * (not staff signed in as one, nor a cron run) makes on a primary site that keeps its records apart (recordScope()) is
  * the primary site's, so the client can open and pay it there. Staff may choose a new client's site (onKey(), the
- * `site` of Client\Api\Admin::create()). The import
+ * `site` of Client\Api\Admin::create()). Staff can also choose the site of a new invoice or quote.
+ * The import
  * (Clientfence\Whmcs) writes none. The core changes a stored site in one place only: staff moving a service to another
  * client (Order\ClientMove) give the service and its add-ons the new client's site; its invoices, tickets and quotes
  * stay the old client's, with their sites.
@@ -263,8 +265,8 @@ final readonly class Site
         if (self::providers($di) === []) {
             return $fn();
         }
-        $key = self::storedKey($di, $type, $id);
-        $site = self::byKey($di, $key);
+        $key = self::storedKey($di, $type, $id, preservePrimary: true);
+        $site = self::byKey($di, $key === '' ? null : $key);
         $before = isset($di['site_on']) ? $di['site_on'] : null;
         $di['site_on'] = [$site, $key];
         try {
@@ -291,7 +293,19 @@ final readonly class Site
             return $fn();
         }
         if ($key === self::PRIMARY) {
-            return self::within($di, self::primary(), $fn);
+            $site = self::primary();
+            $before = $di['site_on'] ?? null;
+            // ClientFence core patch: explicit primary records keep their site even for a client on a brand.
+            $di['site_on'] = [$site, self::keepsApart($di, $site) ? null : ''];
+            try {
+                return self::within($di, $site, $fn);
+            } finally {
+                if ($before === null) {
+                    unset($di['site_on']);
+                } else {
+                    $di['site_on'] = $before;
+                }
+            }
         }
         $site = self::byKey($di, $key);
         if ($site->key !== $key) {
@@ -479,13 +493,14 @@ final readonly class Site
      */
     public static function clientMayUse(\Pimple\Container $di, int $clientId, string $key): bool
     {
-        $site = self::byKey($di, $key);
-        if ($site->key !== $key) {
+        $siteKey = $key === self::PRIMARY ? null : $key;
+        $site = self::byKey($di, $siteKey);
+        if ($site->key !== $siteKey) {
             return false;
         }
         try {
             // @phpstan-ignore method.notFound (capability() returns only a service that has the method)
-            return self::capability($di, $key, 'clientSiteAccess')?->clientSiteAccess($clientId, $site, 'staff') !== false;
+            return self::capability($di, $siteKey, 'clientSiteAccess')?->clientSiteAccess($clientId, $site, 'staff') !== false;
         } catch (\Throwable $e) {
             $di['logger']->warning(sprintf('Client #%d was refused on %s for staff: %s', $clientId, $site->host, $e->getMessage()));
 
@@ -505,7 +520,7 @@ final readonly class Site
 
     /**
      * Runs `$fn` on the site of stored key `$key` that staff chose for a new record of client `$clientId` (an order and
-     * its invoice, a ticket), so it takes that key; null or '' runs it on the client's own site (on()), whatever host
+     * its invoice, a ticket, an invoice or a quote), so it takes that key; null or '' runs it on the client's own site (on()), whatever host
      * staff are on.
      *
      * @throws InformationException when the client may not use that site now (clientMayUse())
@@ -667,9 +682,11 @@ final readonly class Site
      * client's for a row without one, except while the primary site keeps its records apart, where that row is the
      * primary site's (NULL).
      */
-    public static function keySql(\Pimple\Container $di, string $own, string $client): string
+    public static function keySql(\Pimple\Container $di, string $own, string $client, bool $preservePrimary = false): string
     {
-        return self::active($di) && self::keepsApart($di, self::primary()) ? $own : "COALESCE({$own}, {$client})";
+        $key = self::active($di) && self::keepsApart($di, self::primary()) ? $own : "COALESCE({$own}, {$client})";
+
+        return $preservePrimary ? $key : "NULLIF({$key}, '')";
     }
 
     /** Whether a client-area record whose own `site` is `$site` (null: the primary site's) is in recordScope(). */
@@ -730,7 +747,7 @@ final readonly class Site
      * The stored key of a record (a RECORDS type): its own, else its client's (keySql()); null for the primary site.
      * Nothing is read without a site module.
      */
-    public static function storedKey(\Pimple\Container $di, string $type, int $id): ?string
+    public static function storedKey(\Pimple\Container $di, string $type, int $id, bool $preservePrimary = false): ?string
     {
         $table = self::RECORDS[$type] ?? null;
         // Without a site module no row has a key: nothing is read.
@@ -738,7 +755,7 @@ final readonly class Site
             return null;
         }
         try {
-            $key = self::readStoredKey($di, $table, $id);
+            $key = self::readStoredKey($di, $table, $id, $preservePrimary);
         } catch (\Throwable $e) {
             $di['logger']->warning(sprintf('The site of %s #%d could not be read: %s', $type, $id, $e->getMessage()));
 
@@ -748,11 +765,11 @@ final readonly class Site
         return is_string($key) ? $key : null;
     }
 
-    private static function readStoredKey(\Pimple\Container $di, string $table, int $id): mixed
+    private static function readStoredKey(\Pimple\Container $di, string $table, int $id, bool $preservePrimary = false): mixed
     {
         return $table === 'client' || $table === 'email_queue'
             ? $di['dbal']->fetchOne("SELECT site FROM {$table} WHERE id = ?", [$id])
-            : $di['dbal']->fetchOne('SELECT ' . self::keySql($di, 'r.site', 'c.site') . " FROM `{$table}` r LEFT JOIN client c ON c.id = r.client_id WHERE r.id = ?", [$id]);
+            : $di['dbal']->fetchOne('SELECT ' . self::keySql($di, 'r.site', 'c.site', $preservePrimary) . " FROM `{$table}` r LEFT JOIN client c ON c.id = r.client_id WHERE r.id = ?", [$id]);
     }
 
     /** Whether a site module is switched on: without one every record is on the primary site. */

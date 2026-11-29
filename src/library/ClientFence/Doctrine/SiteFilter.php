@@ -27,6 +27,7 @@ final class SiteFilter extends SQLFilter
         $site = $table === 'client' || $this->hasParameter('apart') ? $targetTableAlias . '.site'
             : "COALESCE({$targetTableAlias}.site, (SELECT cf_c.site FROM client cf_c WHERE cf_c.id = {$targetTableAlias}.client_id))";
 
-        return $this->hasParameter('site') ? $site . ' = ' . $this->getParameter('site') : $site . ' IS NULL';
+        // ClientFence core patch: an explicitly primary ticket also matches the primary staff filter.
+        return $this->hasParameter('site') ? $site . ' = ' . $this->getParameter('site') : "NULLIF({$site}, '') IS NULL";
     }
 }
