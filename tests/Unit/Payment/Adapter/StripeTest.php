@@ -3026,11 +3026,11 @@ test('a renewal payment for an order whose site cannot serve now stays as accoun
     $this->adapter->setDi($di);
     $api = Mockery::mock();
     $api->shouldReceive('client_balance_add_funds')->once()->with(Mockery::on(fn ($data) => $data['amount'] === 10.0));
-    // The client's other unpaid invoices stay unpaid: the credit waits for that order's next renewal.
+    // The payment stays on the paid first invoice; the other unpaid invoices stay unpaid until that order renews.
     $api->shouldNotReceive('invoice_batch_pay_with_credits');
 
     expect(invokePrivateMethod($this->adapter, 'handleInvoicePaymentSucceeded', [$api, $tx, (object) ['data' => (object) ['object' => $invoice]], 1]))->toBeTrue()
-        ->and($tx->invoice_id)->toBeNull()
+        ->and($tx->invoice_id)->toBe(42)
         ->and(array_column($di['logger']->calls, 'method'))->toContain('warning');
 });
 
