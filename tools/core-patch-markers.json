@@ -11505,7 +11505,7 @@
     },
     {
         "file": "modules/Order/Service.php",
-        "done": "ClientFence core patch: the counts keep to the sites the staff member may view (ClientFence\\Site::staffSql())."
+        "done": "ClientFence core patch: count order statuses within the selected and permitted sites."
     },
     {
         "file": "modules/Invoice/Service.php",
@@ -11536,8 +11536,12 @@
         "done": "ClientFence core patch: the income of the sites the staff member may view (siteSql())."
     },
     {
+        "file": "modules/Stats/Api/Admin.php",
+        "done": "ClientFence core patch: resolve the requested site within the staff member's view scope."
+    },
+    {
         "file": "modules/Stats/Service.php",
-        "done": "ClientFence core patch: \" AND <condition>\" keeping a RECORDS table (alias `$alias`) to the sites the staff member may view (ClientFence\\Site::staffSql()), else ''."
+        "done": "ClientFence core patch: apply the selected site within the existing staff scope before aggregating."
     },
     {
         "file": "modules/Invoice/Controller/Admin.php",

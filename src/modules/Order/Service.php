@@ -320,10 +320,12 @@ class Service implements InjectionAwareInterface
         ];
     }
 
-    public function counter(): array
+    public function counter(?array $siteFilter = null): array
     {
-        // ClientFence core patch: the counts keep to the sites the staff member may view (ClientFence\Site::staffSql()).
-        $site = \ClientFence\Site::staffSql($this->di, 'order', 'client_order');
+        // ClientFence core patch: count order statuses within the selected and permitted sites.
+        [$site, $params] = $siteFilter !== null && array_key_exists('key', $siteFilter)
+            ? \ClientFence\Site::where($this->di, $siteFilter, 'client_order.site', '(SELECT cf_sc.site FROM client cf_sc WHERE cf_sc.id = client_order.client_id)')
+            : [\ClientFence\Site::staffSql($this->di, 'order', 'client_order'), []];
         $sql = '
         SELECT status, COUNT(id) as counter
         FROM client_order
@@ -331,7 +333,7 @@ class Service implements InjectionAwareInterface
         GROUP BY status
         ';
 
-        $data = $this->di['em']->getConnection()->fetchAllKeyValue($sql);
+        $data = $this->di['em']->getConnection()->fetchAllKeyValue($sql, $params);
 
         return [
             'total' => array_sum($data),
