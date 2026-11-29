@@ -523,7 +523,7 @@ final class Quotes
                 throw new InformationException('Client not found');
             }
 
-            return ['client_id' => $clientId, 'first_name' => '', 'last_name' => '', 'company' => '', 'email' => '', 'country' => '', 'currency' => self::currency($db, (string) $currency)];
+            return ['client_id' => $clientId, 'first_name' => '', 'last_name' => '', 'company' => '', 'email' => '', 'country' => '', 'currency' => self::currency($di, (string) $currency, \ClientFence\Site::forNew($di, $clientId))];
         }
 
         $first = trim((string) ($data['first_name'] ?? ''));
@@ -557,15 +557,21 @@ final class Quotes
             'company' => $company,
             'email' => $email,
             'country' => $country,
-            'currency' => self::currency($db, strtoupper(trim((string) ($data['currency'] ?? '')))),
+            'currency' => self::currency($di, strtoupper(trim((string) ($data['currency'] ?? ''))), \ClientFence\Site::current($di)),
         ];
     }
 
-    /** A currency the portal has, else its default one. */
-    private static function currency(Connection $db, string $code): string
+    /** A currency the portal has, else the site's default one, else the portal's. */
+    private static function currency(\Pimple\Container $di, string $code, \ClientFence\Site $site): string
     {
+        $db = self::db($di);
         if ($code !== '' && $db->fetchOne('SELECT code FROM currency WHERE code = ?', [$code]) !== false) {
             return $code;
+        }
+        // ClientFence core patch: a quote without a currency uses the default of the site it is made on.
+        $siteDefault = \ClientFence\Mod\Currency\Service::siteDefault($di, $site);
+        if ($siteDefault !== null) {
+            return $siteDefault->getCode();
         }
         $default = $db->fetchOne('SELECT code FROM currency ORDER BY is_default DESC, code');
 

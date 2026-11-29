@@ -583,6 +583,37 @@ test('staff accepting a branded prospect quote creates the client on the quote s
     expect($db->fetchOne('SELECT site FROM client WHERE email = ?', ['bob@example.com']))->toBe('shop/brand');
 });
 
+test('a prospect quote without a currency on a brand gets the brand default currency', function (): void {
+    $db = quotesDb();
+    [$di] = quotesContainer($db);
+    $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+    $di['mod'] = $di->protect(fn (): object => Mockery::mock(['cannotRun' => null]));
+    $shop = new class {
+        public function siteByKey(string $key): \ClientFence\Site
+        {
+            return new \ClientFence\Site('https://shop.example.test/', 'shop.example.test', $key);
+        }
+
+        public function siteDefaultCurrency(\ClientFence\Site $site): ?string
+        {
+            return $site->key === null ? null : 'EGP';
+        }
+    };
+    $repository = Mockery::mock(ClientFence\Mod\Currency\Repository\CurrencyRepository::class);
+    $repository->allows('findOneByCode')->with('EGP')->andReturn(Mockery::mock(ClientFence\Mod\Currency\Entity\Currency::class, ['getCode' => 'EGP']));
+    $currency = Mockery::mock(ClientFence\Mod\Currency\Service::class, ['getCurrencyRepository' => $repository]);
+    $services = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $module): object => match (strtolower($module)) {
+        'shop' => $shop,
+        'currency' => $currency,
+        default => $services($module),
+    });
+
+    $id = \ClientFence\Site::onKey($di, 'shop/brand', fn (): int => Quotes::save($di, ['client_id' => 0, 'first_name' => 'Bob', 'email' => 'bob@example.com', 'country' => 'EG'] + quotesForm()));
+
+    expect($db->fetchOne('SELECT currency FROM invoice_quote WHERE id = ?', [$id]))->toBe('EGP');
+});
+
 test('a prospect whose email got an account in the meantime is quoted to that client', function (): void {
     $db = quotesDb();
     [$di, $log] = quotesContainer($db);
