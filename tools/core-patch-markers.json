@@ -11289,7 +11289,7 @@
     },
     {
         "file": "modules/Invoice/Service.php",
-        "done": "ClientFence core patch: the gateway has taken this payment, so its renewal is made also for a lapsed or retired brand."
+        "done": "ClientFence core patch: no renewal under another site's settings: the caller keeps the payment as account credit."
     },
     {
         "file": "modules/Invoice/Service.php",

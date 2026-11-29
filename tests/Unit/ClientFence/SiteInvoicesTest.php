@@ -154,8 +154,9 @@ test('a credit note and a refund invoice are on the site of the invoice they are
     $made = [];
     $service->refundInvoice($source);
 
-    expect($creditNote[0] ?? false)->toBe($on)
-        ->and($made[0] ?? false)->toBe($on)
+    // The first save's site; `??` would read a null (the primary site) as nothing made.
+    expect(array_slice($creditNote, 0, 1))->toBe([$on])
+        ->and(array_slice($made, 0, 1))->toBe([$on])
         ->and(Site::current($di)->key)->toBeNull();
 })->with([
     'its site' => ['shop/b', 'shop/b'],

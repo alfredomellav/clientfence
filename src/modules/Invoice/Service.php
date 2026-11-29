@@ -3026,11 +3026,11 @@ class Service implements InjectionAwareInterface
      *
      * @return \Model_Invoice
      */
-    public function generateForOrder(\Model_ClientOrder $order, $due_days = null, bool $strict = true)
+    public function generateForOrder(\Model_ClientOrder $order, $due_days = null)
     {
         // ClientFence core patch: one renewal invoice per order. Under the order's lock the unpaid invoice is
         // read again: "Renew Now" clicked twice made two invoices, each paid from credit.
-        return Tools::withLock($this->di, 'fb:renewal:order:' . (int) $order->id, function () use ($order, $due_days, $strict) {
+        return Tools::withLock($this->di, 'fb:renewal:order:' . (int) $order->id, function () use ($order, $due_days) {
             if (\ClientFence\ServiceTypes::usage($this->di) !== []) {
                 // ClientFence core patch: renewal usage and pricing need the order as it stands after waiting for its lock.
                 $current = $this->di['dbal']->fetchAssociative('SELECT * FROM client_order WHERE id = ?', [$order->id]);
@@ -3054,7 +3054,7 @@ class Service implements InjectionAwareInterface
                 }
             }
 
-            return $this->generateForOrderLocked($order, $due_days, strict: $strict);
+            return $this->generateForOrderLocked($order, $due_days);
         });
     }
 
@@ -3142,10 +3142,10 @@ class Service implements InjectionAwareInterface
         return ['amount' => round($amount, 2), 'years' => $years, 'free' => $productService->hasFreeDomainRenewal((int) $order->id)];
     }
 
-    protected function generateForOrderLocked(\Model_ClientOrder $order, $due_days = null, ?\Model_Invoice $into = null, bool $finish = true, bool $strict = true)
+    protected function generateForOrderLocked(\Model_ClientOrder $order, $due_days = null, ?\Model_Invoice $into = null, bool $finish = true)
     {
         // ClientFence core patch: an order's invoice is on the order's site (ClientFence\Site::on()).
-        return \ClientFence\Site::on($this->di, 'order', (int) $order->id, fn () => $this->generateForOrderOnSite($order, $due_days, $into, $finish), $strict);
+        return \ClientFence\Site::on($this->di, 'order', (int) $order->id, fn () => $this->generateForOrderOnSite($order, $due_days, $into, $finish));
     }
 
     private function generateForOrderOnSite(\Model_ClientOrder $order, $due_days, ?\Model_Invoice $into, bool $finish)
@@ -4656,8 +4656,7 @@ class Service implements InjectionAwareInterface
                 return null;
             }
 
-            // ClientFence core patch: the gateway has taken this payment, so its renewal is made also for a lapsed or retired brand.
-            $invoice = $this->generateForOrder($originalOrder, null, false);
+            $invoice = $this->generateForOrder($originalOrder);
             // ClientFence core patch: the cron's renewal invoice is approved and emailed already.
             if (!$invoice->approved) {
                 $this->approveInvoice($invoice, ['use_credits' => false]);
@@ -4666,6 +4665,9 @@ class Service implements InjectionAwareInterface
             $this->di['logger']->info("Generated renewal invoice #{$invoice->id} for subscription payment (SID: {$subscriptionSid}).");
 
             return $invoice;
+        } catch (\ClientFence\SiteUnavailableException $e) {
+            // ClientFence core patch: no renewal under another site's settings: the caller keeps the payment as account credit.
+            throw new \ClientFence\SiteUnavailableException(sprintf('Order #%d is not renewed while its site cannot serve', $originalOrderId ?? 0), 0, $e);
         } catch (\Exception $e) {
             $this->di['logger']->warning('Failed to generate renewal invoice for subscription payment: ' . $e->getMessage());
 

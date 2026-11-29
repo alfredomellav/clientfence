@@ -1093,10 +1093,17 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
                 $invoiceService->payInvoiceWithCredits($invoiceModel);
             }
         } else {
-            $renewalInvoice = $invoiceService->generateRenewalInvoiceForSubscriptionPayment(
-                $stripeSubscription->id,
-                (int) $clientId
-            );
+            try {
+                $renewalInvoice = $invoiceService->generateRenewalInvoiceForSubscriptionPayment(
+                    $stripeSubscription->id,
+                    (int) $clientId
+                );
+            } catch (\ClientFence\SiteUnavailableException $e) {
+                // ClientFence core patch: the credit waits for that order's next renewal; it pays no other invoice.
+                $this->di['logger']->warning('%s: Stripe subscription payment %s of %s %s kept as account credit of client #%s.', $e->getMessage(), $stripeInvoice->id, $tx->amount, $tx->currency, $clientId);
+
+                return true;
+            }
 
             if ($renewalInvoice instanceof Model_Invoice) {
                 $tx->invoice_id = $renewalInvoice->id;

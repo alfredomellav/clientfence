@@ -6154,9 +6154,8 @@ test('generateRenewalInvoiceForSubscriptionPayment uses the original order and n
         ->andReturn($originalOrder);
 
     $serviceMock = Mockery::mock(Service::class)->makePartial();
-    // The gateway has taken the payment: the renewal is made also for a lapsed or retired brand (not strict).
     $serviceMock->shouldReceive('generateForOrder')
-        ->with(Mockery::on(fn ($order): bool => $order === $originalOrder), null, false)
+        ->with(Mockery::on(fn ($order): bool => $order === $originalOrder))
         ->times($endsAtPeriodEnd ? 0 : 1)
         ->andReturn($renewalInvoice);
     $serviceMock->shouldReceive('approveInvoice')
