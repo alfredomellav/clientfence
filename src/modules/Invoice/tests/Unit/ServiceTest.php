@@ -6215,7 +6215,7 @@ test('generateRenewalInvoiceForSubscriptionPayment still renews an order the bat
 
     $serviceMock = Mockery::mock(Service::class)->makePartial();
     $serviceMock->shouldReceive('generateForOrder')
-        ->with(Mockery::on(fn ($order): bool => $order === $originalOrder))
+        ->with(Mockery::on(fn ($order): bool => $order === $originalOrder), null, false)
         ->once()
         ->andReturn($renewalInvoice);
     $serviceMock->shouldReceive('approveInvoice')
