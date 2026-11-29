@@ -1633,6 +1633,27 @@ test('createOrder throws when out of stock', function (): void {
         ->toThrow(ClientFence\Exception::class, 'Product 1 is out of stock.');
 });
 
+// A product type of one unit per order (ServiceTypes "single_unit") is ordered once whatever quantity staff send.
+test('createOrder takes a single-unit product once whatever quantity staff send', function (): void {
+    $modelClient = createEntity(ClientFence\Mod\Client\Entity\Client::class, ['currency' => 'USD']);
+    $modelProduct = orderServiceCreateProductEntity(1, 'dnshosting');
+    $currencyRepositoryMock = Mockery::mock(ClientFence\Mod\Currency\Repository\CurrencyRepository::class);
+    $currencyRepositoryMock->shouldReceive('findOneByCode')->andReturn(Mockery::mock(ClientFence\Mod\Currency\Entity\Currency::class)->shouldIgnoreMissing());
+    $currencyServiceMock = Mockery::mock(ClientFence\Mod\Currency\Service::class);
+    $currencyServiceMock->shouldReceive('getCurrencyRepository')->andReturn($currencyRepositoryMock);
+    // The stock check sees the quantity the order gets; refusing it ends the test there.
+    $cartServiceMock = Mockery::mock(ClientFence\Mod\Cart\Service::class);
+    $cartServiceMock->shouldReceive('isStockAvailable')->once()->with($modelProduct, 1)->andReturn(false);
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (string $name): ?object => ['currency' => $currencyServiceMock, 'cart' => $cartServiceMock][$name] ?? null);
+    $di['events_manager'] = Mockery::mock(\ClientFence\EventManager::class)->shouldIgnoreMissing();
+    $svc = new Service();
+    $svc->setDi($di);
+
+    expect(fn () => $svc->createOrder($modelClient, $modelProduct, ['quantity' => 3]))
+        ->toThrow(ClientFence\Exception::class, 'Product 1 is out of stock.');
+});
+
 // CF-239: the single staff order checks the registrant details as the order form does (it activated a domain the registrar refused).
 test('createOrder of a domain registration or transfer checks the client\'s registrant details', function (string $action): void {
     $modelClient = createEntity(ClientFence\Mod\Client\Entity\Client::class, ['currency' => 'USD']);
