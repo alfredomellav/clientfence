@@ -11330,5 +11330,65 @@
     {
         "file": "modules/Invoice/ServiceTransaction.php",
         "done": "ClientFence core patch: the counts keep to the payments of the staff member's sites' invoices (ClientFence\\Site::staffSql())."
+    },
+    {
+        "file": "modules/Order/Holds.php",
+        "done": "ClientFence core patch: limit this list to orders on the staff member’s sites."
+    },
+    {
+        "file": "modules/Order/CancelRequests.php",
+        "done": "ClientFence core patch: limit this list to orders on the staff member’s sites."
+    },
+    {
+        "file": "modules/Client/Service.php",
+        "done": "ClientFence core patch: limit this list to clients on the staff member's sites."
+    },
+    {
+        "file": "modules/Activity/Service.php",
+        "done": "ClientFence core patch: limit this list to clients on the staff member's sites."
+    },
+    {
+        "file": "modules/Client/Affiliates/Affiliates.php",
+        "done": "ClientFence core patch: limit the affiliates list to clients on the staff member's sites."
+    },
+    {
+        "file": "modules/Activity/templates/admin/mod_activity_api_log.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites see an empty API log (it covers every site, StaffSiteCheck)."
+    },
+    {
+        "file": "modules/Client/templates/admin/mod_client_affiliates_list.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites skip the payout requests, a list over every site (StaffSiteCheck)."
+    },
+    {
+        "file": "modules/Email/templates/admin/mod_email_settings.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites see an empty email queue (it covers every site, StaffSiteCheck)."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_failed_items.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites see no failed invoice items (the list covers every site, StaffSiteCheck)."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_settings_accounting.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites skip the accounting sync, which covers every site (StaffSiteCheck)."
+    },
+    {
+        "file": "modules/Massmailer/templates/admin/mod_massmailer_index.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites get no Mass Mail messages, writing or settings (it mails every site, StaffSiteCheck)."
+    },
+    {
+        "file": "modules/Massmailer/templates/admin/mod_massmailer_message.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites have no Mass Mail test client (Mass Mail covers every site, StaffSiteCheck)."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_failed_actions.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites see an empty list of failed actions (it covers every site, StaffSiteCheck)."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_promo.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites skip the redemption history, a list over every site (StaffSiteCheck)."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_mail_log.html.twig",
+        "done": "ClientFence core patch: staff kept to some sites see an empty email import log (it covers every site, StaffSiteCheck)."
     }
 ]

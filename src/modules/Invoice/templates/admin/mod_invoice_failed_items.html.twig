@@ -30,7 +30,8 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for item in admin.invoice_get_failed_items() %}
+                        {# ClientFence core patch: staff kept to some sites see no failed invoice items (the list covers every site, StaffSiteCheck). #}
+                        {% for item in staff_site_limited() ? [] : admin.invoice_get_failed_items() %}
                         <tr>
                             <td>{{ item.id }}</td>
                             <td>

@@ -799,7 +799,6 @@ test('calls on a row of another table are checked as its record; whole-account a
         ->and($check('invoice', 'subscription_get', ['sid' => 'sub_1']))->toBeFalse()
         ->and($check('invoice', 'statement_pdf', ['client_id' => 5]))->toBeFalse()
         ->and($check('massmailer', 'get_list', []))->toBeFalse()
-        ->and($check('activity', 'log_get_list', []))->toBeFalse()
         ->and($check('client', 'login_history_get_list', ['client_id' => 5]))->toBeTrue()
         // The Transactions page: the list keeps to the sites in its SQL; a payment is checked as its invoice (1: site B).
         ->and($check('invoice', 'transaction_get_list', []))->toBeTrue()
@@ -873,4 +872,49 @@ test('the dashboard alerts count the staff member\'s sites only', function (): v
     expect($queries)->toHaveCount(3)
         ->and($queries[0])->toContain("IN ('shop/b')")
         ->and($queries[1])->toContain("IN ('shop/b')");
+});
+
+test('the Orders page can list holds on the staff member’s sites only', function (): void {
+    $world = staffSites();
+    $world->di['em'] = staffSitesEm($world->db);
+    foreach (['first_name', 'last_name', 'email'] as $column) {
+        $world->db->executeStatement("ALTER TABLE client ADD COLUMN {$column} TEXT");
+    }
+    $world->db->executeStatement('ALTER TABLE client_order ADD COLUMN title TEXT');
+    $world->db->executeStatement('CREATE TABLE client_order_hold (id INTEGER PRIMARY KEY, client_order_id INTEGER, client_id INTEGER, status TEXT)');
+    $world->db->insert('client_order', ['id' => 3, 'client_id' => 6]);
+    $world->db->insert('client_order_hold', ['id' => 1, 'client_order_id' => 2, 'client_id' => 6, 'status' => 'held']);
+    $world->db->insert('client_order_hold', ['id' => 2, 'client_order_id' => 3, 'client_id' => 6, 'status' => 'held']);
+    $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
+    staffSignedIn($world);
+
+    ClientFence\Api\StaffSiteCheck::check($world->di, 'order', 'hold_list', []);
+
+    expect(array_map(intval(...), array_column(ClientFence\Mod\Order\Holds::heldList($world->di), 'id')))->toBe([1]);
+});
+
+test('a site viewer can read the support PIN on a shared client profile', function (): void {
+    $world = staffSites();
+    $world->shop->staff = fn (?string $key, string $operation): bool => $key === 'shop/b' && $operation === 'view';
+    staffSignedIn($world);
+
+    expect(fn () => ClientFence\Api\StaffSiteCheck::check($world->di, 'client', 'support_pin', ['id' => 6]))->not->toThrow(InformationException::class);
+});
+
+test('an export stays refused even when it names an open site’s client', function (): void {
+    $world = staffSites();
+    $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
+    staffSignedIn($world);
+
+    expect(fn () => ClientFence\Api\StaffSiteCheck::check($world->di, 'client', 'export_csv', ['client_id' => 5]))->toThrow(InformationException::class);
+});
+
+test('staff cannot delete a balance line of a closed site’s client', function (): void {
+    $world = staffSites();
+    $world->db->executeStatement('CREATE TABLE client_balance (id INTEGER PRIMARY KEY, client_id INTEGER)');
+    $world->db->insert('client_balance', ['id' => 1, 'client_id' => 6]);
+    $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
+    staffSignedIn($world);
+
+    expect(fn () => ClientFence\Api\StaffSiteCheck::check($world->di, 'client', 'balance_delete', ['id' => 1]))->toThrow(InformationException::class);
 });

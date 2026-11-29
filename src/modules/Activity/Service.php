@@ -158,7 +158,9 @@ class Service implements InjectionAwareInterface
         $client_id = $data['client_id'] ?? null;
         $date_from = $data['date_from'] ?? null;
         $date_to = $data['date_to'] ?? null;
-        $where = [];
+        // ClientFence core patch: limit this list to clients on the staff member's sites.
+        $site = \ClientFence\Site::staffSql($this->getDi(), 'client', 'c');
+        $where = $site === null ? [] : ['c.id IS NOT NULL AND ' . $site];
 
         if ($priority !== null && $priority !== '') {
             $where[] = 'm.priority = :priority';

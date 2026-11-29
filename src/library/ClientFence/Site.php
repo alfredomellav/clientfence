@@ -164,7 +164,7 @@ use Symfony\Component\HttpFoundation\Response;
  * (Api\StaffSiteCheck: the record's stored key, a client's own site, a row of another table as its record), the site
  * a new record is made on and the invoice PDF page. A client's profile is shared: staff may view it where they may
  * view the client's site or one of its orders, invoices, quotes or tickets. Calls that work on every site at once
- * (exports, reports, logs, carts, mass mail, the accounting sync, batch jobs) and over a client's whole account (the
+ * (exports, reports, API logs, carts, mass mail, the accounting sync, batch jobs) and over a client's whole account (the
  * statement, the privacy export) are refused to staff with a site closed to them. The staff permissions apply as well.
  */
 final readonly class Site

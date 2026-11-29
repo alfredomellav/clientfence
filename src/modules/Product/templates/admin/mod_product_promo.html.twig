@@ -81,6 +81,8 @@
     </div>
 </div>
 
+{# ClientFence core patch: staff kept to some sites skip the redemption history, a list over every site (StaffSiteCheck). #}
+{% if not staff_site_limited() %}
 <div class="card mt-4" id="promo-redemptions">
     <div class="card-header">
         <div>
@@ -170,6 +172,7 @@
         </div>
     </div>
 </div>
+{% endif %}
 
 <div class="card mt-4">
     <form method="post" action="{{ 'product/promo_update'|api_url }}" {{ fb_api_form({redirect: 'product/promos'|url}) }}>

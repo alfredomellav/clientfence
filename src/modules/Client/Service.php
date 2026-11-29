@@ -484,7 +484,9 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
         $date_from = $data['date_from'] ?? null;
         $date_to = $data['date_to'] ?? null;
 
-        $where = [];
+        // ClientFence core patch: limit this list to clients on the staff member's sites.
+        $site = \ClientFence\Site::staffSql($this->getDi(), 'client', 'c');
+        $where = $site === null ? [] : ['c.id IS NOT NULL AND ' . $site];
         $params = [];
 
         if ($id !== null && $id !== '') {

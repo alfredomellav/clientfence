@@ -19,10 +19,10 @@ final class StaffSiteCheck
         'order' => ['order_get', 'order_update', 'order_activate', 'order_renew', 'order_suspend', 'order_unsuspend', 'order_cancel', 'order_uncancel',
             'order_delete', 'order_update_config', 'order_service', 'order_status_history_get_list', 'order_status_history_add', 'order_addons',
             'order_addon_offers', 'order_promo_set', 'order_can_cancel_at_period_end', 'order_move_targets', 'order_move_product', 'order_move_client',
-            'order_options_get', 'order_options_update', 'order_first_payment', 'order_upgrade_history', 'order_cancel_request_get', 'order_batch_delete',
+            'order_options_get', 'order_options_update', 'order_first_payment', 'order_upgrade_history', 'order_cancel_request_get', 'order_hold_get', 'order_batch_delete',
             'invoice_renewal_invoice', 'invoice_batch_renewal_invoice'],
         'invoice' => ['invoice_get', 'invoice_mark_as_paid', 'invoice_approve', 'invoice_reverse_payment', 'invoice_reverse_part_payment', 'invoice_refund',
-            'invoice_refund_gateway', 'invoice_update', 'invoice_delete', 'invoice_pay_with_credits', 'invoice_apply_credit', 'invoice_remove_credit',
+            'invoice_refund_gateway', 'invoice_promo_apply', 'invoice_card_get', 'client_affiliate_invoice_earned', 'invoice_update', 'invoice_delete', 'invoice_pay_with_credits', 'invoice_apply_credit', 'invoice_remove_credit',
             'invoice_send_reminder', 'invoice_send_invoice', 'invoice_card_charge', 'invoice_batch_delete', 'invoice_batch_mark_paid', 'invoice_batch_cancel',
             'invoice_batch_mark_unpaid', 'invoice_batch_send_reminder'],
         'quote' => ['invoice_quote_get', 'invoice_quote_save', 'invoice_quote_delete', 'invoice_quote_send', 'invoice_quote_accept', 'invoice_quote_pdf'],
@@ -37,9 +37,15 @@ final class StaffSiteCheck
     /**
      * Calls whose `id` (and `ids`) are rows of another table: [table, column, RECORDS type] checks each as the record in
      * that column, or (a fourth column) by its client's own site when it has none; a null type checks the row's own `site` column
-     * (a sent email).
+     * (a sent email). An affiliate entry or payout belongs to the affiliate’s client.
      */
     private const array ROWS = [
+        'client_balance_delete' => ['client_balance', 'client_id', 'client'],
+        'client_note_update' => ['client_note', 'client_id', 'client'], 'client_note_delete' => ['client_note', 'client_id', 'client'],
+        'client_file_delete' => ['client_file', 'client_id', 'client'],
+        'client_affiliate_commission_cancel' => ['client_affiliate_entry', 'affiliate_id', 'client'],
+        'client_affiliate_payout_pay' => ['client_affiliate_payout', 'affiliate_id', 'client'],
+        'client_affiliate_payout_decline' => ['client_affiliate_payout', 'affiliate_id', 'client'],
         'order_cancel_request_accept' => ['client_order_cancel_request', 'client_order_id', 'order'],
         'order_cancel_request_stop' => ['client_order_cancel_request', 'client_order_id', 'order'],
         'order_hold_approve' => ['client_order_hold', 'client_order_id', 'order'], 'order_hold_refuse' => ['client_order_hold', 'client_order_id', 'order'],
@@ -51,6 +57,7 @@ final class StaffSiteCheck
         'invoice_subscription_get' => ['subscription', 'rel_id', 'invoice', 'client_id'], 'invoice_subscription_update' => ['subscription', 'rel_id', 'invoice', 'client_id'],
         'invoice_subscription_delete' => ['subscription', 'rel_id', 'invoice', 'client_id'],
         'invoice_transaction_get' => ['transaction', 'invoice_id', 'invoice'], 'invoice_transaction_update' => ['transaction', 'invoice_id', 'invoice'],
+        'invoice_transaction_claim_for_processing' => ['transaction', 'invoice_id', 'invoice'],
         'invoice_transaction_delete' => ['transaction', 'invoice_id', 'invoice'], 'invoice_transaction_process' => ['transaction', 'invoice_id', 'invoice'],
         'support_ticket_message_update' => ['support_ticket_message', 'support_ticket_id', 'ticket'],
         'support_ticket_message_history_get_list' => ['support_ticket_message', 'support_ticket_id', 'ticket'],
@@ -74,16 +81,31 @@ final class StaffSiteCheck
         'invoice_subscription_create'];
 
     /**
-     * Calls that work on every site at once unless they name a client, invoice or order (then checked as such): for
-     * staff whom no site is closed to. So are the invoice module's other transaction calls, and the four modules' batch calls
-     * not in IDS (jobs over every record, or rows of no site's).
+     * Staff with a closed site may call these only with an explicit scope below. The other transaction calls and
+     * unmapped batch calls are likewise installation-wide.
      */
     private const array EVERY_SITE = ['order_export_csv', 'invoice_export_csv', 'client_export_csv', 'invoice_report', 'invoice_report_csv',
-        'order_bulk_price_preview', 'order_bulk_price_apply', 'order_move_services_preview', 'order_move_services', 'order_hold_list',
-        'order_cancel_request_list', 'order_failed_action_get_list', 'client_balance_get_list', 'client_login_history_get_list',
-        'client_affiliate_get_list', 'client_affiliate_payout_get_list', 'client_affiliate_get_pairs', 'support_mail_log_get_list',
+        'order_bulk_price_preview', 'order_bulk_price_apply', 'order_move_services_preview', 'order_move_services',
+        'order_failed_action_get_list', 'client_balance_get_list',
+        'client_affiliate_payout_get_list', 'client_affiliate_get_pairs', 'support_mail_log_get_list',
         'support_mail_log_import', 'product_promo_redemption_get_list', 'servicehosting_account_get_list', 'invoice_get_failed_items',
-        'email_get_queue', 'activity_log_get_list', 'activity_api_log_get_list', 'cart_get_list', 'cart_get', 'cart_batch_expire'];
+        'email_get_queue', 'activity_api_log_get_list', 'cart_get_list', 'cart_get', 'cart_batch_expire'];
+
+    /** Only these otherwise global calls constrain their operation to the named record. */
+    private const array SCOPED = [
+        'order_failed_action_get_list' => 'order_id',
+        'client_balance_get_list' => 'client_id',
+        'client_affiliate_payout_get_list' => 'client_id',
+    ];
+
+    private const array VIEWS = [
+        'client_support_pin', 'order_first_payment', 'invoice_refund_gateway', 'client_affiliate_referrals', 'client_affiliate_entries',
+        'order_export_csv', 'order_bulk_price_preview', 'order_move_services_preview', 'invoice_get_failed_items',
+        'invoice_transaction_types', 'invoice_transaction_client_totals', 'invoice_report_catalog', 'invoice_report',
+        'invoice_report_csv', 'invoice_export_csv', 'invoice_paypal_balances', 'client_export_csv', 'client_affiliate_settings',
+        'client_affiliate_order', 'client_affiliate_invoice_earned', 'support_ticket_assignable_staff',
+        'support_ticket_feedback_report', 'support_ticket_pinned_ids', 'email_get_queue', 'email_template_render',
+    ];
 
     /**
      * Calls over a client's whole account (every site's records), refused to staff with a site closed to them even for
@@ -96,22 +118,26 @@ final class StaffSiteCheck
      */
     public static function check(\Pimple\Container $di, string $mod, string $method, array $data): void
     {
-        $operation = preg_match('/(^|_)(get|list|pdf|history|targets|offers|summary|page|score|network|service|addons|options|period_end|statuses|pairs)$/', $method) === 1 ? 'view' : 'act';
+        $call = $mod . '_' . $method;
+        $operation = in_array($call, self::VIEWS, true) || preg_match('/(^|_)(get|list|pdf|history|targets|offers|summary|page|score|network|service|addons|options|period_end|statuses|pairs)$/', $method) === 1 ? 'view' : 'act';
         $sites = Site::staffSites($di, $operation);
         if ($sites === null) {
             return;
         }
-        $call = $mod . '_' . $method;
         $refused = new InformationException('You cannot work on this site.', [], 403);
         $idType = null;
         foreach (self::IDS as $type => $calls) {
             $idType = in_array($call, $calls, true) ? $type : $idType;
         }
-        $scoped = isset($data['client_id']) || isset($data['invoice_id']) || isset($data['order_id']);
+        if (in_array($call, ['order_upgrade_rule_get', 'order_upgrade_rule_save'], true) && ($data['scope'] ?? null) === 'order') {
+            $idType = 'order';
+        }
+        $scopeParam = self::SCOPED[$call] ?? null;
+        $scoped = $scopeParam !== null && is_scalar($data[$scopeParam] ?? null) && (int) $data[$scopeParam] > 0;
         // The transaction list and its counts keep to the staff member's sites in their own SQL; its rows are checked as their invoices.
         // The names of statuses and types are no records.
         $transactions = $mod === 'invoice' && str_starts_with($method, 'transaction_') && !isset(self::ROWS[$call]) && !in_array($method, ['transaction_get_list',
-            'transaction_get_statuses', 'transaction_get_statuses_pairs', 'transaction_statuses', 'transaction_gateway_statuses', 'transaction_types'], true);
+            'transaction_get_statuses', 'transaction_get_statuses_pairs', 'transaction_statuses', 'transaction_gateway_statuses', 'transaction_types', 'transaction_client_totals'], true);
         if ((!$scoped && (in_array($call, self::EVERY_SITE, true) || $transactions))
             || ($idType === null && !isset(self::ROWS[$call]) && in_array($mod, ['order', 'invoice', 'client', 'support'], true) && str_starts_with($method, 'batch_'))
             || in_array($call, self::WHOLE_ACCOUNT, true) || $mod === 'massmailer' || ($mod === 'invoice' && str_starts_with($method, 'accounting_'))) {
@@ -138,8 +164,11 @@ final class StaffSiteCheck
             if ($ids === []) {
                 throw $refused;
             }
+            $parentColumn = $column === 'affiliate_id'
+                ? '(SELECT client_id FROM client_affiliate WHERE id = r.affiliate_id)'
+                : "`{$column}`";
             foreach ($ids as $id) {
-                $row = $di['dbal']->fetchAssociative("SELECT `{$column}` AS parent" . ($client === null ? '' : ", `{$client}` AS client") . " FROM `{$table}` WHERE id = ?", [$id]);
+                $row = $di['dbal']->fetchAssociative("SELECT {$parentColumn} AS parent" . ($client === null ? '' : ", `{$client}` AS client") . " FROM `{$table}` r WHERE r.id = ?", [$id]);
                 if ($row === false) {
                     // A row that does not exist: its own lookup says so.
                     continue;
