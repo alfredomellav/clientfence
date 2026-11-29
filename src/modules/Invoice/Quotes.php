@@ -544,9 +544,9 @@ final class Quotes
             throw new InformationException('Enter a valid email for the prospect.');
         }
         // ClientFence core patch: the prospect's account would be in the pool of accounts of the quote's site; on the
-        // primary site an account of a site that is down has the email too (ClientFence\Site::emailAccounts()).
+        // primary site no two accounts it picks by email may share it (ClientFence\Site::emailTakenBy()).
         $site = \ClientFence\Site::current($di);
-        $existing = \ClientFence\Site::emailAccounts($di, $db->fetchAllAssociative('SELECT id, email_scope, site FROM client WHERE email = ? ORDER BY id', [$email]), $site)[0]['id'] ?? false;
+        $existing = \ClientFence\Site::emailTakenBy($di, $db, $email, \ClientFence\Site::emailScope($di, $site), $site->key) ?? false;
         if ($existing !== false) {
             throw new InformationException('Client #:id has this email: choose that client instead.', [':id' => $existing]);
         }

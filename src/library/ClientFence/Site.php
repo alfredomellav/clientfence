@@ -413,6 +413,26 @@ final readonly class Site
     }
 
     /**
+     * The client (id) whose email keeps a client of pool `$scope` (with stored site `$siteKey`; a new one: the site it is
+     * made on) other than client `$except` from having `$email`, or null when it is free: one of that pool, or, when the
+     * primary site may pick that client by email (emailAccounts()), another one it may pick there, as two would lock
+     * both out of the primary site. Every new client and email change checks it.
+     */
+    public static function emailTakenBy(\Pimple\Container $di, \Doctrine\DBAL\Connection $db, string $email, string $scope, ?string $siteKey, int $except = 0): ?int
+    {
+        $rows = array_values(array_filter($db->fetchAllAssociative('SELECT id, email_scope, site FROM client WHERE email = ? ORDER BY id', [$email]), static fn (array $row): bool => (int) $row['id'] !== $except));
+        if ($rows === []) {
+            return null;
+        }
+        $taken = array_values(array_filter($rows, static fn (array $row): bool => (string) $row['email_scope'] === $scope));
+        if ($taken === [] && self::emailAccounts($di, [['email_scope' => $scope, 'site' => $siteKey]], self::primary()) !== []) {
+            $taken = self::emailAccounts($di, $rows, self::primary());
+        }
+
+        return isset($taken[0]) ? (int) $taken[0]['id'] : null;
+    }
+
+    /**
      * The sites staff can choose: stored key => name, from each switched-on site module's siteNames() (its own
      * identifier => name; a module that cannot run or fails is left out, logged). Empty without a site module.
      *

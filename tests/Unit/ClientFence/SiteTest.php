@@ -1653,3 +1653,33 @@ test('on the primary site the email of an account of a site that is down is take
     expect($service->clientAlreadyExists('gone@example.test'))->toBeFalse()
         ->and($service->clientAlreadyExists('b@example.test'))->toBeTrue();
 });
+
+test('a new client or email change never takes an email of its own pool, nor one the primary site would then pick twice', function (string $email, string $scope, ?string $siteKey, int $except, ?int $takenBy): void {
+    // Site B keeps its own accounts and S shares the primary site's; both are served. Site "gone" is down.
+    $shop = new class {
+        public function siteByKey(string $key): ?Site
+        {
+            return in_array($key, ['b', 's'], true) ? new Site('https://' . $key . '.example.test/', $key . '.example.test', $key) : null;
+        }
+
+        public function clientEmailScope(Site $site): ?string
+        {
+            return $site->key === 'shop/b' ? 'b' : null;
+        }
+    };
+    $di = siteDi(['shop' => $shop]);
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement("CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT, email_scope TEXT NOT NULL DEFAULT '', site TEXT)");
+    $db->executeStatement("INSERT INTO client VALUES (1, 'gone@example.test', 'shop/gone', 'shop/gone'), (2, 'main@example.test', '', NULL), (3, 'b@example.test', 'shop/b', 'shop/b')");
+
+    expect(Site::emailTakenBy($di, $db, $email, $scope, $siteKey, $except))->toBe($takenBy);
+})->with([
+    'sign-up on the shared site S with a down site\'s email' => ['gone@example.test', '', 'shop/s', 0, 1],
+    'sign-up on the primary site with a down site\'s email' => ['gone@example.test', '', null, 0, 1],
+    'sign-up on B with a down site\'s email' => ['gone@example.test', 'shop/b', 'shop/b', 0, null],
+    'sign-up on B with a B email' => ['b@example.test', 'shop/b', 'shop/b', 0, 3],
+    'sign-up on the primary site with a B email' => ['b@example.test', '', null, 0, null],
+    'a down site\'s client changing to a primary email' => ['main@example.test', 'shop/gone', 'shop/gone', 1, 2],
+    'a B client changing to a primary email' => ['main@example.test', 'shop/b', 'shop/b', 3, null],
+    'a client keeping their own email' => ['main@example.test', '', null, 2, null],
+]);

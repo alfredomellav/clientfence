@@ -653,6 +653,7 @@ test('clientAlreadyExists returns true when client exists', function (): void {
     $model = createEntity(ClientFence\Mod\Client\Entity\Client::class);
 
     $di = container();
+    $di['dbal']->shouldReceive('fetchAllAssociative')->andReturn([['id' => 1, 'email_scope' => '', 'site' => null]]);
 
     $service->setDi($di);
 

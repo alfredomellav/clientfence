@@ -602,7 +602,9 @@ final class Google
         foreach ($db->fetchFirstColumn('SELECT id FROM client_user WHERE email = ?', [$claims['email']]) as $id) {
             $logins[] = ['user', (int) $id];
         }
-        if ($logins === [] && self::signupOn($di)) {
+        // A Google sign-up never takes the email of an account the primary site may pick (Site::emailTakenBy()).
+        $site = \ClientFence\Site::current($di);
+        if ($logins === [] && self::signupOn($di) && \ClientFence\Site::emailTakenBy($di, $db, (string) $claims['email'], \ClientFence\Site::emailScope($di, $site), $site->key) === null) {
             return null;
         }
         if (count($logins) !== 1) {

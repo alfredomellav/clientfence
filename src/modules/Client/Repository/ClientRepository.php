@@ -18,10 +18,9 @@ use Doctrine\ORM\QueryBuilder;
 
 class ClientRepository extends EntityRepository
 {
-    // ClientFence core patch: the client with the email in one pool of accounts (ClientFence\Site::emailScope()); null: any pool.
-    public function findOneByEmail(string $email, ?string $scope = null): ?Client
+    public function findOneByEmail(string $email): ?Client
     {
-        $client = $this->findOneBy(['email' => $email] + ($scope === null ? [] : ['emailScope' => $scope]));
+        $client = $this->findOneBy(['email' => $email]);
 
         return $client instanceof Client ? $client : null;
     }

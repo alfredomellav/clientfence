@@ -390,8 +390,10 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
         if ($model === null) {
             return $this->clientAlreadyExists($new_email);
         }
+        $id = $this->getClientId($model);
+        $siteKey = $model instanceof \Model_Client ? $model->site : $this->di['dbal']->fetchOne('SELECT site FROM client WHERE id = ?', [$id]);
 
-        return $this->clientRepository->findOneByEmail($new_email, $model instanceof Client ? $model->getEmailScope() : (string) $model->email_scope) instanceof Client;
+        return \ClientFence\Site::emailTakenBy($this->di, $this->di['dbal'], (string) $new_email, $model instanceof Client ? $model->getEmailScope() : (string) $model->email_scope, is_string($siteKey) ? $siteKey : null, $id) !== null;
     }
 
     public function canChangeCurrency(Client|\Model_Client $model, $currency = null): bool
@@ -555,13 +557,8 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
     {
         // ClientFence core patch: a sign-up looks in the pool of accounts of the site it is made on.
         $site = \ClientFence\Site::current($this->di);
-        $scope = \ClientFence\Site::emailScope($this->di, $site);
-        if ($this->clientRepository->findOneByEmail($email, $scope) instanceof Client) {
-            return true;
-        }
 
-        // ClientFence core patch: on the primary site the email of an account of a site that is down is taken too (it signs in there: Site::emailAccounts()).
-        return $site->key === null && \ClientFence\Site::emailAccounts($this->di, $this->di['dbal']->fetchAllAssociative('SELECT id, email_scope, site FROM client WHERE email = ? AND email_scope <> ?', [$email, $scope]), $site) !== [];
+        return \ClientFence\Site::emailTakenBy($this->di, $this->di['dbal'], (string) $email, \ClientFence\Site::emailScope($this->di, $site), $site->key) !== null;
     }
 
     public function getByLoginDetails($email, $password): ?object

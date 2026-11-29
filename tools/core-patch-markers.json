@@ -11260,10 +11260,6 @@
         "done": "ClientFence core patch: an email is unique once per pool of accounts (email_scope, ClientFence\\Site::emailScope())."
     },
     {
-        "file": "modules/Client/Repository/ClientRepository.php",
-        "done": "ClientFence core patch: the client with the email in one pool of accounts (ClientFence\\Site::emailScope()); null: any pool."
-    },
-    {
         "file": "modules/Client/Service.php",
         "done": "ClientFence core patch: a client's new email is checked in their own pool of accounts, a new client's in the site's."
     },
