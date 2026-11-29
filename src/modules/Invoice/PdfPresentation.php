@@ -31,7 +31,7 @@ final class PdfPresentation
             $id = $answer['logo'];
             $dir = realpath(PATH_ROOT . '/' . Branding::DIR);
             if ($site->key === null || !is_string($id) || !self::ownsAsset($site->key, $id) || $dir === false
-                || ($logo = realpath($dir . '/' . $id)) !== $dir . '/' . $id || !is_file($logo) || (@getimagesize($logo)[2] ?? null) !== IMAGETYPE_PNG) {
+                || ($logo = realpath($dir . '/' . $id)) !== $dir . '/' . $id || !is_file($logo) || ((@getimagesize($logo) ?: [])[2] ?? null) !== IMAGETYPE_PNG) {
                 throw new \UnexpectedValueException(__trans('The selected PDF logo is unavailable for this site.'));
             }
             $answer['logo'] = $logo;
