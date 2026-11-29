@@ -34068,3 +34068,10 @@ msgstr "Megrendelések ellenőrzése"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "Az aktív megrendeléssel nem rendelkező ügyfelek megrendelései a „Megrendelések > Ellenőrzésre vár” menüpontban várnak, amíg jóvá nem hagyja őket. A munkatársak által leadott megrendeléseket a rendszer nem tartja vissza."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "A(z) :prefix előtagú sorszámsorozatban elfogytak a számok."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "A(z) :site webhely sorszámsorozata érvénytelen."

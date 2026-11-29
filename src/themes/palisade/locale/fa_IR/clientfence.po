@@ -33585,3 +33585,10 @@ msgstr "بررسی سفارش‌ها"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "سفارش‌های مشتریانی که سفارش فعال ندارند، تا وقتی آن‌ها را تأیید کنید در بخش «سفارش > منتظر بررسی» می‌مانند. سفارش‌هایی که کارکنان ثبت می‌کنند در انتظار نمی‌مانند."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "در سری شماره‌ها با پیشوند :prefix شماره‌ای باقی نمانده است."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "سری شماره‌های سایت :site معتبر نیست."

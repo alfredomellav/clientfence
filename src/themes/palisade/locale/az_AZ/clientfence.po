@@ -36542,3 +36542,10 @@ msgstr "Sifarişlərin yoxlanması"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "Aktiv sifarişi olmayan müştərilərin sifarişləri siz onları təsdiqləyənədək «Sifarişlər > Yoxlama gözləyir» bölməsində gözləyir. İşçilərin verdiyi sifarişlər gözlədilmir."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr ":prefix prefiksli seriyada nömrə qalmayıb."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr ":site veb-saytının nömrə seriyası etibarsızdır."

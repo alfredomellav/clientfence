@@ -36534,3 +36534,10 @@ msgstr "주문 검토"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "활성 주문이 없는 고객의 주문은 승인하실 때까지 ‘주문 > 검토 대기 중’에서 대기합니다. 직원이 등록한 주문은 보류되지 않습니다."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "접두사가 :prefix인 번호 시리즈에 남은 번호가 없습니다."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "웹사이트 :site의 번호 시리즈가 유효하지 않습니다."

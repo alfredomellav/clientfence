@@ -34112,3 +34112,10 @@ msgstr "Перевірка замовлень"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "Замовлення клієнтів без активного замовлення очікують у розділі «Замовлення > Очікує перевірки», доки ви їх не підтвердите. Замовлення, оформлені співробітниками, не затримуються."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "У серії з префіксом :prefix не залишилося вільних номерів."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "Серія номерів сайту :site недійсна."

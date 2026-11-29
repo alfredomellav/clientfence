@@ -34059,3 +34059,10 @@ msgstr "Provera narudžbina"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "Narudžbine klijenata bez aktivne narudžbine čekaju u odeljku „Narudžbine > Čeka proveru” dok ih ne odobrite. Narudžbine koje unese osoblje ne zadržavaju se."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "U seriji sa prefiksom :prefix nema više slobodnih brojeva."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "Serija brojeva sajta :site nije važeća."

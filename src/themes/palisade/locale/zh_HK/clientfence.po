@@ -36534,3 +36534,10 @@ msgstr "訂單審核"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "沒有有效訂單的客戶所下的訂單會在「訂單 > 等待審核」等候，直至您批准。職員建立的訂單不會暫緩處理。"
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "前綴為 :prefix 的編號系列已無可用編號。"
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "網站 :site 的編號系列無效。"

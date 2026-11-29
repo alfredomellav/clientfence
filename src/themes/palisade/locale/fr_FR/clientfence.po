@@ -33515,3 +33515,10 @@ msgstr "Vérification des commandes"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "Les commandes des clients sans commande active restent dans « Commandes > En attente de vérification » jusqu’à ce que vous les approuviez. Les commandes passées par le personnel ne sont pas mises en attente."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "Il ne reste plus de numéros dans la série de préfixe :prefix."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "La série de numérotation du site :site est invalide."

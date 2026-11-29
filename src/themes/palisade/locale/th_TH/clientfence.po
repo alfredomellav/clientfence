@@ -31893,3 +31893,10 @@ msgstr "การตรวจสอบคำสั่งซื้อ"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "คำสั่งซื้อจากลูกค้าที่ไม่มีคำสั่งซื้อที่ใช้งานอยู่จะรอใน «คำสั่งซื้อ > รอการตรวจสอบ» จนกว่าคุณจะอนุมัติ ระบบจะไม่พักคำสั่งซื้อที่เจ้าหน้าที่สร้าง"
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "ชุดเลขที่ที่ใช้คำนำหน้า :prefix ไม่มีเลขเหลือแล้ว"
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "ชุดเลขที่ของเว็บไซต์ :site ไม่ถูกต้อง"

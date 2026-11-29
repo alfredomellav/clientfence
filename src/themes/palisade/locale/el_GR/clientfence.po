@@ -34167,3 +34167,10 @@ msgstr "Έλεγχος παραγγελιών"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "Οι παραγγελίες από πελάτες χωρίς ενεργή παραγγελία περιμένουν στην ενότητα «Παραγγελίες > Περιμένει έλεγχο» μέχρι να τις εγκρίνετε. Οι παραγγελίες που καταχωρίζει το προσωπικό δεν τίθενται σε αναμονή."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "Δεν απομένουν αριθμοί στη σειρά με πρόθεμα :prefix."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "Η σειρά αρίθμησης του ιστότοπου :site δεν είναι έγκυρη."

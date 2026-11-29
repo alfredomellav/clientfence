@@ -52,7 +52,7 @@
                         {% if quote.sent_at %} · {{ 'Sent %date%'|trans({ '%date%': quote.sent_at|date('Y-m-d') }) }}{% endif %}
                         {% if quote.accepted_at %} · {{ 'Accepted %date%'|trans({ '%date%': quote.accepted_at|date('Y-m-d') }) }}{% endif %}
                         {% if quote.declined_at %} · {{ 'Declined %date%'|trans({ '%date%': quote.declined_at|date('Y-m-d') }) }}{% endif %}
-                        {% if quote.invoice_id %} · <a href="{{ ('invoice/manage/' ~ quote.invoice_id)|url }}">{{ 'Invoice #%id%'|trans({ '%id%': quote.invoice_number|default(quote.invoice_id) }) }}</a>{% endif %}
+                        {% if quote.invoice_number %} · <a href="{{ ('invoice/manage/' ~ quote.invoice_id)|url }}">{{ 'Invoice #%id%'|trans({ '%id%': quote.invoice_number }) }}</a>{% endif %}
                     </div>
                 </div>
                 <div class="cf-inv-chips">

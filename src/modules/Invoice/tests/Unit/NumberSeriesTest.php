@@ -229,6 +229,28 @@ test('an invoice whose number cannot be taken is not left behind, approved or as
     'a new invoice (staff, checkout, a quote)' => [fn (Service $service, Model_Client $client): mixed => $service->prepareInvoice($client, [])],
 ]);
 
+test('a refund invoice numbered by the core counter takes the core prefix, not the site prefix of its source', function (): void {
+    $db = seriesInvoiceDb([91 => 'shop/b']);
+    $db->update('invoice', ['status' => 'paid'], ['id' => 1]);
+    $source = seriesInvoice(1);
+    $source->status = Model_Invoice::STATUS_PAID;
+    $source->serie = 'B-';
+    $refund = seriesInvoice(91);
+    $line = new Model_InvoiceItem();
+    $line->loadBean(new Tests\Helpers\DummyBean());
+    // The site module is switched off and the core paid prefix is blank.
+    $service = seriesInvoiceService($db, null, false, [], ['invoice_refund_logic' => 'negative_invoice', 'invoice_series_paid' => '']);
+    $store = $service->getDi()['db'];
+    $store->shouldReceive('dispense')->with('Invoice')->andReturn($refund);
+    $store->shouldReceive('dispense')->with('InvoiceItem')->andReturn($line);
+    $service->shouldReceive('isInvoiceTypeDeposit')->andReturn(false);
+    $service->shouldReceive('getNextInvoiceNumber')->andReturn(7);
+
+    (new ReflectionMethod(Service::class, 'refundInvoiceLocked'))->invoke($service, $source, null);
+
+    expect(seriesRow($db, 91)[0])->toBe('CF');
+});
+
 test('a credit note and a refund invoice of a site with its own series are numbered in it', function (): void {
     $db = seriesInvoiceDb([90 => 'shop/b', 91 => 'shop/b']);
     $db->update('invoice', ['status' => 'paid'], ['id' => 1]);

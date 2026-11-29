@@ -33563,3 +33563,10 @@ msgstr "订单审核"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "没有活动订单的客户所下的订单会在「订单 > 等待审核」中等待，直到您批准。员工提交的订单不会被暂缓处理。"
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "前缀为 :prefix 的编号系列已无可用编号。"
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "网站 :site 的编号系列无效。"

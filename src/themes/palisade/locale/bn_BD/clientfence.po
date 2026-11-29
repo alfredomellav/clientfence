@@ -36542,3 +36542,10 @@ msgstr "অর্ডার পর্যালোচনা"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "যেসব ক্লায়েন্টের সক্রিয় অর্ডার নেই, তাঁদের অর্ডার আপনি অনুমোদন না করা পর্যন্ত «অর্ডার > পর্যালোচনার অপেক্ষায়» বিভাগে অপেক্ষায় থাকবে। কর্মীদের দেওয়া অর্ডার আটকে রাখা হয় না।"
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr ":prefix প্রিফিক্সের নম্বর সিরিজে আর কোনো নম্বর নেই।"
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr ":site ওয়েবসাইটের নম্বর সিরিজটি বৈধ নয়।"

@@ -32033,3 +32033,10 @@ msgstr "Проверка заказов"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "Заказы клиентов без активного заказа ожидают в разделе «Заказы > Ожидает проверки», пока вы их не подтвердите. Заказы, оформленные сотрудниками, не удерживаются."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "В серии с префиксом :prefix не осталось свободных номеров."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "Серия номеров сайта :site недействительна."

@@ -10646,5 +10646,9 @@
     {
         "file": "modules/Invoice/Service.php",
         "done": "ClientFence core patch: saved and numbered in one transaction, so a renewal whose number cannot be taken"
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: the core counter goes with the core prefix: the source's may be a site series' (NumberSeries)."
     }
 ]

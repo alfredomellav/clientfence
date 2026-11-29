@@ -31833,3 +31833,10 @@ msgstr "Sipariş incelemesi"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "Etkin siparişi olmayan müşterilerin siparişleri, siz onaylayana kadar “Siparişler > İnceleme bekliyor” bölümünde bekler. Personelin verdiği siparişler bekletilmez."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr ":prefix önekli seride kullanılabilir numara kalmadı."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr ":site sitesinin numara serisi geçerli değil."

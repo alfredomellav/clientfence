@@ -37731,3 +37731,10 @@ msgstr "בדיקת הזמנות"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "הזמנות מלקוחות שאין להם הזמנה פעילה ממתינות בקטע ״הזמנות > ממתין לבדיקה״ עד לאישורכם. הזמנות שהצוות מזין אינן מושהות."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "לא נותרו מספרים בסדרה עם הקידומת :prefix."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "סדרת המספרים של האתר :site אינה תקינה."

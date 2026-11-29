@@ -36542,3 +36542,10 @@ msgstr "Gennemgang af ordrer"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "Ordrer fra kunder uden en aktiv ordre venter under »Ordrer > Venter på gennemgang«, indtil du godkender dem. Ordrer, som medarbejdere opretter, sættes ikke på hold."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "Nummerserien med præfikset :prefix er løbet tør for numre."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "Webstedet :site har en ugyldig nummerserie."

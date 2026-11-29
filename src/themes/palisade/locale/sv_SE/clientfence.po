@@ -36542,3 +36542,10 @@ msgstr "Granskning av beställningar"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "Beställningar från kunder utan en aktiv beställning väntar under ”Beställningar > Väntar på granskning” tills du godkänner dem. Beställningar som personalen lägger pausas inte."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "Nummerserien med prefixet :prefix har slut på lediga nummer."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "Nummerserien för webbplatsen :site är ogiltig."

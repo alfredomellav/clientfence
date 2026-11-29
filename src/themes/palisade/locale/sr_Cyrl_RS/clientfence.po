@@ -36550,3 +36550,10 @@ msgstr "Преглед поруџбина"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "Поруџбине клијената без активне поруџбине чекају у одељку „Поруџбине > Чека преглед“ док их не одобрите. Поруџбине које унесе особље не задржавају се."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "У серији са префиксом :prefix нема више слободних бројева."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "Серија бројева сајта :site није важећа."

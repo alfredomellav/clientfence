@@ -33570,3 +33570,10 @@ msgstr "Beoordeling van bestellingen"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "Bestellingen van klanten zonder actieve bestelling wachten onder ‘Bestellingen > Wacht op beoordeling’ totdat u ze goedkeurt. Bestellingen die medewerkers plaatsen, worden niet vastgehouden."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "Er zijn geen nummers meer beschikbaar in de nummerreeks met voorvoegsel :prefix."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "De nummerreeks van de website :site is ongeldig."

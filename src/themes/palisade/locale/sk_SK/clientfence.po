@@ -36550,3 +36550,10 @@ msgstr "Kontrola objednávok"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "Objednávky klientov bez aktívnej objednávky čakajú v časti „Objednávky > Čaká na kontrolu“, kým ich neschválite. Objednávky zadané zamestnancami sa nepozdržujú."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "V číselnej sérii s predponou :prefix už nezostali žiadne čísla."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "Číselná séria webovej stránky :site nie je platná."

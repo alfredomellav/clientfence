@@ -33341,3 +33341,10 @@ msgstr "مراجعة الطلبات"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "تبقى طلبات العملاء الذين ليس لديهم طلب نشط في «الطلبات > بانتظار المراجعة» حتى توافقوا عليها. لا تُعلّق الطلبات التي يسجّلها الموظفون."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "نفدت الأرقام في سلسلة الترقيم ذات البادئة :prefix."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "سلسلة الترقيم للموقع :site غير صالحة."

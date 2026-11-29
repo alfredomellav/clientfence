@@ -36542,3 +36542,10 @@ msgstr "Tellimuste ülevaatus"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "Aktiivse tellimuseta klientide tellimused ootavad jaotises „Tellimused > Ootab ülevaatust“, kuni need kinnitate. Töötajate tehtud tellimusi ei peatata."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "Eesliitega :prefix numbriseerias on numbrid otsas."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "Veebisaidi :site numbriseeria on vigane."

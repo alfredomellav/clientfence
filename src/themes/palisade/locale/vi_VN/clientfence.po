@@ -34073,3 +34073,10 @@ msgstr "Xem xét đơn hàng"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "Đơn hàng của khách hàng không có đơn hàng đang hoạt động sẽ chờ trong mục “hàng > Đang chờ xem xét” cho đến khi quý vị phê duyệt. Đơn hàng do nhân viên đặt sẽ không bị giữ lại."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "Sê-ri đánh số có tiền tố :prefix đã hết số."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "Sê-ri đánh số của trang web :site không hợp lệ."

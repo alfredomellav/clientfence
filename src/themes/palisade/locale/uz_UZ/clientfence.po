@@ -32168,3 +32168,10 @@ msgstr "Buyurtmalarni tekshirish"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "Faol buyurtmasi bo'lmagan mijozlarning buyurtmalari siz tasdiqlamaguningizcha «Buyurtmalar > Tekshiruvni kutmoqda» bo'limida kutadi. Xodimlar bergan buyurtmalar kutishga qo'yilmaydi."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr ":prefix prefiksli seriyada raqam qolmagan."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr ":site saytining raqamlar seriyasi yaroqsiz."

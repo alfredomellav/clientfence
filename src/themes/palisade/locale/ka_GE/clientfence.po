@@ -36542,3 +36542,10 @@ msgstr "შეკვეთების განხილვა"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "იმ კლიენტების შეკვეთები, რომლებსაც აქტიური შეკვეთა არ აქვთ, დარჩება განყოფილებაში „შეკვეთები > განხილვის მოლოდინში“, სანამ მათ არ დაამტკიცებთ. თანამშრომლების მიერ განთავსებული შეკვეთები არ ჩერდება."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr ":prefix პრეფიქსის მქონე სერიაში ნომრები აღარ დარჩა."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "ვებსაიტის :site ნომრების სერია არასწორია."

@@ -2350,7 +2350,8 @@ class Service implements InjectionAwareInterface
                 if ($series !== null) {
                     $this->storeNumbered($new, $series->paidNext !== null ? $series->paid : $series->invoice, $series->paidNext ?? $series->invoiceNext, $series->paid);
                 } elseif ($logic == 'negative_invoice') {
-                    $new->serie = (string) $systemService->getParamValue('invoice_series_paid') ?: $invoice->serie;
+                    // ClientFence core patch: the core counter goes with the core prefix: the source's may be a site series' (NumberSeries).
+                    $new->serie = (string) $systemService->getParamValue('invoice_series_paid') ?: (string) $systemService->getParamValue('invoice_series');
                     // ClientFence core patch: refund documents share the invoice series and must reserve its next number.
                     $new->nr = $this->getNextInvoiceNumber();
                     $this->di['db']->store($new);

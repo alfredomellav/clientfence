@@ -34752,3 +34752,10 @@ msgstr "Revisão de encomendas"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "As encomendas de clientes sem uma encomenda ativa ficam em «Encomendas > A aguardar revisão» até as aprovar. As encomendas feitas pela equipa não ficam retidas."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "Já não há números disponíveis na série com o prefixo :prefix."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "A série de numeração do site :site é inválida."

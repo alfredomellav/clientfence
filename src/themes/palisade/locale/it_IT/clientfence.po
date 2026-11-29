@@ -33134,3 +33134,10 @@ msgstr "Revisione degli ordini"
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held."
 msgstr "Gli ordini dei clienti senza un ordine attivo restano in «Ordini > In attesa di revisione» finché non li approva. Gli ordini effettuati dal personale non vengono sospesi."
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series :prefix has no numbers left."
+msgstr "Non ci sono più numeri disponibili nella serie con prefisso :prefix."
+
+#: src/library/ClientFence/NumberSeries.php
+msgid "The number series of the site :site is not valid."
+msgstr "La serie di numerazione del sito :site non è valida."
