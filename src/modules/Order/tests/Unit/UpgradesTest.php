@@ -29,6 +29,8 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use ClientFence\InformationException;
 
+use function Tests\Helpers\sitePrices;
+
 const UPGRADES_NOW = '2026-10-16 09:00:00';
 
 function upgradesDb(): Connection
@@ -2339,6 +2341,22 @@ test('Recalculate on Save prices a service from its own product for its cycle, i
         ->and(Upgrades::recalculate($di, 1, 'USD', '1M', $config)['config']['options'])->not->toHaveKey($added);
     $db->executeStatement('DELETE FROM product_option_group_product WHERE product_id = 1 AND group_id = (SELECT group_id FROM product_option WHERE id = ?)', [$o['support']]);
     expect(fn () => Upgrades::recalculate($di, 1, 'USD', '1M', $config))->toThrow(InformationException::class, 'no longer fit');
+});
+
+test('Recalculate on Save keeps a site\'s option price in another currency exact: EGP 1.25 at a rate of 50', function (): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    $o = upgradesWithOptions($di);
+    $db->executeStatement('ALTER TABLE currency ADD is_default INTEGER NOT NULL DEFAULT 0');
+    $db->update('currency', ['is_default' => 1], ['code' => 'USD']);
+    $db->insert('currency', ['code' => 'EGP', 'conversion_rate' => 50]);
+    ClientFence\Mod\Product\CurrencyPrices::reset();
+    $backups = (int) $db->fetchOne('SELECT id FROM product_option_value WHERE option_id = ?', [$o['backups']]);
+    sitePrices($di, fn (string $resource, int $id, string $period, string $field, string $currency): ?float => [$resource, $id, $period, $field, $currency] === ['option_value', $backups, '1M', 'price', 'EGP'] ? 1.25 : null);
+    $config = (string) $db->fetchOne('SELECT config FROM client_order WHERE id = 1');
+
+    // Starter 5 and RAM 4 GB 5 (USD, converted) and the site's Backups at EGP 1.25: 501.25, not 501.50.
+    expect(Upgrades::recalculate($di, 1, 'EGP', '1M', $config, new ClientFence\Site('https://b.example.test/', 'b.example.test', 'shop/b'))['price'])->toBe(501.25);
 });
 
 function upgradesOrderService(Pimple\Container $di, array &$notes): ClientFence\Mod\Order\Service

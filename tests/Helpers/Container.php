@@ -444,6 +444,8 @@ function sitePrices(Container $di, \Closure $answer): object
     };
     $extension = \Mockery::mock()->shouldIgnoreMissing();
     $extension->shouldReceive('getCoreAndActiveModules')->andReturn(['shop']);
+    // A container whose services were already read keeps them frozen until they are removed.
+    unset($di['mod_service'], $di['mod'], $di['logger'], $di['site']);
     $di['mod_service'] = $di->protect(fn (string $name): object => match ($name) {
         'extension' => $extension,
         'shop' => $shop,

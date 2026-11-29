@@ -11338,5 +11338,9 @@
     {
         "file": "modules/Order/Upgrades.php",
         "done": "ClientFence core patch: a cycle the site prices above 0 is offered as checkout offers it, though the core's is 0."
+    },
+    {
+        "file": "modules/Order/Upgrades.php",
+        "done": "ClientFence core patch: a site's price in another currency stays unrounded until it is converted back (Options::resolve())."
     }
 ]

@@ -1178,7 +1178,8 @@ final class Upgrades
             $total += $price;
         }
 
-        return round($total, 2);
+        // ClientFence core patch: a site's price in another currency stays unrounded until it is converted back (Options::resolve()).
+        return round($total, \ClientFence\Site::active($di) ? 8 : 2);
     }
 
     /**
@@ -1536,7 +1537,7 @@ final class Upgrades
             throw new InformationException('The options of this service no longer fit its product. Change them first.');
         }
         $lines = array_values(array_filter($resolved['lines'], static fn (array $line): bool => isset($choice[(int) $line['option_id']])));
-        $options = ['choice' => array_intersect_key($resolved['choice'], $choice), 'lines' => $lines, 'price' => round(array_sum(array_column($lines, 'price')), 2)];
+        $options = ['choice' => array_intersect_key($resolved['choice'], $choice), 'lines' => $lines, 'price' => round(array_sum(array_column($lines, 'price')), \ClientFence\Site::active($di) ? 8 : 2)];
         $price = self::catalogPrice($di, $productId, $currency, $period, $options['price'], $site)
             ?? throw new InformationException('The product has no price for the billing cycle of this service, so the price cannot be recalculated.');
 
