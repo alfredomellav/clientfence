@@ -804,6 +804,10 @@ test('calls on a row of another table are checked as its record; whole-account a
         ->and($check('invoice', 'transaction_get', ['id' => 1]))->toBeTrue()
         ->and($check('invoice', 'transaction_process_all', []))->toBeFalse()
         ->and($check('invoice', 'transaction_get_statuses', []))->toBeTrue()
+        ->and($check('invoice', 'transaction_get_statuses_pairs', []))->toBeTrue()
+        // Client 6 is the primary site's; its order 2 on site B opens its profile, not its own subscription.
+        ->and($check('invoice', 'subscription_get', ['id' => 2]))->toBeFalse()
+        ->and($check('invoice', 'subscription_get', ['id' => 3]))->toBeTrue()
         // A subscription without an invoice is changed by those who may act on its client's site.
         ->and($check('invoice', 'subscription_update', ['id' => 2]))->toBeFalse()
         ->and($check('invoice', 'subscription_update', ['id' => 3]))->toBeTrue();

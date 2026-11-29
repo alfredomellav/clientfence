@@ -36,7 +36,7 @@ final class StaffSiteCheck
 
     /**
      * Calls whose `id` (and `ids`) are rows of another table: [table, column, RECORDS type] checks each as the record in
-     * that column, or (a fourth column) as its client when it has none; a null type checks the row's own `site` column
+     * that column, or (a fourth column) by its client's own site when it has none; a null type checks the row's own `site` column
      * (a sent email).
      */
     private const array ROWS = [
@@ -109,8 +109,9 @@ final class StaffSiteCheck
         }
         $scoped = isset($data['client_id']) || isset($data['invoice_id']) || isset($data['order_id']);
         // The transaction list and its counts keep to the staff member's sites in their own SQL; its rows are checked as their invoices.
-        $transactions = $mod === 'invoice' && str_starts_with($method, 'transaction_') && !in_array($method, ['transaction_get_list', 'transaction_get_statuses'], true)
-            && !isset(self::ROWS[$call]);
+        // The names of statuses and types are no records.
+        $transactions = $mod === 'invoice' && str_starts_with($method, 'transaction_') && !isset(self::ROWS[$call]) && !in_array($method, ['transaction_get_list',
+            'transaction_get_statuses', 'transaction_get_statuses_pairs', 'transaction_statuses', 'transaction_gateway_statuses', 'transaction_types'], true);
         if ((!$scoped && (in_array($call, self::EVERY_SITE, true) || $transactions))
             || ($idType === null && !isset(self::ROWS[$call]) && in_array($mod, ['order', 'invoice', 'client', 'support'], true) && str_starts_with($method, 'batch_'))
             || in_array($call, self::WHOLE_ACCOUNT, true) || $mod === 'massmailer' || ($mod === 'invoice' && str_starts_with($method, 'accounting_'))) {
@@ -145,7 +146,11 @@ final class StaffSiteCheck
                 }
                 $parent = $row['parent'];
                 if ($parent === null && ($row['client'] ?? null) !== null) {
-                    $named[] = ['client', (int) $row['client'], $operation];
+                    // On its client's own site, as the list counts it (not the shared profile's wider view).
+                    $home = $di['dbal']->fetchOne('SELECT site FROM client WHERE id = ?', [(int) $row['client']]);
+                    if ($home !== false && !in_array($home === '' ? null : $home, $sites, true)) {
+                        throw $refused;
+                    }
 
                     continue;
                 }
