@@ -822,7 +822,8 @@ class Admin extends \ClientFence\Api\AbstractApi
         // shortcut: the gross line price is not stored, so on a shared tax-inclusive invoice with large quantities a
         // service's share can be off (display only); store the gross in applyInclusiveTax() if that ever matters.
         // ClientFence core patch: the invoice's own site's tax policy (Invoice\ServiceTax::siteSettings()).
-        $rate = \ClientFence\Site::on($this->getDi(), 'invoice', (int) $invoiceId, fn (): bool => $this->getDi()['mod_service']('Invoice')->pricesIncludeTax()) ? (float) $invoice['taxrate'] : 0.0;
+        // A read for the staff order page: it opens also for a lapsed or retired brand.
+        $rate = \ClientFence\Site::on($this->getDi(), 'invoice', (int) $invoiceId, fn (): bool => $this->getDi()['mod_service']('Invoice')->pricesIncludeTax(), false) ? (float) $invoice['taxrate'] : 0.0;
         $gross = static fn (array $l): float => ($rate > 0 && $l['taxed'] ? round((float) $l['price'] * (100 + $rate) / 100, 2) : (float) $l['price']) * (float) $l['quantity'];
         $sum = static fn (array $ls, callable $f): float => array_sum(array_map($f, $ls));
         $amount = $sum($own, $gross);
