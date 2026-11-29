@@ -154,10 +154,11 @@ final class StaffSiteCheck
 
                     continue;
                 }
-                if ($type === null ? !in_array($parent === '' ? null : $parent, $sites, true) : $parent === null) {
+                // A row of no record (a payment matched to no invoice) is the primary site's, as the lists count it.
+                if (($type === null || $parent === null) && !in_array($parent === '' ? null : $parent, $sites, true)) {
                     throw $refused;
                 }
-                if ($type !== null) {
+                if ($type !== null && $parent !== null) {
                     $named[] = [$type, (int) $parent, $operation];
                 }
             }

@@ -776,6 +776,8 @@ test('calls on a row of another table are checked as its record; whole-account a
     $world->db->insert('activity_client_email', ['id' => 2]);
     $world->db->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER)');
     $world->db->executeStatement('INSERT INTO "transaction" (id, invoice_id) VALUES (1, 1)');
+    // Payment 2 is matched to no invoice: the primary site's.
+    $world->db->executeStatement('INSERT INTO "transaction" (id, invoice_id) VALUES (2, NULL)');
     $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
     staffSignedIn($world);
     $check = fn (string $mod, string $method, array $data): bool => (function () use ($world, $mod, $method, $data): bool {
@@ -805,12 +807,20 @@ test('calls on a row of another table are checked as its record; whole-account a
         ->and($check('invoice', 'transaction_process_all', []))->toBeFalse()
         ->and($check('invoice', 'transaction_get_statuses', []))->toBeTrue()
         ->and($check('invoice', 'transaction_get_statuses_pairs', []))->toBeTrue()
+        ->and($check('invoice', 'transaction_get', ['id' => 2]))->toBeFalse()
         // Client 6 is the primary site's; its order 2 on site B opens its profile, not its own subscription.
         ->and($check('invoice', 'subscription_get', ['id' => 2]))->toBeFalse()
         ->and($check('invoice', 'subscription_get', ['id' => 3]))->toBeTrue()
         // A subscription without an invoice is changed by those who may act on its client's site.
         ->and($check('invoice', 'subscription_update', ['id' => 2]))->toBeFalse()
         ->and($check('invoice', 'subscription_update', ['id' => 3]))->toBeTrue();
+
+    // Staff open to the primary site only may open and process the payment matched to no invoice.
+    $world->di['request_cache'] = new ArrayObject();
+    $world->shop->staff = fn (?string $key): bool => $key === null;
+    expect($check('invoice', 'transaction_get', ['id' => 2]))->toBeTrue()
+        ->and($check('invoice', 'transaction_process', ['id' => 2]))->toBeTrue()
+        ->and($check('invoice', 'transaction_get', ['id' => 1]))->toBeFalse();
 });
 
 test('the dashboard\'s latest orders are the staff member\'s sites\' only', function (): void {
