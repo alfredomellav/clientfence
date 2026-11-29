@@ -38,6 +38,7 @@ final class BulkPrices
     /** Rows a skipped order can carry. */
     public const SKIP_NO_PRODUCT_PRICE = 'no_product_price';
     public const SKIP_BELOW_ZERO = 'below_zero';
+    public const SKIP_SITE_UNAVAILABLE = 'site_unavailable';
 
     public const MAX_PRICE = 1000000;
 
@@ -204,13 +205,18 @@ final class BulkPrices
                 $productId = (int) $order['product_id'];
                 // ClientFence: in the order's currency, with its fixed prices (Product/CurrencyPrices.php).
                 // ClientFence core patch: and the order site's own prices (CurrencyPrices::orderSite()).
-                $site = \ClientFence\Mod\Product\CurrencyPrices::orderSite($di, (int) $order['id']);
-                $catalog[$productId . '|' . $site?->key] ??= Upgrades::catalog($di, $productId, false, (string) $filters['currency'], $site) ?? [];
+                // ClientFence core patch: an order whose site cannot price it now is left out, not the whole update.
+                try {
+                    $site = \ClientFence\Mod\Product\CurrencyPrices::orderSite($di, (int) $order['id']);
+                    $catalog[$productId . '|' . $site?->key] ??= Upgrades::catalog($di, $productId, false, (string) $filters['currency'], $site) ?? [];
+                    $base = $catalog[$productId . '|' . $site?->key]['prices'][(string) $order['period']] ?? null;
+                } catch (\ClientFence\SiteUnavailableException) {
+                    [$base, $skip] = [null, self::SKIP_SITE_UNAVAILABLE];
+                }
                 $rate ??= self::rate($db, $filters['currency']);
-                $base = $catalog[$productId . '|' . $site?->key]['prices'][(string) $order['period']] ?? null;
-                if ($base === null || $rate === null) {
+                if ($skip === null && ($base === null || $rate === null)) {
                     $skip = self::SKIP_NO_PRODUCT_PRICE;
-                } else {
+                } elseif ($skip === null) {
                     // ClientFence: the service's configurable options as sold (default currency).
                     $options = 0.0;
                     $config = json_decode((string) $order['config'], true);

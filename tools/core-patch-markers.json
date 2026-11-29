@@ -11342,5 +11342,17 @@
     {
         "file": "modules/Order/Upgrades.php",
         "done": "ClientFence core patch: a site's price in another currency stays unrounded until it is converted back (Options::resolve())."
+    },
+    {
+        "file": "modules/Order/BulkPrices.php",
+        "done": "ClientFence core patch: an order whose site cannot price it now is left out, not the whole update."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_bulk_prices.html.twig",
+        "done": "'site_unavailable': \"Its site cannot price it now\"|trans"
+    },
+    {
+        "file": "modules/Order/Api/Admin.php",
+        "done": "ClientFence core patch: priced on the client's site, where create_many orders the add-on; none while it cannot price them."
     }
 ]
