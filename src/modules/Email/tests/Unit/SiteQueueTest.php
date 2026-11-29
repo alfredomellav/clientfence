@@ -54,6 +54,15 @@ test('a closed brand gives the next limited mail batch to another brand', functi
         ->and($this->email->getQueuedEmailRepository()->findDueBatch(1)[0]->getSubject())->toBe('open');
 });
 
+test('mail whose site wait is over still goes after newer due mail', function (): void {
+    foreach (['closed', 'open'] as $brand) {
+        $this->email->sendMail('recipient@example.test', 'sender@example.test', $brand, 'Message');
+    }
+    $this->db->update('email_queue', ['status' => QueuedEmail::STATUS_SITE_WAIT, 'updated_at' => '2000-01-01 00:00:00'], ['subject' => 'closed']);
+
+    expect(array_map(fn (QueuedEmail $queue): string => $queue->getSubject(), $this->email->getQueuedEmailRepository()->findDueBatch(2)))->toBe(['open', 'closed']);
+});
+
 test('a paid-invoice email is queued for its unavailable stored brand', function (): void {
     $this->db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, site TEXT)');
     $this->db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, site TEXT)');

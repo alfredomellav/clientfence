@@ -11242,5 +11242,9 @@
     {
         "file": "modules/Invoice/Quotes.php",
         "done": "ClientFence core patch: a quote without a currency uses the default of the site it is made on."
+    },
+    {
+        "file": "modules/Email/Repository/QueuedEmailRepository.php",
+        "done": "ClientFence core patch: mail waiting for its site goes after all other due mail."
     }
 ]

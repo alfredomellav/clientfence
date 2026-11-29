@@ -61,7 +61,10 @@ class QueuedEmailRepository extends EntityRepository
             ->setParameter('waiting', [QueuedEmail::STATUS_SITE_WAIT, QueuedEmail::STATUS_TEMPLATE_WAIT])
             ->setParameter('statuses', [QueuedEmail::STATUS_UNSENT, QueuedEmail::STATUS_PENDING, QueuedEmail::STATUS_FAILED])
             ->setParameter('stale', new \DateTime('-' . self::SENDING_STALE_MINUTES . ' minutes'))
-            ->orderBy('q.priority', 'DESC')
+            // ClientFence core patch: mail waiting for its site goes after all other due mail.
+            ->addSelect('CASE WHEN q.status IN (:waiting) THEN 1 ELSE 0 END AS HIDDEN site_wait')
+            ->orderBy('site_wait', 'ASC')
+            ->addOrderBy('q.priority', 'DESC')
             ->addOrderBy('q.id', 'ASC');
 
         if ($limit > 0) {
