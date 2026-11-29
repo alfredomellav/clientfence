@@ -34506,3 +34506,30 @@ msgstr "Numerosarjassa, jonka etuliite on :prefix, ei ole enää vapaita numeroi
 #: src/library/ClientFence/NumberSeries.php
 msgid "The number series of the site :site is not valid."
 msgstr "Sivuston :site numerosarja on virheellinen."
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig src/modules/Order/templates/admin/mod_order_index.html.twig …
+msgid "All sites"
+msgstr "Kaikki sivustot"
+
+#: src/library/ClientFence/Site.php src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Clientfence/Api/Admin.php
+msgid "Primary site"
+msgstr "Pääsivusto"
+
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig …
+msgid "Site"
+msgstr "Sivusto"
+
+#: src/library/ClientFence/Site.php
+msgid "The client cannot use this site."
+msgstr "Asiakas ei voi käyttää tätä sivustoa."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig
+msgid "The client's site"
+msgstr "Asiakkaan sivusto"
+
+#: src/modules/Client/StaffSignIn.php
+msgid "The client's site is not available now, so you are signed in as the client on this site."
+msgstr "Asiakkaan sivusto ei ole nyt käytettävissä, joten olet kirjautunut asiakkaana tälle sivustolle."
+
+#: src/modules/Client/Controller/Client.php
+msgid "This sign-in address no longer works. Open \"Log in as client\" again."
+msgstr "Tämä kirjautumisosoite ei enää toimi. Avaa \"Kirjaudu asiakkaana\" uudelleen."

@@ -65,6 +65,14 @@ class Url implements \ClientFence\InjectionAwareInterface
         return $this->baseUri ?? ($this->di === null ? '' : Site::current($this->di)->url);
     }
 
+    /** ClientFence core patch: whether a request path is in the admin area: the prefix as whole path segments (/staff is not /staff-sign-in). */
+    public static function inAdminArea(string $path): bool
+    {
+        $prefix = (string) ADMIN_PREFIX;
+
+        return strncasecmp($path, $prefix, strlen($prefix)) === 0 && (str_ends_with($prefix, '/') || in_array(substr($path, strlen($prefix), 1), ['', '/', '?'], true));
+    }
+
     public static function normalizeLinkPath(?string $uri = null): string
     {
         $uri = trim((string) $uri);

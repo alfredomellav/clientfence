@@ -65,6 +65,8 @@ class Admin extends \ClientFence\Api\AbstractApi
         $orderConfig = $this->getDi()['mod']('order')->getConfig();
         $data['hide_addons'] = (isset($orderConfig['show_addons']) && $orderConfig['show_addons']) ? 0 : 1;
 
+        // ClientFence core patch: the site filter (ClientFence\Site, only with a site module; never the caller's own value).
+        $data[\ClientFence\Site::FILTER] = \ClientFence\Site::staffFilter($this->getDi(), $data['site'] ?? null);
         [$sql, $params] = $this->getService()->getSearchQuery($data);
         $resultSet = $this->getDi()['pager']->getPaginatedResultSet($sql, $params, PaginationOptions::fromArray($data));
 
@@ -72,6 +74,8 @@ class Admin extends \ClientFence\Api\AbstractApi
             array_column($resultSet['list'], 'id'),
             $this->getIdentity()
         );
+        // ClientFence core patch: each order's site name (ClientFence\Site::named(), only with a site module).
+        $resultSet['list'] = \ClientFence\Site::named($this->getDi(), 'order', $resultSet['list']);
 
         return $resultSet;
     }
@@ -126,7 +130,8 @@ class Admin extends \ClientFence\Api\AbstractApi
             ?? throw new InformationException('Client not found');
         $product = $this->di['mod_service']('product')->findProductById((int) $data['product_id']);
 
-        return $this->getService()->createOrder($client, $product, $data);
+        // ClientFence core patch: the order (and its invoice) on the site staff chose, one the client may use (ClientFence\Site).
+        return \ClientFence\Site::onClientSite($this->di, (int) $client->getId(), $data['site'] ?? null, fn () => $this->getService()->createOrder($client, $product, $data));
     }
 
     /**
@@ -202,7 +207,8 @@ class Admin extends \ClientFence\Api\AbstractApi
         $items = is_array($data['items'] ?? null) ? array_values($data['items']) : [];
         $gatewayId = empty($data['gateway_id']) ? null : (int) $data['gateway_id'];
 
-        return $this->getDi()['mod_service']('cart')->staffOrder($client, $items, trim((string) ($data['promocode'] ?? '')), $gatewayId, $staff);
+        // ClientFence core patch: the order (and its invoice) on the site staff chose, one the client may use (ClientFence\Site).
+        return \ClientFence\Site::onClientSite($this->getDi(), (int) $client->id, $data['site'] ?? null, fn (): array => $this->getDi()['mod_service']('cart')->staffOrder($client, $items, trim((string) ($data['promocode'] ?? '')), $gatewayId, $staff));
     }
 
     /**

@@ -89,7 +89,8 @@ if ($url === '/google-sign-in/callback') {
 $di['session']->getId();
 $timeCollector?->stopMeasure('session_start');
 
-if (strncasecmp($url, ADMIN_PREFIX, strlen(ADMIN_PREFIX)) === 0) {
+// ClientFence core patch: the admin prefix as whole path segments (Url::inAdminArea()).
+if (\ClientFence\Url::inAdminArea($url)) {
     define('ADMIN_AREA', true);
     $urlWithoutQueryString = parse_url($url, PHP_URL_PATH) ?? $url;
     $adminRelativeUrl = str_replace(ADMIN_PREFIX, '', (string) $urlWithoutQueryString);

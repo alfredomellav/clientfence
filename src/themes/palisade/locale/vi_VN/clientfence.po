@@ -34080,3 +34080,30 @@ msgstr "Sê-ri đánh số có tiền tố :prefix đã hết số."
 #: src/library/ClientFence/NumberSeries.php
 msgid "The number series of the site :site is not valid."
 msgstr "Sê-ri đánh số của trang web :site không hợp lệ."
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig src/modules/Order/templates/admin/mod_order_index.html.twig …
+msgid "All sites"
+msgstr "Tất cả trang web"
+
+#: src/library/ClientFence/Site.php src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Clientfence/Api/Admin.php
+msgid "Primary site"
+msgstr "Trang web chính"
+
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig …
+msgid "Site"
+msgstr "Trang web"
+
+#: src/library/ClientFence/Site.php
+msgid "The client cannot use this site."
+msgstr "Khách hàng không thể sử dụng trang web này."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig
+msgid "The client's site"
+msgstr "Trang web của khách hàng"
+
+#: src/modules/Client/StaffSignIn.php
+msgid "The client's site is not available now, so you are signed in as the client on this site."
+msgstr "Trang web của khách hàng hiện không khả dụng, nên quý vị đã đăng nhập với tư cách khách hàng trên trang web này."
+
+#: src/modules/Client/Controller/Client.php
+msgid "This sign-in address no longer works. Open \"Log in as client\" again."
+msgstr "Địa chỉ đăng nhập này không còn hoạt động. Vui lòng mở lại \"Đăng nhập với tư cách khách hàng\"."

@@ -205,6 +205,16 @@
                                     </div>
                                 </div>
                             </div>
+                            {# ClientFence core patch: the site filter, only with a site module (ClientFence\Site::names()). #}
+                            {% set sites = admin.clientfence_sites %}
+                            {% if sites is not empty %}
+                            <div class="col-md-6 col-xl-4">
+                                <div>
+                                    <label class="form-label text-muted small mb-1" for="filter-client-site">{{ 'Site'|trans }}</label>
+                                    {{ mf.selectbox('site', sites, request.site, 0, 'All sites'|trans, 'filter-client-site') }}
+                                </div>
+                            </div>
+                            {% endif %}
                             <div class="col-xl-4">
                                 <label class="form-label text-muted small mb-1">{{ 'Status'|trans }}</label>
                                 <div class="d-flex flex-wrap gap-2">
@@ -274,6 +284,8 @@
                                                 {% if client.country is not empty %}
                                                     <span class="flag flag-country-{{ client.country|lower }}" title="{{ client.country|country_name }}"></span>
                                                 {% endif %}
+                                                {# ClientFence core patch: the client's site, only with a site module (ClientFence\Site::named()). #}
+                                                {% if client.site_name is defined %}<span class="badge bg-secondary-lt ms-1">{{ client.site_name }}</span>{% endif %}
                                             </div>
                                             <div class="text-muted">{{ client.email }}</div>
                                         </div>

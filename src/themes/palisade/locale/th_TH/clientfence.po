@@ -31900,3 +31900,30 @@ msgstr "ชุดเลขที่ที่ใช้คำนำหน้า :p
 #: src/library/ClientFence/NumberSeries.php
 msgid "The number series of the site :site is not valid."
 msgstr "ชุดเลขที่ของเว็บไซต์ :site ไม่ถูกต้อง"
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig src/modules/Order/templates/admin/mod_order_index.html.twig …
+msgid "All sites"
+msgstr "ทุกไซต์"
+
+#: src/library/ClientFence/Site.php src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Clientfence/Api/Admin.php
+msgid "Primary site"
+msgstr "ไซต์หลัก"
+
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig …
+msgid "Site"
+msgstr "ไซต์"
+
+#: src/library/ClientFence/Site.php
+msgid "The client cannot use this site."
+msgstr "ลูกค้าไม่สามารถใช้ไซต์นี้ได้"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig
+msgid "The client's site"
+msgstr "ไซต์ของลูกค้า"
+
+#: src/modules/Client/StaffSignIn.php
+msgid "The client's site is not available now, so you are signed in as the client on this site."
+msgstr "ไซต์ของลูกค้าไม่พร้อมใช้งานในขณะนี้ คุณจึงเข้าสู่ระบบในฐานะลูกค้ารายนี้บนไซต์นี้แล้ว"
+
+#: src/modules/Client/Controller/Client.php
+msgid "This sign-in address no longer works. Open \"Log in as client\" again."
+msgstr "ที่อยู่สำหรับเข้าสู่ระบบนี้ใช้ไม่ได้แล้ว โปรดเปิด \"เข้าสู่ระบบในฐานะลูกค้า\" อีกครั้ง"

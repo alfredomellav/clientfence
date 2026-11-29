@@ -179,6 +179,16 @@
                                     {{ mf.selectbox('invoice_option', admin.order_get_invoice_options, request.invoice_option, 0, 'All Invoice Options'|trans) }}
                                 </div>
                             </div>
+                            {# ClientFence core patch: the site filter, only with a site module (ClientFence\Site::names()). #}
+                            {% set sites = admin.clientfence_sites %}
+                            {% if sites is not empty %}
+                            <div class="col-md-6 col-xl-4">
+                                <div>
+                                    <label class="form-label text-muted small mb-1" for="filter-order-site">{{ 'Site'|trans }}</label>
+                                    {{ mf.selectbox('site', sites, request.site, 0, 'All sites'|trans, 'filter-order-site') }}
+                                </div>
+                            </div>
+                            {% endif %}
                             <div class="col-md-6 col-xl-4">
                                 <div>
                                     <label class="form-label text-muted small mb-1" for="creation_date">{{ 'Creation Date'|trans }}</label>
@@ -246,6 +256,8 @@
                                 </td>
                                 <td>
                                     <a href='{{ "order/manage/#{order.id}"|url }}'>{{ order.title }}</a>
+                                    {# ClientFence core patch: the order's site, only with a site module (ClientFence\Site::named()). #}
+                                    {% if order.site_name is defined %}<span class="badge bg-secondary-lt ms-1">{{ order.site_name }}</span>{% endif %}
                                 </td>
                                 <td class="text-center">{{ order.period|period_title }}</td>
                                 <td class="text-end">{{ order.total|format_currency(order.currency ?? default_currency) }}</td>

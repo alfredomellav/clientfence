@@ -37,6 +37,8 @@ class AppClient extends \ClientFence\App
         'affiliates' => 'client',
         // ClientFence core patch: the client's ID document page (Client/IdDocuments.php).
         'identity' => 'client',
+        // ClientFence core patch: staff "Log in as client" on the client's site host (Client/StaffSignIn.php).
+        'staff-sign-in' => 'client',
     ];
 
     protected function init(): void

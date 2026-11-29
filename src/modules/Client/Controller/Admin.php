@@ -114,7 +114,6 @@ class Admin implements \ClientFence\InjectionAwareInterface
             throw new \ClientFence\InformationException('CSRF token invalid', null, 403);
         }
         $api = $this->di['api_admin'];
-        $api->client_login(['id' => $id]);
 
         $redirect_to = '/';
 
@@ -123,6 +122,13 @@ class Admin implements \ClientFence\InjectionAwareInterface
             $r = $query;
             $redirect_to = '/' . trim((string) $r, '/');
         }
+
+        // ClientFence core patch: a client of another site host is signed in there with a one-time address (Client\StaffSignIn).
+        $elsewhere = $api->client_login_link(['id' => $id, 'path' => $redirect_to]);
+        if (is_string($elsewhere)) {
+            return $app->redirectUrl($elsewhere, 302);
+        }
+        $api->client_login(['id' => $id]);
 
         return $app->redirectUrl($this->di['tools']->url($redirect_to), 301);
     }

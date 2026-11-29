@@ -33348,3 +33348,30 @@ msgstr "نفدت الأرقام في سلسلة الترقيم ذات الباد
 #: src/library/ClientFence/NumberSeries.php
 msgid "The number series of the site :site is not valid."
 msgstr "سلسلة الترقيم للموقع :site غير صالحة."
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig src/modules/Order/templates/admin/mod_order_index.html.twig …
+msgid "All sites"
+msgstr "جميع المواقع"
+
+#: src/library/ClientFence/Site.php src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Clientfence/Api/Admin.php
+msgid "Primary site"
+msgstr "الموقع الرئيسي"
+
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig …
+msgid "Site"
+msgstr "الموقع"
+
+#: src/library/ClientFence/Site.php
+msgid "The client cannot use this site."
+msgstr "لا يمكن للعميل استخدام هذا الموقع."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig
+msgid "The client's site"
+msgstr "موقع العميل"
+
+#: src/modules/Client/StaffSignIn.php
+msgid "The client's site is not available now, so you are signed in as the client on this site."
+msgstr "موقع العميل غير متاح الآن، لذا تم تسجيل دخولك كعميل على هذا الموقع."
+
+#: src/modules/Client/Controller/Client.php
+msgid "This sign-in address no longer works. Open \"Log in as client\" again."
+msgstr "عنوان تسجيل الدخول هذا لم يعد يعمل. افتح \"تسجيل الدخول كعميل\" مرة أخرى."

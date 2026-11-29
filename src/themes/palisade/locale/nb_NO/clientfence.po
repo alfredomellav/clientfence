@@ -36549,3 +36549,30 @@ msgstr "Nummerserien med prefikset :prefix har ingen ledige numre igjen."
 #: src/library/ClientFence/NumberSeries.php
 msgid "The number series of the site :site is not valid."
 msgstr "Nummerserien for nettstedet :site er ugyldig."
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig src/modules/Order/templates/admin/mod_order_index.html.twig …
+msgid "All sites"
+msgstr "Alle nettsteder"
+
+#: src/library/ClientFence/Site.php src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Clientfence/Api/Admin.php
+msgid "Primary site"
+msgstr "Hovednettsted"
+
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig …
+msgid "Site"
+msgstr "Nettsted"
+
+#: src/library/ClientFence/Site.php
+msgid "The client cannot use this site."
+msgstr "Kunden kan ikke bruke dette nettstedet."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig
+msgid "The client's site"
+msgstr "Kundens nettsted"
+
+#: src/modules/Client/StaffSignIn.php
+msgid "The client's site is not available now, so you are signed in as the client on this site."
+msgstr "Kundens nettsted er ikke tilgjengelig nå, så du er logget inn som kunden på dette nettstedet."
+
+#: src/modules/Client/Controller/Client.php
+msgid "This sign-in address no longer works. Open \"Log in as client\" again."
+msgstr "Denne innloggingsadressen fungerer ikke lenger. Åpne \"Logg inn som kunde\" på nytt."

@@ -36541,3 +36541,30 @@ msgstr "접두사가 :prefix인 번호 시리즈에 남은 번호가 없습니�
 #: src/library/ClientFence/NumberSeries.php
 msgid "The number series of the site :site is not valid."
 msgstr "웹사이트 :site의 번호 시리즈가 유효하지 않습니다."
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig src/modules/Order/templates/admin/mod_order_index.html.twig …
+msgid "All sites"
+msgstr "모든 사이트"
+
+#: src/library/ClientFence/Site.php src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Clientfence/Api/Admin.php
+msgid "Primary site"
+msgstr "기본 사이트"
+
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig …
+msgid "Site"
+msgstr "사이트"
+
+#: src/library/ClientFence/Site.php
+msgid "The client cannot use this site."
+msgstr "고객은 이 사이트를 이용할 수 없습니다."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig
+msgid "The client's site"
+msgstr "고객의 사이트"
+
+#: src/modules/Client/StaffSignIn.php
+msgid "The client's site is not available now, so you are signed in as the client on this site."
+msgstr "고객의 사이트를 지금 이용할 수 없어, 이 사이트에 고객으로 로그인된 상태입니다."
+
+#: src/modules/Client/Controller/Client.php
+msgid "This sign-in address no longer works. Open \"Log in as client\" again."
+msgstr "이 로그인 주소는 더 이상 작동하지 않습니다. \"고객으로 로그인\"을 다시 여세요."

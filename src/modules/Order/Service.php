@@ -1117,6 +1117,11 @@ class Service implements InjectionAwareInterface
                 ++$i;
             }
         }
+        // ClientFence core patch: a staff list narrowed to one site (ClientFence\Site::where(), checked by the admin API).
+        if (($site = \ClientFence\Site::where($data[\ClientFence\Site::FILTER] ?? null, 'co.site', 'c.site')) !== null) {
+            $where[] = $site[0];
+            $bindings += $site[1];
+        }
 
         if (!empty($where)) {
             $query = $query . ' WHERE ' . implode(' AND ', $where);

@@ -250,6 +250,12 @@ class Service implements InjectionAwareInterface
             $params['search'] = $search;
         }
 
+        // ClientFence core patch: a staff list narrowed to one site (ClientFence\Site::where(), checked by the admin API).
+        if (($site = \ClientFence\Site::where($data[\ClientFence\Site::FILTER] ?? null, 'p.site', 'cl.site')) !== null) {
+            $sql .= ' AND ' . $site[0];
+            $params += $site[1];
+        }
+
         // ClientFence core patch: a count that skips the totals and the columns (Pagination's third
         // argument): counting the full list worked out every invoice's totals, 200 ms at 12,000 invoices.
         $countSql = 'SELECT COUNT(1) FROM (SELECT p.id' . substr($sql, strlen('SELECT ' . $select)) . ' GROUP BY p.id) AS sub';

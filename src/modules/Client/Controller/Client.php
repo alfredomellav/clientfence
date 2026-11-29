@@ -41,6 +41,8 @@ class Client implements \ClientFence\InjectionAwareInterface
         // ClientFence: authorized users, two-factor sign-in and Google sign-in (see below).
         $app->get('/password-reset/:token', 'get_password_reset', ['token' => '[a-f0-9]{64}'], static::class);
         $app->get('/invite/:token', 'get_invite', ['token' => '[a-f0-9]{64}'], static::class);
+        // ClientFence core patch: staff "Log in as client" on the client's site host (StaffSignIn).
+        $app->get('/staff-sign-in/:code', 'get_staff_sign_in', ['code' => '[a-f0-9]{64}'], static::class);
         $app->get('/users', 'get_users', [], static::class);
         $app->get('/contacts', 'get_contacts', [], static::class);
         // ClientFence core patch: the Affiliates page (Client/Affiliates).
@@ -310,6 +312,28 @@ class Client implements \ClientFence\InjectionAwareInterface
         $query = $request->query->all();
         $next = Google::restoreUrl($this->di, $query, (string) $request->cookies->get(Google::COOKIE, ''))
             ?? $this->di['url']->link(Google::callback($this->di, $query, (string) $request->getClientIp()));
+
+        return $this->movesOn($next);
+    }
+
+    /**
+     * ClientFence: staff "Log in as client" arriving from the staff host with a one-time code (StaffSignIn): signed in
+     * here, then a page that moves on to the client page (the cookie of the new session is sent from the next page on,
+     * as after Google above); an unusable code goes to the sign-in page.
+     */
+    public function get_staff_sign_in(\ClientFence\App $app, string $code): Response
+    {
+        $path = \ClientFence\Mod\Client\StaffSignIn::redeem($this->di, $code);
+        if ($path === null) {
+            $this->di['mod_service']('system')->setPendingMessage(__trans('This sign-in address no longer works. Open "Log in as client" again.'));
+        }
+
+        return $this->movesOn($this->di['url']->link($path ?? 'login'));
+    }
+
+    /** A page that moves on to `$next`: a same-site navigation, so the SameSite=Strict session cookie is sent. */
+    private function movesOn(string $next): Response
+    {
         $html = htmlspecialchars($next, ENT_QUOTES, 'UTF-8');
         $js = json_encode($next, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES);
         $continue = htmlspecialchars(__trans('Continue'), ENT_QUOTES, 'UTF-8');

@@ -1,0 +1,368 @@
+<?php
+
+declare(strict_types=1);
+
+use ClientFence\InformationException;
+use ClientFence\Mod\Client\Entity\Client;
+use ClientFence\Mod\Client\StaffSignIn;
+use ClientFence\Site;
+use Doctrine\DBAL\DriverManager;
+use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\ORMSetup;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
+
+use function Tests\Helpers\container;
+
+/**
+ * A site module "shop" that serves site B (b.example.test, stored key shop/b) and names it; `$refused` client ids
+ * may not use it (clientSiteAccess). Its records: client 5 on site B, client 6 on the primary site; order 1 and
+ * invoice 1 of client 5 (no own site), order 2 of client 6 made on site B; ticket 1 of client 5, ticket 2 of client
+ * 6. Staff are on the primary site.
+ */
+function staffSites(array $refused = []): object
+{
+    $world = new stdClass();
+    $world->shop = new class($refused) {
+        public array $asked = [];
+
+        public function __construct(private readonly array $refused)
+        {
+        }
+
+        public function site(string $host): ?Site
+        {
+            return $host === 'b.example.test' ? new Site('https://b.example.test/', 'b.example.test', 'b') : null;
+        }
+
+        public function siteByKey(string $own): ?Site
+        {
+            return $own === 'b' ? new Site('https://b.example.test/', 'b.example.test', 'b') : null;
+        }
+
+        public function siteNames(): array
+        {
+            // Only "b" is a valid entry.
+            return ['b' => ' Shop B ', 'Not a key' => 'X', 'c' => ''];
+        }
+
+        public function clientSiteAccess(int $clientId, Site $site, string $operation): ?bool
+        {
+            $this->asked[] = [$clientId, $site->key, $operation];
+
+            return in_array($clientId, $this->refused, true) ? false : null;
+        }
+    };
+    $world->system = new class {
+        public array $messages = [];
+
+        public function setPendingMessage(string $message): bool
+        {
+            $this->messages[] = $message;
+
+            return true;
+        }
+    };
+    $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, site TEXT)');
+    foreach (['client_order', 'invoice', 'support_ticket'] as $table) {
+        $db->executeStatement("CREATE TABLE {$table} (id INTEGER PRIMARY KEY, client_id INTEGER, site TEXT)");
+    }
+    $db->insert('client', ['id' => 5, 'site' => 'shop/b']);
+    $db->insert('client', ['id' => 6, 'site' => null]);
+    $db->insert('client_order', ['id' => 1, 'client_id' => 5]);
+    $db->insert('client_order', ['id' => 2, 'client_id' => 6, 'site' => 'shop/b']);
+    $db->insert('invoice', ['id' => 1, 'client_id' => 5]);
+    $db->insert('support_ticket', ['id' => 1, 'client_id' => 5]);
+    $db->insert('support_ticket', ['id' => 2, 'client_id' => 6]);
+    $world->db = $db;
+
+    $di = container();
+    $di['dbal'] = $db;
+    $di['cache'] = new ArrayAdapter();
+    $di['request_cache'] = new ArrayObject();
+    $di['site'] = Site::primary();
+    $url = new ClientFence\Url();
+    $url->setDi($di);
+    $di['url'] = $url;
+    $extension = Mockery::mock();
+    $extension->allows('getCoreAndActiveModules')->andReturn(['shop']);
+    $services = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $name = '', string $sub = ''): object => match (strtolower($name)) {
+        'extension' => $extension,
+        'shop' => $world->shop,
+        'system' => $world->system,
+        default => $services($name, $sub),
+    });
+    $modules = $di['mod'];
+    $di['mod'] = $di->protect(function (string $name) use ($modules): object {
+        if ($name !== 'shop') {
+            return $modules($name);
+        }
+        $mod = Mockery::mock(ClientFence\Module::class);
+        $mod->allows('hasManifest')->andReturn(true);
+        $mod->allows('getManifest')->andReturn(['id' => 'shop', 'sites' => true]);
+        $mod->allows('cannotRun')->andReturn(null);
+
+        return $mod;
+    });
+    $world->di = $di;
+
+    return $world;
+}
+
+/** A Doctrine entity manager on `$db` (client and ticket queries only read the id). */
+function staffSitesEm(Doctrine\DBAL\Connection $db): EntityManager
+{
+    $root = dirname(__DIR__, 3) . '/src/modules';
+    $config = ORMSetup::createAttributeMetadataConfig([$root . '/Client/Entity', $root . '/Support/Entity'], true);
+    $config->setProxyDir(sys_get_temp_dir());
+    $config->setProxyNamespace('ClientFence\\Tests\\DoctrineProxies');
+
+    return new EntityManager($db, $config);
+}
+
+test('without a site module staff see no sites, lists are not narrowed and rows stay as they are', function (): void {
+    $di = container();
+    $rows = [['id' => 1, 'title' => 'A']];
+    $api = new ClientFence\Mod\Clientfence\Api\Admin();
+    $api->setDi($di);
+
+    expect(Site::names($di))->toBe([])
+        ->and($api->sites())->toBe([])
+        ->and(Site::staffFilter($di, 'shop/b'))->toBeNull()
+        ->and(Site::staffFilter($di, Site::PRIMARY))->toBeNull()
+        ->and(Site::named($di, 'order', $rows))->toBe($rows)
+        ->and(Site::filtered($di, null, 'client', fn (): string => 'ran'))->toBe('ran')
+        ->and(Site::onClientSite($di, 5, '', fn (): ?string => Site::current($di)->key))->toBeNull();
+});
+
+test('a site module names its sites for staff: the stored key, the primary site first; bad entries are left out', function (): void {
+    $world = staffSites();
+    $api = new ClientFence\Mod\Clientfence\Api\Admin();
+    $api->setDi($world->di);
+
+    expect(Site::names($world->di))->toBe(['shop/b' => 'Shop B'])
+        ->and($api->sites())->toBe([Site::PRIMARY => 'Primary site', 'shop/b' => 'Shop B']);
+});
+
+test('the staff site filter: every site, the primary site, a named site; any other value is refused', function (): void {
+    $world = staffSites();
+
+    expect(Site::staffFilter($world->di, ''))->toBeNull()
+        ->and(Site::staffFilter($world->di, null))->toBeNull()
+        ->and(Site::staffFilter($world->di, Site::PRIMARY))->toBe(['key' => null])
+        ->and(Site::staffFilter($world->di, 'shop/b'))->toBe(['key' => 'shop/b'])
+        ->and(fn () => Site::staffFilter($world->di, 'shop/c'))->toThrow(InformationException::class, 'This site is not available.')
+        ->and(fn () => Site::staffFilter($world->di, ['shop/b']))->toThrow(InformationException::class, 'This site is not available.');
+});
+
+test('the order and invoice lists are narrowed to a site in their own query, a row without its own site by its client\'s', function (): void {
+    $world = staffSites();
+    $world->db->executeStatement('CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, rel_id INTEGER, title TEXT)');
+    // Order 3 and invoice 2 of client 6, on the primary site.
+    $world->db->insert('client_order', ['id' => 3, 'client_id' => 6]);
+    $world->db->insert('invoice', ['id' => 2, 'client_id' => 6]);
+    $orders = new ClientFence\Mod\Order\Service();
+    $orders->setDi($world->di);
+    $invoices = new ClientFence\Mod\Invoice\Service();
+    $invoices->setDi($world->di);
+    // The core's own queries, run on the records above.
+    $ids = fn (array $query): array => array_map(intval(...), $world->db->fetchFirstColumn($query[0], $query[1]));
+    $plain = $orders->getSearchQuery([]);
+
+    expect($plain[0])->not->toContain('site')
+        ->and($orders->getSearchQuery([Site::FILTER => 'shop/b']))->toBe($plain)
+        ->and($ids($plain))->toBe([3, 2, 1])
+        ->and($ids($orders->getSearchQuery([Site::FILTER => ['key' => 'shop/b']])))->toBe([2, 1])
+        ->and($ids($orders->getSearchQuery([Site::FILTER => ['key' => null]])))->toBe([3])
+        ->and($invoices->getSearchQuery([])[0])->not->toContain('site')
+        ->and($ids($invoices->getSearchQuery([Site::FILTER => ['key' => 'shop/b']])))->toBe([1])
+        ->and($ids($invoices->getSearchQuery([Site::FILTER => ['key' => null]])))->toBe([2]);
+});
+
+test('the client and ticket lists are narrowed in their Doctrine query; a ticket follows its client; the filter is lifted after', function (): void {
+    $world = staffSites();
+    $world->db->update('support_ticket', ['site' => 'shop/b'], ['id' => 2]);
+    $world->db->insert('support_ticket', ['id' => 3, 'client_id' => 6]);
+    $em = staffSitesEm($world->db);
+    $world->di['em'] = $em;
+    $clients = fn (): array => array_map(intval(...), array_column($em->createQuery('SELECT c.id FROM ' . Client::class . ' c ORDER BY c.id')->getScalarResult(), 'id'));
+    // As the ticket search: clients matched in a subquery are not narrowed themselves.
+    $tickets = fn (): array => array_map(intval(...), array_column($em->createQuery('SELECT t.id FROM ' . ClientFence\Mod\Support\Entity\SupportTicket::class . ' t WHERE t.clientId IN (SELECT s.id FROM ' . Client::class . ' s) ORDER BY t.id')->getScalarResult(), 'id'));
+
+    expect(Site::filtered($world->di, ['key' => 'shop/b'], 'client', $clients))->toBe([5])
+        ->and(Site::filtered($world->di, ['key' => null], 'client', $clients))->toBe([6])
+        ->and(Site::filtered($world->di, ['key' => 'shop/b'], 'ticket', $tickets))->toBe([1, 2])
+        ->and(Site::filtered($world->di, ['key' => null], 'ticket', $tickets))->toBe([3])
+        ->and($clients())->toBe([5, 6])
+        ->and($em->getFilters()->isEnabled(ClientFence\Doctrine\SiteFilter::NAME))->toBeFalse();
+});
+
+test('staff list rows get their site and its name; a key no module names now is shown as stored', function (): void {
+    $world = staffSites();
+    $world->db->insert('client_order', ['id' => 3, 'client_id' => 6, 'site' => 'gone/x']);
+
+    expect(Site::named($world->di, 'order', [['id' => 1], ['id' => 2], ['id' => 3]]))->toBe([
+        ['id' => 1, 'site' => 'shop/b', 'site_name' => 'Shop B'],
+        ['id' => 2, 'site' => 'shop/b', 'site_name' => 'Shop B'],
+        ['id' => 3, 'site' => 'gone/x', 'site_name' => 'gone/x'],
+    ])->and(Site::named($world->di, 'client', [['id' => 6]]))->toBe([['id' => 6, 'site' => null, 'site_name' => 'Primary site']]);
+});
+
+test('staff make an order or a ticket on a site the client may use; another site is refused before anything is made', function (): void {
+    $world = staffSites([6]);
+    $on = fn (int $clientId, mixed $key): ?string => Site::onClientSite($world->di, $clientId, $key, fn (): ?string => Site::current($world->di)->key);
+
+    expect($on(5, 'shop/b'))->toBe('shop/b')
+        ->and($world->shop->asked)->toBe([[5, 'shop/b', 'staff']])
+        // No choice: the client's own site.
+        ->and($on(6, null))->toBeNull()
+        ->and($on(5, ''))->toBe('shop/b')
+        ->and(fn () => $on(6, 'shop/b'))->toThrow(InformationException::class, 'The client cannot use this site.')
+        ->and(fn () => $on(5, 'shop/c'))->toThrow(InformationException::class, 'The client cannot use this site.')
+        ->and(Site::namesFor($world->di, 5))->toBe(['shop/b' => 'Shop B'])
+        ->and(Site::namesFor($world->di, 6))->toBe([]);
+});
+
+test('Add New Order and its summary run on the chosen site; New Client Ticket too', function (): void {
+    $world = staffSites();
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $client->id = 5;
+    $world->di['db']->allows('getExistingModelById')->andReturn($client);
+    $seen = [];
+    $cart = Mockery::mock();
+    $cart->allows('staffOrder')->andReturnUsing(function () use ($world, &$seen): array {
+        $seen[] = Site::current($world->di)->key;
+
+        return ['order_ids' => [9], 'invoice_id' => null];
+    });
+    $mod = $world->di['mod_service'];
+    $world->di['mod_service'] = $world->di->protect(fn (string $name = '', string $sub = ''): object => strtolower($name) === 'cart' ? $cart : $mod($name, $sub));
+    $orders = new ClientFence\Mod\Order\Api\Admin();
+    $orders->setDi($world->di);
+
+    $helpdesk = new ClientFence\Mod\Support\Entity\Helpdesk();
+    $helpdesks = Mockery::mock(ClientFence\Mod\Support\Repository\HelpdeskRepository::class);
+    $helpdesks->allows('find')->andReturn($helpdesk);
+    $support = Mockery::mock(ClientFence\Mod\Support\Service::class);
+    $support->allows('getHelpdeskRepository')->andReturn($helpdesks);
+    $support->allows('ticketCreateForAdmin')->andReturnUsing(function () use ($world, &$seen): int {
+        $seen[] = Site::current($world->di)->key;
+
+        return 4;
+    });
+    $tickets = new ClientFence\Mod\Support\Api\Admin();
+    $tickets->setDi($world->di);
+    // A signed-in staff member, as the API call has (ticketCreateForAdmin() takes the identity).
+    $tickets->setIdentity(new Model_Admin());
+    $tickets->setService($support);
+
+    $orders->quote(['client_id' => 5, 'items' => [], 'site' => 'shop/b']);
+    $orders->create_many(['client_id' => 5, 'items' => [], 'site' => 'shop/b']);
+    $orders->create_many(['client_id' => 5, 'items' => []]);
+    $tickets->ticket_create(['client_id' => 5, 'support_helpdesk_id' => 1, 'subject' => 'S', 'content' => 'C', 'site' => 'shop/b']);
+
+    // Without a choice, client 5's own site B.
+    expect($seen)->toBe(['shop/b', 'shop/b', 'shop/b', 'shop/b'])
+        ->and(fn () => $orders->create_many(['client_id' => 5, 'items' => [], 'site' => 'shop/c']))->toThrow(InformationException::class, 'The client cannot use this site.');
+});
+
+test('staff on a site host still save what the forms say: "Primary site" is the primary site, "The client\'s site" the client\'s own', function (): void {
+    $world = staffSites();
+    $world->db->insert('client', ['id' => 7, 'site' => null]);
+    $world->db->insert('client', ['id' => 8, 'site' => null]);
+    $world->di['site'] = new Site('https://b.example.test/', 'b.example.test', 'shop/b');
+    $onClient = fn (int $clientId): ?string => Site::onClientSite($world->di, $clientId, '', fn (): ?string => Site::current($world->di)->key);
+    // New Client: a new client row is stamped on the site it is made on (Client\Api\Admin::create()).
+    Site::onKey($world->di, Site::PRIMARY, fn () => Site::stamp($world->di, 'client', 7));
+    Site::onKey($world->di, '', fn () => Site::stamp($world->di, 'client', 8));
+
+    expect($world->db->fetchOne('SELECT site FROM client WHERE id = 7'))->toBeNull()
+        ->and($world->db->fetchOne('SELECT site FROM client WHERE id = 8'))->toBe('shop/b')
+        // New Order and New Ticket without a choice: client 6 is on the primary site, client 5 on site B.
+        ->and($onClient(6))->toBeNull()
+        ->and($onClient(5))->toBe('shop/b');
+});
+
+test('the staff sign-in page is a core client page of the client module, so its route is registered', function (): void {
+    $routes = [];
+    $app = Mockery::mock(ClientFence\App::class);
+    $app->allows('get')->andReturnUsing(function (string $path) use (&$routes): void {
+        $routes[] = $path;
+    });
+    $app->allows('post');
+    $controller = new ClientFence\Mod\Client\Controller\Client();
+    $controller->register($app);
+
+    expect(ClientFence\AppClient::CORE_PAGES['staff-sign-in'] ?? null)->toBe('client')
+        ->and($routes)->toContain('/staff-sign-in/:code');
+});
+
+test('"Log in as client" for a client of another host: a one-time address there, used once, on that host only', function (): void {
+    $world = staffSites();
+    $client = new Client();
+    (new ReflectionProperty(Client::class, 'id'))->setValue($client, 5);
+    $clients = Mockery::mock(ClientFence\Mod\Client\Repository\ClientRepository::class);
+    $clients->allows('find')->with(5)->andReturn($client);
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->allows('getRepository')->with(Client::class)->andReturn($clients);
+    $world->di['em'] = $em;
+    // The app's logger takes printf arguments, as StaffSignIn's log line does.
+    $world->di['logger'] = new ClientFence\Log();
+    $world->di['session']->shouldReceive('set')->with('client_id', 5)->once();
+
+    $link = StaffSignIn::link($world->di, 5, 1, '/invoice');
+    $code = substr((string) $link, strlen('https://b.example.test/staff-sign-in/'));
+    // On the staff host (the primary site) the code works not.
+    $other = StaffSignIn::link($world->di, 5, 1, '/');
+    $otherCode = substr((string) $other, -64);
+    $onPrimary = StaffSignIn::redeem($world->di, $otherCode);
+    $ownHost = StaffSignIn::link($world->di, 6, 1, '/');
+    $world->di['site'] = new Site('https://b.example.test/', 'b.example.test', 'shop/b');
+
+    expect($link)->toStartWith('https://b.example.test/staff-sign-in/')
+        ->and($code)->toMatch('/^[a-f0-9]{64}$/')
+        ->and($ownHost)->toBeNull()
+        ->and($onPrimary)->toBeNull()
+        // Refused once is used up.
+        ->and(StaffSignIn::redeem($world->di, $otherCode))->toBeNull()
+        ->and(StaffSignIn::redeem($world->di, $code))->toBe('/invoice')
+        ->and(StaffSignIn::redeem($world->di, $code))->toBeNull();
+});
+
+test('"Log in as client" stays on this host without a site module, for a client of this host, and (said) when the client\'s site is not served', function (): void {
+    $world = staffSites();
+    $world->db->update('client', ['site' => 'shop/c'], ['id' => 5]);
+
+    expect(StaffSignIn::link(container(), 5, 1, '/'))->toBeNull()
+        ->and(StaffSignIn::link($world->di, 6, 1, '/'))->toBeNull()
+        ->and($world->system->messages)->toBe([])
+        ->and(StaffSignIn::link($world->di, 5, 1, '/'))->toBeNull()
+        ->and($world->system->messages)->toBe(['The client\'s site is not available now, so you are signed in as the client on this site.'])
+        ->and(StaffSignIn::redeem(container(), str_repeat('a', 64)))->toBeNull();
+});
+
+test('a one-time sign-in address no longer works after its time', function (): void {
+    $world = staffSites();
+    $code = substr((string) StaffSignIn::link($world->di, 5, 1, '/'), -64);
+    $item = $world->di['cache']->getItem('staff_sign_in.' . hash('sha256', $code));
+    $item->set(['expires' => time() - 1] + $item->get());
+    $world->di['cache']->save($item);
+    $world->di['site'] = new Site('https://b.example.test/', 'b.example.test', 'shop/b');
+
+    expect(StaffSignIn::redeem($world->di, $code))->toBeNull();
+});
+
+test('only whole path segments of the admin prefix are the admin area', function (string $path, bool $admin): void {
+    expect(ADMIN_PREFIX)->toBe('/admin')
+        ->and(ClientFence\Url::inAdminArea($path))->toBe($admin);
+})->with([
+    'the prefix' => ['/admin', true],
+    'a page under it' => ['/admin/client/manage/5', true],
+    'a query on it' => ['/admin?x=1', true],
+    'another case' => ['/ADMIN/order', true],
+    'a client page that starts with it' => ['/admin-sign-in/abc', false],
+    'a longer word' => ['/administrator', false],
+    'a client page' => ['/order', false],
+]);

@@ -36557,3 +36557,30 @@ msgstr "U seriji s prefiksom :prefix nema više brojeva."
 #: src/library/ClientFence/NumberSeries.php
 msgid "The number series of the site :site is not valid."
 msgstr "Serija brojeva za web stranicu :site nije važeća."
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig src/modules/Order/templates/admin/mod_order_index.html.twig …
+msgid "All sites"
+msgstr "Sve web stranice"
+
+#: src/library/ClientFence/Site.php src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Clientfence/Api/Admin.php
+msgid "Primary site"
+msgstr "Primarna web stranica"
+
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig …
+msgid "Site"
+msgstr "Web stranica"
+
+#: src/library/ClientFence/Site.php
+msgid "The client cannot use this site."
+msgstr "Klijent ne može koristiti ovu web stranicu."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig
+msgid "The client's site"
+msgstr "Web stranica klijenta"
+
+#: src/modules/Client/StaffSignIn.php
+msgid "The client's site is not available now, so you are signed in as the client on this site."
+msgstr "Web stranica klijenta trenutno nije dostupna, pa ste na ovoj web stranici prijavljeni kao taj klijent."
+
+#: src/modules/Client/Controller/Client.php
+msgid "This sign-in address no longer works. Open \"Log in as client\" again."
+msgstr "Ova adresa za prijavu više ne radi. Ponovo otvorite \"Prijavi se kao klijent\"."

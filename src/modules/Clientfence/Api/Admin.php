@@ -331,6 +331,32 @@ class Admin extends \ClientFence\Api\AbstractApi
     }
 
     /**
+     * The sites of the staff list filters: ClientFence\Site::PRIMARY, then each site module's sites (stored key =>
+     * name; ClientFence\Site::names()). Empty without a site module, so no filter is shown.
+     */
+    public function sites(): array
+    {
+        $names = \ClientFence\Site::names($this->getDi());
+
+        return $names === [] ? [] : [\ClientFence\Site::PRIMARY => __trans('Primary site')] + $names;
+    }
+
+    /**
+     * The sites staff can make an order or a ticket on for client `client_id` (stored key => name;
+     * ClientFence\Site::namesFor()). Empty without a site module, and for staff who can make neither (the
+     * New Client Ticket popup asks on every admin page, so this never throws).
+     */
+    public function client_sites(array $data): array
+    {
+        $staff = $this->getDi()['mod_service']('Staff');
+        if (!$staff->hasPermission($this->getIdentity(), 'order', 'manage') && !$staff->hasPermission($this->getIdentity(), 'support', 'manage_tickets')) {
+            return [];
+        }
+
+        return \ClientFence\Site::namesFor($this->getDi(), (int) ($data['client_id'] ?? 0));
+    }
+
+    /**
      * The last system health run (Health.php: checks, counts, rating, ran_at), or null before the
      * first. Needs the System settings permission, as the dashboard's System health card.
      */

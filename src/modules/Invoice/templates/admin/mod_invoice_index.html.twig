@@ -140,6 +140,16 @@
                                     {{ mf.selectbox('currency', guest.currency_get_pairs, request.currency, 0, 'All Currencies'|trans) }}
                                 </div>
                             </div>
+                            {# ClientFence core patch: the site filter, only with a site module (ClientFence\Site::names()). #}
+                            {% set sites = admin.clientfence_sites %}
+                            {% if sites is not empty %}
+                            <div class="col-md-6 col-xl-4">
+                                <div>
+                                    <label class="form-label text-muted small mb-1" for="filter-invoice-site">{{ 'Site'|trans }}</label>
+                                    {{ mf.selectbox('site', sites, request.site, 0, 'All sites'|trans, 'filter-invoice-site') }}
+                                </div>
+                            </div>
+                            {% endif %}
                             <div class="col-md-6 col-xl-4">
                                 <div>
                                     <label class="form-label text-muted small mb-1" for="issue_date">{{ 'Date Issued'|trans }}</label>
@@ -219,6 +229,8 @@
                             </td>
                             <td>
                                 <a href="{{ 'invoice/manage'|url }}/{{ invoice.id }}">{{ invoice.serie_nr }}</a>
+                                {# ClientFence core patch: the invoice's site, only with a site module (ClientFence\Site::named()). #}
+                                {% if invoice.site_name is defined %}<span class="badge bg-secondary-lt ms-1">{{ invoice.site_name }}</span>{% endif %}
                             </td>
                             <td>
                                 <a href='{{ "client/manage/#{invoice.client.id}"|url }}'>

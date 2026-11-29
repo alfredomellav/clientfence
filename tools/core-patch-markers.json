@@ -10958,5 +10958,129 @@
     {
         "file": "modules/Cart/Service.php",
         "done": "ClientFence core patch: only the client's own currency; without one, the site's default below (as a guest)."
+    },
+    {
+        "file": "modules/Client/Api/Admin.php",
+        "done": "ClientFence core patch: the site filter and each client's site name (ClientFence\\Site, only with a site module)."
+    },
+    {
+        "file": "modules/Client/Api/Admin.php",
+        "done": "ClientFence core patch: \"Log in as client\" for a client of another site host: the one-time address there that"
+    },
+    {
+        "file": "modules/Client/Controller/Admin.php",
+        "done": "ClientFence core patch: a client of another site host is signed in there with a one-time address (Client\\StaffSignIn)."
+    },
+    {
+        "file": "modules/Client/Controller/Client.php",
+        "done": "ClientFence core patch: staff \"Log in as client\" on the client's site host (StaffSignIn)."
+    },
+    {
+        "file": "modules/Client/templates/admin/mod_client_index.html.twig",
+        "done": "{# ClientFence core patch: the site filter, only with a site module (ClientFence\\Site::names()). #}"
+    },
+    {
+        "file": "modules/Client/templates/admin/mod_client_index.html.twig",
+        "done": "{# ClientFence core patch: the client's site, only with a site module (ClientFence\\Site::named()). #}"
+    },
+    {
+        "file": "modules/Client/templates/admin/mod_client_new_form.html.twig",
+        "done": "{# ClientFence core patch: the client's site, only with a site module (Client\\Api\\Admin::create() `site`). #}"
+    },
+    {
+        "file": "modules/Invoice/Api/Admin.php",
+        "done": "$data[\\ClientFence\\Site::FILTER] = \\ClientFence\\Site::staffFilter($this->getDi(), $data['site'] ?? null);"
+    },
+    {
+        "file": "modules/Invoice/Api/Admin.php",
+        "done": "ClientFence core patch: each invoice's site name (ClientFence\\Site::named(), only with a site module)."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "if (($site = \\ClientFence\\Site::where($data[\\ClientFence\\Site::FILTER] ?? null, 'p.site', 'cl.site')) !== null) {"
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_index.html.twig",
+        "done": "{% if invoice.site_name is defined %}<span class=\"badge bg-secondary-lt ms-1\">{{ invoice.site_name }}</span>{% endif %}"
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_index.html.twig",
+        "done": "{{ mf.selectbox('site', sites, request.site, 0, 'All sites'|trans, 'filter-invoice-site') }}"
+    },
+    {
+        "file": "modules/Order/Api/Admin.php",
+        "done": "$data[\\ClientFence\\Site::FILTER] = \\ClientFence\\Site::staffFilter($this->getDi(), $data['site'] ?? null);"
+    },
+    {
+        "file": "modules/Order/Api/Admin.php",
+        "done": "ClientFence core patch: each order's site name (ClientFence\\Site::named(), only with a site module)."
+    },
+    {
+        "file": "modules/Order/Api/Admin.php",
+        "done": "return \\ClientFence\\Site::onClientSite($this->di, (int) $client->getId(), $data['site'] ?? null, fn () => $this->getService()->createOrder($client, $product, $data));"
+    },
+    {
+        "file": "modules/Order/Api/Admin.php",
+        "done": "return \\ClientFence\\Site::onClientSite($this->getDi(), (int) $client->id, $data['site'] ?? null, fn (): array => $this->getDi()['mod_service']('cart')->staffOrder("
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "if (($site = \\ClientFence\\Site::where($data[\\ClientFence\\Site::FILTER] ?? null, 'co.site', 'c.site')) !== null) {"
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_index.html.twig",
+        "done": "{% if order.site_name is defined %}<span class=\"badge bg-secondary-lt ms-1\">{{ order.site_name }}</span>{% endif %}"
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_index.html.twig",
+        "done": "{{ mf.selectbox('site', sites, request.site, 0, 'All sites'|trans, 'filter-order-site') }}"
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_new.html.twig",
+        "done": "{# ClientFence core patch: the site of the order, only with a site module; one the client may use (ClientFence\\Site::onClientSite()). #}"
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_new.html.twig",
+        "done": "gateway_id: form.elements.gateway_id?.value || '', site: $('site')?.value || '' };"
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_new.html.twig",
+        "done": "['client_id', 'gateway_id', 'promocode', 'site'].forEach((id) => $(id)?.addEventListener('change', schedule));"
+    },
+    {
+        "file": "modules/Support/Api/Admin.php",
+        "done": "ClientFence core patch: the site filter and each ticket's site name (ClientFence\\Site, only with a site module)."
+    },
+    {
+        "file": "modules/Support/Api/Admin.php",
+        "done": "ClientFence core patch: the ticket (and its emails) on the site staff chose, one the client may use (ClientFence\\Site)."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_new_ticket_form.html.twig",
+        "done": "{# ClientFence core patch: the site of the ticket, only with a site module; one the client may use (ClientFence\\Site::onClientSite()). #}"
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_tickets.html.twig",
+        "done": "{{ mf.selectbox('site', sites, request.site, 0, 'All sites'|trans, 'filter-ticket-site') }}"
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_tickets.html.twig",
+        "done": "{# ClientFence core patch: the ticket's site, only with a site module (ClientFence\\Site::named()). #}"
+    },
+    {
+        "file": "library/ClientFence/AppClient.php",
+        "done": "ClientFence core patch: staff \"Log in as client\" on the client's site host (Client/StaffSignIn.php)."
+    },
+    {
+        "file": "library/ClientFence/Url.php",
+        "done": "ClientFence core patch: whether a request path is in the admin area: the prefix as whole path segments (/staff is not /staff-sign-in)."
+    },
+    {
+        "file": "index.php",
+        "done": "ClientFence core patch: the admin prefix as whole path segments (Url::inAdminArea())."
+    },
+    {
+        "file": "di.php",
+        "done": "ClientFence core patch: the admin prefix as whole path segments (Url::inAdminArea())."
     }
 ]

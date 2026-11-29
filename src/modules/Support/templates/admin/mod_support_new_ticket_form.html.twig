@@ -40,6 +40,14 @@
                             <label class="form-label" for="new-client-ticket-subject">{{ 'Subject'|trans }}</label>
                             <input class="form-control" type="text" id="new-client-ticket-subject" name="subject" value="{{ request.subject|default('') }}" required>
                         </div>
+                        {# ClientFence core patch: the site of the ticket, only with a site module; one the client may use (ClientFence\Site::onClientSite()). #}
+                        {% set bf_ticket_sites = bf_new_client|default(null) ? admin.clientfence_client_sites({ client_id: bf_new_client.id }) : admin.clientfence_sites|filter((name, key) => key != 'primary') %}
+                        {% if bf_ticket_sites is not empty %}
+                        <div class="col-md-6">
+                            <label class="form-label" for="new-client-ticket-site">{{ 'Site'|trans }}</label>
+                            {{ mf.selectbox('site', bf_ticket_sites, '', 0, 'The client\'s site'|trans, 'new-client-ticket-site') }}
+                        </div>
+                        {% endif %}
                         <div class="col-12">
                             <label class="form-label" for="new-client-ticket-message">{{ 'Message'|trans }}</label>
                             <textarea class="form-control" name="content" rows="10" required id="new-client-ticket-message"

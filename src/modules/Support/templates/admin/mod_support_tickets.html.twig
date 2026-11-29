@@ -216,6 +216,16 @@
                                 {{ mf.selectbox('support_helpdesk_id', admin.support_helpdesk_get_pairs, request.support_helpdesk_id, 0, 'All Helpdesks'|trans) }}
                             </div>
                         </div>
+                        {# ClientFence core patch: the site filter, only with a site module (ClientFence\Site::names()). #}
+                        {% set sites = admin.clientfence_sites %}
+                        {% if sites is not empty %}
+                        <div class="col-md-6 col-xl-3">
+                            <div>
+                                <label class="form-label text-muted small mb-1" for="filter-ticket-site">{{ 'Site'|trans }}</label>
+                                {{ mf.selectbox('site', sites, request.site, 0, 'All sites'|trans, 'filter-ticket-site') }}
+                            </div>
+                        </div>
+                        {% endif %}
                         <div class="col-md-6 col-xl-3">
                             <div>
                                 <label class="form-label text-muted small mb-1" for="created_at">{{ 'Created At'|trans }}</label>
@@ -278,7 +288,8 @@
                         <td>
                             <input class="form-check-input m-0 align-middle batch-delete-checkbox" type="checkbox" data-item-id="{{ ticket.id }}">
                         </td>
-                        <td>{{ ticket.helpdesk.name|default('-') }}</td>
+                        {# ClientFence core patch: the ticket's site, only with a site module (ClientFence\Site::named()). #}
+                        <td>{{ ticket.helpdesk.name|default('-') }}{% if ticket.site_name is defined %} <span class="badge bg-secondary-lt ms-1">{{ ticket.site_name }}</span>{% endif %}</td>
                         <td>
                             <div>
                                 {% if ticket.id in bf_pins %}<svg class="icon bf-pin" aria-label="{{ 'Pinned'|trans }}"><title>{{ 'Pinned'|trans }}</title><use href="#pinned" /></svg>{% endif %}

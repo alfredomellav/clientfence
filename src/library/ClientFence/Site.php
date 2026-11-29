@@ -140,6 +140,11 @@ use Symfony\Component\HttpFoundation\Response;
  * ticket forms and the guest's default one; tickets already open stay as they are), knowledge base categories (with
  * their articles) and announcements. Staff pages and the admin API are never limited by it. A module that throws or
  * answers with anything else offers nothing on that site (logged).
+ *
+ * For staff. A site module names its sites with siteNames(): array (its own identifier => the name staff see), read
+ * once per request (names()). Staff lists show each row's site (named()) and can be narrowed to one site, or to the
+ * primary site with PRIMARY (staffFilter(), then where() in SQL or filtered() for a Doctrine query); new clients, orders
+ * and tickets can be made on a chosen site (onKey(), onClientSite()). Without a site module nothing is shown or asked.
  */
 final readonly class Site
 {
@@ -153,6 +158,12 @@ final readonly class Site
     private const string PROVIDERS = 'clientfence_site_providers';
 
     private const string KEY = '/^[a-z0-9_-]{1,50}\z/';
+
+    /** The staff filter value for the primary site (a stored key always has a "/"). */
+    public const string PRIMARY = 'primary';
+
+    /** The key under which a staff API hands a staffFilter() to a core list query that builds its own SQL. */
+    public const string FILTER = 'cf_site_filter';
 
     /**
      * @param string      $url  the base URL with a trailing slash: scheme, host[:port] and path, as SYSTEM_URL
@@ -244,8 +255,8 @@ final readonly class Site
 
     /**
      * Runs `$fn` on the site of stored key `$key` that staff chose (the `site` of Client\Api\Admin::create()), so what is
-     * made there takes that key; null or '' runs it as it is. Only for a key from a staff request: a client or a guest is
-     * on the site of the host they use.
+     * made there takes that key; PRIMARY runs it on the primary site (no key, whatever host staff are on); null or '' runs
+     * it as it is. Only for a key from a staff request: a client or a guest is on the site of the host they use.
      *
      * @throws InformationException when no switched-on site module serves `$key` now (also without a site module)
      */
@@ -253,6 +264,9 @@ final readonly class Site
     {
         if ($key === null || $key === '') {
             return $fn();
+        }
+        if ($key === self::PRIMARY) {
+            return self::within($di, self::primary(), $fn);
         }
         $site = self::byKey($di, $key);
         if ($site->key !== $key) {
@@ -273,7 +287,9 @@ final readonly class Site
      * 'sign-in' or 'switch' that the client uses the site (allowing the same record twice, as two sign-ins can run at
      * once), and a change it makes counts from the next sign-in. It answers 'sign-in' as it answered 'choose' in the same
      * request, and the same way when asked twice: a code or an invitation may already be used up by then. A module that
-     * fails refuses (logged). Without a site module nothing is asked. Staff signing in as a client are not asked.
+     * fails refuses (logged). Without a site module nothing is asked. Staff signing in as a client are not asked; staff
+     * making an order or a ticket for the client on a chosen site ask 'staff' for that site (clientMayUse()), which a
+     * module records nothing for.
      */
     public static function admitsClient(\Pimple\Container $di, int $clientId, string $operation): bool
     {
@@ -286,6 +302,192 @@ final readonly class Site
 
             return false;
         }
+    }
+
+    /**
+     * The sites staff can choose: stored key => name, from each switched-on site module's siteNames() (its own
+     * identifier => name; a module that cannot run or fails is left out, logged). Empty without a site module.
+     *
+     * @return array<string, string>
+     */
+    public static function names(\Pimple\Container $di): array
+    {
+        if (self::providers($di) === []) {
+            return [];
+        }
+
+        return RequestCache::remember($di, 'site.names', static function () use ($di): array {
+            $names = [];
+            foreach (self::providers($di) as $module) {
+                try {
+                    $service = $di['mod']($module)->cannotRun() === null ? $di['mod_service']($module) : null;
+                    if ($service === null || !method_exists($service, 'siteNames') || !(new \ReflectionMethod($service, 'siteNames'))->isPublic()) {
+                        continue;
+                    }
+                    foreach ((array) $service->siteNames() as $own => $name) {
+                        if (preg_match(self::KEY, (string) $own) === 1 && is_string($name) && trim($name) !== '') {
+                            $names[$module . '/' . $own] = trim($name);
+                        }
+                    }
+                } catch (\Throwable $e) {
+                    $di['logger']->warning(sprintf('The %s module could not name its sites: %s', $module, $e->getMessage()));
+                }
+            }
+
+            return $names;
+        });
+    }
+
+    /**
+     * Staff list rows (each with `id`) of a RECORDS type with `site` (the stored key: its own, else its client's; null for
+     * the primary site) and `site_name` added, in one query. Rows stay as they are without a site module.
+     *
+     * @param array<int|string, mixed> $rows
+     *
+     * @return array<int|string, mixed>
+     */
+    public static function named(\Pimple\Container $di, string $type, array $rows): array
+    {
+        $table = self::RECORDS[$type] ?? null;
+        $ids = array_values(array_filter(array_map(static fn (mixed $row): int => is_array($row) ? (int) ($row['id'] ?? 0) : 0, $rows)));
+        if ($table === null || $ids === [] || self::providers($di) === []) {
+            return $rows;
+        }
+        try {
+            $keys = $di['dbal']->fetchAllKeyValue($table === 'client'
+                ? 'SELECT id, site FROM client WHERE id IN (?)'
+                : "SELECT r.id, COALESCE(r.site, c.site) FROM `{$table}` r LEFT JOIN client c ON c.id = r.client_id WHERE r.id IN (?)", [$ids], [\Doctrine\DBAL\ArrayParameterType::INTEGER]);
+        } catch (\Throwable $e) {
+            $di['logger']->warning(sprintf('The sites of the %s list could not be read: %s', $type, $e->getMessage()));
+
+            return $rows;
+        }
+        $names = self::names($di);
+        foreach ($rows as $i => $row) {
+            if (is_array($row) && isset($row['id'])) {
+                $key = $keys[(int) $row['id']] ?? null;
+                $rows[$i]['site'] = is_string($key) ? $key : null;
+                // A key no module names now (switched off) is shown as it is stored.
+                $rows[$i]['site_name'] = is_string($key) ? ($names[$key] ?? $key) : __trans('Primary site');
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * The site a staff list is narrowed to, from its `site` value: null for every site (no value, or no site module),
+     * ['key' => null] for PRIMARY, ['key' => a stored key] for a site names() has.
+     *
+     * @return array{key: ?string}|null
+     *
+     * @throws InformationException for any other value
+     */
+    public static function staffFilter(\Pimple\Container $di, mixed $value): ?array
+    {
+        if ($value === null || $value === '' || self::providers($di) === []) {
+            return null;
+        }
+        if ($value === self::PRIMARY) {
+            return ['key' => null];
+        }
+        if (!is_string($value) || !isset(self::names($di)[$value])) {
+            throw new InformationException('This site is not available.');
+        }
+
+        return ['key' => $value];
+    }
+
+    /**
+     * The SQL condition of a staffFilter() for a row's own site column `$own` (the core's, e.g. "co.site") and its
+     * client's `$client` (null for the client table): [condition, named parameters], or null for no filter (also for
+     * any value that is not a staffFilter(); the key is only ever a bound parameter).
+     *
+     * @return array{0: string, 1: array<string, string>}|null
+     */
+    public static function where(mixed $filter, string $own, ?string $client): ?array
+    {
+        if (!is_array($filter) || !array_key_exists('key', $filter) || !($filter['key'] === null || is_string($filter['key']))) {
+            return null;
+        }
+        $site = $client === null ? $own : "COALESCE({$own}, {$client})";
+
+        return $filter['key'] === null ? [$site . ' IS NULL', []] : [$site . ' = :cf_site', ['cf_site' => $filter['key']]];
+    }
+
+    /**
+     * Runs `$fn` (a Doctrine list query of `$type` 'client' or 'ticket') narrowed to a staffFilter() (Doctrine\SiteFilter),
+     * then lifts the filter again, also when it throws. Without a filter it only runs `$fn`.
+     *
+     * @param array{key: ?string}|null $filter
+     */
+    public static function filtered(\Pimple\Container $di, ?array $filter, string $type, callable $fn): mixed
+    {
+        if ($filter === null) {
+            return $fn();
+        }
+        $em = $di['em'];
+        if ($em->getConfiguration()->getFilterClassName(Doctrine\SiteFilter::NAME) === null) {
+            $em->getConfiguration()->addFilter(Doctrine\SiteFilter::NAME, Doctrine\SiteFilter::class);
+        }
+        $sql = $em->getFilters()->enable(Doctrine\SiteFilter::NAME)->setParameter('table', self::RECORDS[$type]);
+        if ($filter['key'] !== null) {
+            $sql->setParameter('site', $filter['key']);
+        }
+        try {
+            return $fn();
+        } finally {
+            $em->getFilters()->disable(Doctrine\SiteFilter::NAME);
+        }
+    }
+
+    /**
+     * Whether staff may make a record for client `$clientId` on the site of stored key `$key`: a site served now, whose
+     * module does not refuse the client there (clientSiteAccess(..., 'staff'); a failure refuses, logged).
+     */
+    public static function clientMayUse(\Pimple\Container $di, int $clientId, string $key): bool
+    {
+        $site = self::byKey($di, $key);
+        if ($site->key !== $key) {
+            return false;
+        }
+        try {
+            // @phpstan-ignore method.notFound (capability() returns only a service that has the method)
+            return self::capability($di, $key, 'clientSiteAccess')?->clientSiteAccess($clientId, $site, 'staff') !== false;
+        } catch (\Throwable $e) {
+            $di['logger']->warning(sprintf('Client #%d was refused on %s for staff: %s', $clientId, $site->host, $e->getMessage()));
+
+            return false;
+        }
+    }
+
+    /**
+     * The sites staff can make a record for client `$clientId` on: names() that clientMayUse().
+     *
+     * @return array<string, string>
+     */
+    public static function namesFor(\Pimple\Container $di, int $clientId): array
+    {
+        return array_filter(self::names($di), static fn (string $key): bool => self::clientMayUse($di, $clientId, $key), ARRAY_FILTER_USE_KEY);
+    }
+
+    /**
+     * Runs `$fn` on the site of stored key `$key` that staff chose for a new record of client `$clientId` (an order and
+     * its invoice, a ticket), so it takes that key; null or '' runs it on the client's own site (on()), whatever host
+     * staff are on.
+     *
+     * @throws InformationException when the client may not use that site now (clientMayUse())
+     */
+    public static function onClientSite(\Pimple\Container $di, int $clientId, mixed $key, callable $fn): mixed
+    {
+        if ($key === null || $key === '') {
+            return self::on($di, 'client', $clientId, $fn);
+        }
+        if (!is_string($key) || !self::clientMayUse($di, $clientId, $key)) {
+            throw new InformationException('The client cannot use this site.');
+        }
+
+        return self::onKey($di, $key, $fn);
     }
 
     /**

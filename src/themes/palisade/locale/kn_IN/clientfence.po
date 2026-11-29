@@ -36549,3 +36549,30 @@ msgstr ":prefix ಪೂರ್ವಪ್ರತ್ಯಯವಿರುವ ಸಂಖ್
 #: src/library/ClientFence/NumberSeries.php
 msgid "The number series of the site :site is not valid."
 msgstr ":site ವೆಬ್‌ಸೈಟ್‌ನ ಸಂಖ್ಯೆಗಳ ಸರಣಿ ಮಾನ್ಯವಾಗಿಲ್ಲ."
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig src/modules/Order/templates/admin/mod_order_index.html.twig …
+msgid "All sites"
+msgstr "ಎಲ್ಲ ಸೈಟ್‌ಗಳು"
+
+#: src/library/ClientFence/Site.php src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Clientfence/Api/Admin.php
+msgid "Primary site"
+msgstr "ಮುಖ್ಯ ಸೈಟ್"
+
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig …
+msgid "Site"
+msgstr "ಸೈಟ್"
+
+#: src/library/ClientFence/Site.php
+msgid "The client cannot use this site."
+msgstr "ಕ್ಲೈಂಟ್ ಈ ಸೈಟ್ ಬಳಸಲು ಸಾಧ್ಯವಿಲ್ಲ."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig
+msgid "The client's site"
+msgstr "ಕ್ಲೈಂಟ್‌ನ ಸೈಟ್"
+
+#: src/modules/Client/StaffSignIn.php
+msgid "The client's site is not available now, so you are signed in as the client on this site."
+msgstr "ಕ್ಲೈಂಟ್‌ನ ಸೈಟ್ ಈಗ ಲಭ್ಯವಿಲ್ಲ, ಆದ್ದರಿಂದ ನೀವು ಈ ಸೈಟ್‌ನಲ್ಲಿ ಕ್ಲೈಂಟ್ ಆಗಿ ಸೈನ್ ಇನ್ ಆಗಿದ್ದೀರಿ."
+
+#: src/modules/Client/Controller/Client.php
+msgid "This sign-in address no longer works. Open \"Log in as client\" again."
+msgstr "ಈ ಸೈನ್-ಇನ್ ಲಿಂಕ್ ಇನ್ನು ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ. \"ಕ್ಲೈಂಟ್ ಆಗಿ ಸೈನ್ ಇನ್ ಮಾಡಿ\" ಆಯ್ಕೆಯನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ."

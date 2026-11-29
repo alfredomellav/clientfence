@@ -31,6 +31,8 @@ test('get login redirects to default url when r parameter is absent', function (
     $di['session']->shouldReceive('get')->with('csrf_token')->andReturn('current-token');
 
     $apiAdmin = Mockery::mock();
+    // ClientFence\Mod\Client\StaffSignIn: no other site host to sign in on.
+    $apiAdmin->shouldReceive('client_login_link')->once()->andReturn(null);
     $apiAdmin->shouldReceive('client_login')->once()->with(['id' => '5'])->andReturn(true);
     $di['api_admin'] = $apiAdmin;
 
@@ -61,6 +63,8 @@ test('get login redirects to r target when r parameter is present', function ():
     $di['session']->shouldReceive('get')->with('csrf_token')->andReturn('current-token');
 
     $apiAdmin = Mockery::mock();
+    // ClientFence\Mod\Client\StaffSignIn: no other site host to sign in on.
+    $apiAdmin->shouldReceive('client_login_link')->once()->andReturn(null);
     $apiAdmin->shouldReceive('client_login')->once()->with(['id' => '5'])->andReturn(true);
     $di['api_admin'] = $apiAdmin;
 
@@ -82,6 +86,27 @@ test('get login redirects to r target when r parameter is present', function ():
     expect($capturedUrl)->toEndWith('/client/manage/5')
         ->and($response)->toBeInstanceOf(RedirectResponse::class)
         ->and($response->getStatusCode())->toBe(301);
+});
+
+test('get login sends staff to the one-time address on the client\'s site host without signing in here', function (): void {
+    $controller = new Admin();
+    $di = container();
+    $di['request'] = Request::create('/client/login/5?CSRFToken=current-token');
+    $di['session']->shouldReceive('get')->with('csrf_token')->andReturn('current-token');
+    $apiAdmin = Mockery::mock();
+    $apiAdmin->shouldReceive('client_login_link')->once()->with(['id' => '5', 'path' => '/invoice'])->andReturn('https://b.example.test/staff-sign-in/' . str_repeat('a', 64));
+    $apiAdmin->shouldNotReceive('client_login');
+    $di['api_admin'] = $apiAdmin;
+    $controller->setDi($di);
+    $boxAppMock = Mockery::mock('ClientFence\App');
+    $boxAppMock->shouldReceive('getRequest')->once()->andReturn(Request::create('/client/login/5?r=invoice'));
+    $boxAppMock->shouldReceive('redirectUrl')->once()->andReturnUsing(fn (string $url, int $status): RedirectResponse => new RedirectResponse($url, $status));
+
+    $response = $controller->get_login($boxAppMock, '5');
+
+    // Not 301: a browser keeps a permanent redirect, and the address works once.
+    expect($response->getTargetUrl())->toBe('https://b.example.test/staff-sign-in/' . str_repeat('a', 64))
+        ->and($response->getStatusCode())->toBe(302);
 });
 
 test('get login rejects missing or mismatched CSRF tokens before signing in', function (?string $token): void {

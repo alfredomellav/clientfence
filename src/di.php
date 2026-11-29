@@ -465,7 +465,8 @@ $di['set_return_uri'] = function () use ($di): void {
     $query = $request->query->all();
     unset($query['_url']);
 
-    $admin = str_starts_with($url, ADMIN_PREFIX);
+    // ClientFence core patch: the admin prefix as whole path segments (Url::inAdminArea()).
+    $admin = \ClientFence\Url::inAdminArea($url);
     if ($admin) {
         $url = substr($url, strlen(ADMIN_PREFIX));
     }

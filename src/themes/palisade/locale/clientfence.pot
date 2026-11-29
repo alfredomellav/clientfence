@@ -3058,6 +3058,10 @@ msgstr ""
 msgid "All sign-ins"
 msgstr ""
 
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig src/modules/Order/templates/admin/mod_order_index.html.twig …
+msgid "All sites"
+msgstr ""
+
 #: src/modules/Notification/templates/admin/mod_notification_index.html.twig
 msgid "All staff"
 msgstr ""
@@ -22206,6 +22210,10 @@ msgstr ""
 msgid "Primary IP address used to connect to the server. i.e. 127.0.0.1"
 msgstr ""
 
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Primary site"
+msgstr ""
+
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig src/modules/Invoice/templates/admin/mod_invoice_report.html.twig src/modules/Invoice/templates/client/mod_invoice_invoice.html.twig …
 msgid "Print"
 msgstr ""
@@ -26502,6 +26510,10 @@ msgstr ""
 msgid "Since %date%."
 msgstr ""
 
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig …
+msgid "Site"
+msgstr ""
+
 #: src/modules/Clientfence/Health.php
 msgid "Site files backup"
 msgstr ""
@@ -28546,6 +28558,10 @@ msgstr ""
 msgid "The client can subscribe once with this gateway instead of paying each renewal invoice. Turning this off does not stop renewals: renewal invoices can always be paid with every gateway."
 msgstr ""
 
+#: src/library/ClientFence/Site.php
+msgid "The client cannot use this site."
+msgstr ""
+
 #: src/modules/Servicehosting/Panel/Enhance/Panel.php
 msgid "The client email :email: is a staff login on the :panel: server. Give the client a different email address."
 msgstr ""
@@ -28620,6 +28636,14 @@ msgstr ""
 
 #: src/modules/Cart/Service.php
 msgid "The client's profile has no :fields. A domain is registered in the client's name, so add them to the profile first."
+msgstr ""
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig
+msgid "The client's site"
+msgstr ""
+
+#: src/modules/Client/StaffSignIn.php
+msgid "The client's site is not available now, so you are signed in as the client on this site."
 msgstr ""
 
 #: src/modules/Invoice/Reports.php
@@ -30937,6 +30961,10 @@ msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This should be the transaction ID you use to reconcile your bank statement."
+msgstr ""
+
+#: src/modules/Client/Controller/Client.php
+msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr ""
 
 #: src/modules/Client/Google.php

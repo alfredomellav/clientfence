@@ -38,6 +38,8 @@ class Admin extends \ClientFence\Api\AbstractApi
         $this->checkPermissions('invoice', 'view');
 
         $service = $this->getService();
+        // ClientFence core patch: the site filter (ClientFence\Site, only with a site module; never the caller's own value).
+        $data[\ClientFence\Site::FILTER] = \ClientFence\Site::staffFilter($this->getDi(), $data['site'] ?? null);
         // ClientFence core patch: the cheaper count query getSearchQuery() gives.
         [$sql, $params, $countSql] = $service->getSearchQuery($data);
         $pager = $this->getDi()['pager']->getPaginatedResultSet($sql, $params, PaginationOptions::fromArray($data), $countSql);
@@ -46,6 +48,9 @@ class Admin extends \ClientFence\Api\AbstractApi
                 $pager['list'][$key] = $service->toApiSummaryArray($item);
             }
 
+            // ClientFence core patch: each invoice's site name (ClientFence\Site::named(), only with a site module).
+            $pager['list'] = \ClientFence\Site::named($this->getDi(), 'invoice', $pager['list']);
+
             return $pager;
         }
 
@@ -53,6 +58,7 @@ class Admin extends \ClientFence\Api\AbstractApi
             $invoice = $this->getDi()['db']->getExistingModelById('Invoice', $item['id'], 'Invoice not found');
             $pager['list'][$key] = $service->toApiArray($invoice, true, $this->getIdentity());
         }
+        $pager['list'] = \ClientFence\Site::named($this->getDi(), 'invoice', $pager['list']);
 
         return $pager;
     }

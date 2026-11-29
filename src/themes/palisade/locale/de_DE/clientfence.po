@@ -33564,3 +33564,30 @@ msgstr "Die Nummernserie mit dem Präfix :prefix hat keine freien Nummern mehr."
 #: src/library/ClientFence/NumberSeries.php
 msgid "The number series of the site :site is not valid."
 msgstr "Die Nummernserie der Website :site ist ungültig."
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig src/modules/Order/templates/admin/mod_order_index.html.twig …
+msgid "All sites"
+msgstr "Alle Websites"
+
+#: src/library/ClientFence/Site.php src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Clientfence/Api/Admin.php
+msgid "Primary site"
+msgstr "Hauptwebsite"
+
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig …
+msgid "Site"
+msgstr "Website"
+
+#: src/library/ClientFence/Site.php
+msgid "The client cannot use this site."
+msgstr "Der Kunde kann diese Website nicht nutzen."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig
+msgid "The client's site"
+msgstr "Website des Kunden"
+
+#: src/modules/Client/StaffSignIn.php
+msgid "The client's site is not available now, so you are signed in as the client on this site."
+msgstr "Die Website des Kunden ist derzeit nicht verfügbar, deshalb sind Sie auf dieser Website als Kunde angemeldet."
+
+#: src/modules/Client/Controller/Client.php
+msgid "This sign-in address no longer works. Open \"Log in as client\" again."
+msgstr "Diese Anmeldeadresse funktioniert nicht mehr. Öffnen Sie \"Als Kunde anmelden\" erneut."

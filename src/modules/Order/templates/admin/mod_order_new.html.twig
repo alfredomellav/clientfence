@@ -74,6 +74,14 @@
                                 <select class="form-control autocomplete-selector" id="client_id" name="client_id" placeholder="{{ 'Start typing the client name or ID'|trans }}" data-resturl="/api/admin/client/get_pairs"></select>
                             {% endif %}
                         </div>
+                        {# ClientFence core patch: the site of the order, only with a site module; one the client may use (ClientFence\Site::onClientSite()). #}
+                        {% set sites = client ? admin.clientfence_client_sites({ client_id: client.id }) : admin.clientfence_sites|filter((name, key) => key != 'primary') %}
+                        {% if sites is not empty %}
+                        <div class="col-md-6">
+                            <label class="form-label" for="site">{{ 'Site'|trans }}</label>
+                            {{ mf.selectbox('site', sites, '', 0, 'The client\'s site'|trans) }}
+                        </div>
+                        {% endif %}
                         {% if has_permission('invoice') %}
                         <div class="col-md-6">
                             <label class="form-label" for="gateway_id">{{ 'Payment method'|trans }}</label>
@@ -328,7 +336,7 @@
         });
         state.domains.filter((d) => !state.products.some((p) => p.key === d.linkedTo))
             .forEach((d) => items.push({ config: domainConfig(d), price: d.price.trim() }));
-        return { client_id: form.elements.client_id.value, items, promocode: $('promocode').value.trim(), gateway_id: form.elements.gateway_id?.value || '' };
+        return { client_id: form.elements.client_id.value, items, promocode: $('promocode').value.trim(), gateway_id: form.elements.gateway_id?.value || '', site: $('site')?.value || '' };
     }
 
     function showQuote(q) {
@@ -439,7 +447,7 @@
 
     $('cf-add-product').addEventListener('click', () => addProduct(PRODUCTS[0]?.id));
     $('cf-add-domain').addEventListener('click', () => addDomain());
-    ['client_id', 'gateway_id', 'promocode'].forEach((id) => $(id)?.addEventListener('change', schedule));
+    ['client_id', 'gateway_id', 'promocode', 'site'].forEach((id) => $(id)?.addEventListener('change', schedule));
     ['invoice', 'draft', 'mark_invoice_paid'].forEach((id) => $(id)?.addEventListener('change', syncOptions));
     $('use_credit')?.addEventListener('change', schedule);
 

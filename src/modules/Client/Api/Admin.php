@@ -55,11 +55,14 @@ class Admin extends \ClientFence\Api\AbstractApi
         $repository = $service->getClientRepository();
         // ClientFence core patch: an 8-digit search also finds the client by Support PIN, logged (SupportPin.php).
         $queryBuilder = $repository->getSearchQueryBuilder($data, SupportPin::findClient($this->getDi(), (string) ($data['search'] ?? '')));
-        $pager = $this->getDi()['pager']->paginateDoctrineQuery(
+        // ClientFence core patch: the site filter and each client's site name (ClientFence\Site, only with a site module).
+        $site = \ClientFence\Site::staffFilter($this->getDi(), $data['site'] ?? null);
+        $pager = \ClientFence\Site::filtered($this->getDi(), $site, 'client', fn (): array => $this->getDi()['pager']->paginateDoctrineQuery(
             $queryBuilder,
             PaginationOptions::fromArray($data),
             $this->getIdentity(),
-        );
+        ));
+        $pager['list'] = \ClientFence\Site::named($this->getDi(), 'client', $pager['list']);
 
         $context = $repository->getListContext(array_column($pager['list'], 'id'));
 
@@ -184,6 +187,19 @@ class Admin extends \ClientFence\Api\AbstractApi
         }
 
         return $result;
+    }
+
+    /**
+     * ClientFence core patch: "Log in as client" for a client of another site host: the one-time address there that
+     * signs in as the client and opens client path `path` (Client\StaffSignIn), or null to sign in here with login().
+     */
+    #[RequiredParams(['id' => 'ID required'])]
+    public function login_link($data): ?string
+    {
+        $this->checkPermissions('client', 'impersonate_login');
+        $client = $this->getDi()['em']->getRepository(Client::class)->find($data['id']) ?? throw new InformationException('Client not found');
+
+        return \ClientFence\Mod\Client\StaffSignIn::link($this->getDi(), (int) $client->getId(), (int) $this->getIdentity()->id, '/' . trim((string) ($data['path'] ?? ''), '/'));
     }
 
     /**

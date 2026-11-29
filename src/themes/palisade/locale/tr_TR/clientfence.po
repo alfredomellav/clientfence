@@ -31840,3 +31840,30 @@ msgstr ":prefix önekli seride kullanılabilir numara kalmadı."
 #: src/library/ClientFence/NumberSeries.php
 msgid "The number series of the site :site is not valid."
 msgstr ":site sitesinin numara serisi geçerli değil."
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig src/modules/Order/templates/admin/mod_order_index.html.twig …
+msgid "All sites"
+msgstr "Tüm siteler"
+
+#: src/library/ClientFence/Site.php src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Clientfence/Api/Admin.php
+msgid "Primary site"
+msgstr "Ana site"
+
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Client/templates/admin/mod_client_new_form.html.twig src/modules/Invoice/templates/admin/mod_invoice_index.html.twig …
+msgid "Site"
+msgstr "Site"
+
+#: src/library/ClientFence/Site.php
+msgid "The client cannot use this site."
+msgstr "Müşteri bu siteyi kullanamaz."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig
+msgid "The client's site"
+msgstr "Müşterinin sitesi"
+
+#: src/modules/Client/StaffSignIn.php
+msgid "The client's site is not available now, so you are signed in as the client on this site."
+msgstr "Müşterinin sitesi şu anda kullanılamıyor, bu nedenle bu sitede müşteri olarak oturum açtınız."
+
+#: src/modules/Client/Controller/Client.php
+msgid "This sign-in address no longer works. Open \"Log in as client\" again."
+msgstr "Bu giriş adresi artık çalışmıyor. \"Müşteri olarak giriş yap\" seçeneğini yeniden açın."
