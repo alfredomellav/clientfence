@@ -175,7 +175,7 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
         return $this->startPage([
             'tran_type' => 'register',
             'cart_id' => $cartId,
-            'cart_description' => mb_substr(__trans('Card for automatic payments to :company', [':company' => (string) ($this->di['mod_service']('system')->getParamValue('company_name') ?: 'us')]), 0, 128),
+            'cart_description' => mb_substr(__trans('Card for automatic payments to :company', [':company' => (string) (($this->di['mod_service']('system')->getCompany()['name'] ?? '') ?: 'us')]), 0, 128),
             'cart_currency' => $this->convertTo() ?: (string) $this->di['mod_service']('Currency')->getCurrencyByClientId($clientId)->getCode(),
             'cart_amount' => 0,
             'tokenise' => 2,

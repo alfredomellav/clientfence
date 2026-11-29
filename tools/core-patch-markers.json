@@ -10734,5 +10734,89 @@
     {
         "file": "install/sql/content.sql",
         "done": "ClientFence core patch: fresh installs include the notice and email log site migration."
+    },
+    {
+        "file": "library/ClientFence/i18n.php",
+        "done": "ClientFence core patch: the default language of the request's site when it has one that is switched on."
+    },
+    {
+        "file": "load.php",
+        "done": "ClientFence core patch: a visitor of a site who has chosen no language gets the site's default (ClientFence\\i18n::getActiveLocale())."
+    },
+    {
+        "file": "modules/System/Service.php",
+        "done": "ClientFence core patch: the company values of the site the page, document or email is for (ClientFence\\Site::presentation()), in `$locale` where it has them."
+    },
+    {
+        "file": "modules/Theme/Service.php",
+        "done": "ClientFence core patch: the client theme of the site the page is for (ClientFence\\Site::presentation()), never an admin theme."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: and from the invoice's site (ClientFence\\Site), also on a staff page."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: the seller of the site the invoice is on (ClientFence\\Site), also when staff make it."
+    },
+    {
+        "file": "modules/Email/Service.php",
+        "done": "ClientFence core patch: the sender of the email's site (SiteMail), unless the caller names one."
+    },
+    {
+        "file": "modules/Email/Service.php",
+        "done": "ClientFence core patch: the site's own version of the template (SiteMail) in the recipient's language; one that"
+    },
+    {
+        "file": "modules/Email/Service.php",
+        "done": "ClientFence core patch: the transport of the site the email was queued for (SiteMail), else the Email settings'."
+    },
+    {
+        "file": "modules/Email/Service.php",
+        "done": "ClientFence core patch: a client's email is queued again on the client's site, with that site's sender name and transport (SiteMail)."
+    },
+    {
+        "file": "library/ClientFence/Twig/TwigFactory.php",
+        "done": "ClientFence core patch: a signature of the email's site (already in $company: System\\Service::getCompany()) comes before the Email settings' one."
+    },
+    {
+        "file": "modules/Page/templates/client/mod_page_signup.html.twig",
+        "done": "ClientFence core patch: the Terms and Privacy Policy addresses of the site the page is on (ClientFence\\Site::presentation()), else these pages."
+    },
+    {
+        "file": "themes/palisade/html/mod_cart_index.html.twig",
+        "done": "ClientFence core patch: the Terms and Privacy Policy addresses of the site the page is on (ClientFence\\Site::presentation()), else these pages."
+    },
+    {
+        "file": "themes/palisade/html/mod_order_product.html.twig",
+        "done": "ClientFence core patch: the Terms and Privacy Policy addresses of the site the page is on (ClientFence\\Site::presentation()), else these pages."
+    },
+    {
+        "file": "themes/palisade/html/mod_invoice_quote.html.twig",
+        "done": "ClientFence core patch: the Terms address of the quote's site (ClientFence\\Site::presentation()), else the terms page."
+    },
+    {
+        "file": "themes/palisade/html/mod_page_signup.html.twig",
+        "done": "ClientFence core patch: else the Terms and Privacy Policy addresses of the site the page is on (ClientFence\\Site::presentation()), else these pages."
+    },
+    {
+        "file": "modules/Email/Api/Admin.php",
+        "done": "ClientFence core patch: without a named sender, the sender of the client's site, as sendTemplate() picks it."
+    },
+    {
+        "file": "modules/System/Service.php",
+        "done": "ClientFence core patch: a site's logo supplies its missing dark and email variants."
+    },
+    {
+        "file": "modules/Clientfence/Branding.php",
+        "done": "ClientFence core patch: company details already load these settings into the request cache."
+    },
+    {
+        "file": "modules/Invoice/Api/Guest.php",
+        "done": "ClientFence core patch: the quote carries its site's Terms even when opened on another host."
+    },
+    {
+        "file": "modules/Invoice/Api/Admin.php",
+        "done": "ClientFence core patch: staff can share the public link on the quote's own site."
     }
 ]

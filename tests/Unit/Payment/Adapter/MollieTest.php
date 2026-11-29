@@ -74,6 +74,7 @@ function mollieWorld(array $replies, array $config = []): object
         }
     });
     $services->allows('getParamValue')->andReturn('Example Co');
+    $services->allows('getCompany')->andReturn(['name' => 'Example Co']);
     $services->allows('getConfig')->andReturn([]);
     $services->allows('withBillingRecipient')->andReturnUsing(fn (array $email): array => $email);
     $services->allows('sendTemplate')->andReturnUsing(function (array $email) use ($world): bool {

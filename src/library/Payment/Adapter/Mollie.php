@@ -161,7 +161,7 @@ class Payment_Adapter_Mollie implements ClientFence\InjectionAwareInterface
 
         return $this->startPage([
             'amount' => $this->amount(0.0, $currency),
-            'description' => mb_substr(__trans('Automatic payments to :company', [':company' => (string) ($this->di['mod_service']('system')->getParamValue('company_name') ?: 'us')]), 0, 255),
+            'description' => mb_substr(__trans('Automatic payments to :company', [':company' => (string) (($this->di['mod_service']('system')->getCompany()['name'] ?? '') ?: 'us')]), 0, 255),
             'redirectUrl' => $returnUrl . (str_contains($returnUrl, '?') ? '&' : '?') . http_build_query(['ref' => $reference]),
             'sequenceType' => 'first',
             'customerId' => $this->customer($clientId),

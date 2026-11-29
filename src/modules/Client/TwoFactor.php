@@ -468,7 +468,8 @@ final class TwoFactor
         }
         $secret = self::base32Encode(random_bytes(20));
         $di['session']->set(self::SETUP, ['kind' => $kind, 'id' => $id, 'secret' => $secret, 'expires' => time() + self::SETUP_SECONDS]);
-        $issuer = trim((string) ($di['mod_service']('system')->getParamValue('company_name') ?: 'Client area'));
+        // The company of the site the account is set up on (ClientFence\Site::presentation()).
+        $issuer = trim((string) ($di['mod_service']('system')->getCompany()['name'] ?? '') ?: 'Client area');
         $label = rawurlencode($issuer) . ':' . rawurlencode(self::loginEmail($di, $kind, $id));
 
         return [

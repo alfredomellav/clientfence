@@ -230,12 +230,14 @@ test('a color or sign-in style that is not offered is refused', function (): voi
 
 test('emails take the theme color by default and a custom one, with readable text and links (GitHub #10)', function (?string $color, array $expected): void {
     $connection = Mockery::mock(Doctrine\DBAL\Connection::class);
-    $connection->shouldReceive('fetchAllKeyValue')->andReturn($color === null ? [] : [Branding::COLOR => $color]);
-    $em = Mockery::mock();
-    $em->shouldReceive('getConnection')->andReturn($connection);
+    $connection->shouldReceive('fetchAllKeyValue')->once()->with('SELECT param, value FROM setting')->andReturn($color === null ? [] : [Branding::COLOR => $color]);
+    $di = new Pimple\Container(['dbal' => $connection, 'request_cache' => new ArrayObject()]);
+    $system = new ClientFence\Mod\System\Service();
+    $system->setDi($di);
+    $di['mod_service'] = $di->protect(fn (): object => $system);
     Branding::forget();
 
-    expect(Branding::email(new Pimple\Container(['em' => $em])))->toBe($expected);
+    expect(Branding::email($di))->toBe($expected);
 })->with([
     'no color set' => [null, ['color' => '#0e5a7a', 'text' => '#ffffff', 'link' => '#0e5a7a']],
     'the default color' => ['#0e5a7a', ['color' => '#0e5a7a', 'text' => '#ffffff', 'link' => '#0e5a7a']],

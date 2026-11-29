@@ -1304,7 +1304,6 @@
 {% endif %}
 
 {% if can_send_emails %}
-{% set company = guest.system_company %}
 <div class="modal fade" id="bf-send-email" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <form class="modal-content" method="post" action="{{ 'email/send'|api_url }}" {{ fb_api_form({ reload: true, message: 'Email sent'|trans }) }}>
@@ -1316,8 +1315,6 @@
                 <input type="hidden" name="client_id" value="{{ client.id }}">
                 <input type="hidden" name="to" value="{{ client.email }}">
                 <input type="hidden" name="to_name" value="{{ client.first_name }} {{ client.last_name }}">
-                <input type="hidden" name="from" value="{{ company.email }}">
-                <input type="hidden" name="from_name" value="{{ company.name }}">
                 <p class="text-secondary">{{ 'To: %email%'|trans({ '%email%': client.email }) }}</p>
                 <label class="form-label" for="bf-email-subject">{{ 'Subject'|trans }}</label>
                 <input class="form-control mb-2" id="bf-email-subject" name="subject" required>

@@ -463,8 +463,10 @@ class Service implements \ClientFence\InjectionAwareInterface
         $companyEmail = $systemService->getParamValue('company_email');
         $companyName = $systemService->getParamValue('company_name');
 
-        $from = $data['from'] ?? (!empty($customEmail) ? $customEmail : $companyEmail);
-        $from_name = $data['from_name'] ?? (!empty($customName) ? $customName : $companyName);
+        // ClientFence core patch: the sender of the email's site (SiteMail), unless the caller names one.
+        $siteSender = SiteMail::presentation($this->di);
+        $from = $data['from'] ?? $siteSender['from_email'] ?? (!empty($customEmail) ? $customEmail : $companyEmail);
+        $from_name = $data['from_name'] ?? $siteSender['from_name'] ?? (!empty($customName) ? $customName : $companyName);
 
         $sent = false;
 
@@ -954,6 +956,17 @@ class Service implements \ClientFence\InjectionAwareInterface
         $systemService = $this->di['mod_service']('System');
         [$subjectTemplate, $contentTemplate] = $this->getEffectiveTemplateParts($template);
 
+        // ClientFence core patch: the site's own version of the template (SiteMail) in the recipient's language; one that
+        // fails to render sends the core's text below.
+        $siteVersion = SiteMail::template($this->di, $template->getActionCode(), $locale ?? $this->recipientLocale(null));
+        if ($siteVersion !== null) {
+            try {
+                return [$systemService->renderEmailSubjectString($siteVersion[0], $vars, $timezone, $locale), $this->renderMessage($siteVersion[1], $vars, $timezone, $locale)];
+            } catch (\ClientFence\Exception $e) {
+                $this->di['logger']->setChannel('email')->warning(sprintf('Email template "%s": the version of site %s failed, the core text was sent: %s', $template->getActionCode(), \ClientFence\Site::current($this->di)->key, $e->getMessage()));
+            }
+        }
+
         // ClientFence core patch: the template's version in the recipient's language when it has one (Translations.php);
         // a version that fails to render sends the default text and records the error on the template, which only a
         // save or the template check clears while the template has versions.
@@ -1021,9 +1034,16 @@ class Service implements \ClientFence\InjectionAwareInterface
         }
 
         $systemService = $this->di['mod_service']('system');
-        $from_name = $systemService->getParamValue('company_name');
-
-        $this->sendMail($email->getRecipients(), $email->getSender(), $email->getSubject(), $email->getContentHtml(), $to_name, $from_name, $email->getClientId(), null, false, false, $this->loggedAttachmentToArray($email));
+        // ClientFence core patch: a client's email is queued again on the client's site, with that site's sender name and transport (SiteMail).
+        $send = function () use ($email, $to_name, $systemService): void {
+            $from_name = SiteMail::presentation($this->di)['from_name'] ?? $systemService->getParamValue('company_name');
+            $this->sendMail($email->getRecipients(), $email->getSender(), $email->getSubject(), $email->getContentHtml(), $to_name, $from_name, $email->getClientId(), null, false, false, $this->loggedAttachmentToArray($email));
+        };
+        if ($email->getClientId() !== null) {
+            \ClientFence\Site::within($this->di, \ClientFence\Site::forRecord($this->di, 'client', (int) $email->getClientId()), $send);
+        } else {
+            $send();
+        }
 
         $this->di['logger']->info('Resent email #%s', $email->getId());
 
@@ -1533,7 +1553,6 @@ class Service implements \ClientFence\InjectionAwareInterface
         $settings = $mod->getConfig();
         $log = !$sensitive && isset($settings['log_enabled']) && $settings['log_enabled'];
 
-        $transport = $settings['mailer'] ?? 'sendmail';
         $sender = [
             'email' => $queue->getSender(),
             'name' => $queue->getFromName(),
@@ -1548,7 +1567,9 @@ class Service implements \ClientFence\InjectionAwareInterface
         $site = $log && \ClientFence\Site::active($this->di) ? ($this->di['dbal']->fetchOne('SELECT site FROM email_queue WHERE id = ?', [(int) $queue->getId()]) ?: null) : null;
 
         try {
-            $mail = new \ClientFence\Mail($sender, $recipient, $queue->getSubject(), $queue->getContent(), $transport, $settings['custom_dsn'] ?? null);
+            // ClientFence core patch: the transport of the site the email was queued for (SiteMail), else the Email settings'.
+            $delivery = SiteMail::transport($this->di, $sensitive ? null : (int) $queue->getId(), $settings);
+            $mail = new \ClientFence\Mail($sender, $recipient, $queue->getSubject(), $queue->getContent(), $delivery['mailer'] ?? 'sendmail', $delivery['custom_dsn'] ?? null);
 
             if ($attachment !== null) {
                 $mail->attach($attachment['content'], $attachment['name'], $attachment['mime']);
@@ -1585,7 +1606,7 @@ class Service implements \ClientFence\InjectionAwareInterface
                 return true;
             }
 
-            $mail->send($settings);
+            $mail->send($delivery);
 
             // It sent without causing an exception (error), so we are safe to log it now
             if ($log) {

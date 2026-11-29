@@ -338,6 +338,16 @@ function init(): void
     if ($unavailable !== null) {
         emitResponse($unavailable);
     }
+    // ClientFence core patch: a visitor of a site who has chosen no language gets the site's default (ClientFence\i18n::getActiveLocale()).
+    $site = ClientFence\Site::ofRequest($di);
+    if ($site->key !== null) {
+        try {
+            $request->attributes->set(ClientFence\i18n::SITE_LOCALE, ClientFence\Site::presentation($di, $site)['language'] ?? null);
+        } catch (Throwable $e) {
+            // The portal's default language; the site's company values fail on their own where they are shown.
+            $di['logger']->warning('The language of site ' . $site->key . ' could not be read: ' . $e->getMessage());
+        }
+    }
 
     if (!Environment::isCLI() && !Environment::isTesting()) {
         $di['update_finalization']->ensureCurrentVersionFinalization();

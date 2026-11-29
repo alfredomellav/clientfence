@@ -383,17 +383,19 @@
                     <span class="bf-error" data-bf-promo-msg hidden></span>
                 </div>
                 <button type="button" class="bf-linkbtn" data-bf-promo-remove hidden>{{ 'Remove the promo code'|trans }}</button>
+                {# ClientFence core patch: the Terms and Privacy Policy addresses of the site the page is on (ClientFence\Site::presentation()), else these pages. #}
+                {% set terms_href = guest.system_company.terms_url|default('tos'|url) %}{% set privacy_href = guest.system_company.privacy_url|default('privacy-policy'|url) %}
                 {% if settings.checkout_tos|default('0') == 'explicit' %}
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" id="bf-tos" required>
-                        <label class="form-check-label" for="bf-tos">{{ 'I agree to the'|trans }} <a href="{{ 'tos'|url }}" target="_blank">{{ 'Terms of Service'|trans }}</a> {{ 'and'|trans }} <a href="{{ 'privacy-policy'|url }}" target="_blank">{{ 'Privacy Policy'|trans }}</a>.</label>
+                        <label class="form-check-label" for="bf-tos">{{ 'I agree to the'|trans }} <a href="{{ terms_href }}" target="_blank">{{ 'Terms of Service'|trans }}</a> {{ 'and'|trans }} <a href="{{ privacy_href }}" target="_blank">{{ 'Privacy Policy'|trans }}</a>.</label>
                     </div>
                 {% endif %}
                 <button type="submit" class="btn btn-primary bf-pay-btn" data-bf-pay></button>
                 <button type="button" class="btn bf-btn-ghost w-100 d-inline-flex align-items-center justify-content-center gap-2" data-bf-add-cart><svg class="icon" aria-hidden="true"><use href="#shopping-cart"/></svg> {{ 'Add to cart'|trans }}</button>
                 <span class="bf-hint bf-small" data-bf-hint></span>
                 {% if settings.checkout_tos|default('0') == 'implicit' %}
-                    <span class="bf-hint bf-small">{{ 'By completing your order, you agree to our'|trans }} <a href="{{ 'tos'|url }}" target="_blank">{{ 'Terms of Service'|trans }}</a> {{ 'and'|trans }} <a href="{{ 'privacy-policy'|url }}" target="_blank">{{ 'Privacy Policy'|trans }}</a>.</span>
+                    <span class="bf-hint bf-small">{{ 'By completing your order, you agree to our'|trans }} <a href="{{ terms_href }}" target="_blank">{{ 'Terms of Service'|trans }}</a> {{ 'and'|trans }} <a href="{{ privacy_href }}" target="_blank">{{ 'Privacy Policy'|trans }}</a>.</span>
                 {% endif %}
             </div>
         </aside>

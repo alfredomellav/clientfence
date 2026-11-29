@@ -6,6 +6,7 @@ namespace ClientFence\Mod\Clientfence;
 
 use ClientFence\Config;
 use ClientFence\InformationException;
+use ClientFence\Mod\Email\SiteMail;
 use Symfony\Component\Intl\Countries;
 
 /**
@@ -555,7 +556,7 @@ final class SignInSecurity
         $emails = $di['mod_service']('email');
         [$subject, $content] = $emails->renderTemplate(self::TEMPLATES[$area], $vars, $preview, $timezone !== '' ? $timezone : null, $emails->recipientLocale($lang !== '' ? $lang : null));
         try {
-            self::mailNow($di, $email, $name, $subject, $content);
+            self::mailNow($di, $email, $name, $subject, $content, $area === 'client');
         } catch (\Throwable $e) {
             $di['logger']->setChannel('email')->error('The sign-in PIN could not be sent: ' . $e->getMessage());
 
@@ -563,23 +564,29 @@ final class SignInSecurity
         }
     }
 
-    /** Sends an email at once through the Email settings' mailer (not the queue, not the email log); throws on failure. */
-    private static function mailNow(\Pimple\Container $di, string $email, string $name, string $subject, string $content): void
+    /**
+     * Sends an email at once through the Email settings' mailer (not the queue, not the email log); throws on failure.
+     * A client's ($client) has the sender and mailer of the site they sign in on (Email\SiteMail); a staff member's
+     * those of the Email settings, as on the primary site.
+     */
+    private static function mailNow(\Pimple\Container $di, string $email, string $name, string $subject, string $content, bool $client = false): void
     {
         $settings = $di['mod']('email')->getConfig();
+        $siteSender = $client ? SiteMail::presentation($di) : [];
         $system = $di['mod_service']('system');
-        $from = (string) ($settings['from_email'] ?? '') ?: (string) $system->getParamValue('company_email');
+        $from = $siteSender['from_email'] ?? ((string) ($settings['from_email'] ?? '') ?: (string) $system->getParamValue('company_email'));
         $company = (string) ($system->getParamValue('company_name') ?? '') ?: 'ClientFence';
         if ($from === '') {
             throw new \RuntimeException('no sender address in the Email settings');
         }
-        $mail = new \ClientFence\Mail(['email' => $from, 'name' => (string) ($settings['from_name'] ?? '') ?: $company], ['email' => $email, 'name' => $name], $subject, $content, $settings['mailer'] ?? 'sendmail', $settings['custom_dsn'] ?? null);
+        $delivery = $client ? SiteMail::transport($di, null, $settings) : $settings;
+        $mail = new \ClientFence\Mail(['email' => $from, 'name' => $siteSender['from_name'] ?? ((string) ($settings['from_name'] ?? '') ?: $company)], ['email' => $email, 'name' => $name], $subject, $content, $delivery['mailer'] ?? 'sendmail', $delivery['custom_dsn'] ?? null);
         if (!\ClientFence\Environment::isProduction()) {
             $di['logger']->setChannel('email')->info('Skip email sending. Application ENV: ' . \ClientFence\Environment::getCurrentEnvironment());
 
             return;
         }
-        $mail->send($settings);
+        $mail->send($delivery);
     }
 
     /**

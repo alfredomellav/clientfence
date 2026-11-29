@@ -74,7 +74,9 @@ use Symfony\Component\HttpFoundation\Response;
  * another site's host. Left on the primary site on purpose: every payment notice address (ipn.php: it keeps working
  * while a site module is switched off; ServicePayGateway::getCallbackUrl() and the adapters' own), the gateway
  * addresses shown to staff, the sitemap and the health and web server checks; on the request's site: OAuth callbacks
- * and the staff bell entries. A queued email is sent as it was built.
+ * and the staff bell entries. A queued email is sent as it was built, through its site's mailer; a site module gives a
+ * client's email its site's sender, template versions and mailer (Mod\Email\SiteMail) and its company values
+ * (presentation()).
  *
  * Events on a new record (params): onAfterNewInvoice (id) for every invoice, credit note and refund invoice made,
  * once its lines are added (a combined renewal invoice may get more lines after it; onAfterInvoiceCreate is the
@@ -111,6 +113,21 @@ use Symfony\Component\HttpFoundation\Response;
  * the guest pages (Invoice\Service::checkInvoiceAuth()) and the pages that start a payment. Staff, cron and the
  * payment notices and returns are never limited. The account's credit stays the client's, on every site; the statement
  * of such a site shows only the balance movements of its own invoices.
+ *
+ * The site's identity (presentation()): sitePresentation(Site $site): ?array, asked once per site and request, only for a
+ * site that is not the primary one, with these optional keys (anything else is left for other uses):
+ * - `company`: values of System\Service::getCompany() (guest.system_company) to replace on the site's pages, documents
+ *   and emails (name, email, tel, signature, logo_url, logo_url_dark, logo_url_email, favicon_url, address_1...,
+ *   vat_number, number, privacy_policy, tos, bank details...), text or null (none shown); `www` is the site's own URL;
+ *   `company_locales`: per language (de_DE...), values that replace those of `company` in that language;
+ * - `language`: the language of a visitor of the site who has chosen none (no language cookie, and none from the
+ *   browser where the portal detects it), one that is switched on; the texts' default language stays the portal's;
+ * - `theme`: the client theme of the site's pages (a client theme folder; a missing one gives the core's fallback);
+ * - `from_email`, `from_name`: the sender of the site's client emails (Mod\Email\SiteMail);
+ * - `terms_url`, `privacy_url`: http(s) addresses (at most 300 characters) of the site's Terms and Privacy Policy, which
+ *   the core links in place of its /tos and /privacy-policy pages (sign-up, checkout, quote, Google sign-up, where a
+ *   Google sign-up records them as accepted) and gives as guest.system_company.terms_url and privacy_url.
+ * The site's own versions of email templates and its mailer are two more methods (Mod\Email\SiteMail).
  */
 final readonly class Site
 {
@@ -579,6 +596,56 @@ final readonly class Site
         }
 
         return $offers[0] ?? null;
+    }
+
+    /**
+     * The identity values of `$site` (default: current()) from its module (see "The site's identity" in the class
+     * comment); [] for the primary site and without an answer.
+     *
+     * @return array{company?: array<string, string|null>, company_locales?: array<string, array<string, string|null>>, language?: string, theme?: string, from_email?: string, from_name?: string, terms_url?: string, privacy_url?: string}
+     *
+     * @throws \UnexpectedValueException when the module answers with values of the wrong shape
+     */
+    public static function presentation(\Pimple\Container $di, ?self $site = null): array
+    {
+        $site ??= self::current($di);
+        if ($site->key === null) {
+            return [];
+        }
+
+        // Asked for every company value a page or document shows: once per site and request.
+        return RequestCache::remember($di, 'site.presentation.' . $site->key, static function () use ($di, $site): array {
+            // @phpstan-ignore method.notFound (capability() returns only a service that has the method)
+            $answer = self::capability($di, $site->key, 'sitePresentation')?->sitePresentation($site);
+            if ($answer === null) {
+                return [];
+            }
+            $values = static fn (mixed $list): bool => is_array($list)
+                && array_filter($list, static fn (mixed $value, mixed $key): bool => !is_string($key) || ($value !== null && !is_string($value)), ARRAY_FILTER_USE_BOTH) === [];
+            $text = static fn (mixed $value): bool => $value === null || is_string($value);
+            $address = static fn (mixed $value): bool => $value === null || $value === '' || (is_string($value) && strlen($value) <= 300
+                && filter_var($value, FILTER_VALIDATE_URL) !== false && in_array(strtolower((string) parse_url($value, PHP_URL_SCHEME)), ['http', 'https'], true));
+            $locales = is_array($answer) ? ($answer['company_locales'] ?? []) : null;
+            $valid = is_array($locales) && $values($answer['company'] ?? [])
+                && array_filter($locales, static fn (mixed $list, mixed $locale): bool => !is_string($locale) || !$values($list), ARRAY_FILTER_USE_BOTH) === []
+                && $text($answer['language'] ?? null) && $text($answer['theme'] ?? null)
+                && $text($answer['from_email'] ?? null) && $text($answer['from_name'] ?? null)
+                && $address($answer['terms_url'] ?? null) && $address($answer['privacy_url'] ?? null);
+            if (!$valid) {
+                throw new \UnexpectedValueException(sprintf('The site %s answered sitePresentation with values that are not valid', $site->key));
+            }
+
+            return array_filter([
+                'company' => $answer['company'] ?? [],
+                'company_locales' => $locales,
+                'language' => $answer['language'] ?? null,
+                'theme' => $answer['theme'] ?? null,
+                'from_email' => $answer['from_email'] ?? null,
+                'from_name' => $answer['from_name'] ?? null,
+                'terms_url' => $answer['terms_url'] ?? null,
+                'privacy_url' => $answer['privacy_url'] ?? null,
+            ], static fn (mixed $value): bool => $value !== null && $value !== '' && $value !== []);
+        });
     }
 
     /** Called when an extension is activated, deactivated, removed or upgraded (Doctrine\SiteStamp): the list is read again. */

@@ -193,6 +193,11 @@ final class SignInSecurityTestWorld
             {
                 return $name === 'company_name' ? 'Example' : $default;
             }
+
+            public function getCompany(): array
+            {
+                return ['name' => 'Example'];
+            }
         };
         $di['mod_service'] = $di->protect(fn (string $name) => match ($name) {
             'email' => $email,

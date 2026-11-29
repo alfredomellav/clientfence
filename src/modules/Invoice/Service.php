@@ -425,7 +425,8 @@ class Service implements InjectionAwareInterface
          */
         $client = isset($row['client_id']) ? $this->di['db']->load('Client', $row['client_id']) : null;
         // ClientFence core patch (GitHub #51): seller details an invoice did not store come in its client's language.
-        $c = $systemService->getCompany($client instanceof \Model_Client ? ($client->lang ?: null) : null);
+        // ClientFence core patch: and from the invoice's site (ClientFence\Site), also on a staff page.
+        $c = \ClientFence\Site::within($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id), fn (): array => $systemService->getCompany($client instanceof \Model_Client ? ($client->lang ?: null) : null));
         $address = self::sellerAddress($c, $row['seller_address'] ?? null);
         // The PDF has three address lines: blank lines are dropped, a fourth or later line joins the third.
         $addressLines = array_values(array_filter(array_map('trim', explode("\n", $address)), static fn (string $line): bool => $line !== ''));
@@ -1479,7 +1480,8 @@ class Service implements InjectionAwareInterface
         $systemService = $this->di['mod_service']('system');
         $client = $this->di['db']->load('Client', $model->client_id);
         // ClientFence core patch (GitHub #51): the invoice keeps the seller name and address in its client's language.
-        $seller = $systemService->getCompany($client->lang ?: null);
+        // ClientFence core patch: the seller of the site the invoice is on (ClientFence\Site), also when staff make it.
+        $seller = \ClientFence\Site::within($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $model->id), fn (): array => $systemService->getCompany($client->lang ?: null));
 
         $buyer = $clientService->toApiArray($client);
 

@@ -635,6 +635,55 @@ test('a link finds its quote only by the full hash; the client area lists sent q
         ->and($draft)->toBeLessThan($sent);
 });
 
+test('a quote from site B carries its terms and public link when read from the primary site', function (): void {
+    $db = quotesDb();
+    $db->executeStatement('ALTER TABLE client ADD COLUMN site TEXT');
+    $db->executeStatement('CREATE TABLE setting (param TEXT, value TEXT)');
+    foreach (array_diff(array_keys(ClientFence\Mod\Clientfence\Service::tables()), ['invoice_quote', 'invoice_quote_item']) as $table) {
+        $db->executeStatement("CREATE TABLE {$table} (id INTEGER)");
+    }
+    [$di] = quotesContainer($db);
+    $id = Quotes::save($di, quotesForm(['stage' => 'delivered']));
+    $db->update('invoice_quote', ['site' => 'shop/b'], ['id' => $id]);
+    $hash = Quotes::get($di, $id)['hash'];
+    $di['dbal'] = $db;
+    $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+    $di['mod'] = $di->protect(fn (): object => Mockery::mock(['cannotRun' => null]));
+    $di['session'] = Mockery::mock(['get' => null]);
+    $url = new ClientFence\Url();
+    $url->setDi($di);
+    $di['url'] = $url;
+    $system = new ClientFence\Mod\System\Service();
+    $system->setDi($di);
+    $shop = new class {
+        public function siteByKey(string $key): ClientFence\Site
+        {
+            return new ClientFence\Site('https://b.example.test/', 'b.example.test', $key);
+        }
+
+        public function sitePresentation(ClientFence\Site $site): array
+        {
+            return ['terms_url' => 'https://b.example.test/legal/terms'];
+        }
+    };
+    $services = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $mod, string $sub = ''): object => match (strtolower($mod)) {
+        'shop' => $shop,
+        'system' => $system,
+        'staff' => Mockery::mock(['checkPermissionsAndThrowException' => null]),
+        default => $services($mod, $sub),
+    });
+
+    $guest = new ClientFence\Mod\Invoice\Api\Guest();
+    $admin = new ClientFence\Mod\Invoice\Api\Admin();
+    foreach ([$guest, $admin] as $api) {
+        $api->setDi($di);
+    }
+
+    expect($guest->quote_get(['hash' => $hash])['terms_url'])->toBe('https://b.example.test/legal/terms')
+        ->and($admin->quote_get(['id' => $id])['url'])->toBe('https://b.example.test/quote/' . $hash);
+});
+
 test('the quote page answers: the client it is for accepts as the client, others by the link; staff are told', function (): void {
     $db = quotesDb();
     [$di, $log] = quotesContainer($db);

@@ -305,7 +305,7 @@ class Service
 
         // Returned raw: output contexts escape on render, so escaping here
         // double-escapes in templates and corrupts stored snapshots.
-        return [
+        $company = [
             'www' => $site,
             'name' => isset($results['company_name']) ? (string) $results['company_name'] : null,
             'email' => isset($results['company_email']) ? (string) $results['company_email'] : null,
@@ -336,6 +336,30 @@ class Service
             'brand_text' => $email['text'],
             'brand_link' => $email['link'],
         ];
+
+        // ClientFence core patch: the company values of the site the page, document or email is for (ClientFence\Site::presentation()), in `$locale` where it has them.
+        $own = \ClientFence\Site::presentation($this->di);
+        if ($own === []) {
+            return $company;
+        }
+        $siteCompany = array_intersect_key(($locale !== null ? ($own['company_locales'][$locale] ?? []) : []) + ($own['company'] ?? []), $company);
+        unset($siteCompany['www']);
+        // ClientFence core patch: a site's logo supplies its missing dark and email variants.
+        if (array_key_exists('logo_url', $siteCompany)) {
+            $logo = (string) $siteCompany['logo_url'];
+            $siteCompany += [
+                'logo_url_dark' => $siteCompany['logo_url'],
+                // Mail apps need a full address, as for the portal's own email logo.
+                'logo_url_email' => $logo === '' || str_contains($logo, 'http') ? $siteCompany['logo_url'] : $site . ltrim($logo, '/'),
+            ];
+        }
+        // Mail apps that omit SVG show the company name, as for the portal's email logo.
+        if (str_ends_with(strtolower((string) parse_url((string) ($siteCompany['logo_url_email'] ?? ''), PHP_URL_PATH)), '.svg')) {
+            $siteCompany['logo_url_email'] = null;
+        }
+
+        // The site's own Terms and Privacy Policy addresses, linked in place of the /tos and /privacy-policy pages.
+        return $siteCompany + array_intersect_key($own, ['terms_url' => true, 'privacy_url' => true]) + $company;
     }
 
     /**

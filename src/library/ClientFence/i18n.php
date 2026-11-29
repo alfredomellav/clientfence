@@ -21,6 +21,9 @@ use Symfony\Component\Intl\Locales;
 
 class i18n
 {
+    /** ClientFence: the request attribute with the default language of the request's site (load.php, ClientFence\Site::presentation()). */
+    public const SITE_LOCALE = '_clientfence_site_locale';
+
     private static ?Filesystem $filesystem = null;
 
     private static function getFilesystem(): Filesystem
@@ -65,7 +68,10 @@ class i18n
 
         // If we somehow still don't have a locale, use the default / fallback.
         if (!$locale) {
-            return Config::getProperty('i18n.locale', 'en_US');
+            // ClientFence core patch: the default language of the request's site when it has one that is switched on.
+            $siteLocale = $request->attributes->get(self::SITE_LOCALE);
+
+            return is_string($siteLocale) && in_array($siteLocale, self::getLocales(), true) ? $siteLocale : Config::getProperty('i18n.locale', 'en_US');
         }
 
         return $locale;

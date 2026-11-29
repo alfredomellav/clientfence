@@ -57,12 +57,12 @@ class Admin extends \ClientFence\Api\AbstractApi
      * Email send.
      *
      * @optional int $client_id - log this message to client history
+     * @optional string $from - sender email; default: the sender of the recipient client's site, as for template emails
+     * @optional string $from_name - sender name; default as $from
      */
     #[RequiredParams([
         'to' => 'Receiver email is required',
         'to_name' => 'Receiver name is required',
-        'from' => 'Sender email is required',
-        'from_name' => 'Sender name is required',
         'subject' => 'Email subject is required',
         'content' => 'Email content is required',
     ])]
@@ -80,13 +80,26 @@ class Admin extends \ClientFence\Api\AbstractApi
                 $content = $emailService->renderHtmlInLayout($content === strip_tags($content) ? nl2br(htmlspecialchars($content, ENT_QUOTES, 'UTF-8', false)) : $content, 'client', ['c' => ['email' => (string) ($data['to'] ?? '')]]);
             }
 
+            $from = (string) ($data['from'] ?? '');
+            $fromName = (string) ($data['from_name'] ?? '');
+            if ($from === '' || $fromName === '') {
+                // ClientFence core patch: without a named sender, the sender of the client's site, as sendTemplate() picks it.
+                $sender = \ClientFence\Mod\Email\SiteMail::presentation($this->getDi());
+                $settings = $this->getDi()['mod']('email')->getConfig();
+                $from = $from ?: ($sender['from_email'] ?? '') ?: ($settings['from_email'] ?? '') ?: $this->getDi()['mod_service']('system')->getParamValue('company_email');
+                $fromName = $fromName ?: ($sender['from_name'] ?? '') ?: ($settings['from_name'] ?? '') ?: $this->getDi()['mod_service']('system')->getParamValue('company_name');
+                if ($from === '') {
+                    throw new \ClientFence\InformationException('The "from" email address cannot be empty');
+                }
+            }
+
             return $emailService->sendMail(
                 $data['to'] ?? null,
-                $data['from'] ?? null,
+                $from,
                 $data['subject'] ?? null,
                 $content,
                 $data['to_name'] ?? null,
-                $data['from_name'] ?? null,
+                $fromName,
                 $client_id
             );
         };

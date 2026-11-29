@@ -55,7 +55,13 @@ final class Branding
             return self::$cache[$key];
         }
         try {
-            $rows = $di['em']->getConnection()->fetchAllKeyValue('SELECT param, value FROM setting WHERE param IN (?, ?, ?)', [self::COLOR, self::LOGIN_STYLE, self::CSS]);
+            // ClientFence core patch: company details already load these settings into the request cache.
+            $system = $di['mod_service']('system');
+            $rows = [
+                self::COLOR => $system->getParamValue(self::COLOR),
+                self::LOGIN_STYLE => $system->getParamValue(self::LOGIN_STYLE),
+                self::CSS => $system->getParamValue(self::CSS),
+            ];
         } catch (\Throwable) {
             $rows = [];
         }

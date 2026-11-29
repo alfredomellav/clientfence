@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace ClientFence\Mod\Invoice\Api;
 
 use ClientFence\Mod\Invoice\InvoiceOperation;
+use ClientFence\Site;
 use ClientFence\Validation\Api\RequiredParams;
 
 class Guest extends \ClientFence\Api\AbstractApi
@@ -198,16 +199,21 @@ class Guest extends \ClientFence\Api\AbstractApi
     #[RequiredParams(['hash' => 'Quote hash was not passed'])]
     public function quote_get($data): array
     {
+        $di = $this->getDi();
         $quote = $this->quoteByHash($data);
         $mine = $quote['client_id'] !== null && $quote['client_id'] === $this->signedInClient();
-        $invoiceHash = $mine && $quote['invoice_id'] !== null ? $this->getDi()['db']->getCell('SELECT hash FROM invoice WHERE id = :id', [':id' => $quote['invoice_id']]) : null;
+        $invoiceHash = $mine && $quote['invoice_id'] !== null ? $di['db']->getCell('SELECT hash FROM invoice WHERE id = :id', [':id' => $quote['invoice_id']]) : null;
 
         // The tax rule's name in the page language (forum #172).
-        $quote['taxname'] = \ClientFence\Mod\Invoice\Quotes::taxName($this->getDi(), $quote);
+        $quote['taxname'] = \ClientFence\Mod\Invoice\Quotes::taxName($di, $quote);
+
+        // ClientFence core patch: the quote carries its site's Terms even when opened on another host.
+        $termsUrl = Site::within($di, Site::forRecord($di, 'quote', $quote['id']), static fn (): string => ($di['mod_service']('system')->getCompany()['terms_url'] ?? '') ?: $di['url']->link('tos'));
 
         return \ClientFence\Mod\Invoice\Quotes::forViewer($quote) + [
             'mine' => $mine,
-            'invoice_url' => $invoiceHash ? $this->getDi()['url']->link('invoice/' . $invoiceHash) : null,
+            'invoice_url' => $invoiceHash ? $di['url']->link('invoice/' . $invoiceHash) : null,
+            'terms_url' => $termsUrl,
         ];
     }
 

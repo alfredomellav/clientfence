@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace ClientFence\Mod\Invoice\Api;
 
 use ClientFence\Mod\Invoice\PaymentReversal;
+use ClientFence\Mod\Invoice\Quotes;
 use ClientFence\Mod\Invoice\Receipts;
 use ClientFence\Mod\Invoice\SavedCards;
 use ClientFence\InformationException;
@@ -1460,9 +1461,12 @@ class Admin extends \ClientFence\Api\AbstractApi
     public function quote_get($data): array
     {
         $this->checkPermissions('invoice', 'view');
-        \ClientFence\Mod\Invoice\Quotes::ensure($this->getDi());
+        $di = $this->getDi();
+        Quotes::ensure($di);
+        $quote = Quotes::get($di, (int) ($data['id'] ?? 0));
 
-        return \ClientFence\Mod\Invoice\Quotes::get($this->getDi(), (int) ($data['id'] ?? 0));
+        // ClientFence core patch: staff can share the public link on the quote's own site.
+        return $quote + ['url' => Quotes::link($di, $quote)];
     }
 
     /**

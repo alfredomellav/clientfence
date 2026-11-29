@@ -291,10 +291,15 @@ class TwigFactory
         $apiGuest = $this->di['api_guest'];
         // ClientFence core patch (GitHub #51): the company name and address in the email's language.
         $company = $apiGuest->system_company(['locale' => $locale]);
+        // ClientFence core patch: a signature of the email's site (already in $company: System\Service::getCompany()) comes before the Email settings' one.
+        $identity = \ClientFence\Site::presentation($this->di);
+        $siteSignature = array_key_exists('signature', ($identity['company_locales'][$locale] ?? []) + ($identity['company'] ?? []));
         $twig->addGlobal('guest', [
             'system_company' => $company,
             // ClientFence core patch (forum #181): the email signature, or the company one it falls back to, in the email's language.
-            'system_email' => $this->getEmailSettingsForTemplates((string) ($company['signature'] ?? ''), $locale),
+            'system_email' => $siteSignature
+                ? ['signature' => new Markup(Tools::sanitizeContent((string) ($company['signature'] ?? '')), 'UTF-8')]
+                : $this->getEmailSettingsForTemplates((string) ($company['signature'] ?? ''), $locale),
         ]);
         $twig->addGlobal('default_currency', $this->getDefaultCurrencyCode());
         $twig->addGlobal('ClientFenceVersion', Version::CLIENTFENCE);

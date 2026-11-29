@@ -106,8 +106,11 @@ final class Google
     public static function config(\Pimple\Container $di): array
     {
         $saved = array_intersect_key($di['mod_config']('client'), self::DEFAULTS);
+        // The Terms and Privacy Policy addresses of the site the visitor is on (ClientFence\Site::presentation()).
+        $site = \ClientFence\Site::presentation($di);
+        $own = array_filter(['google_terms_url' => $site['terms_url'] ?? null, 'google_privacy_url' => $site['privacy_url'] ?? null]);
 
-        return array_merge(self::DEFAULTS, array_filter($saved, static fn ($v): bool => $v !== null && $v !== ''));
+        return array_merge(self::DEFAULTS, array_filter($saved, static fn ($v): bool => $v !== null && $v !== ''), $own);
     }
 
     /**

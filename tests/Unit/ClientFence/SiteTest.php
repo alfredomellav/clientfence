@@ -283,10 +283,13 @@ function keyedSites(Site ...$sites): object
     };
 }
 
-/** Sites B and C of the module "shop" (keys "shop/b", "shop/c"), on a database with a site column on every record table. */
-function recordSiteDi(): Pimple\Container
+/**
+ * Sites B and C of the module "shop" (keys "shop/b", "shop/c"), or the module `$shop`, on a database with a site column
+ * on every record table.
+ */
+function recordSiteDi(?object $shop = null): Pimple\Container
 {
-    $di = siteDi(['shop' => keyedSites(new Site('https://b.example.test/', 'b.example.test', 'b'), new Site('https://c.example.test/', 'c.example.test', 'c'))]);
+    $di = siteDi(['shop' => $shop ?? keyedSites(new Site('https://b.example.test/', 'b.example.test', 'b'), new Site('https://c.example.test/', 'c.example.test', 'c'))]);
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     foreach (['client', 'client_order', 'invoice', 'invoice_quote', 'support_ticket', 'email_queue'] as $table) {
         $db->executeStatement("CREATE TABLE {$table} (id INTEGER PRIMARY KEY, client_id INTEGER, site TEXT)");
@@ -636,9 +639,10 @@ test('on() works on the site of a record, also from cron, and what is made insid
 
 /**
  * The email service on $di (recordSiteDi()) with any template enabled; each email sent is added to the returned list as
- * [address, body (a link the template builds), the site it is queued with].
+ * [address, body (a link the template builds), the site it is queued with], and its [sender, sender name, subject] to
+ * `$headers`.
  */
-function siteEmailService(Pimple\Container $di): array
+function siteEmailService(Pimple\Container $di, ?ArrayObject $headers = null): array
 {
     $templates = Mockery::mock(ClientFence\Mod\Email\Repository\EmailTemplateRepository::class);
     $templates->allows('findOneByActionCode')->andReturnUsing(fn (string $code): ClientFence\Mod\Email\Entity\EmailTemplate => (new ClientFence\Mod\Email\Entity\EmailTemplate($code))->setEnabled(true)->setIsCustom(true)->setSubject('Invoice')->setContent('Body'));
@@ -656,7 +660,8 @@ function siteEmailService(Pimple\Container $di): array
     // The body as the template renders it: with a link.
     $system = Mockery::mock(ClientFence\Mod\System\Service::class);
     $system->allows('renderEmailTplString')->andReturnUsing(fn (): string => $di['url']->link('invoice/abc'));
-    $system->allows('renderEmailSubjectString')->andReturn('Invoice');
+    // The subject as typed; a broken one fails as a template with a syntax error does.
+    $system->allows('renderEmailSubjectString')->andReturnUsing(fn (string $subject): string => $subject === '{% broken' ? throw new ClientFence\InformationException('Email template syntax error') : $subject);
     $system->allows('getParamValue')->andReturn('billing@example.test');
     $sites = $di['mod_service'];
     $di['mod_service'] = $di->protect(fn (string $name, string $sub = ''): object => strtolower($name) === 'system' ? $system : $sites($name));
@@ -666,9 +671,10 @@ function siteEmailService(Pimple\Container $di): array
     $di['mod'] = $di->protect(fn (string $name): object => $name === 'email' ? $emailModule : $modules($name));
     $sent = new ArrayObject();
     $service = Mockery::mock(ClientFence\Mod\Email\Service::class)->makePartial();
-    $service->allows('sendMail')->andReturnUsing(function ($to, $from, $subject, $content) use ($di, $sent): bool {
+    $service->allows('sendMail')->andReturnUsing(function ($to, $from, $subject, $content, $toName = null, $fromName = null) use ($di, $sent, $headers): bool {
         // The queue row takes this site (Site::stamp()).
         $sent[] = [$to, $content, Site::current($di)->key];
+        $headers?->append([$from, $fromName, $subject]);
 
         return true;
     });
@@ -1014,3 +1020,433 @@ test('only a public method offers a capability: a module\'s private helper of th
         ->and(Site::capability($di, 'beta/b', 'seriesFor'))->toBeNull()
         ->and($di['logger']->calls)->toBe([]);
 });
+
+/** The module "shop" serving site B (key "shop/b") whose sitePresentation() answers `$answer`; it keeps what it was asked. */
+function identitySites(mixed $answer): object
+{
+    return new class($answer) {
+        /** @var list<string|null> */
+        public array $asked = [];
+
+        public function __construct(private readonly mixed $answer)
+        {
+        }
+
+        public function site(string $host): ?Site
+        {
+            return $host === 'b.example.test' ? new Site('https://b.example.test/', $host, 'b') : null;
+        }
+
+        public function siteByKey(string $key): ?Site
+        {
+            return $key === 'b' ? new Site('https://b.example.test/', 'b.example.test', 'b') : null;
+        }
+
+        public function sitePresentation(Site $site): mixed
+        {
+            $this->asked[] = $site->key;
+
+            return $this->answer;
+        }
+    };
+}
+
+test('without a site module, and on the primary site, no identity is asked: the core\'s company, language and theme stay', function (): void {
+    $none = siteDi([], ['client' => identitySites(['language' => 'de_DE'])]);
+    $shop = identitySites(['company' => ['name' => 'Shop B']]);
+    $primary = recordSiteDi($shop);
+
+    expect(Site::presentation($none))->toBe([])
+        ->and(Site::presentation($primary))->toBe([])
+        ->and($shop->asked)->toBe([])
+        ->and($none['logger']->calls)->toBe([]);
+});
+
+test('a page, document or email made for site B shows B\'s company values, in the language asked where B has them; the site\'s own address stays, and B is asked once per request', function (array $emailOverride, ?string $emailLogo): void {
+    $shop = identitySites([
+        'company' => ['name' => 'Shop B', 'vat_number' => 'VAT-B', 'logo_url' => 'https://b.example.test/logo.png', 'tel' => null, 'www' => 'https://elsewhere.example.test/', 'unknown' => 'x'] + $emailOverride,
+        'company_locales' => ['de_DE' => ['name' => 'Shop B GmbH']],
+        'theme' => 'palisade',
+    ]);
+    $di = recordSiteDi($shop);
+    $di['dbal']->executeStatement('CREATE TABLE setting (param TEXT, value TEXT)');
+    foreach (['company_name' => 'Acme', 'company_vat_number' => 'VAT-A', 'company_tel' => '+1 555', 'company_address_1' => 'Main 1', 'company_logo' => 'public/branding/logo.png'] as $param => $value) {
+        $di['dbal']->insert('setting', ['param' => $param, 'value' => $value]);
+    }
+    $system = new ClientFence\Mod\System\Service();
+    $system->setDi($di);
+    $sites = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $name): object => $name === 'system' ? $system : $sites($name));
+    $fields = fn (array $company): array => array_intersect_key($company, array_flip(['www', 'name', 'vat_number', 'tel', 'address_1', 'logo_url', 'logo_url_email', 'unknown']));
+
+    $b = Site::within($di, siteB(), fn (): array => $system->getCompany());
+    $bGerman = Site::within($di, siteB(), fn (): array => $system->getCompany('de_DE'));
+
+    expect($fields($b))->toEqual(['www' => 'https://b.example.test/', 'name' => 'Shop B', 'vat_number' => 'VAT-B', 'tel' => null, 'address_1' => 'Main 1', 'logo_url' => 'https://b.example.test/logo.png', 'logo_url_email' => $emailLogo])
+        ->and($b['logo_url_dark'])->toBe('https://b.example.test/logo.png')
+        ->and($bGerman['name'])->toBe('Shop B GmbH')
+        ->and($fields($system->getCompany()))->toEqual(['www' => SYSTEM_URL, 'name' => 'Acme', 'vat_number' => 'VAT-A', 'tel' => '+1 555', 'address_1' => 'Main 1', 'logo_url' => SYSTEM_URL . 'public/branding/logo.png', 'logo_url_email' => SYSTEM_URL . 'public/branding/logo.png'])
+        ->and($shop->asked)->toBe(['shop/b']);
+})->with([
+    'explicit SVG email logo' => [['logo_url_email' => 'https://b.example.test/mail.svg'], null],
+    'site logo alone' => [[], 'https://b.example.test/logo.png'],
+]);
+
+test('a site logo given as a path gives emails a full address on that site', function (): void {
+    $di = recordSiteDi(identitySites(['company' => ['logo_url' => '/public/branding/b.png']]));
+    $di['dbal']->executeStatement('CREATE TABLE setting (param TEXT, value TEXT)');
+    $system = new ClientFence\Mod\System\Service();
+    $system->setDi($di);
+    $sites = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $name): object => $name === 'system' ? $system : $sites($name));
+
+    $b = Site::within($di, siteB(), fn (): array => $system->getCompany());
+
+    expect($b['logo_url_email'])->toBe('https://b.example.test/public/branding/b.png')
+        ->and($b['logo_url'])->toBe('/public/branding/b.png');
+});
+
+test('the seller an invoice keeps is that of the site the invoice is on, also when staff make it on the primary site', function (): void {
+    $di = recordSiteDi();
+    $di['dbal']->insert('client', ['id' => 7, 'site' => 'shop/b']);
+    $di['dbal']->insert('invoice', ['id' => 5, 'client_id' => 7]);
+    $di['dbal']->insert('client', ['id' => 8]);
+    $di['dbal']->insert('invoice', ['id' => 6, 'client_id' => 8]);
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $system = Mockery::mock(ClientFence\Mod\System\Service::class);
+    // The company of the site it is asked on.
+    $system->allows('getCompany')->andReturnUsing(fn (): array => ['name' => Site::current($di)->key ?? 'primary']);
+    $system->allows('getParamValue')->andReturn(1);
+    $system->allows('reserveNextNumericParamValue')->andReturn(1);
+    $system->allows('setParamValue');
+    $clients = Mockery::mock(ClientFence\Mod\Client\Service::class);
+    $clients->allows('toApiArray')->andReturn([]);
+    $tax = Mockery::mock(ClientFence\Mod\Invoice\ServiceTax::class);
+    $tax->allows('getTaxRateForClient');
+    $db = Mockery::mock('ClientFence\Database');
+    $db->allows('load')->andReturn($client);
+    $db->allows('store');
+    $di['db'] = $db;
+    $di['mod_config'] = $di->protect(fn (): array => []);
+    $sites = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $name, string $sub = ''): object => match (true) {
+        $sub === 'Tax' => $tax,
+        $name === 'Client' => $clients,
+        in_array($name, ['extension', 'shop'], true) => $sites($name),
+        default => $system,
+    });
+    $service = new ClientFence\Mod\Invoice\Service();
+    $service->setDi($di);
+    $di['site'] = Site::primary();
+    $sellers = [];
+    foreach ([5 => 7, 6 => 8] as $id => $clientId) {
+        $invoice = new Model_Invoice();
+        $invoice->loadBean(new Tests\Helpers\DummyBean());
+        $invoice->id = $id;
+        $invoice->client_id = $clientId;
+        $service->setInvoiceDefaults($invoice);
+        $sellers[] = $invoice->seller_company;
+    }
+
+    expect($sellers)->toBe(['shop/b', 'primary'])
+        ->and(Site::current($di))->toEqual(Site::primary());
+});
+
+test('site B\'s pages use its client theme, never an admin theme; a theme that is not there gives the core\'s fallback; the primary site keeps the setting', function (mixed $theme, string $expected): void {
+    $di = recordSiteDi(identitySites($theme === null ? null : ['theme' => $theme]));
+    $db = Mockery::mock('ClientFence\Database');
+    $db->allows('getCell')->andReturn('admin_default');
+    $di['db'] = $db;
+    ClientFence\Mod\Theme\Service::clearThemeCache();
+    $themes = new ClientFence\Mod\Theme\Service();
+    $themes->setDi($di);
+
+    try {
+        expect(Site::within($di, siteB(), fn (): string => $themes->getCurrentClientAreaThemeCode()))->toBe($expected)
+            // A stored admin theme stays as the core keeps it today, on the primary site.
+            ->and($themes->getCurrentClientAreaThemeCode())->toBe('admin_default');
+    } finally {
+        ClientFence\Mod\Theme\Service::clearThemeCache();
+    }
+})->with([
+    'its own theme' => ['palisade', 'palisade'],
+    'an admin theme' => ['admin_default', 'palisade'],
+    'a theme that is not there' => ['gone_theme', 'palisade'],
+    'no theme of its own' => [null, 'admin_default'],
+]);
+
+test('a site module that answers its identity with values of the wrong shape fails what shows it, never shows another site\'s', function (mixed $answer): void {
+    $di = recordSiteDi(identitySites($answer));
+
+    expect(fn () => Site::presentation($di, siteB()))->toThrow(UnexpectedValueException::class, 'The site shop/b answered sitePresentation');
+})->with([
+    'not a list of values' => ['Shop B'],
+    'company values that are not text' => [['company' => ['name' => ['Shop B']]]],
+    'a language list that is not text' => [['company_locales' => ['de_DE' => 'Shop B GmbH']]],
+    'a theme that is not text' => [['theme' => 42]],
+    'a Terms address that is not a web address' => [['terms_url' => 'ftp://b.example.test/terms']],
+    'a Privacy Policy address that is too long' => [['privacy_url' => 'https://b.example.test/' . str_repeat('p', 300)]],
+]);
+
+test('site B\'s pages, checkout and Google sign-up link its own Terms and Privacy Policy; the primary site keeps its pages and the Google settings\' addresses', function (): void {
+    $di = recordSiteDi(identitySites(['terms_url' => 'https://b.example.test/terms', 'privacy_url' => 'https://b.example.test/privacy']));
+    $di['dbal']->executeStatement('CREATE TABLE setting (param TEXT, value TEXT)');
+    $di['mod_config'] = $di->protect(fn (string $name): array => $name === 'client' ? ['google_terms_url' => 'https://acme.example.test/terms', 'google_privacy_url' => 'https://acme.example.test/privacy'] : []);
+    $system = new ClientFence\Mod\System\Service();
+    $system->setDi($di);
+    $sites = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $name): object => $name === 'system' ? $system : $sites($name));
+    $links = fn (): array => [
+        array_intersect_key($system->getCompany(), ['terms_url' => true, 'privacy_url' => true]),
+        array_intersect_key(ClientFence\Mod\Client\Google::config($di), ['google_terms_url' => true, 'google_privacy_url' => true]),
+    ];
+
+    // The templates link guest.system_company.terms_url, else 'tos'|url (palisade mod_cart_index, mod_order_product, mod_invoice_quote, mod_page_signup).
+    expect(Site::within($di, siteB(), $links))->toBe([
+        ['terms_url' => 'https://b.example.test/terms', 'privacy_url' => 'https://b.example.test/privacy'],
+        ['google_terms_url' => 'https://b.example.test/terms', 'google_privacy_url' => 'https://b.example.test/privacy'],
+    ])
+        ->and($links())->toBe([[], ['google_terms_url' => 'https://acme.example.test/terms', 'google_privacy_url' => 'https://acme.example.test/privacy']]);
+});
+
+/**
+ * The module "shop" serving site B (key "shop/b"; it no longer knows C) with the email capabilities: B's identity
+ * `$look` (sitePresentation(): its sender and company values), B's version of mod_invoice_created (a broken one of mod_invoice_paid, one of the wrong shape
+ * of mod_bad_shape) and B's mailer `$dsn`. It keeps what it was asked.
+ */
+function mailSites(mixed $dsn = 'null://null', mixed $look = ['from_email' => 'hello@b.example.test', 'from_name' => 'Shop B', 'company' => ['name' => 'Shop B', 'signature' => '<p>Team B</p>', 'logo_url_email' => 'https://b.example.test/logo.png', 'unknown' => 'x']]): object
+{
+    return new class($dsn, $look) {
+        /** @var list<array<int, mixed>> */
+        public array $asked = [];
+
+        public function __construct(private readonly mixed $dsn, private readonly mixed $look)
+        {
+        }
+
+        public function site(string $host): ?Site
+        {
+            return $host === 'b.example.test' ? new Site('https://b.example.test/', $host, 'b') : null;
+        }
+
+        public function siteByKey(string $key): ?Site
+        {
+            return $key === 'b' ? new Site('https://b.example.test/', 'b.example.test', 'b') : null;
+        }
+
+        public function sitePresentation(Site $site): mixed
+        {
+            $this->asked[] = ['sitePresentation', $site->key];
+
+            return $this->look;
+        }
+
+        public function mailTemplate(Site $site, string $code, string $locale): mixed
+        {
+            $this->asked[] = ['mailTemplate', $site->key, $code, $locale];
+
+            return match ($code) {
+                'mod_invoice_created' => ['subject' => 'B: invoice {{ invoice.id }}', 'content' => 'B body'],
+                'mod_invoice_paid' => ['subject' => '{% broken', 'content' => 'B body'],
+                'mod_bad_shape' => ['subject' => 'B: only a subject'],
+                default => null,
+            };
+        }
+
+        public function mailTransport(Site $site): mixed
+        {
+            $this->asked[] = ['mailTransport', $site->key];
+
+            return $this->dsn;
+        }
+    };
+}
+
+test('without a site module, and on the primary site, an email keeps the Email settings: no module is asked and nothing is read', function (): void {
+    $settings = ['mailer' => 'smtp', 'smtp_host' => 'mail.example.test'];
+    $none = siteDi([], ['client' => mailSites()]);
+    // Any read fails the test.
+    $none['dbal'] = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $shop = mailSites();
+    $primary = recordSiteDi($shop);
+    $primary['dbal']->insert('email_queue', ['id' => 1]);
+
+    foreach ([$none, $primary] as $di) {
+        expect(ClientFence\Mod\Email\SiteMail::presentation($di))->toBe([])
+            ->and(ClientFence\Mod\Email\SiteMail::template($di, 'mod_invoice_created', 'en_US'))->toBeNull()
+            ->and(ClientFence\Mod\Email\SiteMail::transport($di, null, $settings))->toBe($settings)
+            ->and(ClientFence\Mod\Email\SiteMail::transport($di, 1, $settings))->toBe($settings)
+            ->and($di['logger']->calls)->toBe([]);
+    }
+    expect($shop->asked)->toBe([]);
+});
+
+test('a client\'s email on site B has B\'s sender and B\'s version of its template in the email\'s language; a caller\'s own sender and staff emails keep theirs; a broken version sends the core text', function (): void {
+    $shop = mailSites();
+    $di = recordSiteDi($shop);
+    $di['dbal']->insert('client', ['id' => 7, 'site' => 'shop/b']);
+    $di['dbal']->insert('invoice', ['id' => 5, 'client_id' => 7]);
+    $headers = new ArrayObject();
+    [$service] = siteEmailService($di, $headers);
+    $di['site'] = Site::primary();
+
+    $service->sendTemplate(['code' => 'mod_invoice_created', 'to' => 'b@example.test', 'invoice' => ['id' => 5]]);
+    $service->sendTemplate(['code' => 'mod_invoice_created', 'to' => 'b@example.test', 'invoice' => ['id' => 5], 'from' => 'own@example.test', 'from_name' => 'Own']);
+    $service->sendTemplate(['code' => 'mod_invoice_paid', 'to' => 'b@example.test', 'invoice' => ['id' => 5]]);
+    $service->sendTemplate(['code' => 'mod_invoice_created', 'to_admin' => 1, 'invoice' => ['id' => 5]]);
+    $warnings = array_filter($di['logger']->calls, fn (array $call): bool => $call['method'] === 'warning');
+
+    expect($headers->getArrayCopy())->toBe([
+        ['hello@b.example.test', 'Shop B', 'B: invoice {{ invoice.id }}'],
+        ['own@example.test', 'Own', 'B: invoice {{ invoice.id }}'],
+        ['hello@b.example.test', 'Shop B', 'Invoice'],
+        ['billing@example.test', 'billing@example.test', 'Invoice'],
+    ])
+        // The identity is asked once per site in a request; the staff email asks nothing.
+        ->and(array_column($shop->asked, 0))->toBe(['mailTemplate', 'sitePresentation', 'mailTemplate', 'mailTemplate'])
+        ->and(array_unique(array_column($shop->asked, 1)))->toBe(['shop/b'])
+        ->and($shop->asked[0][3])->toBe($service->recipientLocale(null))
+        ->and(array_column(array_column($warnings, 'params'), 0))->toBe(['Email template "mod_invoice_paid": the version of site shop/b failed, the core text was sent: Email template syntax error']);
+});
+
+test('Send Email to a client of site B without a named sender sends from site B\'s sender', function (): void {
+    $di = recordSiteDi(mailSites());
+    $di['dbal']->insert('client', ['id' => 7, 'site' => 'shop/b']);
+    $api = new ClientFence\Mod\Email\Api\Admin();
+    $api->setDi($di);
+    $service = Mockery::mock(ClientFence\Mod\Email\Service::class);
+    $service->shouldReceive('renderHtmlInLayout')->andReturn('<html>x</html>');
+    $service->shouldReceive('sendMail')->once()->with('b@example.test', 'hello@b.example.test', 'Hi', '<html>x</html>', 'B', 'Shop B', 7)->andReturn(true);
+    $api->setService($service);
+    $mods = $di->raw('mod');
+    $di['mod'] = $di->protect(fn (string $name): object => $name === 'email' ? Mockery::mock(['getConfig' => ['from_email' => 'settings@example.test']]) : $mods($name));
+    $modules = $di->raw('mod_service');
+    $di['mod_service'] = $di->protect(fn (string $name): object => $name === 'Staff' ? Mockery::mock(['checkPermissionsAndThrowException' => null]) : $modules($name));
+
+    expect($api->send(['client_id' => 7, 'to' => 'b@example.test', 'to_name' => 'B', 'subject' => 'Hi', 'content' => 'Hello']))->toBeTrue();
+});
+
+test('Send Email without a named sender refuses when no sender address is set anywhere', function (): void {
+    $api = apiEndpoint(new ClientFence\Mod\Email\Api\Admin());
+    $di = $api->getDi();
+    $di['mod'] = $di->protect(fn (string $name): object => Mockery::mock(['getConfig' => []]));
+    $system = Mockery::mock(ClientFence\Mod\System\Service::class);
+    $system->shouldReceive('getParamValue')->andReturn('');
+    $modules = $di->raw('mod_service');
+    $di['mod_service'] = $di->protect(fn (string $name): object => strtolower($name) === 'system' ? $system : $modules($name));
+    $service = Mockery::mock(ClientFence\Mod\Email\Service::class);
+    $service->shouldReceive('renderHtmlInLayout')->andReturn('<html>x</html>');
+    $service->shouldNotReceive('sendMail');
+    $api->setService($service);
+
+    expect(fn () => $api->send(['to' => 'b@example.test', 'to_name' => 'B', 'subject' => 'Hi', 'content' => 'Hello']))->toThrow(ClientFence\InformationException::class, 'The "from" email address cannot be empty');
+});
+
+test('a site without a sender of its own sends from its company email and name, before the Email settings\' sender', function (): void {
+    $di = recordSiteDi(mailSites(look: ['company' => ['email' => 'desk@b.example.test', 'name' => 'Shop B']]));
+
+    expect(Site::within($di, siteB(), fn (): array => ClientFence\Mod\Email\SiteMail::presentation($di)))->toBe(['from_email' => 'desk@b.example.test', 'from_name' => 'Shop B']);
+});
+
+test('a signature of the email\'s site comes before the Email settings\' one; without one, and on the primary site, the Email settings\' signature stays', function (): void {
+    $signatureOf = function (Pimple\Container $di, ?Site $site): string {
+        // The company values as System\Service::getCompany() gives them on the site asked.
+        $guest = Mockery::mock();
+        $guest->allows('system_company')->andReturnUsing(fn (): array => Site::current($di)->key === null ? ['name' => 'Acme', 'signature' => 'Acme team'] : ['name' => 'Shop B', 'signature' => '<p>Team B</p>']);
+        $di['api_guest'] = $guest;
+        $modules = $di['mod'];
+        $emailModule = Mockery::mock(ClientFence\Module::class);
+        $emailModule->allows('getConfig')->andReturn(['signature' => 'The Acme team']);
+        $di['mod'] = $di->protect(fn (string $name): object => $name === 'email' ? $emailModule : $modules($name));
+        $render = fn (): string => (string) (new ClientFence\Twig\TwigFactory($di))->createEmailEnvironment('UTC', 'en_US')->getGlobals()['guest']['system_email']['signature'];
+
+        return $site === null ? $render() : Site::within($di, $site, $render);
+    };
+
+    expect($signatureOf(recordSiteDi(mailSites()), siteB()))->toBe('<p>Team B</p>')
+        ->and($signatureOf(recordSiteDi(mailSites()), null))->toBe('The Acme team')
+        ->and($signatureOf(recordSiteDi(mailSites(look: ['company' => ['name' => 'Shop B']])), siteB()))->toBe('The Acme team');
+});
+
+test('a queued email leaves through the mailer of the site it was queued for; an old row, a site its module no longer knows, a switched-off module and a site without its own mailer use the Email settings', function (): void {
+    $settings = ['mailer' => 'smtp', 'smtp_host' => 'mail.example.test'];
+    $di = recordSiteDi(mailSites());
+    foreach ([1 => 'shop/b', 2 => null, 3 => 'shop/c', 4 => 'gone/b'] as $id => $key) {
+        $di['dbal']->insert('email_queue', ['id' => $id, 'site' => $key]);
+    }
+    $none = recordSiteDi(mailSites(null));
+    $none['dbal']->insert('email_queue', ['id' => 1, 'site' => 'shop/b']);
+    $transport = fn (?int $id): array => ClientFence\Mod\Email\SiteMail::transport($di, $id, $settings);
+    $siteB = ['mailer' => 'custom', 'custom_dsn' => 'null://null'] + $settings;
+
+    expect($transport(1))->toBe($siteB)
+        ->and($transport(2))->toBe($settings)
+        ->and($transport(3))->toBe($settings)
+        ->and($transport(4))->toBe($settings)
+        // Sent at once (a sign-in email): on the site it is built on.
+        ->and(Site::within($di, siteB(), fn (): array => $transport(null)))->toBe($siteB)
+        ->and($transport(null))->toBe($settings)
+        ->and(ClientFence\Mod\Email\SiteMail::transport($none, 1, $settings))->toBe($settings);
+});
+
+test('the queue and a client\'s sign-in email send through the site\'s mailer, a staff member\'s through the Email settings', function (): void {
+    $di = recordSiteDi(mailSites());
+    $di['dbal']->insert('email_queue', ['id' => 1, 'site' => 'shop/b']);
+    $di['dbal']->insert('email_queue', ['id' => 2]);
+    $connection = Mockery::mock(Doctrine\DBAL\Connection::class)->shouldIgnoreMissing();
+    $connection->allows('executeStatement')->andReturn(1);
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class)->shouldIgnoreMissing();
+    $em->allows('getConnection')->andReturn($connection);
+    // The Email service keeps its typed repositories (setDi()).
+    $em->allows('getRepository')->andReturnUsing(fn (string $class): object => Mockery::mock(str_replace('\\Entity\\', '\\Repository\\', $class) . 'Repository')->shouldIgnoreMissing());
+    $di['em'] = $em;
+    $di['mod_service']('extension')->allows('isExtensionActive')->andReturn(false);
+    $system = Mockery::mock(ClientFence\Mod\System\Service::class);
+    $system->allows('getParamValue')->andReturn('company@example.test');
+    $sites = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $name): object => $name === 'system' ? $system : $sites($name));
+    // The Email settings' mailer cannot send: only an email through the site's mailer (null://, sends nothing) leaves.
+    $modules = $di['mod'];
+    $emailModule = Mockery::mock(ClientFence\Module::class);
+    $emailModule->allows('getConfig')->andReturn(['mailer' => 'unknown', 'cancel_after' => 5]);
+    $di['mod'] = $di->protect(fn (string $name): object => $name === 'email' ? $emailModule : $modules($name));
+    $service = new ClientFence\Mod\Email\Service();
+    $service->setDi($di);
+    $queued = [];
+    foreach ([1, 2] as $id) {
+        $queue = (new ClientFence\Mod\Email\Entity\QueuedEmail())->setSubject('Invoice')->setSender('hello@b.example.test')->setRecipient('b@example.test')->setContent('Body');
+        Tests\Helpers\setEntityId($queue, $id);
+        $queued[$id] = $queue;
+    }
+    $mailNow = fn (bool $client) => (new ReflectionMethod(ClientFence\Mod\Clientfence\SignInSecurity::class, 'mailNow'))->invoke(null, $di, 'b@example.test', 'B', 'PIN', '<p>PIN</p>', $client);
+
+    withAppEnv('prod', function () use ($service, $queued): void {
+        foreach ($queued as $queue) {
+            (new ReflectionMethod($service, '_sendFromQueue'))->invoke($service, $queue);
+        }
+    });
+
+    expect($queued[1]->getStatus())->toBe('sending')
+        ->and($queued[2]->getStatus())->toBe(ClientFence\Mod\Email\Entity\QueuedEmail::STATUS_FAILED)
+        ->and(withAppEnv('prod', fn () => Site::within($di, siteB(), fn () => $mailNow(true))))->toBeNull()
+        ->and(fn () => withAppEnv('prod', fn () => Site::within($di, siteB(), fn () => $mailNow(false))))->toThrow(ClientFence\InformationException::class, 'Unknown mail transport')
+        ->and(fn () => withAppEnv('prod', fn () => $mailNow(true)))->toThrow(ClientFence\InformationException::class, 'Unknown mail transport');
+});
+
+test('a site module that answers with values of the wrong shape fails the email, never sends it as another site\'s', function (mixed $dsn, mixed $look, string $ask): void {
+    $di = recordSiteDi(mailSites($dsn, $look));
+    $call = match ($ask) {
+        'presentation' => fn () => ClientFence\Mod\Email\SiteMail::presentation($di),
+        'template' => fn () => ClientFence\Mod\Email\SiteMail::template($di, 'mod_bad_shape', 'en_US'),
+        'transport' => fn () => ClientFence\Mod\Email\SiteMail::transport($di, null, []),
+    };
+
+    expect(fn () => Site::within($di, siteB(), $call))->toThrow(UnexpectedValueException::class, 'The site shop/b answered ');
+})->with([
+    'a sender that is not an address' => [null, ['from_email' => 'not an address'], 'presentation'],
+    'company values that are not text' => [null, ['company' => ['name' => ['Shop B']]], 'presentation'],
+    'not a list of values' => [null, 'Shop B', 'presentation'],
+    'a template without its content' => [null, null, 'template'],
+    'a mailer that is not a DSN' => [42, null, 'transport'],
+]);

@@ -25470,16 +25470,8 @@ msgstr ""
 msgid "Sender Identity"
 msgstr ""
 
-#: src/modules/Email/Api/Admin.php
-msgid "Sender email is required"
-msgstr ""
-
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Sender name"
-msgstr ""
-
-#: src/modules/Email/Api/Admin.php
-msgid "Sender name is required"
 msgstr ""
 
 #: src/modules/Email/templates/admin/mod_email_settings.html.twig src/modules/Massmailer/templates/admin/mod_massmailer_index.html.twig src/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig …
@@ -27970,7 +27962,7 @@ msgstr ""
 msgid "The \"Forgot your password?\" link of the staff login emails a reset link. Turn it off when staff passwords are only reset by a Super Administrator."
 msgstr ""
 
-#: src/modules/Email/Service.php
+#: src/modules/Email/Api/Admin.php src/modules/Email/Service.php
 msgid "The \"from\" email address cannot be empty"
 msgstr ""
 

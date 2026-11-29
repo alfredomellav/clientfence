@@ -509,7 +509,7 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
     {
         return [
             'L_BILLINGTYPE0' => 'MerchantInitiatedBilling',
-            'L_BILLINGAGREEMENTDESCRIPTION0' => mb_substr(__trans('Automatic payments to :company', [':company' => (string) ($this->di['mod_service']('system')->getParamValue('company_name') ?: 'us')]), 0, 127),
+            'L_BILLINGAGREEMENTDESCRIPTION0' => mb_substr(__trans('Automatic payments to :company', [':company' => (string) (($this->di['mod_service']('system')->getCompany()['name'] ?? '') ?: 'us')]), 0, 127),
         ];
     }
 
