@@ -15,7 +15,10 @@ use ClientFence\Site;
  *   action code `$code` in language `$locale`: `subject` and `content`, Twig rendered as the template's own text (the
  *   same sandbox, variables and layout); one that fails to render sends the core's text, logged;
  * - mailTransport(Site $site): ?string, a mailer DSN (as the Email settings' Custom transport, with its rules) that
- *   the site's emails leave through, asked when each email is sent.
+ *   the site's emails leave through, asked when each email is sent;
+ * - mailHeaders(Site $site): ?array, optional reply_to (address or null) and bcc (list of addresses). An omitted
+ *   field inherits the Email setting; null Reply-To or an empty Bcc list clears that header. A message's own
+ *   Reply-To wins, and sign-in mail never gets Bcc.
  * Null, a missing method or an empty value keeps the core's own. Only a non-primary site is asked: the primary site,
  * staff emails (built on the primary site), and an email queued with a null site use the Email settings.
  * A non-null stored site must resolve before either hook is used. A failed lookup or an invalid hook answer fails
@@ -66,13 +69,16 @@ final class SiteMail
         return [$answer['subject'], $answer['content']];
     }
 
-    /**
-     * The Email settings `$settings` with the transport of the site of queued email `$queueId` (null: an email sent at
-     * once, not queued: the site it is built on): `mailer` and `custom_dsn` are the site's when its module gives one.
-     */
-    public static function transport(\Pimple\Container $di, ?int $queueId, array $settings): array
+    /** The site of a queued email, or the current site for immediate delivery. */
+    public static function deliverySite(\Pimple\Container $di, ?int $queueId): Site
     {
-        $site = $queueId === null ? Site::current($di) : Site::forRecordStrict($di, 'email_queue', $queueId);
+        return $queueId === null ? Site::current($di) : Site::forRecordStrict($di, 'email_queue', $queueId);
+    }
+
+    /** The Email settings with the resolved site's transport, when supplied. */
+    public static function transport(\Pimple\Container $di, ?int $queueId, array $settings, ?Site $site = null): array
+    {
+        $site ??= self::deliverySite($di, $queueId);
         if ($site->key === null) {
             return $settings;
         }
@@ -86,5 +92,27 @@ final class SiteMail
         }
 
         return ['mailer' => 'custom', 'custom_dsn' => $dsn] + $settings;
+    }
+
+    /** @return array{reply_to?: string|null, bcc?: list<string>} */
+    public static function headers(\Pimple\Container $di, Site $site): array
+    {
+        if ($site->key === null) {
+            return [];
+        }
+        // @phpstan-ignore method.notFound (capability() returns only a service that has the method)
+        $headers = Site::capability($di, $site->key, 'mailHeaders')?->mailHeaders($site);
+        if ($headers === null) {
+            return [];
+        }
+
+        $address = static fn (mixed $value): bool => is_string($value) && filter_var($value, FILTER_VALIDATE_EMAIL) !== false;
+        if (!is_array($headers) || array_diff_key($headers, ['reply_to' => true, 'bcc' => true]) !== []
+            || (isset($headers['reply_to']) && !$address($headers['reply_to']))
+            || (array_key_exists('bcc', $headers) && (!is_array($headers['bcc']) || !array_is_list($headers['bcc']) || array_filter($headers['bcc'], $address) !== $headers['bcc']))) {
+            throw new \UnexpectedValueException(sprintf(\__trans('The site %s returned invalid mail headers.'), $site->key));
+        }
+
+        return $headers;
     }
 }

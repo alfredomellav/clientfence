@@ -55,9 +55,9 @@ class Service implements \ClientFence\InjectionAwareInterface
      * Cache of the parsed "Bcc" setting for the lifetime of this instance, so an invalid
      * configured address is logged once per batch run rather than once per queued email.
      *
-     * @var string[]|null
+     * @var array<string, list<string>>
      */
-    private ?array $validatedBccAddresses = null;
+    private array $validatedBccAddresses = [];
 
     public function __construct()
     {
@@ -1572,8 +1572,12 @@ class Service implements \ClientFence\InjectionAwareInterface
         $site = null;
         try {
             // ClientFence core patch: the transport of the site the email was queued for (SiteMail), else the Email settings'.
-            $delivery = SiteMail::transport($this->di, $sensitive ? null : (int) $queue->getId(), $settings);
+            $queueId = $sensitive ? null : (int) $queue->getId();
+            $deliverySite = SiteMail::deliverySite($this->di, $queueId);
+            $delivery = SiteMail::transport($this->di, $queueId, $settings, $deliverySite);
             $site = $log ? ($this->di['dbal']->fetchOne('SELECT site FROM email_queue WHERE id = ?', [(int) $queue->getId()]) ?: null) : null;
+            // ClientFence core patch: resolve mailHeaders for the same site as the transport.
+            $headers = SiteMail::headers($this->di, $deliverySite);
             $mail = new \ClientFence\Mail($sender, $recipient, $queue->getSubject(), $queue->getContent(), $delivery['mailer'] ?? 'sendmail', $delivery['custom_dsn'] ?? null);
 
             if ($attachment !== null) {
@@ -1581,7 +1585,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             }
 
             // ClientFence core patch: a Reply-To kept for this email (ReplyTo.php) wins over the setting.
-            $replyTo = ReplyTo::find($this->di, (int) $queue->getId()) ?? ($settings['reply_to'] ?? null);
+            $replyTo = ReplyTo::find($this->di, (int) $queue->getId()) ?? (array_key_exists('reply_to', $headers) ? $headers['reply_to'] : ($settings['reply_to'] ?? null));
             if (!empty($replyTo)) {
                 if (filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
                     $mail->addReplyTo($replyTo);
@@ -1597,9 +1601,10 @@ class Service implements \ClientFence\InjectionAwareInterface
             }
 
             // ClientFence core patch: sign-in links must never be copied to the configured Bcc recipients.
-            if (!$sensitive && !empty($settings['bcc_email'])) {
-                $this->validatedBccAddresses ??= $this->parseBccAddresses((string) $settings['bcc_email']);
-                $bccAddresses = $this->validatedBccAddresses;
+            if (!$sensitive) {
+                $bccAddresses = $headers['bcc'] ?? (!empty($settings['bcc_email'])
+                    ? ($this->validatedBccAddresses[$deliverySite->key ?? ''] ??= $this->parseBccAddresses((string) $settings['bcc_email']))
+                    : []);
                 if ($bccAddresses !== []) {
                     $mail->addBcc($bccAddresses);
                 }
