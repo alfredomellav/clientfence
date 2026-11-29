@@ -1648,7 +1648,7 @@ test('the tax of work for a site that cannot be served now (lapsed, retired) sto
     $tax->setDi($di);
     $message = 'Tax cannot be calculated on this site right now.';
 
-    // A renewal or staff work on the record's site (on()), and a main-site checkout for the site's client.
-    expect(fn () => Site::on($di, 'client', 7, fn () => $tax->getLocationTaxRate(taxClient('DE', null))))->toThrow(ClientFence\InformationException::class, $message)
+    // A renewal or staff work on the record's site waits at on() itself; a main-site checkout for the site's client stops at the tax.
+    expect(fn () => Site::on($di, 'client', 7, fn () => $tax->getLocationTaxRate(taxClient('DE', null))))->toThrow(ClientFence\SiteUnavailableException::class)
         ->and(fn () => $tax->getLocationTaxRate(taxClient('DE', null)))->toThrow(ClientFence\InformationException::class, $message);
 });
