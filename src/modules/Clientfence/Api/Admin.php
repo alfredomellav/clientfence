@@ -762,6 +762,24 @@ class Admin extends \ClientFence\Api\AbstractApi
         return WhmcsImport::fetchPaymenter($this->getDi(), 8.0, (string) ($data['restart'] ?? '0') === '1');
     }
 
+    /** Saves and tests hostfact_url and hostfact_key. An empty key keeps the saved one. */
+    public function whmcs_import_hostfact_save($data): array
+    {
+        $this->requireSuperAdmin('Only Super Administrators can import from WHMCS.');
+        $result = WhmcsImport::saveHostfact($this->getDi(), (array) $data);
+        $this->getDi()['logger']->info('ClientFence: HostFact import details saved (%d clients)', $result['clients']);
+
+        return $result;
+    }
+
+    /** Reads HostFact for a few seconds. restart = 1 reads it again from the start. */
+    public function whmcs_import_hostfact_fetch($data): array
+    {
+        $this->requireSuperAdmin('Only Super Administrators can import from WHMCS.');
+
+        return WhmcsImport::fetchHostfact($this->getDi(), 8.0, (string) ($data['restart'] ?? '0') === '1');
+    }
+
     /** Reads WHMCS (read only) and stores the import plan: what WHMCS holds and what happens to it. */
     public function whmcs_import_plan(): array
     {

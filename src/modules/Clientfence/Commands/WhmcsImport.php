@@ -40,8 +40,8 @@ class WhmcsImport extends Command implements \ClientFence\InjectionAwareInterfac
 
     protected function configure(): void
     {
-        $this->addArgument('step', InputArgument::REQUIRED, 'upmind, blesta, clientexec, fossbilling or paymenter (read that system first, with the details saved on the admin tab), plan, apply or verify');
-        $this->addOption('restart', null, InputOption::VALUE_NONE, 'upmind, blesta, clientexec, fossbilling, paymenter: read it again from the start');
+        $this->addArgument('step', InputArgument::REQUIRED, __trans('upmind, blesta, clientexec, fossbilling, paymenter or hostfact (read that system first, with the details saved on the admin tab), plan, apply or verify'));
+        $this->addOption('restart', null, InputOption::VALUE_NONE, __trans('upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start'));
         $this->addOption('json', null, InputOption::VALUE_NONE, 'Print the result as JSON');
         $this->addOption('attachments', null, InputOption::VALUE_REQUIRED, 'WHMCS\'s ticket attachments folder on this server (saved for the import, as on the admin tab)');
     }
@@ -49,8 +49,8 @@ class WhmcsImport extends Command implements \ClientFence\InjectionAwareInterfac
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $step = (string) $input->getArgument('step');
-        if (!in_array($step, ['upmind', 'blesta', 'clientexec', 'fossbilling', 'paymenter', 'plan', 'apply', 'verify'], true)) {
-            $output->writeln('<error>Unknown step "' . $step . '". Steps: upmind, blesta, clientexec, fossbilling, paymenter, plan, apply, verify</error>');
+        if (!in_array($step, ['upmind', 'blesta', 'clientexec', 'fossbilling', 'paymenter', 'hostfact', 'plan', 'apply', 'verify'], true)) {
+            $output->writeln('<error>' . __trans('Unknown step ":step". Steps: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify', [':step' => $step]) . '</error>');
 
             return Command::INVALID;
         }
@@ -64,7 +64,7 @@ class WhmcsImport extends Command implements \ClientFence\InjectionAwareInterfac
             }
             $output->writeln($folder === '' ? 'Attachments folder: none' : 'Attachments folder: ' . $folder);
         }
-        if (in_array($step, ['upmind', 'blesta', 'clientexec', 'fossbilling', 'paymenter'], true)) {
+        if (in_array($step, ['upmind', 'blesta', 'clientexec', 'fossbilling', 'paymenter', 'hostfact'], true)) {
             return $this->readSnapshot($step, (bool) $input->getOption('restart'), $output);
         }
         if ($step !== 'plan') {
@@ -130,7 +130,7 @@ class WhmcsImport extends Command implements \ClientFence\InjectionAwareInterfac
         return Command::SUCCESS;
     }
 
-    /** Reads Upmind, Blesta, ClientExec, FOSSBilling or Paymenter into the import's snapshot (Snapshot.php), a line per page. */
+    /** Reads Upmind, Blesta, ClientExec, FOSSBilling, Paymenter or HostFact into the import's snapshot, a line per page. */
     private function readSnapshot(string $step, bool $restart, OutputInterface $output): int
     {
         try {
@@ -140,6 +140,7 @@ class WhmcsImport extends Command implements \ClientFence\InjectionAwareInterfac
                     'clientexec' => Import::fetchClientexec($this->di, 20.0, $restart),
                     'fossbilling' => Import::fetchFossbilling($this->di, 20.0, $restart),
                     'paymenter' => Import::fetchPaymenter($this->di, 20.0, $restart),
+                    'hostfact' => Import::fetchHostfact($this->di, 20.0, $restart),
                     default => Import::fetchUpmind($this->di, 20.0, $restart),
                 };
                 $restart = false;

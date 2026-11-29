@@ -2775,6 +2775,24 @@
         "mod": "system",
         "tab": "tab-whmcs",
         "kind": "section",
+        "label": "Import from HostFact"
+    },
+    {
+        "mod": "system",
+        "tab": "tab-whmcs",
+        "kind": "field",
+        "label": "HostFact URL"
+    },
+    {
+        "mod": "system",
+        "tab": "tab-whmcs",
+        "kind": "field",
+        "label": "HostFact API key"
+    },
+    {
+        "mod": "system",
+        "tab": "tab-whmcs",
+        "kind": "section",
         "label": "WHMCS database"
     },
     {

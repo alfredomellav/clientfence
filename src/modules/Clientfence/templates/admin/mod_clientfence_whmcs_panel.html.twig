@@ -1,7 +1,7 @@
 {# ClientFence: the "Migration" tab of System > Settings (core patch in mod_system_settings;
    Whmcs/Import.php). A picker of the system to move from, its details (Upmind: the API token and the
    read, Upmind/Snapshot.php; Blesta: its database details and system key and the read,
-   Blesta/Snapshot.php; ClientExec: its database details and the read, Clientexec/Snapshot.php; FOSSBilling and Paymenter: the same, Fossbilling/Snapshot.php and Paymenter/Snapshot.php; WHMCS: the database details (read only; the password and encryption key are
+   Blesta/Snapshot.php; ClientExec: its database details and the read, Clientexec/Snapshot.php; FOSSBilling and Paymenter: the same, Fossbilling/Snapshot.php and Paymenter/Snapshot.php; HostFact: its URL and API key and the read, Hostfact/Snapshot.php; WHMCS: the database details (read only; the password and encryption key are
    encrypted and never shown again), then the plan: what WHMCS holds and what the import does with
    it, then the import itself (Whmcs/Run.php): the tab runs it a few seconds at a time and shows the
    progress, the warnings and the check against WHMCS. Super Administrators only; `whmcs` is
@@ -60,11 +60,12 @@
 {% set clientexec = whmcs.clientexec %}
 {% set fossbilling = whmcs.fossbilling %}
 {% set paymenter = whmcs.paymenter %}
+{% set hostfact = whmcs.hostfact %}
 {# The plan and import use the source saved last; the picker shows the cards of one source. #}
-{% set chosen = settings.upmind ? 'upmind' : (settings.blesta ? 'blesta' : (settings.clientexec ? 'clientexec' : (settings.fossbilling ? 'fossbilling' : (settings.paymenter ? 'paymenter' : 'whmcs')))) %}
-{% set source = { 'upmind': 'Upmind', 'blesta': 'Blesta', 'clientexec': 'ClientExec', 'fossbilling': 'FOSSBilling', 'paymenter': 'Paymenter', 'whmcs': 'WHMCS' }[chosen] %}
-{# Upmind, Blesta, ClientExec, FOSSBilling and Paymenter are read into a snapshot first (the read state, or null before the first read). #}
-{% set snapshot = { 'upmind': upmind, 'blesta': blesta, 'clientexec': clientexec, 'fossbilling': fossbilling, 'paymenter': paymenter }[chosen]|default(null) %}
+{% set chosen = settings.upmind ? 'upmind' : (settings.blesta ? 'blesta' : (settings.clientexec ? 'clientexec' : (settings.fossbilling ? 'fossbilling' : (settings.paymenter ? 'paymenter' : (settings.hostfact ? 'hostfact' : 'whmcs'))))) %}
+{% set source = { 'upmind': 'Upmind', 'blesta': 'Blesta', 'clientexec': 'ClientExec', 'fossbilling': 'FOSSBilling', 'paymenter': 'Paymenter', 'hostfact': 'HostFact', 'whmcs': 'WHMCS' }[chosen] %}
+{# Upmind, Blesta, ClientExec, FOSSBilling, Paymenter and HostFact are read into a snapshot first (the read state, or null before the first read). #}
+{% set snapshot = { 'upmind': upmind, 'blesta': blesta, 'clientexec': clientexec, 'fossbilling': fossbilling, 'paymenter': paymenter, 'hostfact': hostfact }[chosen]|default(null) %}
 <div class="card mb-3" id="clientfence-migration">
     <div class="card-header">
         <div>
@@ -75,7 +76,7 @@
     <div class="card-body">
         <p class="form-label" id="wi-source-label">{{ 'Move from'|trans }}</p>
         <div class="btn-group flex-wrap" role="radiogroup" aria-labelledby="wi-source-label">
-            {% for key, name in { 'whmcs': 'WHMCS', 'upmind': 'Upmind', 'blesta': 'Blesta', 'clientexec': 'ClientExec', 'fossbilling': 'FOSSBilling', 'paymenter': 'Paymenter' } %}
+            {% for key, name in { 'whmcs': 'WHMCS', 'upmind': 'Upmind', 'blesta': 'Blesta', 'clientexec': 'ClientExec', 'fossbilling': 'FOSSBilling', 'paymenter': 'Paymenter', 'hostfact': 'HostFact' } %}
             <input type="radio" class="btn-check" name="wi-source" id="wi-source-{{ key }}" value="{{ key }}" autocomplete="off"{% if chosen == key %} checked{% endif %}{% if run %} disabled{% endif %}>
             <label class="btn" for="wi-source-{{ key }}">{{ name }}</label>
             {% endfor %}
@@ -424,8 +425,63 @@
     {% endif %}
 </div>
 
+<div class="card mb-3{% if chosen != 'hostfact' %} d-none{% endif %}" id="clientfence-hostfact-import" data-migration-source="hostfact" data-snapshot-fetch="clientfence/whmcs_import_hostfact_fetch" data-running="{{ 'Reading HostFact… keep this page open.'|trans }}" data-stopped="{{ 'Reading HostFact stopped. Fix the cause, then go on reading.'|trans }}">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">{{ 'Import from HostFact'|trans }}</h3>
+            <p class="card-subtitle">{{ 'The import reads HostFact through its API: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in HostFact.'|trans }}</p>
+        </div>
+    </div>
+    <form method="post" action="{{ 'clientfence/whmcs_import_hostfact_save'|api_url }}" {{ fb_api_form({ message: 'Connected to HostFact.'|trans, reload: true }) }}{% if plan and chosen != 'hostfact' %} data-switch-confirm="{{ 'The plan below was made from :old. Saving these details moves the import to :new and deletes that plan; you then make a new one. Go on?'|trans({ ':old': source, ':new': 'HostFact' }) }}"{% endif %} autocomplete="off">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label class="form-label required" for="wh-url">{{ 'HostFact URL'|trans }}</label>
+                    <input class="form-control" id="wh-url" name="hostfact_url" type="url" value="{{ settings.hostfact_url }}" maxlength="500" required placeholder="https://" dir="ltr">
+                    <div class="form-hint">{{ 'The https:// address of your HostFact.'|trans }}</div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label{{ settings.has_hostfact_key ? '' : ' required' }}" for="wh-key">{{ 'HostFact API key'|trans }}</label>
+                    <input class="form-control" id="wh-key" name="hostfact_key" type="password" {{ settings.has_hostfact_key ? '' : 'required' }} placeholder="{{ settings.has_hostfact_key ? 'Saved: leave empty to keep it'|trans : '' }}" dir="ltr" autocomplete="off">
+                    <div class="form-hint">{{ 'In HostFact\'s API settings, allow this server\'s IP address.'|trans }}</div>
+                </div>
+                <div class="col-12">
+                    <p class="form-label mb-1">{{ 'What HostFact does not give, so it is not imported'|trans }}</p>
+                    <ul class="text-secondary small mb-0">
+                        <li>{{ 'Passwords: clients set a new one with "Forgot password".'|trans }}</li>
+                        <li>{{ 'Currencies: HostFact has none, so every amount is imported in the default currency.'|trans }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer d-flex flex-wrap gap-2 justify-content-end">
+            {% if settings.hostfact and not run %}
+            <button type="button" class="btn btn-outline-primary" data-snapshot-read{% if hostfact and hostfact.finished_at %} data-restart="1"{% endif %}>{{ hostfact and hostfact.finished_at ? 'Read HostFact again'|trans : (hostfact ? 'Go on reading HostFact'|trans : 'Read HostFact'|trans) }}</button>
+            {% endif %}
+            <button class="btn btn-primary" type="submit">{{ 'Save and test'|trans }}</button>
+        </div>
+    </form>
+    {% if settings.hostfact %}
+    <div class="card-body border-top">
+        <p class="mb-2" data-snapshot-status>{{ hostfact and hostfact.finished_at ? 'HostFact was read on :date. Make the plan below.'|trans({ ':date': hostfact.finished_at }) : 'Read HostFact, then make the plan below. Keep this page open while it reads.'|trans }}</p>
+        <div class="alert alert-danger d-none" data-snapshot-error></div>
+        <div class="table-responsive{% if not hostfact %} d-none{% endif %}" data-snapshot-progress>
+            <table class="table table-sm table-vcenter mb-0">
+                <thead><tr><th>{{ 'Step'|trans }}</th><th class="text-end">{{ 'Read'|trans }}</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                    {% for step, label in { 'setup': 'Currencies'|trans, 'products': 'Products and domain prices'|trans, 'clients': 'Clients'|trans, 'subscriptions': 'Subscriptions'|trans, 'hosting': 'Hosting'|trans, 'domains': 'Domains'|trans, 'invoices': 'Invoices'|trans } %}
+                    {% set s = hostfact.steps[step]|default({}) %}
+                    <tr data-snapshot-step="{{ step }}"><td>{{ label }}</td><td class="text-end" data-done>{{ s.done|default('') }}</td><td class="text-end" data-state>{{ s.finished|default(false) ? '✓' : '' }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
 <script nonce="{{ csp_nonce }}">
-    // Reads Upmind, Blesta, ClientExec, FOSSBilling or Paymenter into the snapshot a few seconds a call, until it finishes (Whmcs/Snapshot.php); after the cards, so it binds every button.
+    // Reads Upmind, Blesta, ClientExec, FOSSBilling, Paymenter or HostFact into the snapshot a few seconds a call, until it finishes (Whmcs/Snapshot.php); after the cards, so it binds every button.
     document.querySelectorAll('[data-snapshot-fetch]').forEach((card) => {
         const button = card.querySelector('[data-snapshot-read]');
         if (!button) return;

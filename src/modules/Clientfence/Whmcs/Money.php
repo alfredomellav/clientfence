@@ -520,25 +520,42 @@ final class Money
             'hash_expires_at' => $this->hashExpiry(),
         ]);
         $invoiceId = (int) $this->db->lastInsertId();
+        $lines = $taxedLines = 0.0;
         foreach ($items as $item) {
-            $amount = round((float) ($item['amount'] ?? 0) * ((int) ($item['taxed'] ?? 0) === 1 ? $netShare : 1.0), 2);
+            $taxed = (int) ($item['taxed'] ?? 0) === 1;
+            $amount = round((float) ($item['amount'] ?? 0) * ($taxed ? $netShare : 1.0), 2);
+            // WHMCS stores credits as positive amounts and offsets as negative amounts.
+            $price = $credit ? -$amount : $amount;
+            $taxed = $taxRate > 0 && $taxed;
+            $lines += $price;
+            $taxedLines += $taxed ? $price : 0.0;
             $this->db->insert('invoice_item', [
                 'invoice_id' => $invoiceId, 'type' => 'custom', 'rel_id' => null, 'task' => null,
                 'status' => $status === 'unpaid' ? 'pending_payment' : 'executed',
                 'title' => mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($item['description'] ?? '')) ?? '') ?: ucfirst($kind) . ' note', 0, 255),
                 'period' => null, 'quantity' => 1, 'unit' => null,
-                // A credit note's lines are negative, as ClientFence's own credit notes.
-                'price' => $credit ? -abs($amount) : $amount,
+                'price' => $price,
                 'charged' => $status === 'unpaid' ? 0 : 1,
-                'taxed' => $taxRate > 0 && (int) ($item['taxed'] ?? 0) === 1 ? 1 : 0,
+                'taxed' => (int) $taxed,
                 'attempts' => 0,
                 'created_at' => $date, 'updated_at' => $this->now,
             ]);
         }
-        if ($credit && is_numeric($nr)) {
-            $this->raiseSetting('invoice_cn_starting_number', (int) $nr + 1);
-        }
-        if (!$credit) {
+        if ($credit) {
+            $noteTotal = -(float) $row['total'];
+            $difference = round($noteTotal - ($lines + round($taxedLines * $taxRate / 100, 2)), 2);
+            if (abs($difference) >= 0.01) {
+                $this->line($invoiceId, ['type' => 'adjustment', 'description' => self::ROUNDING_TITLE, 'amount' => $difference, 'taxed' => 0], $status, false);
+                if (abs($difference) > 0.05) {
+                    $this->warn(__trans('Credit note #:id: its WHMCS total (:total) differs from its lines and tax by :difference. A line of that amount keeps the WHMCS total.', [
+                        ':id' => $id, ':total' => number_format($noteTotal, 2, '.', ''), ':difference' => number_format($difference, 2, '.', ''),
+                    ]));
+                }
+            }
+            if (is_numeric($nr)) {
+                $this->raiseSetting('invoice_cn_starting_number', (int) $nr + 1);
+            }
+        } else {
             $this->warn(sprintf('Debit note %s is invoice #%d: check it against WHMCS.', $number !== '' ? $number : '#' . $id, $invoiceId));
         }
         $this->map->put('note', $id, $invoiceId);
