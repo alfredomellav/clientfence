@@ -11278,5 +11278,9 @@
     {
         "file": "modules/Cart/Service.php",
         "done": "ClientFence core patch: the tax policy of the site the invoice is made on (Invoice\\ServiceTax::siteSettings())."
+    },
+    {
+        "file": "modules/Invoice/Controller/Admin.php",
+        "done": "ClientFence core patch: an invoice of a site that cannot be served now still opens, with its saved lines as stored (a save stops)."
     }
 ]
