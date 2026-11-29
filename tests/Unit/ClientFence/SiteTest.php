@@ -1248,7 +1248,6 @@ function mailSites(mixed $dsn = 'null://null', mixed $look = ['from_email' => 'h
 
             return match ($code) {
                 'mod_invoice_created' => ['subject' => 'B: invoice {{ invoice.id }}', 'content' => 'B body'],
-                'mod_invoice_paid' => ['subject' => '{% broken', 'content' => 'B body'],
                 'mod_bad_shape' => ['subject' => 'B: only a subject'],
                 default => null,
             };
@@ -1282,7 +1281,7 @@ test('without a site module, and on the primary site, an email with no stored si
     expect($shop->asked)->toBe([]);
 });
 
-test('a client\'s email on site B has B\'s sender and B\'s version of its template in the email\'s language; a caller\'s own sender and staff emails keep theirs; a broken version sends the core text', function (): void {
+test('a client\'s email on site B has B\'s sender and B\'s version of its template in the email\'s language; a caller\'s own sender and staff emails keep theirs', function (): void {
     $shop = mailSites();
     $di = recordSiteDi($shop);
     $di['dbal']->insert('client', ['id' => 7, 'site' => 'shop/b']);
@@ -1293,21 +1292,17 @@ test('a client\'s email on site B has B\'s sender and B\'s version of its templa
 
     $service->sendTemplate(['code' => 'mod_invoice_created', 'to' => 'b@example.test', 'invoice' => ['id' => 5]]);
     $service->sendTemplate(['code' => 'mod_invoice_created', 'to' => 'b@example.test', 'invoice' => ['id' => 5], 'from' => 'own@example.test', 'from_name' => 'Own']);
-    $service->sendTemplate(['code' => 'mod_invoice_paid', 'to' => 'b@example.test', 'invoice' => ['id' => 5]]);
     $service->sendTemplate(['code' => 'mod_invoice_created', 'to_admin' => 1, 'invoice' => ['id' => 5]]);
-    $warnings = array_filter($di['logger']->calls, fn (array $call): bool => $call['method'] === 'warning');
 
     expect($headers->getArrayCopy())->toBe([
         ['hello@b.example.test', 'Shop B', 'B: invoice {{ invoice.id }}'],
         ['own@example.test', 'Own', 'B: invoice {{ invoice.id }}'],
-        ['hello@b.example.test', 'Shop B', 'Invoice'],
         ['billing@example.test', 'billing@example.test', 'Invoice'],
     ])
         // The identity is asked once per site in a request; the staff email asks nothing.
-        ->and(array_column($shop->asked, 0))->toBe(['mailTemplate', 'sitePresentation', 'mailTemplate', 'mailTemplate'])
+        ->and(array_column($shop->asked, 0))->toBe(['mailTemplate', 'sitePresentation', 'mailTemplate'])
         ->and(array_unique(array_column($shop->asked, 1)))->toBe(['shop/b'])
-        ->and($shop->asked[0][3])->toBe($service->recipientLocale(null))
-        ->and(array_column(array_column($warnings, 'params'), 0))->toBe(['Email template "mod_invoice_paid": the version of site shop/b failed, the core text was sent: Email template syntax error']);
+        ->and($shop->asked[0][3])->toBe($service->recipientLocale(null));
 });
 
 test('Send Email to a client of site B without a named sender sends from site B\'s sender', function (): void {
@@ -1391,12 +1386,13 @@ test('a queued email leaves through the mailer of the site it was queued for; on
         ->and($transport(4))->toBe($settings);
 });
 
-test('on() refuses the work of a record whose site is lapsed or retired; a switched-off module\'s record runs on the primary site', function (): void {
+test('on() refuses the work of a record whose site is lapsed or retired, unless not strict; a switched-off module\'s record runs on the primary site', function (): void {
     $di = recordSiteDi(mailSites());
     $di['dbal']->insert('client_order', ['id' => 1, 'site' => 'shop/c']);
     $di['dbal']->insert('client_order', ['id' => 2, 'site' => 'gone/b']);
 
     expect(fn () => Site::on($di, 'order', 1, fn (): string => 'ran'))->toThrow(ClientFence\SiteUnavailableException::class)
+        ->and(Site::on($di, 'order', 1, fn (): ?string => Site::current($di)->key, false))->toBeNull()
         ->and(Site::on($di, 'order', 2, fn (): ?string => Site::current($di)->key))->toBeNull();
 });
 

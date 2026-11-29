@@ -1938,7 +1938,8 @@ class Service implements InjectionAwareInterface
             }
             if ($refunded <= 0 && ($amount === null || round($amount, 2) === round($this->getTotalWithTax($invoice), 2))) {
                 // ClientFence core patch: a refund invoice is on the site of the invoice it refunds (ClientFence\Site::on()).
-                $result = \ClientFence\Site::on($this->di, 'invoice', (int) $invoice->id, fn (): ?int => $this->refundInvoiceLocked($invoice, $note));
+                // ClientFence core patch: a refund is recorded also for a lapsed or retired brand: the money has moved.
+                $result = \ClientFence\Site::on($this->di, 'invoice', (int) $invoice->id, fn (): ?int => $this->refundInvoiceLocked($invoice, $note), false);
                 if ($toCredit && $result !== null) {
                     $this->refundToCredit($invoice, round($this->getTotalWithTax($invoice), 2), $result);
                 }
@@ -2433,8 +2434,8 @@ class Service implements InjectionAwareInterface
      */
     public function creditNote(int $sourceId, string $title, float $net, bool $taxed, string $note, ?int $orderId = null, ?float $total = null): int
     {
-        // On the site of the invoice it is for (ClientFence\Site::on()).
-        return \ClientFence\Site::on($this->di, 'invoice', $sourceId, fn (): int => $this->creditNoteOnSite($sourceId, $title, $net, $taxed, $note, $orderId, $total));
+        // On the site of the invoice it is for (ClientFence\Site::on()); also for a lapsed or retired brand: it records credit given back.
+        return \ClientFence\Site::on($this->di, 'invoice', $sourceId, fn (): int => $this->creditNoteOnSite($sourceId, $title, $net, $taxed, $note, $orderId, $total), false);
     }
 
     private function creditNoteOnSite(int $sourceId, string $title, float $net, bool $taxed, string $note, ?int $orderId, ?float $total): int
@@ -3025,11 +3026,11 @@ class Service implements InjectionAwareInterface
      *
      * @return \Model_Invoice
      */
-    public function generateForOrder(\Model_ClientOrder $order, $due_days = null)
+    public function generateForOrder(\Model_ClientOrder $order, $due_days = null, bool $strict = true)
     {
         // ClientFence core patch: one renewal invoice per order. Under the order's lock the unpaid invoice is
         // read again: "Renew Now" clicked twice made two invoices, each paid from credit.
-        return Tools::withLock($this->di, 'fb:renewal:order:' . (int) $order->id, function () use ($order, $due_days) {
+        return Tools::withLock($this->di, 'fb:renewal:order:' . (int) $order->id, function () use ($order, $due_days, $strict) {
             if (\ClientFence\ServiceTypes::usage($this->di) !== []) {
                 // ClientFence core patch: renewal usage and pricing need the order as it stands after waiting for its lock.
                 $current = $this->di['dbal']->fetchAssociative('SELECT * FROM client_order WHERE id = ?', [$order->id]);
@@ -3053,7 +3054,7 @@ class Service implements InjectionAwareInterface
                 }
             }
 
-            return $this->generateForOrderLocked($order, $due_days);
+            return $this->generateForOrderLocked($order, $due_days, strict: $strict);
         });
     }
 
@@ -3141,10 +3142,10 @@ class Service implements InjectionAwareInterface
         return ['amount' => round($amount, 2), 'years' => $years, 'free' => $productService->hasFreeDomainRenewal((int) $order->id)];
     }
 
-    protected function generateForOrderLocked(\Model_ClientOrder $order, $due_days = null, ?\Model_Invoice $into = null, bool $finish = true)
+    protected function generateForOrderLocked(\Model_ClientOrder $order, $due_days = null, ?\Model_Invoice $into = null, bool $finish = true, bool $strict = true)
     {
         // ClientFence core patch: an order's invoice is on the order's site (ClientFence\Site::on()).
-        return \ClientFence\Site::on($this->di, 'order', (int) $order->id, fn () => $this->generateForOrderOnSite($order, $due_days, $into, $finish));
+        return \ClientFence\Site::on($this->di, 'order', (int) $order->id, fn () => $this->generateForOrderOnSite($order, $due_days, $into, $finish), $strict);
     }
 
     private function generateForOrderOnSite(\Model_ClientOrder $order, $due_days, ?\Model_Invoice $into, bool $finish)
@@ -3409,7 +3410,12 @@ class Service implements InjectionAwareInterface
                     return null;
                 }
 
-                return (int) $this->renewInvoice($order, []);
+                try {
+                    return (int) $this->renewInvoice($order, []);
+                } catch (\ClientFence\SiteUnavailableException) {
+                    // ClientFence core patch: a lapsed or retired brand's order waits; the other selected orders still renew.
+                    return null;
+                }
             });
             if ($invoiceId === null) {
                 $skipped[] = $id;
@@ -4650,7 +4656,8 @@ class Service implements InjectionAwareInterface
                 return null;
             }
 
-            $invoice = $this->generateForOrder($originalOrder);
+            // ClientFence core patch: the gateway has taken this payment, so its renewal is made also for a lapsed or retired brand.
+            $invoice = $this->generateForOrder($originalOrder, null, false);
             // ClientFence core patch: the cron's renewal invoice is approved and emailed already.
             if (!$invoice->approved) {
                 $this->approveInvoice($invoice, ['use_credits' => false]);

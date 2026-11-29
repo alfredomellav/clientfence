@@ -312,6 +312,14 @@ final class SavedCards
             if ($byClient && $attempt >= self::HELD) {
                 return ['paid' => false, 'error' => __trans('A payment for this invoice is still clearing.')];
             }
+            // A lapsed or retired brand's invoice waits untried (Site::on() below refuses it): no attempt counted, not held.
+            if (!$byClient) {
+                try {
+                    \ClientFence\Site::byKeyStrict($di, \ClientFence\Site::storedKey($di, 'invoice', (int) $invoice->id, preservePrimary: true));
+                } catch (\ClientFence\SiteUnavailableException $e) {
+                    return ['paid' => false, 'error' => $e->getMessage()];
+                }
+            }
             if (!$byStaff && $db->executeStatement('UPDATE invoice_card_charge SET attempts = attempts + 1, last_attempt_at = ? WHERE invoice_id = ?', [date('Y-m-d H:i:s'), (int) $invoice->id]) === 0) {
                 $db->insert('invoice_card_charge', ['invoice_id' => (int) $invoice->id, 'attempts' => 1, 'last_attempt_at' => date('Y-m-d H:i:s')]);
             }

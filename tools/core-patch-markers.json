@@ -11282,5 +11282,21 @@
     {
         "file": "modules/Invoice/Controller/Admin.php",
         "done": "ClientFence core patch: an invoice of a site that cannot be served now still opens, with its saved lines as stored (a save stops)."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: a refund is recorded also for a lapsed or retired brand: the money has moved."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: the gateway has taken this payment, so its renewal is made also for a lapsed or retired brand."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: a lapsed or retired brand's order waits; the other selected orders still renew."
+    },
+    {
+        "file": "modules/Email/Service.php",
+        "done": "ClientFence core patch: a broken site template uses the shipped text before any global edits."
     }
 ]

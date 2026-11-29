@@ -279,15 +279,16 @@ final readonly class Site
      * there takes this record's stored key (stamp()), also while that key's module is switched off. Restored after it,
      * also when it throws; nests. Without a site module it only runs `$fn`.
      *
-     * @throws SiteUnavailableException when the record's site is lapsed or retired: its work waits (owner 2026-11-29)
+     * @throws SiteUnavailableException when the record's site is lapsed or retired: its work waits (owner 2026-11-29);
+     *         `$strict` false runs it on the primary site instead (money already moved, read-only views)
      */
-    public static function on(\Pimple\Container $di, string $type, int $id, callable $fn): mixed
+    public static function on(\Pimple\Container $di, string $type, int $id, callable $fn, bool $strict = true): mixed
     {
         if (self::providers($di) === []) {
             return $fn();
         }
         $key = self::storedKey($di, $type, $id, preservePrimary: true);
-        $site = self::byKeyStrict($di, $key === '' ? null : $key);
+        $site = self::resolveStoredKey($di, $key === '' ? null : $key, $strict);
         $before = isset($di['site_on']) ? $di['site_on'] : null;
         $di['site_on'] = [$site, $key];
         try {
