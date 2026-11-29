@@ -691,7 +691,7 @@ class Service implements InjectionAwareInterface
         return $this->di['em']->getConnection()->fetchAllAssociative($query, $bindings);
     }
 
-    public function getSoonExpiringActiveOrdersQuery($data = []): array
+    public function getSoonExpiringActiveOrdersQuery($data = [], bool $clientArea = false): array
     {
         $systemService = $this->di['mod_service']('system');
         $days_until_expiration = $systemService->getParamValue('invoice_issue_days_before_expire', 14);
@@ -738,6 +738,11 @@ class Service implements InjectionAwareInterface
         if ($client_id !== null) {
             $where[] = 'co.client_id = :client_id';
             $bindings['client_id'] = $client_id;
+        }
+        // ClientFence core patch: the client area of a site that keeps its records apart lists that site's orders only (ClientFence\Site::recordScope()).
+        if ($clientArea && ($scope = \ClientFence\Site::scopeSql($this->di, 'co.site', 'site_scope')) !== null) {
+            $where[] = $scope[0];
+            $bindings += $scope[1];
         }
 
         if (isset($data['id'])) {
@@ -976,7 +981,7 @@ class Service implements InjectionAwareInterface
         return $ordered;
     }
 
-    public function getSearchQuery($data): array
+    public function getSearchQuery($data, bool $clientArea = false): array
     {
         // ClientFence: no join on the order meta (an order with several meta rows came back once per
         // row: inflated totals, short pages); each meta filter is its own EXISTS below.
@@ -1008,6 +1013,11 @@ class Service implements InjectionAwareInterface
         if ($client_id) {
             $where[] = 'co.client_id = :client_id';
             $bindings['client_id'] = $client_id;
+        }
+        // ClientFence core patch: the client area of a site that keeps its records apart lists only that site's orders (ClientFence\Site::recordScope()).
+        if ($clientArea && ($scope = \ClientFence\Site::scopeSql($this->di, 'co.site', 'site_scope')) !== null) {
+            $where[] = $scope[0];
+            $bindings += $scope[1];
         }
 
         if ($invoice_option) {
@@ -3075,6 +3085,10 @@ class Service implements InjectionAwareInterface
 
     public function findForClientById(ClientEntity|\Model_Client $client, $id): Order|\Model_ClientOrder|null
     {
+        // ClientFence core patch: a client on a site that keeps its records apart finds only that site's orders (ClientFence\Site::recordScope()).
+        if (!\ClientFence\Site::recordInScope($this->di, 'order', (int) $id)) {
+            return null;
+        }
         $clientId = $client instanceof ClientEntity ? $client->getId() : $client->id;
         if ($client instanceof \Model_Client) {
             $order = $this->di['db']->findOne('ClientOrder', 'id = :id AND client_id = :client_id', [':id' => (int) $id, ':client_id' => $clientId]);
@@ -3089,7 +3103,7 @@ class Service implements InjectionAwareInterface
 
     public function findEntityForClientById(ClientEntity $client, int $id): ?Order
     {
-        return $this->getOrderRepository()->findForClientById((int) $client->getId(), $id);
+        return \ClientFence\Site::recordInScope($this->di, 'order', $id) ? $this->getOrderRepository()->findForClientById((int) $client->getId(), $id) : null;
     }
 
     public function findByClientIdAndOrderId(int $clientId, int $orderId): Order|\Model_ClientOrder|null

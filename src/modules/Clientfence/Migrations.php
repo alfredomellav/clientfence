@@ -52,6 +52,7 @@ final class Migrations
         25 => 'm24PasskeyRpId',
         26 => 'm26RecordSite',
         27 => 'm27NumberSeries',
+        28 => 'm28NoticeSite',
     ];
 
     public static function latest(): int
@@ -448,6 +449,22 @@ final class Migrations
         }
         if ($columns !== null && !in_array('nr', $columns, true)) {
             $db->executeStatement('ALTER TABLE `invoice_quote` ADD COLUMN `nr` bigint(20) DEFAULT NULL');
+        }
+    }
+
+    /**
+     * 28: the site of each client notification (the record it is about; NULL: about no record) and of each logged
+     * email (the site it was built on, NULL: the primary site), so a site that keeps its records apart shows only its
+     * own (ClientFence\Site::recordScope()). NULL on every row there. Safe to run again.
+     */
+    private static function m28NoticeSite(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        $schema = $db->createSchemaManager();
+        foreach (['mod_clientfence_notification', 'activity_client_email'] as $table) {
+            if ($schema->tablesExist([$table]) && !in_array('site', array_map(static fn ($c): string => strtolower($c->getName()), $schema->listTableColumns($table)), true)) {
+                $db->executeStatement("ALTER TABLE `{$table}` ADD COLUMN `site` varchar(255) DEFAULT NULL");
+            }
         }
     }
 }

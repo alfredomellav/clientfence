@@ -187,7 +187,8 @@ class Guest extends \ClientFence\Api\AbstractApi
         // ClientFence: taxed: the taxed lines of an order before tax (the cart page), for the tax of a taxed fee.
         $taxed = filter_var($data['taxed'] ?? null, FILTER_VALIDATE_FLOAT);
 
-        return \ClientFence\Mod\Invoice\Receipts::paymentMethods($this->getDi(), (float) $amount, $currency, (bool) ($data['subscribable'] ?? false), $invoice instanceof \Model_Invoice && strtoupper((string) $invoice->currency) === $currency ? $invoice : null, $taxed === false ? null : max(0.0, $taxed));
+        // ClientFence core patch: another site's invoice is not read on a site that keeps its records apart (ClientFence\Site::recordScope()).
+        return \ClientFence\Mod\Invoice\Receipts::paymentMethods($this->getDi(), (float) $amount, $currency, (bool) ($data['subscribable'] ?? false), $invoice instanceof \Model_Invoice && strtoupper((string) $invoice->currency) === $currency && \ClientFence\Site::inScope($this->getDi(), $invoice->site) ? $invoice : null, $taxed === false ? null : max(0.0, $taxed));
     }
 
     /**
@@ -256,7 +257,8 @@ class Guest extends \ClientFence\Api\AbstractApi
     {
         \ClientFence\Mod\Invoice\Quotes::ensure($this->getDi());
         $quote = \ClientFence\Mod\Invoice\Quotes::findByHash($this->getDi(), (string) $data['hash']);
-        if ($quote === null) {
+        // ClientFence core patch: a site that keeps its records apart opens its own quotes only (ClientFence\Site::recordScope()).
+        if ($quote === null || !\ClientFence\Site::recordInScope($this->getDi(), 'quote', $quote['id'])) {
             throw new \ClientFence\InformationException('Quote not found', [], 404);
         }
 

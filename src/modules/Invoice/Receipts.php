@@ -147,7 +147,8 @@ class Receipts
             // An issued invoice only (approved = 1): a draft is not the client's yet.
             ? $di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1', [$hash, $clientId])
             : null;
-        if (!$invoice instanceof \Model_Invoice) {
+        // On a site that keeps its records apart, that site's invoices only (ClientFence\Site::recordScope()).
+        if (!$invoice instanceof \Model_Invoice || !\ClientFence\Site::inScope($di, $invoice->site)) {
             throw new InformationException('Invoice not found');
         }
         if ($invoice->status !== \Model_Invoice::STATUS_UNPAID) {

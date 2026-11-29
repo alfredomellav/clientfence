@@ -214,9 +214,11 @@ class Service implements InjectionAwareInterface
         return [$sql, $params];
     }
 
-    public function logEmail($subject, $clientId = null, $sender = null, $recipients = null, $content_html = null, $content_text = null, ?array $attachment = null): bool
+    public function logEmail($subject, $clientId = null, $sender = null, $recipients = null, $content_html = null, $content_text = null, ?array $attachment = null, ?string $site = null): bool
     {
         $this->getDbal()->insert('activity_client_email', [
+            // ClientFence core patch: the site the email was built on, only with a site module (ClientFence\Site::recordScope()).
+            ...(\ClientFence\Site::active($this->di) ? ['site' => $site] : []),
             'client_id' => $clientId,
             'sender' => $sender,
             'recipients' => $recipients,

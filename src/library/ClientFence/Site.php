@@ -41,15 +41,18 @@ use Symfony\Component\HttpFoundation\Response;
  * upgrade or option change) on the order's, and renewals put together on one invoice only with orders of the same site;
  * a refund invoice or credit note (a part refund, a downgrade's credit) on the invoice it is for; an accepted quote's
  * invoice on the quote's; a Mass Pay invoice on the site of the invoices it pays, which must all be on one site. Other
- * invoices (checkout, Add funds, staff's free-form invoice) are on the current site, else the client's. Staff may
- * choose a new client's site (onKey(), the `site` of Client\Api\Admin::create()). The import
+ * invoices (checkout, Add funds, staff's free-form invoice) are on the current site, else the client's; what a client
+ * (not staff signed in as one, nor a cron run) makes on a primary site that keeps its records apart (recordScope()) is
+ * the primary site's, so the client can open and pay it there. Staff may choose a new client's site (onKey(), the
+ * `site` of Client\Api\Admin::create()). The import
  * (Clientfence\Whmcs) writes none. The core changes a stored site in one place only: staff moving a service to another
  * client (Order\ClientMove) give the service and its add-ons the new client's site; its invoices, tickets and quotes
  * stay the old client's, with their sites.
  * - forRecord($di, $type, $id): the site of a record ('client', 'order', 'invoice', 'quote', 'ticket'): its own key,
  *   else its client's, through byKey(). A row without a key of its own (made before sites, or for a client on the
  *   primary site) follows its client's site as it is when asked: a module that moves a client to another site moves
- *   those rows too, and keeps one where it is only by writing its key first;
+ *   those rows too, and keeps one where it is only by writing its key first. While the primary site keeps its records
+ *   apart (recordScope()), such a row is the primary site's, as its client area counts it, for cron, emails and staff too;
  * - byKey($di, $key): a stored key back to its Site: the module the key names (switched on, "sites": true, able to run)
  *   answers siteByKey(string $key): ?\ClientFence\Site for its own identifier (the key without "<module>/"), with the
  *   site of that identifier under the same rules as site() (an http(s) base URL, `host` as in that URL, the same `key`).
@@ -94,6 +97,20 @@ use Symfony\Component\HttpFoundation\Response;
  * answered by the one site module that has the method, by none when two have it. Nothing is asked without a site
  * module. A module that answers null declines; a module that throws, or that cannot run here for its own key, is an
  * error the caller must not turn into the core's behaviour where that would apply another site's setting.
+ *
+ * Records kept apart (recordScope()). A site module may keep each site's client area to that site's own records: it
+ * answers strictRecords(Site $site): bool for the request's site (ofRequest(); on the primary site the one site module
+ * that has it), once a request. True: a client (or staff signed in as one) on that site lists, opens, pays and acts on
+ * only the orders, invoices, quotes and tickets whose own `site` is the site's key, a row without one counting as the
+ * primary site's (the client's own key is not used). A module that fails keeps the client area to the site's records.
+ * The core applies it where the client area reads them: the lists, counts and totals (orders, invoices, transactions,
+ * Mass Pay, the statement, quotes, tickets, the dashboard, hosting accounts, the bell: the notices about the site's
+ * records and about none; the Emails page: the emails built on the site), every record a client or guest call names
+ * (an `order_id`, a support `ticket_id`, an order or ticket id, an invoice, quote, ticket or ticket feedback link, a
+ * payment receipt, a service's add-ons), the invoice checks of
+ * the guest pages (Invoice\Service::checkInvoiceAuth()) and the pages that start a payment. Staff, cron and the
+ * payment notices and returns are never limited. The account's credit stays the client's, on every site; the statement
+ * of such a site shows only the balance movements of its own invoices.
  */
 final readonly class Site
 {
@@ -229,8 +246,100 @@ final readonly class Site
     }
 
     /**
-     * The stored key of a record (a RECORDS type): its own, else its client's; null for the primary site. Nothing is read
-     * without a site module.
+     * The key the client area's records must have on the request's site ('' for the primary site) when its site module
+     * keeps the sites' records apart (strictRecords(), see the class comment), else null. Nothing is asked without a site
+     * module.
+     */
+    public static function recordScope(\Pimple\Container $di): ?string
+    {
+        if (self::providers($di) === []) {
+            return null;
+        }
+
+        $site = self::ofRequest($di);
+
+        return self::keepsApart($di, $site) ? ($site->key ?? '') : null;
+    }
+
+    /** Whether `$site`'s module keeps its records apart (strictRecords()); asked once a request per site. */
+    private static function keepsApart(\Pimple\Container $di, self $site): bool
+    {
+        return RequestCache::remember($di, 'site.apart.' . ($site->key ?? ''), static function () use ($di, $site): bool {
+            try {
+                // @phpstan-ignore method.notFound (capability() returns only a service that has the method)
+                return self::capability($di, $site->key, 'strictRecords')?->strictRecords($site) === true;
+            } catch (\Throwable $e) {
+                // A policy that cannot be read keeps the client area to the site's records.
+                $di['logger']->warning(sprintf('The records of %s are kept to that site: %s', $site->host, $e->getMessage()));
+
+                return true;
+            }
+        });
+    }
+
+    /**
+     * The SQL of a record's stored key (storedKey()) from its own `site` column `$own` and its client's `$client`: the
+     * client's for a row without one, except while the primary site keeps its records apart, where that row is the
+     * primary site's (NULL).
+     */
+    public static function keySql(\Pimple\Container $di, string $own, string $client): string
+    {
+        return self::active($di) && self::keepsApart($di, self::primary()) ? $own : "COALESCE({$own}, {$client})";
+    }
+
+    /** Whether a client-area record whose own `site` is `$site` (null: the primary site's) is in recordScope(). */
+    public static function inScope(\Pimple\Container $di, ?string $site): bool
+    {
+        $scope = self::recordScope($di);
+
+        return $scope === null || ($site ?? '') === $scope;
+    }
+
+    /**
+     * Whether record `$id` of `$type` (a RECORDS type) is in recordScope(); one that does not exist is (its own lookup
+     * says so), unless `$exists` (a file kept after its record was deleted). Read only while the records are kept apart.
+     */
+    public static function recordInScope(\Pimple\Container $di, string $type, int $id, bool $exists = false): bool
+    {
+        $scope = self::recordScope($di);
+        if ($scope === null) {
+            return true;
+        }
+        $own = self::ownKey($di, $type, $id);
+
+        return $own === null ? !$exists : $own === $scope;
+    }
+
+    /**
+     * The record's own `site` ('' for the primary site; its client's is not used, as in recordScope()), or null without a
+     * site module (nothing is read) or for a record that does not exist.
+     */
+    public static function ownKey(\Pimple\Container $di, string $type, int $id): ?string
+    {
+        if (!self::active($di)) {
+            return null;
+        }
+        $row = $di['dbal']->fetchAssociative('SELECT site FROM `' . self::RECORDS[$type] . '` WHERE id = ?', [$id]);
+
+        return $row === false ? null : (string) ($row['site'] ?? '');
+    }
+
+    /**
+     * The condition a client-area list adds for recordScope() on `$column` (a record's `site`), with its parameter: named
+     * `:$name` when given, else positional; null while the records are not kept apart.
+     *
+     * @return array{0: string, 1: array<int|string, string>}|null
+     */
+    public static function scopeSql(\Pimple\Container $di, string $column, ?string $name = null): ?array
+    {
+        $scope = self::recordScope($di);
+
+        return $scope === null ? null : ["COALESCE({$column}, '') = " . ($name === null ? '?' : ':' . $name), $name === null ? [$scope] : [$name => $scope]];
+    }
+
+    /**
+     * The stored key of a record (a RECORDS type): its own, else its client's (keySql()); null for the primary site.
+     * Nothing is read without a site module.
      */
     public static function storedKey(\Pimple\Container $di, string $type, int $id): ?string
     {
@@ -242,7 +351,7 @@ final readonly class Site
         try {
             $key = $table === 'client'
                 ? $di['dbal']->fetchOne('SELECT site FROM client WHERE id = ?', [$id])
-                : $di['dbal']->fetchOne("SELECT COALESCE(r.site, c.site) FROM `{$table}` r LEFT JOIN client c ON c.id = r.client_id WHERE r.id = ?", [$id]);
+                : $di['dbal']->fetchOne('SELECT ' . self::keySql($di, 'r.site', 'c.site') . " FROM `{$table}` r LEFT JOIN client c ON c.id = r.client_id WHERE r.id = ?", [$id]);
         } catch (\Throwable $e) {
             $di['logger']->warning(sprintf('The site of %s #%d could not be read: %s', $type, $id, $e->getMessage()));
 
@@ -310,6 +419,14 @@ final readonly class Site
             $on = isset($di['site_on']) ? $di['site_on'] : null;
             if (is_array($on) && $on[0] === self::current($di)) {
                 $key = $on[1];
+                if ($key === null && self::keepsApart($di, self::primary())) {
+                    // That record is the primary site's (keySql()), and so is this row: not its client's site.
+                    return;
+                }
+            } elseif ($key === null && self::recordScope($di) === '' && empty($di['is_cron']) && isset($di['auth']) && $di['auth']->isClientLoggedIn() && !$di['auth']->isAdminLoggedIn()) {
+                // A client on a primary site that keeps its records apart makes them there, where the client opens and
+                // pays them (recordScope()): not on the client's own site.
+                return;
             }
             $di['dbal']->executeStatement("UPDATE `{$table}` SET site = COALESCE(?, (SELECT c.site FROM client c WHERE c.id = `{$table}`.client_id)) WHERE id = ?", [$key, $id]);
         } catch (\Throwable $e) {

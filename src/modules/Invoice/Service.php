@@ -125,7 +125,7 @@ class Service implements InjectionAwareInterface
         $this->filesystem = new Filesystem();
     }
 
-    public function getSearchQuery($data): array
+    public function getSearchQuery($data, bool $clientArea = false): array
     {
         $select = 'p.*';
         if (!empty($data['summary'])) {
@@ -167,6 +167,12 @@ class Service implements InjectionAwareInterface
         if ($id) {
             $sql .= ' AND p.id = :id';
             $params['id'] = $id;
+        }
+
+        // ClientFence core patch: the client area of a site that keeps its records apart lists that site's invoices only (ClientFence\Site::recordScope()).
+        if ($clientArea && ($scope = \ClientFence\Site::scopeSql($this->di, 'p.site', 'site_scope')) !== null) {
+            $sql .= ' AND ' . $scope[0];
+            $params += $scope[1];
         }
 
         if ($id_nr) {
@@ -4199,6 +4205,10 @@ class Service implements InjectionAwareInterface
 
         // ClientFence core patch: a draft (not yet issued) is not the client's yet: not shown or paid by its link (WHMCS hides drafts).
         if ($invoice->approved !== null && (int) $invoice->approved === 0) {
+            throw new InformationException('Invoice was not found', [], 404);
+        }
+        // ClientFence core patch: on a site that keeps its records apart, only that site's invoices (ClientFence\Site::recordScope()).
+        if (!\ClientFence\Site::inScope($this->di, $invoice->site)) {
             throw new InformationException('Invoice was not found', [], 404);
         }
 

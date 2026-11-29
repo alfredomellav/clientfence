@@ -17,6 +17,9 @@ class Service implements InjectionAwareInterface
 {
     protected ?\Pimple\Container $di = null;
 
+    /** ClientFence core patch: the dashboard's filter on a site that keeps its records apart, or '' (ClientFence\Site::recordScope()). */
+    private string $siteScope = '';
+
     public function setDi(\Pimple\Container $di): void
     {
         $this->di = $di;
@@ -41,6 +44,9 @@ class Service implements InjectionAwareInterface
     public function getDashboardData(\Model_Client $client): array
     {
         $data['client_id'] = $client->id;
+        $scope = \ClientFence\Site::scopeSql($this->di, 'site', 'site_scope');
+        $this->siteScope = $scope === null ? '' : ' AND ' . $scope[0];
+        $data += $scope[1] ?? [];
         // ClientFence core patch: no ticket box or reply alerts while tickets are off (Support settings).
         $tickets = $this->di['mod_service']('support')->ticketsEnabled();
 
@@ -65,7 +71,7 @@ class Service implements InjectionAwareInterface
     {
         $sql = 'SELECT status, COUNT(*) as total
                  FROM support_ticket
-                 WHERE client_id = :client_id
+                 WHERE client_id = :client_id' . $this->siteScope . '
                  GROUP BY status';
 
         $results = $this->di['db']->getAll($sql, $data);
@@ -93,7 +99,7 @@ class Service implements InjectionAwareInterface
     {
         $sql = 'SELECT st.id
                  FROM support_ticket st
-                 WHERE st.client_id = :client_id
+                 WHERE st.client_id = :client_id' . $this->siteScope . '
                  ORDER BY st.updated_at DESC
                  LIMIT 5';
 
@@ -115,7 +121,7 @@ class Service implements InjectionAwareInterface
         $sql = 'SELECT status, COUNT(*) as total
                  FROM invoice
                  WHERE client_id = :client_id
-                 AND approved = 1
+                 AND approved = 1' . $this->siteScope . '
                  GROUP BY status';
 
         $results = $this->di['db']->getAll($sql, $data);
@@ -143,7 +149,7 @@ class Service implements InjectionAwareInterface
         $sql = 'SELECT status, COUNT(*) as total
                  FROM client_order
                  WHERE client_id = :client_id
-                 AND group_master = 1
+                 AND group_master = 1' . $this->siteScope . '
                  GROUP BY status';
 
         $results = $this->di['db']->getAll($sql, $data);
@@ -176,12 +182,12 @@ class Service implements InjectionAwareInterface
                         AND period IS NOT NULL
                         AND expires_at IS NOT NULL
                         AND unpaid_invoice_id IS NULL
-                        AND DATEDIFF(expires_at, NOW()) <= :days";
+                        AND DATEDIFF(expires_at, NOW()) <= :days" . $this->siteScope;
 
         $expiringResult = $this->di['db']->getCell($expiringSql, [
             'client_id' => $data['client_id'],
             'days' => $daysUntilExpiration,
-        ]);
+        ] + $data);
 
         $counts['expiring'] = (int) $expiringResult;
 
@@ -193,7 +199,7 @@ class Service implements InjectionAwareInterface
         $sql = 'SELECT co.id
                  FROM client_order co
                  WHERE co.client_id = :client_id
-                 AND co.group_master = 1
+                 AND co.group_master = 1' . $this->siteScope . '
                  ORDER BY co.updated_at DESC
                  LIMIT 5';
 

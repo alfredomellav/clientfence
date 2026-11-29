@@ -452,7 +452,8 @@ final class TicketFeedback
         } catch (\Doctrine\DBAL\Exception) {
             $ticket = false;
         }
-        if ($ticket === false) {
+        // On a site that keeps its records apart, the links of that site's tickets only (ClientFence\Site::recordScope()).
+        if ($ticket === false || !\ClientFence\Site::recordInScope($di, 'ticket', (int) $ticket['id'])) {
             throw new InformationException('This feedback link is not valid.');
         }
 

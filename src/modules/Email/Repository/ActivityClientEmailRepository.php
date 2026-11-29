@@ -49,6 +49,11 @@ class ActivityClientEmailRepository extends EntityRepository
                 ->setParameter('client_id', (int) $data['client_id']);
         }
 
+        // ClientFence core patch: the client area of a site that keeps its records apart passes the ids of the emails built there (Email\Api\Client::get_list()).
+        if (isset($data['bf_site_ids']) && is_array($data['bf_site_ids'])) {
+            $data['bf_site_ids'] === [] ? $qb->andWhere('1 = 0') : $qb->andWhere('e.id IN (:bf_site_ids)')->setParameter('bf_site_ids', $data['bf_site_ids']);
+        }
+
         if (!empty($data['sender'])) {
             $qb->andWhere('e.sender LIKE :sender')
                 ->setParameter('sender', '%' . $data['sender'] . '%');

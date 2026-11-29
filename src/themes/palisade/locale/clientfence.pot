@@ -10354,7 +10354,7 @@ msgstr ""
 msgid "Email me when my balance falls below"
 msgstr ""
 
-#: src/modules/Email/Repository/ActivityClientEmailRepository.php
+#: src/modules/Email/Api/Client.php src/modules/Email/Repository/ActivityClientEmailRepository.php
 msgid "Email not found"
 msgstr ""
 
@@ -31247,7 +31247,7 @@ msgstr ""
 msgid "Ticket message not found"
 msgstr ""
 
-#: src/modules/Support/Api/Client.php src/modules/Support/Repository/SupportTicketRepository.php src/modules/Support/TicketAssign.php …
+#: src/modules/Support/Api/Client.php src/modules/Support/Repository/SupportTicketRepository.php src/modules/Support/Service.php …
 msgid "Ticket not found"
 msgstr ""
 

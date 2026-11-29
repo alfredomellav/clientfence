@@ -316,7 +316,7 @@ class ServiceTransaction implements InjectionAwareInterface
         ];
     }
 
-    public function getSearchQuery(array $data): array
+    public function getSearchQuery(array $data, bool $clientArea = false): array
     {
         $sql = 'SELECT m.*, pg.name AS gateway
                 FROM transaction as m
@@ -367,6 +367,12 @@ class ServiceTransaction implements InjectionAwareInterface
         if ($client_id) {
             $sql .= ' AND i.client_id = :client_id';
             $params['client_id'] = $client_id;
+        }
+
+        // ClientFence core patch: the client area of a site that keeps its records apart lists the payments of that site's invoices only (ClientFence\Site::recordScope()).
+        if ($clientArea && ($scope = \ClientFence\Site::scopeSql($this->di, 'i.site', 'site_scope')) !== null) {
+            $sql .= ' AND ' . $scope[0];
+            $params += $scope[1];
         }
 
         if ($currency) {

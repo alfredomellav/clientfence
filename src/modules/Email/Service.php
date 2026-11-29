@@ -1544,6 +1544,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         ];
 
         $attachment = $this->queuedAttachmentToArray($queue);
+        // ClientFence core patch: the email log keeps the site the email was built on (ClientFence\Site::recordScope()).
+        $site = $log && \ClientFence\Site::active($this->di) ? ($this->di['dbal']->fetchOne('SELECT site FROM email_queue WHERE id = ?', [(int) $queue->getId()]) ?: null) : null;
 
         try {
             $mail = new \ClientFence\Mail($sender, $recipient, $queue->getSubject(), $queue->getContent(), $transport, $settings['custom_dsn'] ?? null);
@@ -1588,7 +1590,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             // It sent without causing an exception (error), so we are safe to log it now
             if ($log) {
                 $activityService = $this->di['mod_service']('activity');
-                $activityService->logEmail($queue->getSubject(), $queue->getClientId(), $queue->getSender(), $queue->getRecipient(), $queue->getContent(), null, $attachment);
+                $activityService->logEmail($queue->getSubject(), $queue->getClientId(), $queue->getSender(), $queue->getRecipient(), $queue->getContent(), null, $attachment, $site);
             }
 
             try {
@@ -1620,7 +1622,7 @@ class Service implements \ClientFence\InjectionAwareInterface
                 // The email failed to send after the max number of tries. This might be because of a server error, so let's be sure to log it which gives the client the ability to resend it.
                 if ($log) {
                     $activityService = $this->di['mod_service']('activity');
-                    $activityService->logEmail($queue->getSubject(), $queue->getClientId(), $queue->getSender(), $queue->getRecipient(), $queue->getContent(), null, $attachment);
+                    $activityService->logEmail($queue->getSubject(), $queue->getClientId(), $queue->getSender(), $queue->getRecipient(), $queue->getContent(), null, $attachment, $site);
                 }
                 $this->di['em']->remove($queue);
                 $this->di['em']->flush();

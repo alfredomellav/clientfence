@@ -98,7 +98,8 @@ class Client implements \ClientFence\InjectionAwareInterface
         if (ctype_digit($id) && strlen($id) < 30) {
             $this->di['is_client_logged'];
             // ClientFence core patch: a merged ticket opens the ticket it went into (TicketMerge).
-            $merged = \ClientFence\Mod\Support\TicketMerge::targetForClient($this->di, (int) $id, (int) $this->di['loggedin_client']->id);
+            // and, on a site that keeps its records apart, only from that site's tickets (ClientFence\Site::recordScope()).
+            $merged = \ClientFence\Site::recordInScope($this->di, 'ticket', (int) $id) ? \ClientFence\Mod\Support\TicketMerge::targetForClient($this->di, (int) $id, (int) $this->di['loggedin_client']->id) : null;
             if ($merged !== null) {
                 return $app->redirect('support/ticket/' . $merged);
             }
@@ -179,7 +180,8 @@ class Client implements \ClientFence\InjectionAwareInterface
     {
         $auth = $this->di['auth'];
         $file = \ClientFence\Mod\Support\TicketFiles::find($this->di, (string) $id);
-        if ($auth->isClientLoggedIn() && $file !== null && (int) $file['client_id'] === (int) $this->di['loggedin_client']->id) {
+        // ClientFence core patch: and on a site that keeps its records apart, files of that site's tickets only (ClientFence\Site::recordScope()).
+        if ($auth->isClientLoggedIn() && $file !== null && (int) $file['client_id'] === (int) $this->di['loggedin_client']->id && \ClientFence\Site::recordInScope($this->di, 'ticket', (int) $file['ticket_id'], true)) {
             return \ClientFence\Mod\Support\TicketFiles::response($file);
         }
         if ($auth->isAdminLoggedIn()) {

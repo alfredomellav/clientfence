@@ -148,19 +148,21 @@ final class Panels
     /**
      * The client's active and suspended hosting orders (no panel calls): the order title, the
      * domain, the hosting plan's name, when the order renews (null: never) and whether the plan allows
-     * email accounts (its email accounts limit is not 0).
+     * email accounts (its email accounts limit is not 0). On a site that keeps its records apart,
+     * that site's orders only (ClientFence\Site::recordScope()).
      *
      * @return list<array{order_id: int, title: string, domain: string, plan: string, status: string, expires_at: ?string, email: bool}>
      */
     public static function clientAccounts(\Pimple\Container $di, int $clientId): array
     {
+        $scope = \ClientFence\Site::scopeSql($di, 'o.site');
         $rows = $di['em']->getConnection()->fetchAllAssociative(
             "SELECT o.id, o.title, o.status, o.expires_at, CONCAT(COALESCE(h.sld, ''), COALESCE(h.tld, '')) AS domain, COALESCE(hp.name, '') AS plan, hp.max_pop
              FROM client_order o LEFT JOIN service_hosting h ON h.id = o.service_id
              LEFT JOIN service_hosting_hp hp ON hp.id = h.service_hosting_hp_id
-             WHERE o.client_id = ? AND o.service_type = 'hosting' AND o.status IN ('active', 'suspended')
-             ORDER BY o.id",
-            [$clientId]
+             WHERE o.client_id = ? AND o.service_type = 'hosting' AND o.status IN ('active', 'suspended')" . ($scope === null ? '' : ' AND ' . $scope[0]) . '
+             ORDER BY o.id',
+            [$clientId, ...($scope[1] ?? [])]
         );
 
         return array_map(static fn (array $r): array => ['order_id' => (int) $r['id'], 'title' => (string) $r['title'], 'domain' => (string) $r['domain'],

@@ -10650,5 +10650,89 @@
     {
         "file": "modules/Invoice/Service.php",
         "done": "ClientFence core patch: the core counter goes with the core prefix: the source's may be a site series' (NumberSeries)."
+    },
+    {
+        "file": "library/ClientFence/Api/Dispatcher.php",
+        "done": "ClientFence core patch: a site that keeps its records apart (ClientFence\\Site::recordScope()) serves client calls on"
+    },
+    {
+        "file": "modules/Index/Service.php",
+        "done": "ClientFence core patch: the dashboard's filter on a site that keeps its records apart, or '' (ClientFence\\Site::recordScope())."
+    },
+    {
+        "file": "modules/Invoice/Api/Client.php",
+        "done": "ClientFence core patch: the invoice, or null when the site keeps its records apart and it is another site's (ClientFence\\Site::recordScope())."
+    },
+    {
+        "file": "modules/Invoice/Api/Guest.php",
+        "done": "ClientFence core patch: a site that keeps its records apart opens its own quotes only (ClientFence\\Site::recordScope())."
+    },
+    {
+        "file": "modules/Invoice/Controller/Client.php",
+        "done": "ClientFence core patch: and on a site that keeps its records apart, that site's invoices only (ClientFence\\Site::recordScope())."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: on a site that keeps its records apart, only that site's invoices (ClientFence\\Site::recordScope())."
+    },
+    {
+        "file": "modules/Invoice/ServiceTransaction.php",
+        "done": "ClientFence core patch: the client area of a site that keeps its records apart lists the payments of that site's invoices only (ClientFence\\Site::recordScope())."
+    },
+    {
+        "file": "modules/Order/Api/Client.php",
+        "done": "ClientFence core patch: the client area's lists (ClientFence\\Site::recordScope())."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch: a client on a site that keeps its records apart finds only that site's orders (ClientFence\\Site::recordScope())."
+    },
+    {
+        "file": "modules/Support/Api/Client.php",
+        "done": "ClientFence core patch: the client area of a site that keeps its records apart lists that site's tickets only (ClientFence\\Site::recordScope())."
+    },
+    {
+        "file": "modules/Support/Controller/Client.php",
+        "done": "ClientFence core patch: and on a site that keeps its records apart, files of that site's tickets only (ClientFence\\Site::recordScope())."
+    },
+    {
+        "file": "modules/Support/Repository/SupportTicketRepository.php",
+        "done": "ClientFence core patch: the client area of a site that keeps its records apart passes that site's ticket ids (Support\\Api\\Client::ticket_get_list())."
+    },
+    {
+        "file": "modules/Support/Service.php",
+        "done": "ClientFence core patch: a client on a site that keeps its records apart finds only that site's tickets (ClientFence\\Site::recordScope())."
+    },
+    {
+        "file": "modules/Order/Api/Client.php",
+        "done": "ClientFence core patch: on a site that keeps its records apart, the add-ons bought on that site only (ClientFence\\Site::recordScope())."
+    },
+    {
+        "file": "modules/Invoice/Controller/Client.php",
+        "done": "ClientFence core patch: and on a site that keeps its records apart, receipts of that site's invoices only (ClientFence\\Site::recordScope())."
+    },
+    {
+        "file": "modules/Activity/Service.php",
+        "done": "ClientFence core patch: the site the email was built on, only with a site module (ClientFence\\Site::recordScope())."
+    },
+    {
+        "file": "modules/Email/Service.php",
+        "done": "ClientFence core patch: the email log keeps the site the email was built on (ClientFence\\Site::recordScope())."
+    },
+    {
+        "file": "modules/Email/Api/Client.php",
+        "done": "ClientFence core patch: the client area of a site that keeps its records apart lists the emails built on that site only (ClientFence\\Site::recordScope())."
+    },
+    {
+        "file": "modules/Email/Repository/ActivityClientEmailRepository.php",
+        "done": "ClientFence core patch: the client area of a site that keeps its records apart passes the ids of the emails built there (Email\\Api\\Client::get_list())."
+    },
+    {
+        "file": "install/sql/structure.sql",
+        "done": "ClientFence core patch: the site the email was built on (ClientFence\\Site), NULL: the primary site."
+    },
+    {
+        "file": "install/sql/content.sql",
+        "done": "ClientFence core patch: fresh installs include the notice and email log site migration."
     }
 ]

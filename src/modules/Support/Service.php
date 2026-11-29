@@ -370,6 +370,11 @@ class Service implements \ClientFence\InjectionAwareInterface
      */
     public function findOneByClient(\Model_Client $c, int $id): SupportTicket
     {
+        // ClientFence core patch: a client on a site that keeps its records apart finds only that site's tickets (ClientFence\Site::recordScope()).
+        if (!\ClientFence\Site::recordInScope($this->di, 'ticket', $id)) {
+            throw new \ClientFence\InformationException('Ticket not found', [], 404);
+        }
+
         return $this->getSupportTicketRepository()->findOneByClientOrFail((int) $c->id, $id);
     }
 
@@ -1522,7 +1527,8 @@ class Service implements \ClientFence\InjectionAwareInterface
     public function findOneByHash(string $hash): SupportTicket
     {
         $guestTicket = $this->getSupportTicketRepository()->findOneByAccessHash($hash);
-        if (!$guestTicket instanceof SupportTicket) {
+        // ClientFence core patch: and on a site that keeps its records apart, that site's guest tickets only (ClientFence\Site::recordScope()).
+        if (!$guestTicket instanceof SupportTicket || !\ClientFence\Site::recordInScope($this->di, 'ticket', (int) $guestTicket->getId())) {
             throw new \ClientFence\Exception('Guest ticket not found');
         }
 

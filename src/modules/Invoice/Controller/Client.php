@@ -118,8 +118,9 @@ class Client implements \ClientFence\InjectionAwareInterface
         $adapter = \ClientFence\Mod\Invoice\SavedCards::gocardless($this->di) ?? throw new InformationException('GoCardless is not available.');
         $clientId = $this->ownerSignedIn();
         // ClientFence core patch: these payment pages take only an issued invoice (approved = 1): a draft is not the client's yet.
+        // ClientFence core patch: and on a site that keeps its records apart, that site's invoices only (ClientFence\Site::recordScope()).
         $invoice = $this->di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $hash, $clientId, \Model_Invoice::STATUS_UNPAID]);
-        if (!$invoice instanceof \Model_Invoice) {
+        if (!$invoice instanceof \Model_Invoice || !\ClientFence\Site::inScope($this->di, $invoice->site)) {
             return $app->redirect('invoice');
         }
         // A payment still clearing: a new one would pay twice.
@@ -185,7 +186,7 @@ class Client implements \ClientFence\InjectionAwareInterface
         }
         $clientId = $once ? null : $this->ownerSignedIn();
         $invoice = $this->di['db']->findOne('Invoice', 'hash = ? AND approved = 1 AND status = ?', [(string) $hash, \Model_Invoice::STATUS_UNPAID]);
-        if (!$invoice instanceof \Model_Invoice || ($clientId !== null && (int) $invoice->client_id !== $clientId)) {
+        if (!$invoice instanceof \Model_Invoice || ($clientId !== null && (int) $invoice->client_id !== $clientId) || !\ClientFence\Site::inScope($this->di, $invoice->site)) {
             return $app->redirect('invoice');
         }
         // A payment still clearing (a SEPA Direct Debit of the saved method): a new payment would pay twice.
@@ -258,7 +259,7 @@ class Client implements \ClientFence\InjectionAwareInterface
         }
         $clientId = $once ? null : $this->ownerSignedIn();
         $invoice = $this->di['db']->findOne('Invoice', 'hash = ? AND approved = 1 AND status = ?', [(string) $hash, \Model_Invoice::STATUS_UNPAID]);
-        if (!$invoice instanceof \Model_Invoice || ($clientId !== null && (int) $invoice->client_id !== $clientId)) {
+        if (!$invoice instanceof \Model_Invoice || ($clientId !== null && (int) $invoice->client_id !== $clientId) || !\ClientFence\Site::inScope($this->di, $invoice->site)) {
             return $app->redirect('invoice');
         }
         // A charge of the saved card not recorded yet: a new payment would pay twice.
@@ -330,7 +331,7 @@ class Client implements \ClientFence\InjectionAwareInterface
         }
         $clientId = $once ? null : $this->ownerSignedIn();
         $invoice = $this->di['db']->findOne('Invoice', 'hash = ? AND approved = 1 AND status = ?', [(string) $hash, \Model_Invoice::STATUS_UNPAID]);
-        if (!$invoice instanceof \Model_Invoice || ($clientId !== null && (int) $invoice->client_id !== $clientId)) {
+        if (!$invoice instanceof \Model_Invoice || ($clientId !== null && (int) $invoice->client_id !== $clientId) || !\ClientFence\Site::inScope($this->di, $invoice->site)) {
             return $app->redirect('invoice');
         }
         // A payment still clearing (PayTabs holding a charge of the saved card): a new payment would pay twice.
@@ -446,7 +447,7 @@ class Client implements \ClientFence\InjectionAwareInterface
         }
         $clientId = $once ? null : $this->ownerSignedIn();
         $invoice = $this->di['db']->findOne('Invoice', 'hash = ? AND approved = 1 AND status = ?', [(string) $hash, \Model_Invoice::STATUS_UNPAID]);
-        if (!$invoice instanceof \Model_Invoice || ($clientId !== null && (int) $invoice->client_id !== $clientId)) {
+        if (!$invoice instanceof \Model_Invoice || ($clientId !== null && (int) $invoice->client_id !== $clientId) || !\ClientFence\Site::inScope($this->di, $invoice->site)) {
             return $app->redirect('invoice');
         }
         // A stale payment page of this method: its fee comes back on the invoice before the payment is set up (GatewayFees.php).
@@ -543,7 +544,7 @@ class Client implements \ClientFence\InjectionAwareInterface
     {
         $adapter = $this->paypalForClient();
         $invoice = $this->di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $hash, (int) $this->di['session']->get('client_id'), \Model_Invoice::STATUS_UNPAID]);
-        if (!$invoice instanceof \Model_Invoice) {
+        if (!$invoice instanceof \Model_Invoice || !\ClientFence\Site::inScope($this->di, $invoice->site)) {
             return $app->redirect('invoice');
         }
         // A stale payment page of this method: its fee comes back on the invoice before the payment is set up (GatewayFees.php).
@@ -814,8 +815,10 @@ class Client implements \ClientFence\InjectionAwareInterface
     {
         $auth = $this->di['auth'];
         $receipt = \ClientFence\Mod\Invoice\Receipts::find((string) $id);
+        // ClientFence core patch: and on a site that keeps its records apart, receipts of that site's invoices only (ClientFence\Site::recordScope()).
         if ($auth->isClientLoggedIn() && $receipt !== null
-            && (int) ($receipt['meta']['client_id'] ?? 0) === (int) $this->di['loggedin_client']->id) {
+            && (int) ($receipt['meta']['client_id'] ?? 0) === (int) $this->di['loggedin_client']->id
+            && \ClientFence\Site::recordInScope($this->di, 'invoice', (int) ($receipt['meta']['invoice_id'] ?? 0), true)) {
             return \ClientFence\Mod\Invoice\Receipts::response($receipt);
         }
         if ($auth->isAdminLoggedIn()) {

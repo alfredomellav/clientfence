@@ -21,13 +21,15 @@ use Doctrine\DBAL\Connection;
  *   and one paid partly from credit has a payment line for the rest only;
  * - account credit added or removed (client_balance), without those payment movements.
  * Cancelled and refunded invoices are left out, with their payments (WHMCS does the same).
+ * In the client area of a site that keeps its records apart (ClientFence\Site::recordScope()), only
+ * that site's invoices, and the balance rows of those invoices, are on it.
  */
 final class Statement
 {
     /**
      * @return array{client: array<string, mixed>, currency: string, from: string, to: string, opening: float, lines: list<array<string, mixed>>, debit: float, credit: float, closing: float}
      */
-    public static function build(\Pimple\Container $di, int $clientId, string $from = '', string $to = ''): array
+    public static function build(\Pimple\Container $di, int $clientId, string $from = '', string $to = '', bool $clientArea = false): array
     {
         $db = $di['em']->getConnection();
         $client = $db->fetchAssociative('SELECT id, first_name, last_name, company, email, currency, lang FROM client WHERE id = ?', [$clientId]);
@@ -48,7 +50,7 @@ final class Statement
             $currency = $code === false ? 'USD' : (string) $code;
         }
 
-        $lines = self::lines($db, $clientId, $currency);
+        $lines = self::lines($db, $clientId, $currency, $clientArea ? \ClientFence\Site::recordScope($di) : null);
         usort($lines, static fn (array $a, array $b): int => [$a['at'], $a['order'], $a['seq']] <=> [$b['at'], $b['order'], $b['seq']]);
 
         $opening = 0.0;
@@ -98,7 +100,7 @@ final class Statement
      *
      * @return list<array<string, mixed>>
      */
-    private static function lines(Connection $db, int $clientId, string $currency): array
+    private static function lines(Connection $db, int $clientId, string $currency, ?string $scope = null): array
     {
         $invoices = $db->fetchAllAssociative(
             'SELECT i.id, i.serie, i.nr, i.status, i.created_at, i.paid_at, g.name AS gateway, ' . MassPay::sql('i.id') . ' AS mass_pay, '
@@ -108,8 +110,9 @@ final class Statement
              FROM invoice i LEFT JOIN pay_gateway g ON g.id = i.gateway_id
              WHERE i.client_id = ? AND i.approved = 1 AND i.currency = ? AND i.status IN (?, ?)"
             // An unpaid Mass Pay invoice is not billed again: the invoices it lists are on the statement (MassPay.php).
-            . " AND NOT (i.status = 'unpaid' AND " . MassPay::sql('i.id') . ')',
-            [$clientId, $currency, 'unpaid', 'paid']
+            . " AND NOT (i.status = 'unpaid' AND " . MassPay::sql('i.id') . ')'
+            . ($scope === null ? '' : " AND COALESCE(i.site, '') = ?"),
+            [$clientId, $currency, 'unpaid', 'paid', ...($scope === null ? [] : [$scope])]
         );
         $balanceRows = $db->fetchAllAssociative('SELECT id, type, rel_id, amount, description, created_at FROM client_balance WHERE client_id = ?', [$clientId]);
 
@@ -121,6 +124,13 @@ final class Statement
             foreach ($db->fetchAllAssociative('SELECT id, invoice_id FROM ' . $quoted . ' WHERE id IN (' . implode(',', $txIds) . ')') as $tx) {
                 $txInvoice[(int) $tx['id']] = (int) $tx['invoice_id'];
             }
+        }
+        if ($scope !== null) {
+            // A site that keeps its records apart: only the balance rows of that site's invoices.
+            $rowInvoice = static fn (array $r): ?int => $r['type'] === 'transaction' ? ($txInvoice[(int) $r['rel_id']] ?? null) : ($r['type'] === 'invoice' ? (int) $r['rel_id'] : null);
+            $related = array_values(array_unique(array_filter(array_map($rowInvoice, $balanceRows), static fn (?int $id): bool => $id !== null)));
+            $own = $related === [] ? [] : array_flip(array_map('intval', $db->fetchFirstColumn('SELECT id FROM invoice WHERE id IN (' . implode(',', $related) . ") AND COALESCE(site, '') = ?", [$scope])));
+            $balanceRows = array_values(array_filter($balanceRows, static fn (array $r): bool => isset($own[$rowInvoice($r) ?? 0])));
         }
         $received = $usedFor = [];
         foreach ($balanceRows as $row) {

@@ -223,13 +223,15 @@ final class Quotes
     }
 
     /**
-     * The quotes of a client for the client area: sent ones (not drafts), newest first.
+     * The quotes of a client for the client area: sent ones (not drafts), newest first; on a site
+     * that keeps its records apart, that site's only (ClientFence\Site::recordScope()).
      *
      * @return list<array<string, mixed>>
      */
     public static function forClient(\Pimple\Container $di, int $clientId): array
     {
-        $rows = self::db($di)->fetchAllAssociative("SELECT * FROM invoice_quote WHERE client_id = ? AND stage <> 'draft' ORDER BY id DESC", [$clientId]);
+        $scope = \ClientFence\Site::scopeSql($di, 'site');
+        $rows = self::db($di)->fetchAllAssociative("SELECT * FROM invoice_quote WHERE client_id = ? AND stage <> 'draft'" . ($scope === null ? '' : ' AND ' . $scope[0]) . ' ORDER BY id DESC', [$clientId, ...($scope[1] ?? [])]);
 
         return array_map(static fn (array $row): array => self::forViewer(self::toArray($di, $row)), $rows);
     }
@@ -281,7 +283,7 @@ final class Quotes
         }
         $di['mod_service']('email')->sendTemplate($email);
         if ($quote['client_id'] !== null) {
-            \ClientFence\Mod\Clientfence\Notifications::client($di, (int) $quote['client_id'], 'quote_sent', ['number' => '#' . $quote['number']], 'invoice/quotes');
+            \ClientFence\Mod\Clientfence\Notifications::client($di, (int) $quote['client_id'], 'quote_sent', ['number' => '#' . $quote['number']], 'invoice/quotes', record: ['quote', $id]);
         }
         self::db($di)->update('invoice_quote', [
             'stage' => $quote['stage'] === 'draft' ? 'delivered' : $quote['stage'],

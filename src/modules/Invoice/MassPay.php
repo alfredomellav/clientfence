@@ -78,12 +78,20 @@ final class MassPay
     public static function create(\Pimple\Container $di, \Model_Client $client, array $ids, bool $all = false): \Model_Invoice
     {
         $db = $di['dbal'];
+        $scope = \ClientFence\Site::scopeSql($di, 'm.site');
         if ($all) {
             $ids = $db->fetchFirstColumn("SELECT id FROM invoice WHERE client_id = ? AND status = 'unpaid' AND approved = 1 ORDER BY id", [(int) $client->id]);
         }
         $lines = [];
         foreach (array_unique(array_map('intval', $ids)) as $id) {
-            $row = $db->fetchAssociative('SELECT id, serie, nr, status, approved, currency, COALESCE(site, (SELECT c.site FROM client c WHERE c.id = invoice.client_id)) AS site FROM invoice WHERE id = ? AND client_id = ?', [$id, (int) $client->id]);
+            $row = $db->fetchAssociative('SELECT id, serie, nr, status, approved, currency, ' . \ClientFence\Site::keySql($di, 'site', '(SELECT c.site FROM client c WHERE c.id = invoice.client_id)') . ' AS site, site AS own_site FROM invoice WHERE id = ? AND client_id = ?', [$id, (int) $client->id]);
+            // On a site that keeps its records apart, that site's invoices only (ClientFence\Site::recordScope()).
+            if ($row !== false && !\ClientFence\Site::inScope($di, $row['own_site'])) {
+                if ($all) {
+                    continue;
+                }
+                $row = false;
+            }
             if ($row === false) {
                 throw new InformationException('Invoice was not found');
             }
@@ -115,8 +123,9 @@ final class MassPay
         ksort($lines);
         $amounts = array_map(static fn (array $line): float => $line['amount'], $lines);
 
-        return Tools::withLock($di, 'cf:mass-pay:client:' . (int) $client->id, static fn (): \Model_Invoice => \ClientFence\Site::on($di, 'invoice', (int) array_key_first($lines), static fn (): \Model_Invoice => $db->transactional(static function () use ($di, $db, $client, $lines, $amounts): \Model_Invoice {
-            foreach ($db->fetchFirstColumn("SELECT m.id FROM invoice m WHERE m.client_id = ? AND m.status = 'unpaid' AND " . self::sql('m.id') . ' ORDER BY m.id DESC', [(int) $client->id]) as $groupId) {
+        return Tools::withLock($di, 'cf:mass-pay:client:' . (int) $client->id, static fn (): \Model_Invoice => \ClientFence\Site::on($di, 'invoice', (int) array_key_first($lines), static fn (): \Model_Invoice => $db->transactional(static function () use ($di, $db, $client, $lines, $amounts, $scope): \Model_Invoice {
+            foreach ($db->fetchFirstColumn("SELECT m.id FROM invoice m WHERE m.client_id = ? AND m.status = 'unpaid' AND " . self::sql('m.id')
+                . ($scope === null ? '' : ' AND ' . $scope[0]) . ' ORDER BY m.id DESC', [(int) $client->id, ...($scope[1] ?? [])]) as $groupId) {
                 $existing = self::lines($di, (int) $groupId);
                 ksort($existing);
                 if ($existing === $amounts) {
@@ -154,8 +163,10 @@ final class MassPay
             return true;
         }
         $here = \ClientFence\Site::current($di)->key;
-        $keys = $di['dbal']->fetchFirstColumn("SELECT COALESCE(i.site, c.site) FROM invoice i LEFT JOIN client c ON c.id = i.client_id WHERE i.client_id = ? AND i.status = 'unpaid' AND i.approved = 1
-             AND NOT EXISTS (SELECT 1 FROM invoice_item d WHERE d.invoice_id = i.id AND d.type = 'deposit')", [$clientId]);
+        // On a site that keeps its records apart, that site's invoices only (ClientFence\Site::recordScope()).
+        $scope = \ClientFence\Site::scopeSql($di, 'i.site');
+        $keys = $di['dbal']->fetchFirstColumn('SELECT ' . \ClientFence\Site::keySql($di, 'i.site', 'c.site') . " FROM invoice i LEFT JOIN client c ON c.id = i.client_id WHERE i.client_id = ? AND i.status = 'unpaid' AND i.approved = 1
+             AND NOT EXISTS (SELECT 1 FROM invoice_item d WHERE d.invoice_id = i.id AND d.type = 'deposit')" . ($scope === null ? '' : ' AND ' . $scope[0]), [$clientId, ...($scope[1] ?? [])]);
 
         return count(array_filter($keys, static fn (?string $key): bool => \ClientFence\Site::byKey($di, $key)->key === $here)) > 1;
     }
