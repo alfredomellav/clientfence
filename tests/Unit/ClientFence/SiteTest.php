@@ -1514,3 +1514,88 @@ test('visitor pricing uses an enabled site default and refuses an unavailable se
     'no choices even without a preference' => [null, [], null],
     'failed hook' => [new RuntimeException('provider failed'), ['USD'], null],
 ]);
+
+/** A site module whose clientEmailScope() answers `$answer` (or throws it) and keeps the sites it was asked for. */
+function emailPools(mixed $answer): object
+{
+    return new class($answer) {
+        public array $asked = [];
+
+        public function __construct(private readonly mixed $answer)
+        {
+        }
+
+        public function siteByKey(string $key): ?Site
+        {
+            return $key === 'b' ? new Site('https://b.example.test/', 'b.example.test', 'b') : null;
+        }
+
+        public function clientEmailScope(Site $site): mixed
+        {
+            $this->asked[] = $site->key;
+
+            return $this->answer instanceof Closure ? ($this->answer)($site) : ($this->answer instanceof Throwable ? throw $this->answer : $this->answer);
+        }
+    };
+}
+
+test('a site\'s pool of accounts is its module\'s answer kept under the module\'s name, the shared pool for null or without a site module; any other answer blocks', function (mixed $answer, ?string $expected): void {
+    $shop = emailPools($answer);
+    $di = siteDi(['shop' => $shop]);
+    $di['site'] = siteB();
+
+    if ($expected === null) {
+        expect(fn () => Site::emailScope($di))->toThrow(ClientFence\InformationException::class, 'Accounts on this site are not available right now. Please try again later.')
+            ->and($di['logger']->calls)->toHaveCount(1);
+    } else {
+        expect(Site::emailScope($di))->toBe($expected)
+            ->and($di['logger']->calls)->toBe([]);
+    }
+    expect($shop->asked)->toBe(['shop/b'])
+        ->and(Site::emailScope(siteDi([], ['shop' => $shop]), siteB()))->toBe('')
+        ->and($shop->asked)->toBe(['shop/b']);
+})->with([
+    'its own pool' => ['b', 'shop/b'],
+    'the shared pool' => [null, ''],
+    'not an identifier' => ['B b', null],
+    'not text' => [42, null],
+    'a failure' => [new RuntimeException('the database is down'), null],
+]);
+
+test('the same email is one account in each pool of accounts: a site\'s sign-up, sign-in and email checks look only in its pool', function (): void {
+    $di = recordSiteDi(emailPools(static fn (Site $site): ?string => $site->key === 'shop/b' ? 'b' : null));
+    $em = siteEntityManager($di);
+    $di['em'] = $em;
+    $auth = Mockery::mock(ClientFence\Authorization::class);
+    $auth->allows('authorizeUser')->andReturnUsing(static fn (?object $client): ?object => $client);
+    $di['auth'] = $auth;
+    $make = static function (string $email, string $scope) use ($em): ClientFence\Mod\Client\Entity\Client {
+        $client = (new ClientFence\Mod\Client\Entity\Client())->setEmail($email)->setEmailScope($scope);
+        $em->persist($client);
+        $em->flush();
+
+        return $client;
+    };
+    $service = new ClientFence\Mod\Client\Service();
+    $service->setDi($di);
+    $shared = $make('same@example.test', '');
+    $other = $make('other@example.test', 'shop/b');
+
+    // On site B the shared account is not there: B signs up an account of its own with the same email.
+    $di['site'] = siteB();
+    expect($service->clientAlreadyExists('same@example.test'))->toBeFalse()
+        ->and($service->authorizeClient('same@example.test', 'secret'))->toBeNull()
+        ->and($service->emailAlreadyRegistered('same@example.test', $other))->toBeFalse();
+    $own = $make('same@example.test', 'shop/b');
+    expect($service->clientAlreadyExists('same@example.test'))->toBeTrue()
+        ->and($service->authorizeClient('same@example.test', 'secret')?->getId())->toBe($own->getId())
+        ->and($service->emailAlreadyRegistered('same@example.test', $other))->toBeTrue();
+
+    // The primary site keeps the shared account; staff there check a new client in the shared pool.
+    unset($di['site']);
+    expect($service->authorizeClient('same@example.test', 'secret')?->getId())->toBe($shared->getId())
+        ->and($service->emailAlreadyRegistered('same@example.test'))->toBeTrue()
+        ->and($service->emailAlreadyRegistered('other@example.test'))->toBeFalse()
+        // The database keeps the email once per pool.
+        ->and(fn () => $make('same@example.test', 'shop/b'))->toThrow(Doctrine\DBAL\Exception\UniqueConstraintViolationException::class);
+});

@@ -386,7 +386,10 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
             return false;
         }
 
-        return $this->clientRepository->findOneByEmail($new_email) instanceof Client;
+        // ClientFence core patch: a client's new email is checked in their own pool of accounts, a new client's in the site's.
+        $scope = $model instanceof Client ? $model->getEmailScope() : ($model instanceof \Model_Client ? (string) $model->email_scope : \ClientFence\Site::emailScope($this->di));
+
+        return $this->clientRepository->findOneByEmail($new_email, $scope) instanceof Client;
     }
 
     public function canChangeCurrency(Client|\Model_Client $model, $currency = null): bool
@@ -548,7 +551,8 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
 
     public function clientAlreadyExists($email): bool
     {
-        return $this->clientRepository->findOneByEmail($email) instanceof Client;
+        // ClientFence core patch: a sign-up looks in the pool of accounts of the site it is made on.
+        return $this->clientRepository->findOneByEmail($email, \ClientFence\Site::emailScope($this->di)) instanceof Client;
     }
 
     public function getByLoginDetails($email, $password): ?object
@@ -834,6 +838,8 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
         $client = new Client();
         $client->setAuthType($data['auth_type'] ?? null);
         $client->setEmail(strtolower(trim((string) ($data['email'] ?? null))));
+        // ClientFence core patch: a new client is in the pool of accounts of the site it is made on.
+        $client->setEmailScope(\ClientFence\Site::emailScope($this->di));
         $billingEmail = trim((string) ($data['billing_email'] ?? ''));
         $client->setBillingEmail($billingEmail !== '' ? strtolower($billingEmail) : null);
         $client->setFirstName(ucwords((string) ($data['first_name'] ?? null)));
@@ -1222,10 +1228,12 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
         // The shared authorization service still reads the legacy bean fields directly.
         // Keep that boundary until the identity/authentication slice migrates as well.
         // ClientFence core patch: Inactive clients sign in as Active ones.
-        $legacyClient = $this->di['db']->findOne('Client', 'email = ? AND status IN (?, ?)', [$email, ...Client::OPEN]);
+        // ClientFence core patch: the account is picked in the pool of accounts of the site the browser is on.
+        $scope = \ClientFence\Site::emailScope($this->di, \ClientFence\Site::ofRequest($this->di));
+        $legacyClient = $this->di['db']->findOne('Client', 'email = ? AND email_scope = ? AND status IN (?, ?)', [$email, $scope, ...Client::OPEN]);
         $authUser = $legacyClient;
         if (!$authUser) {
-            $candidate = $this->clientRepository->findOneBy(['email' => $email, 'status' => Client::OPEN]);
+            $candidate = $this->clientRepository->findOneBy(['email' => $email, 'emailScope' => $scope, 'status' => Client::OPEN]);
             $authUser = $candidate instanceof Client ? $candidate : null;
         }
 

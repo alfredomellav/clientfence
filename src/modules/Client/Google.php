@@ -537,11 +537,13 @@ final class Google
         // account still signs in, so a second click makes no second account).
         $signupOnly = self::mode($di) === 'signup';
         $have = 'There is already an account with this email. Please sign in with your email and password (or use “Forgot password”).';
-        $link = $db->fetchAssociative('SELECT kind, subject_id FROM client_google WHERE google_sub = ?', [$claims['sub']]);
+        // ClientFence core patch: each pool of accounts links a Google account on its own (ClientFence\Site::emailScope()).
+        $scope = \ClientFence\Site::emailScope($di, \ClientFence\Site::ofRequest($di));
+        $link = self::linked($db, $claims['sub'], $scope);
         if ($link !== false) {
             [$kind, $id] = [(string) $link['kind'], (int) $link['subject_id']];
         } else {
-            $match = self::matchEmail($di, $claims);
+            $match = self::matchEmail($di, $claims, $scope);
             if ($match === null) {
                 [$kind, $id] = ['client', self::createAccount($di, $claims, $ip)];
             } elseif ($signupOnly) {
@@ -557,7 +559,7 @@ final class Google
             }
         }
         self::checkUsable($di, $kind, $id);
-        $db->update('client_google', ['last_used_at' => date('Y-m-d H:i:s')], ['google_sub' => $claims['sub']]);
+        $db->update('client_google', ['last_used_at' => date('Y-m-d H:i:s')], ['kind' => $kind, 'subject_id' => $id]);
         $redirect = self::localPath((string) ($flow['return'] ?? '') !== '' ? (string) $flow['return'] : (string) \ClientFence\Twig\TwigFactory::redirectUri($di, \ClientFence\Twig\Enum\AppArea::CLIENT));
         $user = $kind === 'user' ? Users::loginFor($di, $id) : null;
         $clientId = $kind === 'user' ? (int) $user['client_id'] : $id;
@@ -582,7 +584,7 @@ final class Google
      *
      * @return ?array{0: string, 1: int}
      */
-    private static function matchEmail(\Pimple\Container $di, array $claims): ?array
+    private static function matchEmail(\Pimple\Container $di, array $claims, string $scope): ?array
     {
         $none = 'There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account.';
         if (!$claims['email_verified'] || $claims['email'] === '') {
@@ -590,7 +592,7 @@ final class Google
         }
         $db = $di['em']->getConnection();
         $logins = [];
-        foreach ($db->fetchAllAssociative('SELECT id, email_approved FROM client WHERE email = ?', [$claims['email']]) as $row) {
+        foreach ($db->fetchAllAssociative('SELECT id, email_approved FROM client WHERE email = ? AND email_scope = ?', [$claims['email'], $scope]) as $row) {
             // A client account whose email was never confirmed may have been made by someone else with
             // this address (a password they still know): it is not linked by email.
             if ((int) ($row['email_approved'] ?? 0) !== 1) {
@@ -877,7 +879,7 @@ final class Google
         }
         self::checkSso($di, $kind, $id);
         $db = $di['em']->getConnection();
-        $other = $db->fetchAssociative('SELECT kind, subject_id FROM client_google WHERE google_sub = ?', [$claims['sub']]);
+        $other = self::linked($db, $claims['sub'], $kind === 'client' ? (string) $db->fetchOne('SELECT email_scope FROM client WHERE id = ?', [$id]) : '');
         if ($other !== false && ((string) $other['kind'] !== $kind || (int) $other['subject_id'] !== $id)) {
             throw new InformationException('This Google account is linked to another sign-in here.');
         }
@@ -899,6 +901,21 @@ final class Google
             'created_at' => $now,
             'last_used_at' => null,
         ]);
+    }
+
+    /**
+     * The login a Google account is linked to in one pool of accounts (client.email_scope): a client of that pool, else an
+     * authorized user (users are in every pool), or false.
+     *
+     * @return array<string, mixed>|false
+     */
+    private static function linked(\Doctrine\DBAL\Connection $db, string $sub, string $scope): array|false
+    {
+        return $db->fetchAssociative(
+            "SELECT g.kind, g.subject_id FROM client_google g LEFT JOIN client c ON g.kind = 'client' AND c.id = g.subject_id"
+            . " WHERE g.google_sub = ? AND (g.kind = 'user' OR c.email_scope = ?) ORDER BY g.kind",
+            [$sub, $scope]
+        );
     }
 
     /**

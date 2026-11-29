@@ -1027,7 +1027,7 @@ test('authorizeClient returns Client', function (): void {
     $clientRepoMock = Mockery::mock(ClientFence\Mod\Client\Repository\ClientRepository::class);
     $clientRepoMock->shouldReceive('findOneBy')
         ->atLeast()->once()
-        ->with(['email' => $email, 'status' => ['active', 'inactive']])
+        ->with(['email' => $email, 'emailScope' => '', 'status' => ['active', 'inactive']])
         ->andReturn($clientModel);
 
     $authMock = Mockery::mock('ClientFence\Authorization');
@@ -1059,7 +1059,7 @@ test('authorizeClient with confirmed email returns Client', function (): void {
     $clientRepoMock = Mockery::mock(ClientFence\Mod\Client\Repository\ClientRepository::class);
     $clientRepoMock->shouldReceive('findOneBy')
         ->atLeast()->once()
-        ->with(['email' => $email, 'status' => ['active', 'inactive']])
+        ->with(['email' => $email, 'emailScope' => '', 'status' => ['active', 'inactive']])
         ->andReturn($clientModel);
 
     $authMock = Mockery::mock('ClientFence\Authorization');

@@ -19,6 +19,8 @@ use ClientFence\Interfaces\ApiArrayInterface;
 #[ORM\Table(name: 'client')]
 #[ORM\Index(name: 'alternative_id_idx', columns: ['aid'])]
 #[ORM\Index(name: 'client_group_id_idx', columns: ['client_group_id'])]
+// ClientFence core patch: an email is unique once per pool of accounts (email_scope, ClientFence\Site::emailScope()).
+#[ORM\UniqueConstraint(name: 'email_scope', columns: ['email', 'email_scope'])]
 #[ORM\HasLifecycleCallbacks]
 class Client implements ApiArrayInterface
 {
@@ -60,8 +62,11 @@ class Client implements ApiArrayInterface
     #[ORM\Column(name: 'auth_type', type: Types::STRING, length: 255, nullable: true)]
     private ?string $authType = null;
 
-    #[ORM\Column(type: Types::STRING, length: 255, nullable: true, unique: true)]
+    #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
     private ?string $email = null;
+
+    #[ORM\Column(name: 'email_scope', type: Types::STRING, length: 255, options: ['default' => ''])]
+    private string $emailScope = '';
 
     #[ORM\Column(name: 'pass', type: Types::STRING, length: 255, nullable: true)]
     private ?string $pass = null;
@@ -296,6 +301,18 @@ class Client implements ApiArrayInterface
     public function setEmail(?string $email): self
     {
         $this->email = $email;
+
+        return $this;
+    }
+
+    public function getEmailScope(): string
+    {
+        return $this->emailScope;
+    }
+
+    public function setEmailScope(string $emailScope): self
+    {
+        $this->emailScope = $emailScope;
 
         return $this;
     }

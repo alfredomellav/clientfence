@@ -372,7 +372,8 @@ class Guest extends \ClientFence\Api\AbstractApi
             $this->getDi()['events_manager']->fire(['event' => 'onBeforeGuestPasswordResetRequest', 'params' => $data]);
 
             $em = $this->getDi()['em'];
-            $client = $em->getRepository(Client::class)->findOneByEmailAndActive($data['email']);
+            // ClientFence core patch: the account is picked in the pool of accounts of the site the browser is on.
+            $client = $em->getRepository(Client::class)->findOneByEmailAndActive($data['email'], \ClientFence\Site::emailScope($this->getDi(), \ClientFence\Site::ofRequest($this->getDi())));
             if (!$client instanceof Client) {
                 // ClientFence core patch: authorized users get their own reset link (modules/Client/Users.php).
                 if (\ClientFence\Mod\Client\Users::requestReset($this->getDi(), (string) $data['email'])) {

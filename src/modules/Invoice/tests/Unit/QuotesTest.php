@@ -18,7 +18,7 @@ function quotesDb(): Connection
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     foreach ([
         'CREATE TABLE currency (code TEXT PRIMARY KEY, is_default INTEGER)',
-        'CREATE TABLE client (id INTEGER PRIMARY KEY, first_name TEXT, last_name TEXT, company TEXT, email TEXT, country TEXT, state TEXT, currency TEXT, lang TEXT, email_approved INTEGER DEFAULT 0)',
+        'CREATE TABLE client (id INTEGER PRIMARY KEY, first_name TEXT, last_name TEXT, company TEXT, email TEXT, email_scope TEXT NOT NULL DEFAULT \'\', country TEXT, state TEXT, currency TEXT, lang TEXT, email_approved INTEGER DEFAULT 0)',
         'CREATE TABLE tax (id INTEGER PRIMARY KEY, name TEXT, taxrate REAL, country TEXT, state TEXT)',
         'CREATE TABLE admin (id INTEGER PRIMARY KEY, name TEXT)',
         'CREATE TABLE invoice (id INTEGER PRIMARY KEY, hash TEXT, serie TEXT, nr TEXT, taxname TEXT, taxrate REAL, tax_adjust REAL DEFAULT 0)',
@@ -927,4 +927,32 @@ test('staff select the site for a new invoice or quote and an edit keeps the quo
         ->and(fn () => $api->prepare(['client_id' => 1, 'site' => 'shop/other']))->toThrow(InformationException::class, 'The client cannot use this site.')
         ->and(fn () => $api->quote_save(quotesForm(['site' => 'shop/other'])))->toThrow(InformationException::class, 'The client cannot use this site.')
         ->and(fn () => $api->quote_save(['site' => 'shop/gone', 'email' => 'alice@example.com'] + $prospect))->toThrow(InformationException::class, 'This site is not available.');
+});
+
+test('a brand prospect whose email has an account only in the shared pool of accounts gets an account of its own in the brand\'s pool', function (): void {
+    $db = quotesDb();
+    [$di, $log] = quotesContainer($db);
+    $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+    $di['mod'] = $di->protect(fn (): object => Mockery::mock(['cannotRun' => null]));
+    $shop = new class {
+        public function siteByKey(string $key): \ClientFence\Site
+        {
+            return new \ClientFence\Site('https://shop.example.test/', 'shop.example.test', $key);
+        }
+
+        public function clientEmailScope(\ClientFence\Site $site): ?string
+        {
+            return $site->key === 'shop/brand' ? 'brand' : null;
+        }
+    };
+    $services = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $module): object => strtolower($module) === 'shop' ? $shop : $services($module));
+    // Alice (#1) has an account in the shared pool; the quote is on a brand with accounts of its own.
+    $id = \ClientFence\Site::onKey($di, 'shop/brand', fn (): int => Quotes::save($di, array_merge(quotesForm(), ['client_id' => 0, 'first_name' => 'Alice', 'email' => 'alice@example.com'])));
+
+    Quotes::accept($di, $id, 'staff');
+
+    expect($log['invoices'][0]['client_id'])->not->toBe(1)
+        ->and($log['welcome'])->toBe([$log['invoices'][0]['client_id']])
+        ->and($db->fetchOne('SELECT COUNT(*) FROM client'))->toBe(2);
 });

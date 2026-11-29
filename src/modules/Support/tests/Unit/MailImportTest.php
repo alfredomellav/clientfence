@@ -29,7 +29,7 @@ function mailImportDb(): Connection
 {
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     foreach ([
-        'CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT, status TEXT)',
+        'CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT, email_scope TEXT NOT NULL DEFAULT \'\', status TEXT)',
         'CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, status TEXT)',
         'CREATE TABLE client_user_account (id INTEGER PRIMARY KEY, user_id INTEGER, client_id INTEGER, owner INTEGER, permissions TEXT)',
         'CREATE TABLE support_helpdesk (id INTEGER PRIMARY KEY, name TEXT, email TEXT, can_reopen INTEGER)',
@@ -457,4 +457,35 @@ test('mail taken in by a help desk of site B becomes a ticket on site B; while t
     expect(fn () => MailImport::importAnyway($di, 2, 1))->toThrow(ClientFence\InformationException::class, 'This site is not available.')
         ->and($db->fetchOne('SELECT status FROM ' . MailImport::LOG_TABLE . ' WHERE id = 2'))->toBe(MailImport::REJECTED_CLIENTS_ONLY)
         ->and($sites)->toBe(['shop/b']);
+});
+
+test('an email is matched with an account of its pool: a reply with the ticket\'s own client, a new ticket with the pool of the help desk\'s site', function (): void {
+    $db = mailImportDb();
+    // The same address has an account of its own in the pool of site B, with ticket #15.
+    $db->insert('client', ['id' => 7, 'email' => 'alice@client.test', 'email_scope' => 'shop/b', 'status' => 'active']);
+    $db->insert('support_ticket', ['id' => 15, 'support_helpdesk_id' => 1, 'client_id' => 7, 'author_email' => null, 'status' => 'open']);
+    $di = mailImportContainer($db);
+    $pools = new class {
+        public function clientEmailScope(ClientFence\Site $site): ?string
+        {
+            return $site->key === 'shop/b' ? 'b' : null;
+        }
+    };
+    $extension = Mockery::mock();
+    $extension->allows('getCoreAndActiveModules')->andReturn(['shop']);
+    $services = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $mod): ?object => ['extension' => $extension, 'shop' => $pools][$mod] ?? $services($mod));
+    $module = Mockery::mock(ClientFence\Module::class);
+    $module->allows('hasManifest')->andReturn(true);
+    $module->allows('getManifest')->andReturn(['id' => 'shop', 'sites' => true]);
+    $module->allows('cannotRun')->andReturn(null);
+    $di['mod'] = $di->protect(fn (): object => $module);
+    $decide = static fn (string $subject): array => MailImport::decide($di, MimeMessage::parse(mailImportEmail('alice@client.test', $subject, 'x')), 1);
+
+    expect($decide('Re: [Ticket #15] Down'))->toMatchArray(['status' => MailImport::REPLIED, 'ticket_id' => 15, 'client_id' => 7])
+        ->and($decide('Re: [Ticket #12] Down'))->toMatchArray(['status' => MailImport::REPLIED, 'ticket_id' => 12, 'client_id' => 5])
+        ->and($decide('Help'))->toMatchArray(['status' => MailImport::IMPORTED, 'client_id' => 5])
+        // The help desk of site B: B's own account.
+        ->and(ClientFence\Site::within($di, new ClientFence\Site('https://b.example.test/', 'b.example.test', 'shop/b'), static fn (): array => $decide('Help')))
+        ->toMatchArray(['status' => MailImport::IMPORTED, 'client_id' => 7]);
 });

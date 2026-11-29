@@ -244,6 +244,8 @@ CREATE TABLE `client` (
   `role` varchar(30) NOT NULL DEFAULT 'client' COMMENT 'client',
   `auth_type` varchar(255) DEFAULT NULL,
   `email` varchar(255) DEFAULT NULL,
+  -- ClientFence core patch: the pool of accounts the email is unique in (ClientFence\Site::emailScope()), '': shared.
+  `email_scope` varchar(255) NOT NULL DEFAULT '',
   `billing_email` varchar(255) DEFAULT NULL,
   `pass` varchar(255) DEFAULT NULL,
   `salt` varchar(255) DEFAULT NULL,
@@ -304,7 +306,7 @@ CREATE TABLE `client` (
   -- ClientFence core patch: the site the row was made on (ClientFence\Site), NULL: the primary site.
   `site` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `email` (`email`),
+  UNIQUE KEY `email_scope` (`email`,`email_scope`),
   KEY `alternative_id_idx` (`aid`),
   KEY `client_group_id_idx` (`client_group_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1678,7 +1680,7 @@ CREATE TABLE `support_ticket_file` (`id` bigint(20) unsigned NOT NULL AUTO_INCRE
 -- Table structure for table `client_google` (ClientFence)
 --
 
-CREATE TABLE `client_google` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `kind` varchar(10) NOT NULL, `subject_id` bigint(20) unsigned NOT NULL, `google_sub` varchar(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, `email` varchar(191) NOT NULL DEFAULT '', `created_at` datetime NOT NULL, `last_used_at` datetime DEFAULT NULL, PRIMARY KEY (`id`), UNIQUE KEY `google` (`google_sub`), UNIQUE KEY `login` (`kind`,`subject_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `client_google` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `kind` varchar(10) NOT NULL, `subject_id` bigint(20) unsigned NOT NULL, `google_sub` varchar(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, `email` varchar(191) NOT NULL DEFAULT '', `created_at` datetime NOT NULL, `last_used_at` datetime DEFAULT NULL, PRIMARY KEY (`id`), KEY `google_sub` (`google_sub`), UNIQUE KEY `login` (`kind`,`subject_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Table structure for table `client_google_signup` (ClientFence)

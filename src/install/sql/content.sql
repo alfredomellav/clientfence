@@ -342,7 +342,8 @@ VALUES
 	-- ClientFence core patch: fresh installs include the passkey RP ID migration.
 	-- ClientFence core patch: fresh installs include the number series migration.
 	-- ClientFence core patch: fresh installs include the notice and email log site migration.
-	(33,'clientfence_patch','28',0,NULL,NULL,NOW(),NOW()),
+	-- ClientFence core patch: fresh installs include the separate accounts email migration.
+	(33,'clientfence_patch','29',0,NULL,NULL,NOW(),NOW()),
 	(34,'clientfence_setup','pending',0,NULL,NULL,NOW(),NOW()),
 	(35,'invoice_series_paid','CF',0,NULL,NULL,NOW(),NOW()),
 	(36,'migrations_servicednshosting','1',0,NULL,NULL,NOW(),NOW());

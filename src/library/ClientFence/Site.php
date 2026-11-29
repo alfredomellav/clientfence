@@ -118,6 +118,11 @@ use Symfony\Component\HttpFoundation\Response;
  * payment notices and returns are never limited. The account's credit stays the client's, on every site; the statement
  * of such a site shows only the balance movements of its own invoices.
  *
+ * Accounts with the same email (emailScope()). A site module may give a site a pool of client accounts of its own:
+ * clientEmailScope(Site $site): ?string answers its identifier of the site's pool, null the shared pool every client is
+ * in without a site module. The core keeps each client's pool (client.email_scope) and an email once per pool, picks an
+ * account by email only in the pool of the site the work is on, and uses client ids after that.
+ *
  * The site's identity (presentation()): sitePresentation(Site $site): ?array, asked once per site and request, only for a
  * site that is not the primary one, with these optional keys (anything else is left for other uses):
  * - `company`: values of System\Service::getCompany() (guest.system_company) to replace on the site's pages, documents
@@ -346,6 +351,40 @@ final readonly class Site
 
             return false;
         }
+    }
+
+    /**
+     * The pool of client accounts that `$site` (default: current()) picks and makes accounts in by email
+     * (client.email_scope; an email is unique once per pool): '' for the shared pool, which every client is in without a
+     * site module, else "<module>/<identifier>". The module of the site (on the primary site, the one site module that
+     * has it; capability()) answers clientEmailScope(Site $site): ?string with its own identifier of the site's pool (the
+     * characters of a site key), null for the shared pool. The core asks before it picks an account by email (password
+     * sign-in and reset, sign-up, staff and API create, Google sign-in, a new ticket from email, a quote's prospect) and
+     * stores the answer with each new client; after that it works with client ids, and an email change is checked in the
+     * client's own stored pool. A module that fails or answers anything else blocks the operation (logged), never the
+     * shared pool in its place.
+     *
+     * @throws InformationException when the site's pool cannot be worked out
+     */
+    public static function emailScope(\Pimple\Container $di, ?self $site = null): string
+    {
+        $site ??= self::current($di);
+        try {
+            [$module, $service] = self::offer($di, $site->key, 'clientEmailScope') ?? ['', null];
+            // @phpstan-ignore method.notFound (offer() returns only a service that has the method)
+            $scope = $service?->clientEmailScope($site);
+        } catch (\Throwable $e) {
+            $scope = $e;
+        }
+        if ($scope === null) {
+            return '';
+        }
+        if (is_string($scope) && preg_match(self::KEY, $scope) === 1) {
+            return $module . '/' . $scope;
+        }
+        $di['logger']->warning(sprintf('The accounts of %s could not be worked out: %s', $site->host, $scope instanceof \Throwable ? $scope->getMessage() : 'the site module answered clientEmailScope with a value that is not valid'));
+
+        throw new InformationException('Accounts on this site are not available right now. Please try again later.');
     }
 
     /**

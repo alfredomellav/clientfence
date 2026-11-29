@@ -259,6 +259,31 @@ test('migration 28 adds the site of each client notice and logged email as an em
     }
 });
 
+test('migration 29 puts every client in the shared pool of accounts and keeps an email unique once per pool, once', function (): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    // The keys as structure.sql made them before: the email, and a Google account, once in the whole portal.
+    $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT)');
+    $db->executeStatement('CREATE UNIQUE INDEX email ON client (email)');
+    $db->executeStatement('CREATE TABLE client_google (id INTEGER PRIMARY KEY, kind TEXT, subject_id INTEGER, google_sub TEXT)');
+    $db->executeStatement('CREATE UNIQUE INDEX google ON client_google (google_sub)');
+    $db->insert('client', ['id' => 1, 'email' => 'same@example.test']);
+    $di = Tests\Helpers\container();
+    $di['dbal'] = $db;
+    $migration = new ReflectionMethod(Migrations::class, 'm29ClientEmailScope');
+
+    // Run twice (an interrupted update repeats it).
+    $migration->invoke(null, $di);
+    $migration->invoke(null, $di);
+    $db->insert('client', ['id' => 2, 'email' => 'same@example.test', 'email_scope' => 'shop/b']);
+    $db->insert('client_google', ['kind' => 'client', 'subject_id' => 1, 'google_sub' => 'g1']);
+    $db->insert('client_google', ['kind' => 'client', 'subject_id' => 2, 'google_sub' => 'g1']);
+
+    expect($db->fetchAllKeyValue('SELECT id, email_scope FROM client ORDER BY id'))->toBe([1 => '', 2 => 'shop/b'])
+        ->and(array_keys($db->createSchemaManager()->listTableIndexes('client')))->toContain('email_scope')->not->toContain('email')
+        ->and(array_keys($db->createSchemaManager()->listTableIndexes('client_google')))->toContain('google_sub')->not->toContain('google')
+        ->and(fn () => $db->insert('client', ['id' => 3, 'email' => 'same@example.test']))->toThrow(Doctrine\DBAL\Exception\UniqueConstraintViolationException::class);
+});
+
 test('a database at level 24 that ran its first form gets the RP ID from step 25, once', function (): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $db->executeStatement('CREATE TABLE setting (id INTEGER PRIMARY KEY, param TEXT, value TEXT, public INTEGER, category TEXT, hash TEXT, created_at TEXT, updated_at TEXT)');
