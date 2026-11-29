@@ -259,7 +259,8 @@ class Client extends \ClientFence\Api\AbstractApi
         $di = $this->getDi();
         try {
             $invoice = Receipts::clientUnpaidInvoice($di, (int) $this->getIdentity()->id, (string) ($data['hash'] ?? ''));
-            $gateway = Receipts::manualGateway($di, (int) ($data['gateway_id'] ?? 0));
+            // ClientFence core patch: a method the invoice's site offers only (ClientFence\Site::visible()).
+            $gateway = Receipts::manualGateway($di, (int) ($data['gateway_id'] ?? 0), $invoice);
         } catch (\ClientFence\InformationException) {
             // Not this client's unpaid invoice, or not a manual method: nothing to show.
             return '';
@@ -279,7 +280,8 @@ class Client extends \ClientFence\Api\AbstractApi
         $di = $this->getDi();
         $client = $this->getIdentity();
         $invoice = Receipts::clientUnpaidInvoice($di, (int) $client->id, (string) ($data['hash'] ?? ''));
-        $gateway = Receipts::manualGateway($di, (int) ($data['gateway_id'] ?? 0));
+        // ClientFence core patch: a receipt only for a method the invoice's site offers.
+        $gateway = Receipts::manualGateway($di, (int) ($data['gateway_id'] ?? 0), $invoice);
 
         return Receipts::send($di, $client, $invoice, $gateway, $di['request']->files->get('receipt'));
     }

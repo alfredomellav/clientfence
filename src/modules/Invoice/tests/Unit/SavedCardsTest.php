@@ -454,3 +454,22 @@ test('a client who saved their PayPal account has their PayPal subscriptions can
 
     expect($cancelled)->toBe(['I-SAVED', 'I-REFUSED']);
 });
+
+test('the client\'s own Pay now needs a gateway the invoice\'s site offers; a cron charge keeps the saved method\'s gateway', function (): void {
+    $world = savedCardsWorld();
+    $db = $world->db;
+    $db->executeStatement('ALTER TABLE invoice ADD COLUMN site TEXT');
+    $db->executeStatement('ALTER TABLE client ADD COLUMN site TEXT');
+    foreach ([30, 31] as $id) {
+        $db->insert('invoice', ['id' => $id, 'client_id' => 8, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d 00:00:00'), 'site' => 'shop/b']);
+    }
+    // ClientFence\Site: site B offers gateway 2 only; the saved card is on gateway 1.
+    Tests\Helpers\offeringSite($world->di, ['gateway' => [2]]);
+    $adapter = $world->di['mod_service']('Invoice', 'PayGateway')->getPaymentAdapter();
+
+    $refused = SavedCards::charge($world->di, $world->di['db']->load('Invoice', 30), $adapter, true, true);
+    SavedCards::charge($world->di, $world->di['db']->load('Invoice', 31), $adapter, false);
+
+    expect($refused)->toBe(['paid' => false, 'error' => 'Payment method not found'])
+        ->and(array_column($world->charged, 0))->toBe([31]);
+});

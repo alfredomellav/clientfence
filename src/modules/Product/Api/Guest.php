@@ -30,6 +30,8 @@ class Guest extends \ClientFence\Api\AbstractApi
         // ClientFence core patch: switching off a module leaves its products' status as saved.
         $data['exclude_types'] = \ClientFence\ServiceTypes::switchedOff($this->getDi());
         $data['show_hidden'] = false;
+        // ClientFence core patch: only the products this site offers (ClientFence\Site::visible()).
+        $data['visible_ids'] = \ClientFence\Site::visible($this->getDi(), 'product');
 
         return $this->pricedService()->getPaginatedProducts($data);
     }
@@ -48,6 +50,8 @@ class Guest extends \ClientFence\Api\AbstractApi
         // ClientFence core patch: the store pairs follow the store list's service module availability.
         $data['exclude_types'] = \ClientFence\ServiceTypes::switchedOff($this->getDi());
         $data['show_hidden'] = false;
+        // ClientFence core patch: the store pairs follow the site's products as the store list does.
+        $data['visible_ids'] = \ClientFence\Site::visible($this->getDi(), 'product');
         $service = $this->getService();
 
         return $service->getPairs($data);
@@ -92,6 +96,8 @@ class Guest extends \ClientFence\Api\AbstractApi
     public function category_get_list($data)
     {
         $data['status'] = 'enabled';
+        // ClientFence core patch: only the categories with a product this site offers (ClientFence\Site::visible()).
+        $data['visible_ids'] = \ClientFence\Site::visible($this->getDi(), 'product');
 
         return $this->pricedService()->getPaginatedProductCategories($data);
     }

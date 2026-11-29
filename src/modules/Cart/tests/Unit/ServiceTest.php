@@ -219,12 +219,15 @@ test('getSessionCart creates a new cart when one does not exist', function (?int
         $currencyRepositoryMock->shouldNotReceive('findDefault');
     }
 
-    $currencyServiceMock = Mockery::mock(CurrencyService::class)->makePartial();
+    // ClientFence: the signed-in client's own currency, read from the repository (no system default for them here).
     if ($getCurrencyByClientIdExpects === 'atLeastOnce') {
-        $currencyServiceMock->shouldReceive('getCurrencyByClientId')->atLeast()->once()->andReturn($currencyModel);
+        $currencyRepositoryMock->shouldReceive('getClientCurrencyCode')->atLeast()->once()->with(100)->andReturn('USD');
+        $currencyRepositoryMock->shouldReceive('findOneByCode')->atLeast()->once()->with('USD')->andReturn($currencyModel);
     } else {
-        $currencyServiceMock->shouldNotReceive('getCurrencyByClientId');
+        $currencyRepositoryMock->shouldNotReceive('getClientCurrencyCode');
     }
+    $currencyServiceMock = Mockery::mock(CurrencyService::class)->makePartial();
+    $currencyServiceMock->shouldNotReceive('getCurrencyByClientId');
     $currencyServiceMock->shouldReceive('getCurrencyRepository')->atLeast()->once()->andReturn($currencyRepositoryMock);
 
     $di = container();

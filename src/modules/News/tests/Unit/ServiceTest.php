@@ -105,3 +105,31 @@ test('clients see active posts past their publish date and not expired, pinned f
         ->and($repo->findOneVisible('slug', 'expired'))->toBeNull()
         ->and($repo->findOneVisible('slug', 'draft'))->toBeNull();
 });
+
+test('a site that limits its announcements lists and opens only its own; without a site module every post', function (): void {
+    $di = Tests\Helpers\container();
+    $di['em'] = newsEntityManager();
+    $service = new Service();
+    $service->setDi($di);
+    foreach (['site-a' => '-2 days', 'site-b' => '-1 day'] as $slug => $created) {
+        $post = (new Post($slug, $slug))->setStatus(Post::STATUS_ACTIVE);
+        $post->setCreatedAt(new DateTime($created));
+        $di['em']->persist($post);
+    }
+    $di['em']->flush();
+    $repo = $service->getPostRepository();
+    $slugs = static fn (?array $ids): array => array_map(static fn (Post $post): string => $post->getSlug(), $repo->getVisibleQueryBuilder([], $ids)->getQuery()->getResult());
+    $api = new ClientFence\Mod\News\Api\Guest();
+    $api->setDi($di);
+    $api->setService($service);
+
+    expect($slugs(null))->toBe(['site-b', 'site-a'])
+        ->and($api->get(['slug' => 'site-a'])['slug'])->toBe('site-a');
+
+    // ClientFence\Site::visible(): site B offers post 2 only.
+    Tests\Helpers\offeringSite($di, ['post' => [2]]);
+    expect($slugs([2]))->toBe(['site-b'])
+        ->and($slugs([]))->toBe([])
+        ->and($api->get(['id' => 2])['slug'])->toBe('site-b')
+        ->and(fn () => $api->get(['slug' => 'site-a']))->toThrow(ClientFence\InformationException::class, 'News item not found.');
+});

@@ -495,6 +495,10 @@ class ServicePayGateway implements InjectionAwareInterface
                 if ((!empty($data['currency']) && !$this->acceptsCurrency($gtw, (string) $data['currency'])) || (!empty($data['single']) && !$this->canPerformSinglePayment($gtw))) {
                     continue;
                 }
+                // ClientFence core patch: only the gateways the site offers for a new payment (ClientFence\Site::visible()).
+                if (!\ClientFence\Site::shows($this->di, 'gateway', (int) $gtw->id)) {
+                    continue;
+                }
                 if ($format == 'pairs') {
                     $result[$gtw->id] = $gtw->name;
                 } else {

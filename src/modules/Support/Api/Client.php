@@ -94,7 +94,8 @@ class Client extends \ClientFence\Api\AbstractApi
 
         $helpdesk = $repo->find((int) $data['support_helpdesk_id']);
         // ClientFence core patch: not in a help desk hidden from clients (HiddenHelpdesks).
-        if (!$helpdesk instanceof Helpdesk || \ClientFence\Mod\Support\HiddenHelpdesks::isHidden($this->getDi(), (int) $helpdesk->getId())) {
+        // ClientFence core patch: nor in one the site does not offer (ClientFence\Site::visible()).
+        if (!$helpdesk instanceof Helpdesk || \ClientFence\Mod\Support\HiddenHelpdesks::isHidden($this->getDi(), (int) $helpdesk->getId()) || !\ClientFence\Site::shows($this->getDi(), 'helpdesk', (int) $helpdesk->getId())) {
             throw new \ClientFence\InformationException('Helpdesk invalid');
         }
 

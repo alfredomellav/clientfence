@@ -402,8 +402,9 @@ class Service implements InjectionAwareInterface
 
             $addon = $this->getAddonById((int) $addonId);
             // ClientFence core patch: selected add-ons bypass the active product finders.
+            // ClientFence core patch: nor one the site does not offer (ClientFence\Site::visible()).
             if (!$addon instanceof Product || $addon->getStatus() !== 'enabled' || !in_array((int) $addonId, $validAddons)
-                || \ClientFence\ServiceTypes::isSwitchedOff($this->di, $addon->getType())) {
+                || \ClientFence\ServiceTypes::isSwitchedOff($this->di, $addon->getType()) || !\ClientFence\Site::shows($this->di, 'product', (int) $addonId)) {
                 throw new \ClientFence\InformationException('One or more of your selected add-ons are invalid for the associated product.');
             }
 
@@ -882,7 +883,8 @@ class Service implements InjectionAwareInterface
         $pr = $this->getCategoryProducts($model);
         // ClientFence core patch: the staff category page counts products from this serializer.
         if (!$isStaff) {
-            $pr = array_filter($pr, fn (Product $product): bool => !\ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()));
+            // ClientFence core patch: and only the products the site offers (ClientFence\Site::visible()).
+            $pr = array_filter($pr, fn (Product $product): bool => !\ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) && \ClientFence\Site::shows($this->di, 'product', $product->getId()));
         }
 
         $type = null; // identified by first product in category
@@ -925,7 +927,8 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: cart adds by ID require the product's service module to be on.
         $product = $this->getProductRepository()->findActiveById((int) $id);
 
-        return $product !== null && \ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) ? null : $product;
+        // ClientFence core patch: and a product the site offers (ClientFence\Site::visible()); only clients and guests look products up here.
+        return $product !== null && (\ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) || !\ClientFence\Site::shows($this->di, 'product', $product->getId())) ? null : $product;
     }
 
     /**
@@ -936,7 +939,8 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: direct store links also require the product's service module to be on.
         $product = $this->getProductRepository()->findActiveBySlug((string) $slug);
 
-        return $product !== null && \ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) ? null : $product;
+        // ClientFence core patch: a store link of a product the site does not offer is not found (ClientFence\Site::visible()).
+        return $product !== null && (\ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) || !\ClientFence\Site::shows($this->di, 'product', $product->getId())) ? null : $product;
     }
 
     public function getPaginatedProductCategories(array $data, $identity = null): array
@@ -985,6 +989,8 @@ class Service implements InjectionAwareInterface
     {
         // ClientFence core patch: the client's upgrade list shows the names in the page language (Product/Translations.php).
         $pairs = $this->getUpgradablePairs($this->findProductById($productId));
+        // ClientFence core patch: only products the site offers (ClientFence\Site::visible()).
+        $pairs = array_filter($pairs, fn (int|string $id): bool => \ClientFence\Site::shows($this->di, 'product', (int) $id), ARRAY_FILTER_USE_KEY);
         foreach ($pairs as $id => $title) {
             $pairs[$id] = Translations::text($this->di, 'product', (int) $id, 'title', $title);
         }
@@ -1046,7 +1052,8 @@ class Service implements InjectionAwareInterface
 
     public function getProductCategorySearchQueryBuilder(array $data): QueryBuilder
     {
-        return $this->getProductCategoryRepository()->getEnabledVisibleSearchQueryBuilder();
+        // ClientFence core patch: the site's products (visible_ids, ClientFence\Site::visible()).
+        return $this->getProductCategoryRepository()->getEnabledVisibleSearchQueryBuilder(isset($data['visible_ids']) && is_array($data['visible_ids']) ? array_map(intval(...), $data['visible_ids']) : null);
     }
 
     public function findProductCategoryById(int $id): ProductCategory
@@ -1276,7 +1283,8 @@ class Service implements InjectionAwareInterface
         $addons = [];
         foreach ($this->getProductAddons($model, $isAdmin) as $addon) {
             // ClientFence core patch: the store offers no add-on its cart would refuse (a switched-off or paused type).
-            if (!$isAdmin && \ClientFence\ServiceTypes::isSwitchedOff($this->di, $addon->getType())) {
+            // ClientFence core patch: nor one the site does not offer (ClientFence\Site::visible()).
+            if (!$isAdmin && (\ClientFence\ServiceTypes::isSwitchedOff($this->di, $addon->getType()) || !\ClientFence\Site::shows($this->di, 'product', $addon->getId()))) {
                 continue;
             }
             $d = $this->toAddonArray($addon, true, $isAdmin);

@@ -66,7 +66,8 @@ class Guest extends \ClientFence\Api\AbstractApi
         /** @var \ClientFence\Mod\Currency\Repository\CurrencyRepository $currencyRepository */
         $currencyRepository = $currencyService->getCurrencyRepository();
         $currency = $currencyRepository->findOneByCode($data['currency']);
-        if (!$currency instanceof Currency) {
+        // ClientFence core patch: nor one the site does not offer (ClientFence\Site::visible()).
+        if (!$currency instanceof Currency || !\ClientFence\Site::shows($this->getDi(), 'currency', $currency->getCode())) {
             throw new \ClientFence\InformationException('Currency not found');
         }
         $cart = $this->getService()->getSessionCart();

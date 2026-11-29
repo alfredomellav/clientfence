@@ -407,3 +407,54 @@ test('the "not imported" notice goes out in a known client\'s language', functio
     'unknown sender' => [null, 'someone@else.test'],
 ]);
 
+
+test('mail taken in by a help desk of site B becomes a ticket on site B; while that site cannot be served the mail waits', function (): void {
+    $db = mailImportDb();
+    $db->executeStatement('ALTER TABLE support_ticket ADD COLUMN access_hash TEXT');
+    $db->executeStatement('CREATE TABLE support_ticket_message (id INTEGER PRIMARY KEY, support_ticket_id INTEGER, content TEXT)');
+    $raw = mailImportEmail('Guest <guest@else.test>', 'Hello', 'Hello there');
+    $db->insert(MailImport::LOG_TABLE, ['helpdesk_id' => 2, 'status' => MailImport::REJECTED_CLIENTS_ONLY, 'note' => '', 'message_id' => '', 'raw' => gzcompress($raw)]);
+    $di = mailImportContainer($db);
+    $di['logger'] = new class {
+        public function __call(string $name, array $arguments): void
+        {
+        }
+    };
+    $di['dkim'] = new class {
+        public function verify(): array
+        {
+            return [true, null];
+        }
+    };
+    $sites = [];
+    $helpdesk = new ClientFence\Mod\Support\Entity\Helpdesk();
+    (new ReflectionProperty($helpdesk, 'id'))->setValue($helpdesk, 2);
+    $repo = Mockery::mock(ClientFence\Mod\Support\Repository\HelpdeskRepository::class);
+    $repo->allows('find')->with(2)->andReturn($helpdesk);
+    // MailImport::create() takes the support Service itself.
+    $support = Mockery::mock(ClientFence\Mod\Support\Service::class);
+    $support->allows('guestTicketsEnabled')->andReturn(true);
+    $system = $di['mod_service']('system');
+    $di['mod_service'] = $di->protect(fn (string $mod): ?object => ['support' => $support, 'system' => $system][$mod] ?? null);
+    $support->allows('getHelpdeskRepository')->andReturn($repo);
+    $support->allows('ticketCreateForGuest')->andReturnUsing(function () use ($di, $db, &$sites): string {
+        $sites[] = ClientFence\Site::current($di)->key;
+        $db->insert('support_ticket', ['id' => 20, 'support_helpdesk_id' => 2, 'access_hash' => 'h20', 'status' => 'open']);
+        $db->insert('support_ticket_message', ['id' => 40, 'support_ticket_id' => 20, 'content' => 'Hello there']);
+
+        return 'h20';
+    });
+    // ClientFence\Site: the help desk's mail is for site B; the request is on the primary site.
+    Tests\Helpers\offeringSite($di, [], new ClientFence\Site('https://b.example.test/', 'b.example.test', 'b'));
+    $di['site'] = ClientFence\Site::primary();
+
+    expect(MailImport::importAnyway($di, 1, 1)['ticket_id'])->toBe(20)
+        ->and($sites)->toBe(['shop/b']);
+
+    // A site no module serves now: nothing is imported and the copy stays.
+    $db->insert(MailImport::LOG_TABLE, ['helpdesk_id' => 2, 'status' => MailImport::REJECTED_CLIENTS_ONLY, 'note' => '', 'message_id' => '', 'raw' => gzcompress(mailImportEmail('Guest <guest@else.test>', 'Again', 'Hello again'))]);
+    Tests\Helpers\offeringSite($di, [], new ClientFence\Site('https://c.example.test/', 'c.example.test', 'c'));
+    expect(fn () => MailImport::importAnyway($di, 2, 1))->toThrow(ClientFence\InformationException::class, 'This site is not available.')
+        ->and($db->fetchOne('SELECT status FROM ' . MailImport::LOG_TABLE . ' WHERE id = 2'))->toBe(MailImport::REJECTED_CLIENTS_ONLY)
+        ->and($sites)->toBe(['shop/b']);
+});

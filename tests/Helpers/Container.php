@@ -367,6 +367,61 @@ function moduleService(array $services = []): \Closure
 }
 
 /**
+ * ClientFence: makes the request in `$di` one on site B (https://b.example.test/, stored key "shop/b") of a switched-on
+ * site module "shop" whose visibility() answers `$offers[$resource]` (null when absent) for every site, and whose
+ * helpdeskSite() answers `$helpdeskSite`. Call it after setting $di['mod_service'] and $di['mod']: the other modules
+ * stay as they were. Returns the module's service; `asked` lists the [resource, site key] it was asked.
+ *
+ * @param array<string, mixed> $offers
+ */
+function offeringSite(Container $di, array $offers, ?\ClientFence\Site $helpdeskSite = null): object
+{
+    $shop = new class($offers, $helpdeskSite) {
+        /** @var list<array{0: string, 1: ?string}> */
+        public array $asked = [];
+
+        public function __construct(private readonly array $offers, private readonly ?\ClientFence\Site $helpdesk)
+        {
+        }
+
+        public function siteByKey(string $key): ?\ClientFence\Site
+        {
+            return $key === 'b' ? new \ClientFence\Site('https://b.example.test/', 'b.example.test', 'b') : null;
+        }
+
+        public function visibility(string $resource, \ClientFence\Site $site): mixed
+        {
+            $this->asked[] = [$resource, $site->key];
+
+            return $this->offers[$resource] ?? null;
+        }
+
+        public function helpdeskSite(int $helpdeskId): ?\ClientFence\Site
+        {
+            return $this->helpdesk;
+        }
+    };
+    $extension = extensionServiceWithoutClientfence();
+    $extension->shouldReceive('getCoreAndActiveModules')->andReturn(['shop']);
+    $extension->shouldReceive('getConfig')->byDefault()->andReturn([]);
+    $services = isset($di['mod_service']) ? $di['mod_service'] : static fn (): object => \Mockery::mock()->shouldIgnoreMissing();
+    $di['mod_service'] = $di->protect(fn (string $name = '', string $sub = ''): ?object => match (strtolower($name)) {
+        'extension' => $extension,
+        'shop' => $shop,
+        default => $services($name, $sub),
+    });
+    $modules = isset($di['mod']) ? $di['mod'] : static fn (): object => \Mockery::mock(\ClientFence\Module::class)->shouldIgnoreMissing();
+    $module = \Mockery::mock(\ClientFence\Module::class);
+    $module->allows('hasManifest')->andReturn(true);
+    $module->allows('getManifest')->andReturn(['id' => 'shop', 'sites' => true]);
+    $module->allows('cannotRun')->andReturn(null);
+    $di['mod'] = $di->protect(fn (string $name): object => $name === 'shop' ? $module : $modules($name));
+    $di['site'] = new \ClientFence\Site('https://b.example.test/', 'b.example.test', 'shop/b');
+
+    return $shop;
+}
+
+/**
  * Access a private property on an object using reflection.
  *
  * @return mixed The property value when getting, null when setting

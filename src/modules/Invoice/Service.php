@@ -3736,6 +3736,10 @@ class Service implements InjectionAwareInterface
         if (!$gtw->enabled) {
             throw new \ClientFence\Exception('Payment method not enabled', null, 814);
         }
+        // ClientFence core patch: a new payment only with a gateway the invoice's site offers (ClientFence\Site::visible()).
+        if (!\ClientFence\Site::shows($this->di, 'gateway', (int) $gtw->id, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id))) {
+            throw new InformationException('Payment method not found', null, 813);
+        }
 
         $subscribeService = $this->di['mod_service']('Invoice', 'Subscription');
         $payGatewayService = $this->di['mod_service']('Invoice', 'PayGateway');

@@ -311,12 +311,19 @@ class Service implements InjectionAwareInterface
         $currency = null;
         $clientId = $this->di['session']->get('client_id');
         if ($clientId) {
-            $currency = $currencyService->getCurrencyByClientId((int) $clientId);
+            // ClientFence core patch: only the client's own currency; without one, the site's default below (as a guest).
+            $code = $currencyRepository->getClientCurrencyCode((int) $clientId);
+            $currency = $code !== null ? $currencyRepository->findOneByCode($code) : null;
         }
 
         // Fallback to default currency
         if (!$currency instanceof Currency) {
             $currency = $currencyRepository->findDefault();
+            // ClientFence core patch: on a site that does not offer it, the first currency the site offers (ClientFence\Site::visible()).
+            $offered = \ClientFence\Site::visible($this->di, 'currency');
+            if ($offered !== null && !in_array($currency?->getCode(), $offered, true)) {
+                $currency = array_values(array_filter(array_map(static fn (int|string $code): ?Currency => $currencyRepository->findOneByCode((string) $code), $offered)))[0] ?? $currency;
+            }
             if (!$currency instanceof Currency) {
                 throw new \ClientFence\Exception('Default currency not found');
             }
@@ -1101,6 +1108,10 @@ class Service implements InjectionAwareInterface
             }
         }
         $currencyCode = $currency->getCode();
+        // ClientFence core patch: a cart in a currency the site does not offer orders only in the client's own (ClientFence\Site::visible()).
+        if ($staff === null && !\ClientFence\Site::shows($this->di, 'currency', $currencyCode) && $this->clientCurrency($client) !== $currencyCode) {
+            throw new \ClientFence\InformationException('Currency not found');
+        }
 
         $clientService = $this->di['mod_service']('client');
         $taxed = $clientService->isClientTaxable($client);
@@ -1173,8 +1184,9 @@ class Service implements InjectionAwareInterface
                     }
 
                     // ClientFence core patch: a client's saved cart may predate a product or service module switch-off.
+                    // ClientFence core patch: or hold a product (add-ons too) the site does not offer (ClientFence\Site::visible()).
                     if ($staff === null && ($product->getStatus() !== 'enabled'
-                        || \ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()))) {
+                        || \ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) || !\ClientFence\Site::shows($this->di, 'product', $product->getId()))) {
                         throw new \ClientFence\InformationException('Unable to complete order. One or more of the selected products are invalid.');
                     }
 

@@ -75,6 +75,12 @@ class ProductRepository extends EntityRepository
                 ->setParameter('exclude_types', $data['exclude_types']);
         }
 
+        // ClientFence core patch: only the products the site offers (ClientFence\Site::visible(); none for an empty list).
+        if (isset($data['visible_ids'])) {
+            $qb->andWhere('p.id IN (:visible_ids)')
+                ->setParameter('visible_ids', $data['visible_ids'] ?: [0]);
+        }
+
         // ClientFence core patch: the same status and hidden filters as the product list (the store's pairs listed disabled and hidden products).
         if (!empty($data['status'])) {
             $qb->andWhere('p.status = :status')
@@ -113,6 +119,12 @@ class ProductRepository extends EntityRepository
         if (!empty($data['exclude_types'])) {
             $qb->andWhere('(p.type IS NULL OR p.type NOT IN (:exclude_types))')
                 ->setParameter('exclude_types', $data['exclude_types']);
+        }
+
+        // ClientFence core patch: only the store products the site offers, before paginating (ClientFence\Site::visible()).
+        if (isset($data['visible_ids'])) {
+            $qb->andWhere('p.id IN (:visible_ids)')
+                ->setParameter('visible_ids', $data['visible_ids'] ?: [0]);
         }
 
         if (!empty($data['status'])) {

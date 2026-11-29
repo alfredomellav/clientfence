@@ -75,6 +75,13 @@ test('a service excludes an add-on with a switched-off service module', function
     expect(array_keys(AddonOrders::products($di, addonOrdersService())))->toBe([2]);
 });
 
+test('a service offers only the add-ons its client\'s site offers (ClientFence\\Site::visible())', function (): void {
+    $di = addonOrdersDi();
+    Tests\Helpers\offeringSite($di, ['product' => [1, 4]]);
+
+    expect(array_keys(AddonOrders::products($di, addonOrdersService())))->toBe([4]);
+});
+
 test('the first invoice charges the days left to the service due date', function (): void {
     $order = addonOrdersService();
     // The month that ends on the due date, keeping its day (31 March starts on 28 February).

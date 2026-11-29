@@ -28,7 +28,8 @@ class Guest extends \ClientFence\Api\AbstractApi
         /** @var \ClientFence\Mod\News\Repository\PostRepository $repo */
         $repo = $this->getService()->getPostRepository();
 
-        $qb = $repo->getVisibleQueryBuilder($data);
+        // ClientFence core patch: only the posts the site offers (ClientFence\Site::visible()).
+        $qb = $repo->getVisibleQueryBuilder($data, \ClientFence\Site::visible($this->getDi(), 'post'));
 
         return $this->getDi()['pager']->paginateDoctrineQuery($qb, PaginationOptions::fromArray($data));
     }
@@ -52,7 +53,9 @@ class Guest extends \ClientFence\Api\AbstractApi
         /** @var \ClientFence\Mod\News\Repository\PostRepository $repo */
         $repo = $this->getService()->getPostRepository();
 
-        $post = $id ? $repo->findOneVisible('id', (int) $id) : $repo->findOneVisible('slug', (string) $slug);
+        // ClientFence core patch: a post the site does not offer is not found (ClientFence\Site::visible()).
+        $ids = \ClientFence\Site::visible($this->getDi(), 'post');
+        $post = $id ? $repo->findOneVisible('id', (int) $id, $ids) : $repo->findOneVisible('slug', (string) $slug, $ids);
 
         if (!$post instanceof Post) {
             // ClientFence core patch (ext news): a missing, scheduled or expired post is a 404, not a 500.

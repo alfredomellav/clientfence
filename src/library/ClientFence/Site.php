@@ -128,11 +128,26 @@ use Symfony\Component\HttpFoundation\Response;
  *   the core links in place of its /tos and /privacy-policy pages (sign-up, checkout, quote, Google sign-up, where a
  *   Google sign-up records them as accepted) and gives as guest.system_company.terms_url and privacy_url.
  * The site's own versions of email templates and its mailer are two more methods (Mod\Email\SiteMail).
+ *
+ * What a site offers (visible()). A site module may limit what clients and guests are offered on a site:
+ * visibility(string $resource, Site $site): ?array answers, for one of VISIBILITY, null (everything, as without a site
+ * module) or the list of what the site offers: ids, or currency codes for 'currency'; an empty list offers none. The
+ * core applies it in its own queries and checks again where a choice is used: products and add-ons (store lists, a
+ * product by id or slug, add-ons, upgrades, the cart and its checkout, also of a cart filled before), currencies (the
+ * switcher, a new cart, the checkout; a client's own currency stays theirs, and amounts already billed are shown as
+ * before), payment gateways for a new payment (the lists, the invoice's choice and pay pages, a saved method's Pay now,
+ * on the invoice's site; recorded payments, notices, refunds and cron charges keep their gateway), help desks (the
+ * ticket forms and the guest's default one; tickets already open stay as they are), knowledge base categories (with
+ * their articles) and announcements. Staff pages and the admin API are never limited by it. A module that throws or
+ * answers with anything else offers nothing on that site (logged).
  */
 final readonly class Site
 {
     /** The record types whose table keeps the site a row was made on (column `site`). */
     public const array RECORDS = ['client' => 'client', 'order' => 'client_order', 'invoice' => 'invoice', 'quote' => 'invoice_quote', 'ticket' => 'support_ticket'];
+
+    /** What visible() limits: the ids of products (add-ons too), payment gateways, help desks, knowledge base categories and announcements, and currency codes. */
+    public const array VISIBILITY = ['product', 'gateway', 'helpdesk', 'kb_category', 'post', 'currency'];
 
     /** The $di['cache'] key of the site modules' list (providers()). */
     private const string PROVIDERS = 'clientfence_site_providers';
@@ -183,6 +198,17 @@ final readonly class Site
                 $di['site_within'] = $before;
             }
         }
+    }
+
+    /**
+     * The site a record made now for client `$clientId` goes on, as stamp() saves it: current(), on the primary site the
+     * client's own (so a checkout or Add Funds offers what the new invoice's site offers).
+     */
+    public static function forNew(\Pimple\Container $di, int $clientId): self
+    {
+        $current = self::current($di);
+
+        return $current->key !== null ? $current : self::forRecord($di, 'client', $clientId);
     }
 
     /** The site of a record (a RECORDS type): its own stored key, else its client's; the primary site without one. */
@@ -260,6 +286,109 @@ final readonly class Site
 
             return false;
         }
+    }
+
+    /**
+     * What `$site` (default current()) offers clients and guests of `$resource` (one of VISIBILITY): null for everything,
+     * else the ids (codes for 'currency') it offers; see "What a site offers" in the class comment. Asked once per
+     * request for each site and resource; nothing is asked without a site module or in the admin area.
+     *
+     * @return list<int>|list<string>|null
+     */
+    public static function visible(\Pimple\Container $di, string $resource, ?self $site = null): ?array
+    {
+        if (!in_array($resource, self::VISIBILITY, true)) {
+            throw new \InvalidArgumentException('Unknown resource ' . $resource);
+        }
+        if (self::providers($di) === [] || self::staffArea($di)) {
+            return null;
+        }
+        $site ??= self::current($di);
+
+        return RequestCache::remember($di, 'site.visible.' . $site->key . '.' . $resource, static function () use ($di, $resource, $site): ?array {
+            try {
+                // @phpstan-ignore method.notFound (capability() returns only a service that has the method)
+                $answer = self::capability($di, $site->key, 'visibility')?->visibility($resource, $site);
+                if ($answer === null) {
+                    return null;
+                }
+                $valid = is_array($answer) && array_is_list($answer) && array_filter($answer, $resource === 'currency'
+                    ? static fn (mixed $code): bool => !is_string($code) || preg_match('/^[A-Z]{3}\z/', $code) !== 1
+                    : static fn (mixed $id): bool => !(is_int($id) || (is_string($id) && ctype_digit($id))) || (int) $id < 1) === [];
+                if ($valid) {
+                    return array_values(array_unique($resource === 'currency' ? $answer : array_map(intval(...), $answer)));
+                }
+                $problem = 'it answered with no valid list';
+            } catch (\Throwable $e) {
+                $problem = $e->getMessage();
+            }
+            // A site whose module cannot say what it offers offers nothing, never another site's catalogue.
+            $di['logger']->warning(sprintf('The site %s offers no %s now: %s', $site->host, $resource, $problem));
+
+            return [];
+        });
+    }
+
+    /** Whether `$site` (default current()) offers `$id` of `$resource` (a currency code for 'currency'); see visible(). */
+    public static function shows(\Pimple\Container $di, string $resource, int|string|null $id, ?self $site = null): bool
+    {
+        $visible = self::visible($di, $resource, $site);
+
+        return $visible === null || in_array($resource === 'currency' ? (string) $id : (int) $id, $visible, true);
+    }
+
+    /**
+     * Runs `$fn` on the site that help desk `$helpdeskId`'s mailbox takes mail for (Support\MailImport): the tickets it
+     * opens are on that site (stamp()) and the emails to their senders are built there. The one site module that has
+     * helpdeskSite(int $helpdeskId): ?\ClientFence\Site answers with one of its sites as siteByKey() does, or null (none
+     * of its sites: `$fn` runs as it is). Without a site module it only runs `$fn`.
+     *
+     * @throws InformationException when the module fails or answers with no site it serves now: the mail waits in its
+     *                              mailbox rather than become another site's ticket
+     */
+    public static function onHelpdesk(\Pimple\Container $di, int $helpdeskId, callable $fn): mixed
+    {
+        if (self::providers($di) === []) {
+            return $fn();
+        }
+        $module = '';
+        try {
+            // A site module that cannot run cannot say which help desks are its own (as resolve()).
+            foreach (self::providers($di) as $name) {
+                if (($reason = $di['mod']($name)->cannotRun()) !== null) {
+                    throw new SiteUnavailableException(strtr(...$reason));
+                }
+            }
+            [$module, $service] = self::offer($di, null, 'helpdeskSite') ?? ['', null];
+            // @phpstan-ignore method.notFound (offer() returns only a service that has the method)
+            $site = $service?->helpdeskSite($helpdeskId);
+        } catch (\Throwable $e) {
+            $di['logger']->warning(sprintf('The site of help desk #%d could not be read: %s', $helpdeskId, $e->getMessage()));
+            $site = false;
+        }
+        if ($site === null) {
+            return $fn();
+        }
+        $key = $site instanceof self && $site->key !== null ? $module . '/' . $site->key : '';
+        if ($key === '' || self::byKey($di, $key)->key !== $key) {
+            throw new InformationException('This site is not available.');
+        }
+
+        return self::within($di, self::byKey($di, $key), $fn);
+    }
+
+    /** Whether this is a staff request (the admin area or the admin API): what a site offers clients never limits staff. */
+    private static function staffArea(\Pimple\Container $di): bool
+    {
+        $request = isset($di['request']) ? $di['request'] : null;
+        if (!$request instanceof Request) {
+            return false;
+        }
+        $path = RequestFactory::getRoutePath($request);
+        $admin = rtrim(defined('ADMIN_PREFIX') ? (string) ADMIN_PREFIX : '/admin', '/');
+
+        // @phpstan-ignore notIdentical.alwaysTrue (ADMIN_PREFIX is a config value: a prefix of "/" leaves it empty)
+        return ($admin !== '' && ($path === $admin || str_starts_with($path, $admin . '/'))) || str_starts_with($path, '/api/admin/');
     }
 
     /**
@@ -567,6 +696,16 @@ final readonly class Site
      */
     public static function capability(\Pimple\Container $di, ?string $key, string $method): ?object
     {
+        return self::offer($di, $key, $method)[1] ?? null;
+    }
+
+    /**
+     * capability() with the name of the module that answers.
+     *
+     * @return array{0: string, 1: object}|null
+     */
+    private static function offer(\Pimple\Container $di, ?string $key, string $method): ?array
+    {
         $modules = self::providers($di);
         if ($key !== null) {
             $modules = array_intersect($modules, [explode('/', $key, 2)[0]]);
@@ -585,7 +724,7 @@ final readonly class Site
             $service = $di['mod_service']($module);
             // Only a public method offers: a private helper of the same name is not the module's answer.
             if (method_exists($service, $method) && (new \ReflectionMethod($service, $method))->isPublic()) {
-                $offers[] = $service;
+                $offers[] = [$module, $service];
             }
         }
         if (count($offers) > 1) {

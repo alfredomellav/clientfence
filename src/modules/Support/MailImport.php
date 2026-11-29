@@ -41,7 +41,8 @@ use ClientFence\InformationException;
  *     desk takes clients only or guest tickets are off (sender told).
  * Quoted earlier messages are cut at the break lines (WHMCS's list, editable) and at "On ...
  * wrote:" lines. Attachments become ticket files (TicketFiles rules); others are named in the
- * message. Nothing a sender writes can break the import of the next message.
+ * message. Nothing a sender writes can break the import of the next message. A mailbox is read on its
+ * help desk's site (ClientFence\Site::onHelpdesk()); while that site cannot be worked out its mail waits.
  */
 final class MailImport
 {
@@ -134,7 +135,8 @@ final class MailImport
             foreach ($mailboxes as $mailbox) {
                 $helpdeskId = (int) $mailbox['helpdesk_id'];
                 try {
-                    $done[$helpdeskId] = self::readMailbox($di, $mailbox);
+                    // On the help desk's site (ClientFence\Site::onHelpdesk()): its new tickets and the replies to their senders are that site's.
+                    $done[$helpdeskId] = \ClientFence\Site::onHelpdesk($di, $helpdeskId, static fn (): int => self::readMailbox($di, $mailbox));
                     self::recordRun($db, $helpdeskId, true, $done[$helpdeskId] === 1 ? '1 email handled' : $done[$helpdeskId] . ' emails handled');
                 } catch (\Throwable $e) {
                     self::recordRun($db, $helpdeskId, false, $e->getMessage());
@@ -516,7 +518,7 @@ final class MailImport
             throw new InformationException('This email is being imported already.');
         }
         try {
-            $result = self::process($di, $raw, (int) $row['helpdesk_id'], true);
+            $result = \ClientFence\Site::onHelpdesk($di, (int) $row['helpdesk_id'], static fn (): array => self::process($di, $raw, (int) $row['helpdesk_id'], true));
         } catch (\Throwable $e) {
             $db->update(self::LOG_TABLE, ['status' => $row['status']], ['id' => $logId]);
 

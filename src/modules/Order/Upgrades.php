@@ -213,7 +213,8 @@ final class Upgrades
             )));
         }
         foreach (array_unique(array_merge([(int) $order->product_id], $targets)) as $productId) {
-            $to = $productId === (int) $order->product_id ? ($from['on_sale'] ? $from : null) : self::catalog($di, $productId, true, (string) $order->currency);
+            // ClientFence: a plan the client's site does not offer is no choice there (ClientFence\Site::visible()).
+            $to = $productId === (int) $order->product_id ? ($from['on_sale'] ? $from : null) : (\ClientFence\Site::shows($di, 'product', $productId) ? self::catalog($di, $productId, true, (string) $order->currency) : null);
             if ($to === null || !self::compatible($from, $to) || !self::hostingPlanFitsOrderServer($db, $order, $to)) {
                 continue;
             }

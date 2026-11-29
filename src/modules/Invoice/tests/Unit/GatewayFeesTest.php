@@ -358,3 +358,53 @@ test('a payment that leaves the invoice part-paid puts the fee on what is left, 
     'paid with its fee' => [false, true, 2.95],
     'a payment still clearing' => [true, false, 2.95],
 ]);
+
+test('an invoice\'s payment methods are those its site offers, wherever the payer is; choosing another is refused', function (): void {
+    $world = feeWorld();
+    foreach ($world->gateways as $gateway) {
+        $gateway->allow_single = 1;
+    }
+    $world->invoices->allows('getAcceptedCurrencies')->andReturn(['AUD']);
+    $world->invoices->allows('getAdapterClassName')->andReturn(stdClass::class);
+    $world->invoices->allows('isSubscribable')->andReturn(false);
+    $world->invoice->status = 'unpaid';
+    // Invoice #5 is on site B (ClientFence\Site), which offers only the bank transfer; the payer is on the primary site.
+    $world->db->executeStatement('ALTER TABLE invoice ADD COLUMN site TEXT');
+    $world->db->executeStatement('ALTER TABLE invoice ADD COLUMN client_id INTEGER');
+    $world->db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, site TEXT)');
+    $world->db->update('invoice', ['site' => 'shop/b'], ['id' => 5]);
+    $shop = Tests\Helpers\offeringSite($world->di, ['gateway' => [4]]);
+    $world->di['site'] = ClientFence\Site::primary();
+    // One request, as in the app (di.php): the site is asked once for all three methods.
+    $world->di['request_cache'] = new ArrayObject();
+
+    expect(array_column(ClientFence\Mod\Invoice\Receipts::paymentMethods($world->di, 0, 'AUD', false, $world->invoice), 'id'))->toBe([4])
+        ->and($shop->asked)->toBe([['gateway', 'shop/b']])
+        ->and(fn () => GatewayFees::choose($world->di, $world->invoice, 3))->toThrow(ClientFence\InformationException::class, 'Payment method not found')
+        // Without an invoice (the cart page) the site the payer is on.
+        ->and(array_column(ClientFence\Mod\Invoice\Receipts::paymentMethods($world->di, 10.0, 'AUD'), 'id'))->toBe([4])
+        ->and(end($shop->asked))->toBe(['gateway', null]);
+});
+
+test('before the invoice exists a signed-in client is offered the methods of the site the new invoice goes on', function (?int $clientId, ?string $asked): void {
+    $world = feeWorld();
+    foreach ($world->gateways as $gateway) {
+        $gateway->allow_single = 1;
+    }
+    $world->invoices->allows('getAcceptedCurrencies')->andReturn(['AUD']);
+    $world->invoices->allows('getAdapterClassName')->andReturn(stdClass::class);
+    // Client 7 is on site B, client 8 on the primary site; both check out on the primary host (ClientFence\Site::forNew()).
+    $world->db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, site TEXT)');
+    $world->db->insert('client', ['id' => 7, 'site' => 'shop/b']);
+    $world->db->insert('client', ['id' => 8, 'site' => null]);
+    $shop = Tests\Helpers\offeringSite($world->di, ['gateway' => [4]]);
+    $world->di['site'] = ClientFence\Site::primary();
+    $world->di['session']->allows('get')->with('client_id')->andReturn($clientId);
+
+    expect(array_column(ClientFence\Mod\Invoice\Receipts::paymentMethods($world->di, 10.0, 'AUD'), 'id'))->toBe([4])
+        ->and($shop->asked)->toBe([['gateway', $asked], ['gateway', $asked], ['gateway', $asked]]);
+})->with([
+    'a client of site B' => [7, 'shop/b'],
+    'a client of the primary site' => [8, null],
+    'a guest' => [null, null],
+]);

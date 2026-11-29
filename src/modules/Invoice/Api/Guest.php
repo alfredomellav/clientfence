@@ -134,7 +134,8 @@ class Guest extends \ClientFence\Api\AbstractApi
         }
         $this->getService()->checkInvoiceAuth($invoice, InvoiceOperation::PAYMENT);
         try {
-            $gateway = \ClientFence\Mod\Invoice\Receipts::manualGateway($di, (int) $data['gateway_id']);
+            // ClientFence core patch: only a method the invoice's site offers (ClientFence\Site::visible()).
+            $gateway = \ClientFence\Mod\Invoice\Receipts::manualGateway($di, (int) $data['gateway_id'], $invoice);
         } catch (\ClientFence\InformationException) {
             return '';
         }

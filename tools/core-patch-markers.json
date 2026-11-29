@@ -10818,5 +10818,145 @@
     {
         "file": "modules/Invoice/Api/Admin.php",
         "done": "ClientFence core patch: staff can share the public link on the quote's own site."
+    },
+    {
+        "file": "modules/Cart/Api/Guest.php",
+        "done": "ClientFence core patch: nor one the site does not offer (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch: on a site that does not offer it, the first currency the site offers (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch: a cart in a currency the site does not offer orders only in the client's own (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch: or hold a product (add-ons too) the site does not offer (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Currency/Api/Guest.php",
+        "done": "ClientFence core patch: only the currencies the site offers (ClientFence\\Site::visible()); get() still formats any."
+    },
+    {
+        "file": "modules/Invoice/Api/Client.php",
+        "done": "ClientFence core patch: a method the invoice's site offers only (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Invoice/Api/Client.php",
+        "done": "ClientFence core patch: a receipt only for a method the invoice's site offers."
+    },
+    {
+        "file": "modules/Invoice/Api/Guest.php",
+        "done": "ClientFence core patch: only a method the invoice's site offers (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Invoice/Controller/Client.php",
+        "done": "ClientFence core patch: a method the invoice's site offers only (offered())."
+    },
+    {
+        "file": "modules/Invoice/Controller/Client.php",
+        "done": "ClientFence core patch: whether the invoice's site offers this gateway for a new payment (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: a new payment only with a gateway the invoice's site offers (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Invoice/ServicePayGateway.php",
+        "done": "ClientFence core patch: only the gateways the site offers for a new payment (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/News/Api/Guest.php",
+        "done": "ClientFence core patch: only the posts the site offers (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/News/Api/Guest.php",
+        "done": "ClientFence core patch: a post the site does not offer is not found (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/News/Repository/PostRepository.php",
+        "done": "ClientFence core patch: $ids, the posts the site offers (ClientFence\\Site::visible(); null: all)."
+    },
+    {
+        "file": "modules/Product/Api/Guest.php",
+        "done": "ClientFence core patch: only the products this site offers (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Product/Api/Guest.php",
+        "done": "ClientFence core patch: the store pairs follow the site's products as the store list does."
+    },
+    {
+        "file": "modules/Product/Api/Guest.php",
+        "done": "ClientFence core patch: only the categories with a product this site offers (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Product/Repository/ProductCategoryRepository.php",
+        "done": "ClientFence core patch: only categories with one of these products (ClientFence\\Site::visible())"
+    },
+    {
+        "file": "modules/Product/Repository/ProductCategoryRepository.php",
+        "done": "ClientFence core patch: the site's products only (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Product/Repository/ProductRepository.php",
+        "done": "ClientFence core patch: only the products the site offers (ClientFence\\Site::visible(); none for an empty list)."
+    },
+    {
+        "file": "modules/Product/Repository/ProductRepository.php",
+        "done": "ClientFence core patch: only the store products the site offers, before paginating (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: nor one the site does not offer (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: and only the products the site offers (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: and a product the site offers (ClientFence\\Site::visible()); only clients and guests look products up here."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: a store link of a product the site does not offer is not found (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: only products the site offers (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: the site's products (visible_ids, ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Support/Api/Client.php",
+        "done": "ClientFence core patch: nor in one the site does not offer (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Support/Api/Guest.php",
+        "done": "ClientFence core patch: the same for the help desks the site does not offer (ClientFence\\Site::visible())."
+    },
+    {
+        "file": "modules/Support/Api/Guest.php",
+        "done": "ClientFence core patch: nor of those the site does not offer (HiddenKbCategories::notShown())."
+    },
+    {
+        "file": "modules/Support/Api/Guest.php",
+        "done": "ClientFence core patch: nor one in a category the site does not offer (HiddenKbCategories::notShown())."
+    },
+    {
+        "file": "modules/Support/Api/Guest.php",
+        "done": "ClientFence core patch: nor the categories the site does not offer (HiddenKbCategories::notShown())."
+    },
+    {
+        "file": "modules/Support/Api/Guest.php",
+        "done": "ClientFence core patch: nor a category the site does not offer (HiddenKbCategories::notShown())."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch: only the client's own currency; without one, the site's default below (as a guest)."
     }
 ]

@@ -24,8 +24,10 @@ class Guest extends \ClientFence\Api\AbstractApi
     {
         /** @var \ClientFence\Mod\Currency\Repository\CurrencyRepository $repo */
         $repo = $this->getService()->getCurrencyRepository();
+        // ClientFence core patch: only the currencies the site offers (ClientFence\Site::visible()); get() still formats any.
+        $offered = \ClientFence\Site::visible($this->getDi(), 'currency');
 
-        return $repo->getPairs();
+        return $offered === null ? $repo->getPairs() : array_intersect_key($repo->getPairs(), array_flip($offered));
     }
 
     /**

@@ -65,10 +65,12 @@ class Receipts
         $deposit = $invoice !== null && $di['mod_service']('Invoice')->isInvoiceTypeDeposit($invoice) && !MassPay::is($di, (int) $invoice->id);
         $client = $invoice === null && $taxed !== null && $clientId !== null ? $di['db']->load('Client', $clientId) : null;
         $rate = $client instanceof \Model_Client && $client->id ? (float) $di['mod_service']('Invoice', 'Tax')->getTaxRateForClient($client) : 0.0;
+        // Only the methods the invoice's site offers; before it exists, the site a signed-in client's new invoice goes on, else the current one (ClientFence\Site::visible()).
+        $site = $invoice !== null ? \ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id) : ($clientId !== null ? \ClientFence\Site::forNew($di, $clientId) : null);
         // ClientFence (GitHub #43): in the order set on Payment Gateways; the first one is picked by default.
         foreach ($di['db']->find('PayGateway', 'enabled = 1 ORDER BY position, id') as $gateway) {
             if (!in_array($currency, $gatewayService->getAcceptedCurrencies($gateway), true)
-                || !($gateway->allow_single || ($subscribable && $gateway->allow_recurrent))) {
+                || !($gateway->allow_single || ($subscribable && $gateway->allow_recurrent)) || !\ClientFence\Site::shows($di, 'gateway', (int) $gateway->id, $site)) {
                 continue;
             }
             $class = $gatewayService->getAdapterClassName($gateway);
@@ -159,13 +161,15 @@ class Receipts
     }
 
     /**
-     * An enabled manual payment method (Custom or built on it) by id; throws otherwise.
+     * An enabled manual payment method (Custom or built on it) by id, for $invoice one its site offers
+     * (ClientFence\Site::visible()); throws otherwise.
      */
-    public static function manualGateway(\Pimple\Container $di, int $gatewayId): \Model_PayGateway
+    public static function manualGateway(\Pimple\Container $di, int $gatewayId, ?\Model_Invoice $invoice = null): \Model_PayGateway
     {
         $gateway = $di['db']->findOne('PayGateway', 'id = ? AND enabled = 1', [$gatewayId]);
         if (!$gateway instanceof \Model_PayGateway
-            || !is_a($di['mod_service']('Invoice', 'PayGateway')->getAdapterClassName($gateway), \Payment_Adapter_Custom::class, true)) {
+            || !is_a($di['mod_service']('Invoice', 'PayGateway')->getAdapterClassName($gateway), \Payment_Adapter_Custom::class, true)
+            || ($invoice !== null && !\ClientFence\Site::shows($di, 'gateway', $gatewayId, \ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id)))) {
             throw new InformationException('Choose a payment method that takes transfers.');
         }
 

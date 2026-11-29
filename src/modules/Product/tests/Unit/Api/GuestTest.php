@@ -84,7 +84,7 @@ test('gets paginated product list', function (): void {
     $serviceMock->shouldReceive('inCurrency')->andReturnSelf();
     $serviceMock->shouldReceive('getPaginatedProducts')
         ->once()
-        ->with(['status' => 'enabled', 'exclude_types' => [], 'show_hidden' => false])
+        ->with(['status' => 'enabled', 'exclude_types' => [], 'show_hidden' => false, 'visible_ids' => null])
         ->andReturn(['list' => []]);
 
     $api->setService($serviceMock);
@@ -98,7 +98,7 @@ test('gets category list', function (): void {
     $serviceMock->shouldReceive('inCurrency')->andReturnSelf();
     $serviceMock->shouldReceive('getPaginatedProductCategories')
         ->once()
-        ->with(['status' => 'enabled'])
+        ->with(['status' => 'enabled', 'visible_ids' => null])
         ->andReturn(['list' => []]);
 
     $api->setService($serviceMock);
