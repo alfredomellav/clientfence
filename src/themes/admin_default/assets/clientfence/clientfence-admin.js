@@ -747,8 +747,8 @@ if (income) {
     const info = metrics[key];
     if (!info?.endpoint) return null;
     const [days, hours] = await Promise.all([
-      apiPost(info.endpoint, { date_from: income.dataset.from, date_to: income.dataset.to }),
-      hasToday ? apiPost('clientfence/dashboard_today', { metric: key }) : Promise.resolve([]),
+      apiPost(info.endpoint, { date_from: income.dataset.from, date_to: income.dataset.to, site: income.dataset.site || '' }),
+      hasToday ? apiPost('clientfence/dashboard_today', { metric: key, site: income.dataset.site || '' }) : Promise.resolve([]),
     ]);
     if (!Array.isArray(days) || !Array.isArray(hours)) return null;
     const sum = (points) => countFormat.format(points.reduce((carry, point) => carry + Number(point[1] || 0), 0));

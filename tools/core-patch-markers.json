@@ -11528,6 +11528,18 @@
         "done": "ClientFence core patch: apply the selected site within the existing staff scope before aggregating."
     },
     {
+        "file": "modules/Clientfence/Api/Admin.php",
+        "done": "ClientFence core patch: the hourly chart must match the selected site's daily figures."
+    },
+    {
+        "file": "modules/Clientfence/Api/Admin.php",
+        "done": "ClientFence core patch: dashboard aggregates must resolve record sites the same way as Stats."
+    },
+    {
+        "file": "modules/Clientfence/Api/Admin.php",
+        "done": "ClientFence core patch: the footer totals must use the same site as the dashboard charts."
+    },
+    {
         "file": "modules/Invoice/Controller/Admin.php",
         "done": "ClientFence core patch: staff open the PDFs of the sites they may view only (ClientFence\\Site::staffMayOpen())."
     },

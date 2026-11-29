@@ -23,6 +23,7 @@ use ClientFence\Mod\Clientfence\Whmcs\Import as WhmcsImport;
 use ClientFence\Mod\Clientfence\Whmcs\Run as WhmcsRun;
 use ClientFence\InformationException;
 use ClientFence\Mod\Order\FraudCheck;
+use ClientFence\Site;
 
 class Admin extends \ClientFence\Api\AbstractApi
 {
@@ -80,6 +81,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * up to its figure. Needs the Statistics view permission, as FOSSBilling's own stats calls,
      * and for a count the view permission of its module, as the dashboard offers it.
      *
+     * @optional string $site - Limit the hourly figures to the selected site within the staff member's view scope.
      * @return array<int, array{0: int, 1: float|int}>
      */
     public function dashboard_today($data): array
@@ -91,19 +93,24 @@ class Admin extends \ClientFence\Api\AbstractApi
         if ($metric !== 'income' && !isset($counts[$metric])) {
             throw new InformationException('Unknown metric.');
         }
-        $db = $this->getDi()['em']->getConnection();
+        $di = $this->getDi();
+        // ClientFence core patch: the hourly chart must match the selected site's daily figures.
+        $site = self::staffSites($di, Site::staffFilter($di, $data['site'] ?? null));
+        $db = $di['em']->getConnection();
         if ($metric === 'income') {
+            $siteSql = $site('invoice', 'invoice', $params);
             $rows = $db->fetchAllKeyValue(
                 "SELECT HOUR(paid_at) AS h, COALESCE(SUM(base_income), 0) - COALESCE(SUM(base_refund), 0)
                    FROM invoice
-                  WHERE approved = 1 AND (status = 'paid' OR status = 'refunded') AND DATE(paid_at) = CURDATE()" . self::staffSites($this->getDi())('invoice', 'invoice') . '
-                  GROUP BY h'
+                  WHERE approved = 1 AND (status = 'paid' OR status = 'refunded') AND DATE(paid_at) = CURDATE()" . $siteSql . '
+                  GROUP BY h',
+                $params
             );
         } else {
             [$table, $module] = $counts[$metric];
             $this->checkPermissions($module, 'view');
-            $site = self::staffSites($this->getDi())((string) array_search($table, \ClientFence\Site::RECORDS, true), $table);
-            $rows = $db->fetchAllKeyValue("SELECT HOUR(created_at) AS h, COUNT(1) FROM `{$table}` WHERE DATE(created_at) = CURDATE(){$site} GROUP BY h");
+            $siteSql = $site((string) array_search($table, Site::RECORDS, true), $table, $params);
+            $rows = $db->fetchAllKeyValue("SELECT HOUR(created_at) AS h, COUNT(1) FROM `{$table}` WHERE DATE(created_at) = CURDATE(){$siteSql} GROUP BY h", $params);
         }
         $midnight = (int) strtotime('today');
         $last = max(1, (int) date('G'));
@@ -145,10 +152,19 @@ class Admin extends \ClientFence\Api\AbstractApi
         ]);
     }
 
-    /** " AND <condition>" keeping a dashboard figure to the sites the staff member may view (ClientFence\Site::staffSql()), else ''. */
-    private static function staffSites(\Pimple\Container $di): \Closure
+    /** SQL suffix for the dashboard's site scope, with bindings returned through the third argument. */
+    private static function staffSites(\Pimple\Container $di, ?array $siteFilter = null): \Closure
     {
-        return static fn (string $type, string $alias): string => ($sql = \ClientFence\Site::staffSql($di, $type, $alias)) === null ? '' : ' AND ' . $sql;
+        // ClientFence core patch: dashboard aggregates must resolve record sites the same way as Stats.
+        return static function (string $type, string $alias, ?array &$params = null) use ($di, $siteFilter): string {
+            [$sql, $params] = match (true) {
+                !array_key_exists('key', $siteFilter ?? []) => [Site::staffSql($di, $type, $alias), []],
+                $type === 'client' => Site::where($di, $siteFilter, "NULLIF({$alias}.site, '')", null),
+                default => Site::where($di, $siteFilter, "{$alias}.site", "(SELECT cf_sc.site FROM client cf_sc WHERE cf_sc.id = {$alias}.client_id)"),
+            };
+
+            return $sql === null ? '' : ' AND ' . $sql;
+        };
     }
 
     /**
@@ -165,17 +181,20 @@ class Admin extends \ClientFence\Api\AbstractApi
      *   the months of its period (yearly ÷ 12, quarterly ÷ 3…); orders that renew for nothing
      *   count 0. `mrr_orders`: the orders that count.
      *
+     * @optional string $site - Limit the totals to the selected site within the staff member's view scope.
      * @return array{active_clients: int, pending_orders: int, unpaid: float, mrr: float, mrr_orders: int}
      */
-    public function dashboard_totals(): array
+    public function dashboard_totals($data = []): array
     {
         $this->checkPermissions('stats', 'view');
         $di = $this->getDi();
-        $site = self::staffSites($di);
+        // ClientFence core patch: the footer totals must use the same site as the dashboard charts.
+        $site = self::staffSites($di, Site::staffFilter($di, $data['site'] ?? null));
         $db = $di['em']->getConnection();
         $currencyService = $di['mod_service']('currency');
 
         $unpaid = 0.0;
+        $invoiceSite = $site('invoice', 'i', $invoiceParams);
         // Per invoice as Invoice\Service::getTotalWithTax: items price × quantity, plus the
         // invoice's tax rate on the taxed items, rounded to cents. Not an unpaid Mass Pay invoice: its invoices are counted.
         $owed = $db->fetchAllKeyValue(
@@ -186,9 +205,10 @@ class Admin extends \ClientFence\Api\AbstractApi
                                  THEN ROUND(CAST(SUM(CASE WHEN ii.taxed THEN ii.price * ii.quantity ELSE 0 END) AS DECIMAL(20, 2)) * CAST(i.taxrate AS DECIMAL(20, 10)) / 100, 2) + CAST(i.tax_adjust AS DECIMAL(20, 2))
                                  ELSE 0 END AS tax
                        FROM invoice i JOIN invoice_item ii ON ii.invoice_id = i.id
-                      WHERE i.status = 'unpaid' AND NOT " . \ClientFence\Mod\Invoice\MassPay::sql('i.id') . $site('invoice', 'i') . '
+                      WHERE i.status = 'unpaid' AND NOT " . \ClientFence\Mod\Invoice\MassPay::sql('i.id') . $invoiceSite . '
                       GROUP BY i.id, i.currency, i.taxrate, i.tax_adjust) t
-              GROUP BY t.currency'
+              GROUP BY t.currency',
+            $invoiceParams
         );
         foreach ($owed as $code => $amount) {
             $unpaid += $currencyService->toBaseCurrency((string) $code, (float) $amount);
@@ -197,11 +217,12 @@ class Admin extends \ClientFence\Api\AbstractApi
         $productService = $di['mod_service']('product');
         $mrr = 0.0;
         $counted = 0;
+        $orderSite = $site('order', 'client_order', $orderParams);
         $orders = $di['db']->find(
             'ClientOrder',
             "status = 'active' AND invoice_option = 'issue-invoice' AND period IS NOT NULL AND period <> '' AND expires_at IS NOT NULL
-             AND NOT EXISTS (SELECT 1 FROM client_order_meta m WHERE m.client_order_id = client_order.id AND m.name = ? AND m.value = '1')" . $site('order', 'client_order'),
-            [\ClientFence\Mod\Order\Service::META_CANCEL_AT_PERIOD_END]
+             AND NOT EXISTS (SELECT 1 FROM client_order_meta m WHERE m.client_order_id = client_order.id AND m.name = ? AND m.value = '1')" . str_replace(':cf_site', '?', $orderSite),
+            [\ClientFence\Mod\Order\Service::META_CANCEL_AT_PERIOD_END, ...array_values($orderParams)]
         );
         foreach ($orders as $order) {
             try {
@@ -229,9 +250,11 @@ class Admin extends \ClientFence\Api\AbstractApi
             }
         }
 
+        $clientSite = $site('client', 'client', $clientParams);
+
         return [
-            'active_clients' => (int) $db->fetchOne("SELECT COUNT(*) FROM client WHERE status = 'active'" . $site('client', 'client')),
-            'pending_orders' => (int) $db->fetchOne("SELECT COUNT(*) FROM client_order WHERE status = 'pending_setup'" . $site('order', 'client_order')),
+            'active_clients' => (int) $db->fetchOne("SELECT COUNT(*) FROM client WHERE status = 'active'" . $clientSite, $clientParams),
+            'pending_orders' => (int) $db->fetchOne("SELECT COUNT(*) FROM client_order WHERE status = 'pending_setup'" . $orderSite, $orderParams),
             'unpaid' => round($unpaid, 2),
             'mrr' => round($mrr, 2),
             'mrr_orders' => $counted,
