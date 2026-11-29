@@ -989,6 +989,14 @@ class Service implements \ClientFence\InjectionAwareInterface
                 return [$systemService->renderEmailSubjectString($siteVersion[0], $vars, $timezone, $locale), $this->renderMessage($siteVersion[1], $vars, $timezone, $locale)];
             } catch (\ClientFence\Exception $e) {
                 $this->di['logger']->setChannel('email')->warning(sprintf('Email template "%s": the version of site %s failed, the core text was sent: %s', $template->getActionCode(), \ClientFence\Site::current($this->di)->key, $e->getMessage()));
+                // ClientFence core patch: a broken site template uses the shipped text before any global edits.
+                $default = $this->getDefaultTemplate($template->getActionCode());
+                if ($default !== null) {
+                    return [
+                        $systemService->renderEmailSubjectString($default['subject'], $vars, $timezone, $locale),
+                        $this->renderMessage($default['content'], $vars, $timezone, $locale),
+                    ];
+                }
             }
         }
 
