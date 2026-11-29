@@ -195,7 +195,9 @@ class Admin extends \ClientFence\Api\AbstractApi
         $currencyService = $di['mod_service']('currency');
 
         $unpaid = 0.0;
-        $invoiceParams = $orderParams = $clientParams = [];
+        $invoiceParams = $clientParams = [];
+        /** @var array<string, mixed> $orderParams filled by reference by $site() */
+        $orderParams = [];
         $invoiceSite = $site('invoice', 'i', $invoiceParams);
         // Per invoice as Invoice\Service::getTotalWithTax: items price × quantity, plus the
         // invoice's tax rate on the taxed items, rounded to cents. Not an unpaid Mass Pay invoice: its invoices are counted.
