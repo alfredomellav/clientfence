@@ -561,8 +561,6 @@ test('staff accepting a branded prospect quote creates the client on the quote s
             return new \ClientFence\Site('https://shop.example.test/', 'shop.example.test', $key);
         }
     };
-    $id = Quotes::save($di, ['client_id' => 0, 'first_name' => 'Bob', 'email' => 'bob@example.com', 'country' => 'EG'] + quotesForm());
-    $db->update('invoice_quote', ['site' => 'shop/brand'], ['id' => $id]);
     $services = $di['mod_service'];
     $client = Mockery::mock();
     $client->allows('adminCreateClient')->andReturnUsing(function (array $data) use ($di, $services): int {
@@ -577,6 +575,9 @@ test('staff accepting a branded prospect quote creates the client on the quote s
         'client' => $client,
         default => $services($module),
     });
+
+    $id = Quotes::save($di, ['client_id' => 0, 'first_name' => 'Bob', 'email' => 'bob@example.com', 'country' => 'EG'] + quotesForm());
+    $db->update('invoice_quote', ['site' => 'shop/brand'], ['id' => $id]);
 
     Quotes::accept($di, $id, 'staff');
 
