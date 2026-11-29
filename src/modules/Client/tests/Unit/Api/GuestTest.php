@@ -420,7 +420,7 @@ test('resetPassword returns true with new flow', function (): void {
     $modelClient = createEntity(ClientFence\Mod\Client\Entity\Client::class, ['id' => 1, 'status' => ClientFence\Mod\Client\Entity\Client::ACTIVE]);
 
     $clientRepository = Mockery::mock(ClientFence\Mod\Client\Repository\ClientRepository::class);
-    $clientRepository->shouldReceive('findOneByEmailAndActive')->atLeast()->once()->andReturn($modelClient);
+    $clientRepository->shouldReceive('find')->with(1)->atLeast()->once()->andReturn($modelClient);
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class)->shouldIgnoreMissing();
     $em->shouldReceive('getRepository')->andReturnUsing(static fn (string $class): object => match ($class) {
         ClientFence\Mod\Client\Entity\Client::class => $clientRepository,
@@ -428,6 +428,7 @@ test('resetPassword returns true with new flow', function (): void {
     });
 
     $serviceMock = Mockery::mock(ClientFence\Mod\Client\Service::class);
+    $serviceMock->shouldReceive('accountForSignIn')->with($data['email'])->atLeast()->once()->andReturn(1);
     $serviceMock->shouldReceive('createPasswordResetRequestForClient')->atLeast()->once()->andReturn('hashedString');
     $serviceMock->shouldReceive('sendPasswordResetRequestEmailForClient')->atLeast()->once();
 
@@ -455,7 +456,7 @@ test('resetPassword returns true when email not found', function (): void {
     $eventMock->shouldReceive('fire')->atLeast()->once();
 
     $clientRepository = Mockery::mock(ClientFence\Mod\Client\Repository\ClientRepository::class);
-    $clientRepository->shouldReceive('findOneByEmailAndActive')->atLeast()->once()->andReturn(null);
+    $clientRepository->shouldNotReceive('find');
 
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class)->shouldIgnoreMissing();
     $em->shouldReceive('getRepository')->andReturnUsing(static fn (string $class): object => match ($class) {
@@ -486,7 +487,7 @@ test('resetPassword logs a staff email used on the client form', function (): vo
     $eventMock->shouldReceive('fire')->atLeast()->once();
 
     $clientRepository = Mockery::mock(ClientFence\Mod\Client\Repository\ClientRepository::class);
-    $clientRepository->shouldReceive('findOneByEmailAndActive')->once()->andReturn(null);
+    $clientRepository->shouldNotReceive('find');
 
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class)->shouldIgnoreMissing();
     $em->shouldReceive('getRepository')->andReturnUsing(static fn (string $class): object => match ($class) {

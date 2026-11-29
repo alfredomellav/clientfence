@@ -23,7 +23,7 @@ test('maps client tables without changing their columns', function (): void {
 
     expect($client->getTableName())->toBe('client')
         ->and($client->getColumnNames())->toBe([
-            'id', 'aid', 'client_group_id', 'role', 'auth_type', 'email', 'pass', 'salt',
+            'id', 'aid', 'client_group_id', 'role', 'auth_type', 'email', 'email_scope', 'pass', 'salt',
             'status', 'email_approved', 'tax_exempt', 'type', 'first_name', 'last_name',
             'gender', 'birthday', 'phone_cc', 'phone', 'company', 'company_vat',
             'company_number', 'address_1', 'address_2', 'city', 'state', 'postcode',

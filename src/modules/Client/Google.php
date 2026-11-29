@@ -538,12 +538,11 @@ final class Google
         $signupOnly = self::mode($di) === 'signup';
         $have = 'There is already an account with this email. Please sign in with your email and password (or use “Forgot password”).';
         // ClientFence core patch: each pool of accounts links a Google account on its own (ClientFence\Site::emailScope()).
-        $scope = \ClientFence\Site::emailScope($di, \ClientFence\Site::ofRequest($di));
-        $link = self::linked($db, $claims['sub'], $scope);
+        $link = self::linked($di, $claims['sub']);
         if ($link !== false) {
             [$kind, $id] = [(string) $link['kind'], (int) $link['subject_id']];
         } else {
-            $match = self::matchEmail($di, $claims, $scope);
+            $match = self::matchEmail($di, $claims);
             if ($match === null) {
                 [$kind, $id] = ['client', self::createAccount($di, $claims, $ip)];
             } elseif ($signupOnly) {
@@ -584,7 +583,7 @@ final class Google
      *
      * @return ?array{0: string, 1: int}
      */
-    private static function matchEmail(\Pimple\Container $di, array $claims, string $scope): ?array
+    private static function matchEmail(\Pimple\Container $di, array $claims): ?array
     {
         $none = 'There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account.';
         if (!$claims['email_verified'] || $claims['email'] === '') {
@@ -592,7 +591,7 @@ final class Google
         }
         $db = $di['em']->getConnection();
         $logins = [];
-        foreach ($db->fetchAllAssociative('SELECT id, email_approved FROM client WHERE email = ? AND email_scope = ?', [$claims['email'], $scope]) as $row) {
+        foreach (\ClientFence\Site::emailAccounts($di, $db->fetchAllAssociative('SELECT id, email_approved, email_scope, site FROM client WHERE email = ?', [$claims['email']])) as $row) {
             // A client account whose email was never confirmed may have been made by someone else with
             // this address (a password they still know): it is not linked by email.
             if ((int) ($row['email_approved'] ?? 0) !== 1) {
@@ -879,7 +878,7 @@ final class Google
         }
         self::checkSso($di, $kind, $id);
         $db = $di['em']->getConnection();
-        $other = self::linked($db, $claims['sub'], $kind === 'client' ? (string) $db->fetchOne('SELECT email_scope FROM client WHERE id = ?', [$id]) : '');
+        $other = self::linked($di, $claims['sub']);
         if ($other !== false && ((string) $other['kind'] !== $kind || (int) $other['subject_id'] !== $id)) {
             throw new InformationException('This Google account is linked to another sign-in here.');
         }
@@ -904,18 +903,24 @@ final class Google
     }
 
     /**
-     * The login a Google account is linked to in one pool of accounts (client.email_scope): a client of that pool, else an
-     * authorized user (users are in every pool), or false.
+     * The login a Google account is linked to that a sign-in on the request's site may pick: a client of the site's pool
+     * of accounts (on the primary site also one whose own site is down: ClientFence\Site::emailAccounts()), else an
+     * authorized user (users are in every pool), or false. Two such clients are ambiguous: refused, never guessed.
      *
      * @return array<string, mixed>|false
      */
-    private static function linked(\Doctrine\DBAL\Connection $db, string $sub, string $scope): array|false
+    private static function linked(\Pimple\Container $di, string $sub): array|false
     {
-        return $db->fetchAssociative(
-            "SELECT g.kind, g.subject_id FROM client_google g LEFT JOIN client c ON g.kind = 'client' AND c.id = g.subject_id"
-            . " WHERE g.google_sub = ? AND (g.kind = 'user' OR c.email_scope = ?) ORDER BY g.kind",
-            [$sub, $scope]
+        $rows = $di['em']->getConnection()->fetchAllAssociative(
+            'SELECT g.kind, g.subject_id, c.email_scope, c.site FROM client_google g LEFT JOIN client c ON g.kind = ? AND c.id = g.subject_id WHERE g.google_sub = ? ORDER BY g.id',
+            ['client', $sub]
         );
+        $clients = \ClientFence\Site::emailAccounts($di, array_values(array_filter($rows, static fn (array $row): bool => $row['kind'] === 'client' && $row['email_scope'] !== null)));
+        if (count($clients) > 1) {
+            throw new InformationException('More than one account here is linked to this Google account, so it cannot sign in here. Please contact support.');
+        }
+
+        return $clients[0] ?? (array_values(array_filter($rows, static fn (array $row): bool => $row['kind'] === 'user'))[0] ?? false);
     }
 
     /**

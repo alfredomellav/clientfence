@@ -479,15 +479,20 @@ final class Migrations
     {
         $db = $di['dbal'];
         $schema = $db->createSchemaManager();
-        if (!in_array('email_scope', array_map(static fn ($c): string => strtolower($c->getName()), $schema->listTableColumns('client')), true)) {
+        $has = static fn (string $table, string $column): bool => $schema->tablesExist([$table])
+            && in_array($column, array_map(static fn ($c): string => strtolower($c->getName()), $schema->listTableColumns($table)), true);
+        if ($has('client', 'email') && !$has('client', 'email_scope')) {
             $db->executeStatement("ALTER TABLE `client` ADD COLUMN `email_scope` varchar(255) NOT NULL DEFAULT ''");
         }
-        foreach (['client' => ['email', 'email_scope', 'UNIQUE INDEX `email_scope` ON `client` (`email`, `email_scope`)'], 'client_google' => ['google', 'google_sub', 'INDEX `google_sub` ON `client_google` (`google_sub`)']] as $table => [$old, $new, $index]) {
-            $indexes = $schema->tablesExist([$table]) ? $schema->listTableIndexes($table) : null;
-            if ($indexes !== null && !array_key_exists($new, $indexes)) {
+        foreach (['client' => ['email', 'email_scope', 'UNIQUE INDEX `email_scope` ON `client` (`email`, `email_scope`)', 'email_scope'], 'client_google' => ['google', 'google_sub', 'INDEX `google_sub` ON `client_google` (`google_sub`)', 'google_sub']] as $table => [$old, $new, $index, $column]) {
+            if (!$has($table, $column)) {
+                continue;
+            }
+            $indexes = $schema->listTableIndexes($table);
+            if (!array_key_exists($new, $indexes)) {
                 $db->executeStatement('CREATE ' . $index);
             }
-            if ($indexes !== null && array_key_exists($old, $indexes)) {
+            if (array_key_exists($old, $indexes)) {
                 $schema->dropIndex($old, $table);
             }
         }

@@ -70,11 +70,13 @@ test('no user, owner links included, sets the owner first password or profile af
         ->and(Users::OWNER_LOGIN_CALLS['client'])->toContain('google_profile_update');
 });
 
-test('Google sign-in links only a client account whose email is confirmed, in the pool of accounts of the site', function (): void {
+test('Google sign-in links only a client account whose email is confirmed; on the main site also one of a site that is down, while the email is in one pool only', function (): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-    $db->executeStatement("CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT, email_approved INTEGER, email_scope TEXT NOT NULL DEFAULT '')");
+    $db->executeStatement("CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT, email_approved INTEGER, email_scope TEXT NOT NULL DEFAULT '', site TEXT)");
     $db->executeStatement('CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT)');
-    $db->executeStatement("INSERT INTO client VALUES (1, 'confirmed@example.com', 1, ''), (2, 'unconfirmed@example.com', NULL, ''), (3, 'zero@example.com', 0, ''), (4, 'confirmed@example.com', 1, 'shop/b')");
+    // Without a site module the former site "shop/b" is down: its stored key is the main site's.
+    $db->executeStatement("INSERT INTO client VALUES (1, 'confirmed@example.com', 1, '', NULL), (2, 'unconfirmed@example.com', NULL, '', NULL), (3, 'zero@example.com', 0, '', NULL),
+        (4, 'brand@example.com', 1, 'shop/b', 'shop/b'), (5, 'both@example.com', 1, '', NULL), (6, 'both@example.com', 1, 'shop/b', 'shop/b')");
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->shouldReceive('getConnection')->andReturn($db);
     $di = container();
@@ -83,28 +85,32 @@ test('Google sign-in links only a client account whose email is confirmed, in th
     $match = new ReflectionMethod(Google::class, 'matchEmail');
     $claims = static fn (string $email): array => ['sub' => 's', 'email' => $email, 'email_verified' => true];
 
-    expect($match->invoke(null, $di, $claims('confirmed@example.com'), ''))->toBe(['client', 1])
-        // The same email in another pool is another account, never one more match.
-        ->and($match->invoke(null, $di, $claims('confirmed@example.com'), 'shop/b'))->toBe(['client', 4])
-        ->and(fn () => $match->invoke(null, $di, $claims('unconfirmed@example.com'), ''))->toThrow(ClientFence\InformationException::class, 'not confirmed')
-        ->and(fn () => $match->invoke(null, $di, $claims('zero@example.com'), ''))->toThrow(ClientFence\InformationException::class, 'not confirmed');
+    expect($match->invoke(null, $di, $claims('confirmed@example.com')))->toBe(['client', 1])
+        ->and($match->invoke(null, $di, $claims('brand@example.com')))->toBe(['client', 4])
+        // The email in two pools: no guess.
+        ->and(fn () => $match->invoke(null, $di, $claims('both@example.com')))->toThrow(ClientFence\InformationException::class, 'More than one sign-in here uses this email.')
+        ->and(fn () => $match->invoke(null, $di, $claims('unconfirmed@example.com')))->toThrow(ClientFence\InformationException::class, 'not confirmed')
+        ->and(fn () => $match->invoke(null, $di, $claims('zero@example.com')))->toThrow(ClientFence\InformationException::class, 'not confirmed');
 });
 
-test('a Google account signs in the login it is linked to in the site\'s pool of accounts; an authorized user\'s link counts in every pool', function (): void {
+test('a Google account signs in the login it is linked to that the site may pick; two such accounts are refused; an authorized user\'s link counts in every pool', function (): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-    $db->executeStatement("CREATE TABLE client (id INTEGER PRIMARY KEY, email_scope TEXT NOT NULL DEFAULT '')");
+    $db->executeStatement("CREATE TABLE client (id INTEGER PRIMARY KEY, email_scope TEXT NOT NULL DEFAULT '', site TEXT)");
     $db->executeStatement('CREATE TABLE client_google (id INTEGER PRIMARY KEY, kind TEXT, subject_id INTEGER, google_sub TEXT)');
-    $db->executeStatement("INSERT INTO client VALUES (1, ''), (2, 'shop/b')");
-    // Google account g1 is linked to client #1 (shared pool) and to client #2 (pool of site B); g2 to authorized user #9.
-    $db->executeStatement("INSERT INTO client_google (kind, subject_id, google_sub) VALUES ('client', 1, 'g1'), ('client', 2, 'g1'), ('user', 9, 'g2')");
+    // Without a site module the former site "shop/b" is down, so the main site may pick its client #2 too.
+    $db->executeStatement("INSERT INTO client VALUES (1, '', NULL), (2, 'shop/b', 'shop/b')");
+    $db->executeStatement("INSERT INTO client_google (kind, subject_id, google_sub) VALUES ('client', 1, 'g1'), ('client', 2, 'g1'), ('client', 2, 'g3'), ('user', 9, 'g2')");
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->shouldReceive('getConnection')->andReturn($db);
+    $di = container();
+    $di['em'] = $em;
     $linked = new ReflectionMethod(Google::class, 'linked');
-    $login = static fn (string $sub, string $scope): array|false => ($row = $linked->invoke(null, $db, $sub, $scope)) === false ? false : [(string) $row['kind'], (int) $row['subject_id']];
+    $login = static fn (string $sub): array|false => ($row = $linked->invoke(null, $di, $sub)) === false ? false : [(string) $row['kind'], (int) $row['subject_id']];
 
-    expect($login('g1', ''))->toBe(['client', 1])
-        ->and($login('g1', 'shop/b'))->toBe(['client', 2])
-        ->and($login('g1', 'shop/c'))->toBeFalse()
-        ->and($login('g2', 'shop/b'))->toBe(['user', 9])
-        ->and($login('g2', ''))->toBe(['user', 9]);
+    expect($login('g3'))->toBe(['client', 2])
+        ->and($login('g2'))->toBe(['user', 9])
+        ->and($login('g4'))->toBeFalse()
+        ->and(fn () => $login('g1'))->toThrow(ClientFence\InformationException::class, 'More than one account here is linked to this Google account');
 });
 
 test('with Allow Single Sign-On off the account owner cannot sign in with Google; an authorized user still can', function (): void {

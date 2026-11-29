@@ -1599,3 +1599,19 @@ test('the same email is one account in each pool of accounts: a site\'s sign-up,
         // The database keeps the email once per pool.
         ->and(fn () => $make('same@example.test', 'shop/b'))->toThrow(Doctrine\DBAL\Exception\UniqueConstraintViolationException::class);
 });
+
+test('on the primary site an account of a site that is down is found by its email too; elsewhere only the site\'s own pool', function (): void {
+    // Site B is served; site "gone" is not (retired, a lapsed licence: siteByKey() has no site for it).
+    $di = siteDi(['shop' => emailPools(static fn (Site $site): ?string => $site->key === null ? null : substr($site->key, 5))]);
+    $row = static fn (int $id, string $scope, ?string $site): array => ['id' => $id, 'email_scope' => $scope, 'site' => $site];
+    [$shared, $up, $down] = [$row(1, '', null), $row(2, 'shop/b', 'shop/b'), $row(3, 'shop/gone', 'shop/gone')];
+
+    expect(Site::emailAccounts($di, [$up, $down]))->toBe([$down])
+        ->and(Site::emailAccounts($di, [$shared, $up]))->toBe([$shared])
+        // The email in two pools the primary site may pick: the caller picks none.
+        ->and(Site::emailAccounts($di, [$shared, $down]))->toBe([$shared, $down]);
+    $di['site'] = siteB();
+    expect(Site::emailAccounts($di, [$shared, $up, $down]))->toBe([$up])
+        // With the site module switched off every stored key is the primary site's.
+        ->and(Site::emailAccounts(siteDi([]), [$shared, $up]))->toBe([$shared, $up]);
+});

@@ -26,10 +26,10 @@ class ClientRepository extends EntityRepository
         return $client instanceof Client ? $client : null;
     }
 
-    public function findOneByEmailAndActive(string $email, string $scope): ?Client
+    public function findOneByEmailAndActive(string $email): ?Client
     {
         // ClientFence core patch: Inactive clients sign in as Active ones.
-        $client = $this->findOneBy(['email' => $email, 'emailScope' => $scope, 'status' => Client::OPEN]);
+        $client = $this->findOneBy(['email' => $email, 'status' => Client::OPEN]);
 
         return $client instanceof Client ? $client : null;
     }

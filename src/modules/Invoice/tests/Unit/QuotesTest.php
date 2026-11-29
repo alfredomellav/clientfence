@@ -948,7 +948,7 @@ test('a brand prospect whose email has an account only in the shared pool of acc
     $services = $di['mod_service'];
     $di['mod_service'] = $di->protect(fn (string $module): object => strtolower($module) === 'shop' ? $shop : $services($module));
     // Alice (#1) has an account in the shared pool; the quote is on a brand with accounts of its own.
-    $id = \ClientFence\Site::onKey($di, 'shop/brand', fn (): int => Quotes::save($di, array_merge(quotesForm(), ['client_id' => 0, 'first_name' => 'Alice', 'email' => 'alice@example.com'])));
+    $id = \ClientFence\Site::onKey($di, 'shop/brand', fn (): int => Quotes::save($di, array_merge(quotesForm(), ['client_id' => 0, 'first_name' => 'Alice', 'email' => 'alice@example.com', 'country' => 'EG'])));
 
     Quotes::accept($di, $id, 'staff');
 

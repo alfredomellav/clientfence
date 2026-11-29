@@ -121,7 +121,8 @@ use Symfony\Component\HttpFoundation\Response;
  * Accounts with the same email (emailScope()). A site module may give a site a pool of client accounts of its own:
  * clientEmailScope(Site $site): ?string answers its identifier of the site's pool, null the shared pool every client is
  * in without a site module. The core keeps each client's pool (client.email_scope) and an email once per pool, picks an
- * account by email only in the pool of the site the work is on, and uses client ids after that.
+ * account by email only in the pool of the site the work is on (on the primary site also in the pools of sites that are
+ * down, while the email is in only one of them: emailAccounts()), and uses client ids after that.
  *
  * The site's identity (presentation()): sitePresentation(Site $site): ?array, asked once per site and request, only for a
  * site that is not the primary one, with these optional keys (anything else is left for other uses):
@@ -369,6 +370,7 @@ final readonly class Site
     public static function emailScope(\Pimple\Container $di, ?self $site = null): string
     {
         $site ??= self::current($di);
+        $module = '';
         try {
             [$module, $service] = self::offer($di, $site->key, 'clientEmailScope') ?? ['', null];
             // @phpstan-ignore method.notFound (offer() returns only a service that has the method)
@@ -385,6 +387,26 @@ final readonly class Site
         $di['logger']->warning(sprintf('The accounts of %s could not be worked out: %s', $site->host, $scope instanceof \Throwable ? $scope->getMessage() : 'the site module answered clientEmailScope with a value that is not valid'));
 
         throw new InformationException('Accounts on this site are not available right now. Please try again later.');
+    }
+
+    /**
+     * Of `$rows` (clients with one email, each with its `email_scope` and `site`), those a sign-in, password reset or
+     * Google sign-in on the request's site may pick: the ones in the site's pool (emailScope()), and on the primary site
+     * also the ones whose own site is down (byKey() gives the primary site: its module switched off or unable to run,
+     * the site retired or not served now), so they can still sign in, pay and get support. More than one is ambiguous:
+     * the caller then picks none.
+     *
+     * @param list<array<string, mixed>> $rows
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function emailAccounts(\Pimple\Container $di, array $rows): array
+    {
+        $site = self::ofRequest($di);
+        $scope = self::emailScope($di, $site);
+
+        return array_values(array_filter($rows, static fn (array $row): bool => (string) $row['email_scope'] === $scope
+            || ($site->key === null && self::byKey($di, is_string($row['site']) ? $row['site'] : null)->key === null)));
     }
 
     /**

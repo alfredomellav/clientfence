@@ -1223,17 +1223,28 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
         }
     }
 
+    /**
+     * ClientFence core patch: the one Active or Inactive client a sign-in or password reset on the site the browser is on
+     * may pick by this email (ClientFence\Site::emailAccounts()); null for none, and for more than one (no guess).
+     */
+    public function accountForSignIn(string $email): ?int
+    {
+        $rows = \ClientFence\Site::emailAccounts($this->di, $this->di['dbal']->fetchAllAssociative('SELECT id, email_scope, site FROM client WHERE email = ? AND status IN (?, ?)', [$email, ...Client::OPEN]));
+
+        return count($rows) === 1 ? (int) $rows[0]['id'] : null;
+    }
+
     public function authorizeClient($email, $plainTextPassword): ?Client
     {
         // The shared authorization service still reads the legacy bean fields directly.
         // Keep that boundary until the identity/authentication slice migrates as well.
         // ClientFence core patch: Inactive clients sign in as Active ones.
         // ClientFence core patch: the account is picked in the pool of accounts of the site the browser is on.
-        $scope = \ClientFence\Site::emailScope($this->di, \ClientFence\Site::ofRequest($this->di));
-        $legacyClient = $this->di['db']->findOne('Client', 'email = ? AND email_scope = ? AND status IN (?, ?)', [$email, $scope, ...Client::OPEN]);
+        $id = $this->accountForSignIn((string) $email);
+        $legacyClient = $id === null ? null : $this->di['db']->findOne('Client', 'id = ?', [$id]);
         $authUser = $legacyClient;
         if (!$authUser) {
-            $candidate = $this->clientRepository->findOneBy(['email' => $email, 'emailScope' => $scope, 'status' => Client::OPEN]);
+            $candidate = $id === null ? null : $this->clientRepository->find($id);
             $authUser = $candidate instanceof Client ? $candidate : null;
         }
 
