@@ -257,7 +257,12 @@ final class Upgrades
 
                     continue;
                 }
-                $quote = self::quoteWithTax($di, $order, $quote);
+                // ClientFence core patch: an unavailable site hides change previews without blocking the service page.
+                try {
+                    $quote = self::quoteWithTax($di, $order, $quote);
+                } catch (\ClientFence\SiteUnavailableException) {
+                    return $none('There is nothing to change this service to.');
+                }
                 $options[] = [
                     'product_id' => $productId,
                     // The name in the client's language (Product/Translations.php): it becomes the order's title.
@@ -275,7 +280,12 @@ final class Upgrades
         if ($reason !== null) {
             return $none($reason, null, [], $options !== []);
         }
-        if (self::repricedSincePaid($di, $db, $order)) {
+        try {
+            $repriced = self::repricedSincePaid($di, $db, $order);
+        } catch (\ClientFence\SiteUnavailableException) {
+            return $none('There is nothing to change this service to.');
+        }
+        if ($repriced) {
             // Shown in place of the Upgrade / Downgrade button when there are plans to change to (GitHub #8).
             return $none(__trans('This service was refunded or its price changed after its last payment, so our staff change it. Please contact us.'), null, $offered, $options !== []);
         }

@@ -1672,6 +1672,31 @@ test('an options change is refused when nothing changes, mixed with a move, or n
         ->and(fn () => Upgrades::optionsQuote($di, upgradesOrder($di, 2), [], UPGRADES_NOW))->toThrow(InformationException::class, 'cannot be changed here');
 });
 
+test('upgrade options hide changes for a service on an unavailable site', function (): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    $db->executeStatement('ALTER TABLE client_order ADD site TEXT');
+    $db->executeStatement('ALTER TABLE client ADD site TEXT');
+    $db->update('client_order', ['site' => 'shop/retired'], ['id' => 1]);
+    $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+    $module = Mockery::mock(ClientFence\Module::class);
+    $module->shouldReceive('cannotRun')->andReturn(null);
+    $di['mod'] = $di->protect(fn () => $module);
+    $service = $di['mod_service'];
+    $shop = new class {
+        public function siteByKey(string $key): ?ClientFence\Site
+        {
+            return null;
+        }
+    };
+    unset($di['mod_service']);
+    $di['mod_service'] = $di->protect(fn (string $name, string $sub = '') => $name === 'shop' ? $shop : $service($name, $sub));
+
+    expect(Upgrades::options($di, upgradesOrder($di, 1), UPGRADES_NOW))->toMatchArray([
+        'available' => false, 'options' => [], 'options_change' => false,
+    ]);
+});
+
 test('a service of a product no longer on sale can still change its options', function (): void {
     $db = upgradesDb();
     $di = upgradesContainer($db);

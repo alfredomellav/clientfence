@@ -33,6 +33,37 @@ function euVatClient(string $country, ?string $vat, bool $exempt = false): Clien
     return (new Client())->setCountry($country)->setCompanyVat($vat)->setTaxExempt($exempt);
 }
 
+test('EU VAT settings follow the client site tax switch in either direction', function (bool $enabled): void {
+    $di = euVatDi(['tax_enabled' => !$enabled]);
+    $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+    $dbal = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $dbal->shouldReceive('fetchOne')->with('SELECT site FROM client WHERE id = ?', [7])->andReturn('shop/brand');
+    $di['dbal'] = $dbal;
+    $module = Mockery::mock(ClientFence\Module::class);
+    $module->shouldReceive('cannotRun')->andReturn(null);
+    $di['mod'] = $di->protect(fn () => $module);
+    $system = $di['mod_service']('system');
+    $shop = new class($enabled) {
+        public function __construct(private readonly bool $enabled)
+        {
+        }
+
+        public function siteByKey(string $key): ClientFence\Site
+        {
+            return new ClientFence\Site('https://brand.example.test/', 'brand.example.test', $key);
+        }
+
+        public function taxSettings(ClientFence\Site $site): array
+        {
+            return ['enabled' => $this->enabled, 'inclusive' => false, 'rules' => []];
+        }
+    };
+    unset($di['mod_service']);
+    $di['mod_service'] = $di->protect(fn (string $name) => $name === 'shop' ? $shop : $system);
+
+    expect(EuVat::settings($di, 7))->toBe(['check' => $enabled, 'exempt' => $enabled, 'home' => 'NL']);
+})->with([true, false]);
+
 test('a valid VAT number outside the tax home makes the client tax exempt', function (): void {
     $client = euVatClient('DE', 'de 123 456 789');
     EuVat::apply(euVatDi([], ['VALID']), $client, null, null, false);

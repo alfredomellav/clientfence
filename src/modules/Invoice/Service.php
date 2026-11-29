@@ -387,7 +387,12 @@ class Service implements InjectionAwareInterface
         $result['subtotal'] = $total;
         $result['total'] = $total + $tax;
         // ClientFence core patch: the EU VAT reverse-charge note (Invoice/EuVat.php).
-        $result['reverse_charge'] = EuVat::reverseCharge($this->di, $row, (float) $tax);
+        // ClientFence core patch: saved invoice views stay available when the reverse-charge policy cannot be read.
+        try {
+            $result['reverse_charge'] = EuVat::reverseCharge($this->di, $row, (float) $tax);
+        } catch (\ClientFence\SiteUnavailableException | \ClientFence\InformationException) {
+            $result['reverse_charge'] = false;
+        }
         $result['status'] = $row['status'];
         // ClientFence core patch: what an unpaid invoice has received and its balance due (WHMCS).
         $unpaid = $row['status'] === \Model_Invoice::STATUS_UNPAID;
@@ -3126,18 +3131,23 @@ class Service implements InjectionAwareInterface
         // Rounded as the stored invoice lines are: the price per year, then the discount line.
         [$unit, $off] = [round($line['price'], 2), round((float) ($promo['discount_amount'] ?? 0), 2)];
         // ClientFence core patch: the tax of the renewal invoice, made on the order's site (ServiceTax::siteSettings()).
-        $amount = \ClientFence\Site::on($this->di, 'order', (int) $order->id, function () use ($client, $unit, $off, $years): float {
-            // Prices that include tax lose it for a client exempt from tax (applyInclusiveTax()).
-            $taxService = $this->di['mod_service']('Invoice', 'Tax');
-            $inclusive = $this->pricesIncludeTax((int) $client->id);
-            if ($inclusive && (float) $taxService->getTaxRateForClient($client) <= 0 && ($rate = (float) $taxService->getLocationTaxRate($client)) > 0) {
-                [$unit, $off] = [round($unit * 100 / (100 + $rate), 2), round($off * 100 / (100 + $rate), 2)];
-            }
-            $amount = max(0.0, $unit * $years - $off);
+        // ClientFence core patch: an unavailable site hides the renewal preview without blocking the domain page.
+        try {
+            $amount = \ClientFence\Site::on($this->di, 'order', (int) $order->id, function () use ($client, $unit, $off, $years): float {
+                // Prices that include tax lose it for a client exempt from tax (applyInclusiveTax()).
+                $taxService = $this->di['mod_service']('Invoice', 'Tax');
+                $inclusive = $this->pricesIncludeTax((int) $client->id);
+                if ($inclusive && (float) $taxService->getTaxRateForClient($client) <= 0 && ($rate = (float) $taxService->getLocationTaxRate($client)) > 0) {
+                    [$unit, $off] = [round($unit * 100 / (100 + $rate), 2), round($off * 100 / (100 + $rate), 2)];
+                }
+                $amount = max(0.0, $unit * $years - $off);
 
-            // Prices without tax: the invoice adds it on the line total (taxOf()).
-            return $inclusive ? $amount : $amount + self::taxOf($amount, (float) $taxService->getTaxRateForClient($client), 0.0);
-        });
+                // Prices without tax: the invoice adds it on the line total (taxOf()).
+                return $inclusive ? $amount : $amount + self::taxOf($amount, (float) $taxService->getTaxRateForClient($client), 0.0);
+            });
+        } catch (\ClientFence\SiteUnavailableException) {
+            return null;
+        }
 
         return ['amount' => round($amount, 2), 'years' => $years, 'free' => $productService->hasFreeDomainRenewal((int) $order->id)];
     }
