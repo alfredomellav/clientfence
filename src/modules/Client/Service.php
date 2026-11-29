@@ -530,7 +530,8 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
 
     public function counter(): array
     {
-        $counts = $this->clientRepository->getStatusCounts();
+        // ClientFence core patch: the counts keep to the sites the staff member may view (ClientFence\Site::staffSql()).
+        $counts = $this->clientRepository->getStatusCounts(\ClientFence\Site::staffSql($this->di, 'client', 'client'));
 
         return [
             'total' => array_sum($counts),

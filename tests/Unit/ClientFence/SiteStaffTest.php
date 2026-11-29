@@ -47,9 +47,22 @@ function staffSites(array $refused = []): object
             return $host === 'b.example.test' ? new Site('https://b.example.test/', 'b.example.test', 'b') : null;
         }
 
+        /** staffSiteAccess(): the answer for a stored key and operation; null asks nothing of it (no limit). */
+        public ?Closure $staff = null;
+
+        /** Whether site B cannot be served now (siteByKey() has none). */
+        public bool $down = false;
+
         public function siteByKey(string $own): ?Site
         {
-            return $own === 'b' ? new Site('https://b.example.test/', 'b.example.test', 'b') : null;
+            return $own === 'b' && !$this->down ? new Site('https://b.example.test/', 'b.example.test', 'b') : null;
+        }
+
+        public function staffSiteAccess(int $staffId, Site $site, string $operation): ?bool
+        {
+            $this->asked[] = [$staffId, $site->key, $operation];
+
+            return $this->staff === null ? null : ($this->staff)($site->key, $operation);
         }
 
         public function siteNames(): array
@@ -418,3 +431,161 @@ test('only whole path segments of the admin prefix are the admin area', function
     'a longer word' => ['/administrator', false],
     'a client page' => ['/order', false],
 ]);
+
+/** Signs staff member #3 in (a Super Administrator with `$super`): the site module may limit its sites (Site::staffSites()). */
+function staffSignedIn(object $world, bool $super = false): void
+{
+    $admin = new Model_Admin();
+    $admin->loadBean(new Tests\Helpers\DummyBean());
+    $admin->id = 3;
+    $auth = Mockery::mock();
+    $auth->allows('isAdminLoggedIn')->andReturn(true);
+    $staff = Mockery::mock();
+    $staff->allows('isSuperAdministrator')->with(3)->andReturn($super);
+    $world->di['auth'] = $auth;
+    $world->di['loggedin_admin'] = $admin;
+    $services = $world->di['mod_service'];
+    $world->di['mod_service'] = $world->di->protect(fn (string $name = '', string $sub = ''): object => strtolower($name) === 'staff' ? $staff : $services($name, $sub));
+}
+
+test('staff kept to site B: the order and invoice lists and their counts keep to its records, before pagination', function (): void {
+    $world = staffSites();
+    $world->db->executeStatement('CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, rel_id INTEGER, title TEXT)');
+    // Order 3 and invoice 2 of client 6, on the primary site.
+    $world->db->insert('client_order', ['id' => 3, 'client_id' => 6]);
+    $world->db->insert('invoice', ['id' => 2, 'client_id' => 6]);
+    $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
+    staffSignedIn($world);
+    $orders = new ClientFence\Mod\Order\Service();
+    $orders->setDi($world->di);
+    $invoices = new ClientFence\Mod\Invoice\Service();
+    $invoices->setDi($world->di);
+    $ids = fn (array $query): array => array_map(intval(...), $world->db->fetchFirstColumn($query[0], $query[1]));
+    $filter = fn (mixed $value): array => [Site::FILTER => Site::staffFilter($world->di, $value)];
+
+    expect(Site::staffSites($world->di, 'view'))->toBe(['shop/b'])
+        ->and($world->shop->asked)->toBe([[3, null, 'view'], [3, 'shop/b', 'view']])
+        ->and($ids($orders->getSearchQuery($filter(null))))->toBe([2, 1])
+        ->and($ids($orders->getSearchQuery($filter(Site::PRIMARY))))->toBe([])
+        ->and($ids($invoices->getSearchQuery($filter(null))))->toBe([1])
+        // The status counts: only site B's two orders and one invoice.
+        ->and(array_map(intval(...), $world->db->fetchFirstColumn('SELECT id FROM client_order WHERE ' . Site::staffSql($world->di, 'order', 'client_order') . ' ORDER BY id')))->toBe([1, 2])
+        ->and(array_map(intval(...), $world->db->fetchFirstColumn('SELECT id FROM client WHERE ' . Site::staffSql($world->di, 'client', 'client'))))->toBe([5]);
+});
+
+test('no limit for staff the module answers null for, for Super Administrators and without staff; a failing module closes the site', function (): void {
+    $world = staffSites();
+    staffSignedIn($world);
+    $none = Site::staffSites($world->di, 'view');
+    $world->di['request_cache'] = new ArrayObject();
+    $world->shop->staff = fn (?string $key): bool => throw new RuntimeException('down');
+    $failing = Site::staffSites($world->di, 'act');
+    $world->di['request_cache'] = new ArrayObject();
+    staffSignedIn($world, super: true);
+
+    expect($none)->toBeNull()
+        ->and($failing)->toBe([])
+        ->and(Site::staffSites($world->di, 'view'))->toBeNull()
+        ->and(Site::staffSites(staffSites()->di, 'view'))->toBeNull()
+        ->and(Site::staffFilter($world->di, null))->toBeNull();
+});
+
+test('a site that cannot be served now is asked nothing: open to staff whom no site is closed to, closed to the others', function (): void {
+    $world = staffSites();
+    $world->shop->down = true;
+    staffSignedIn($world);
+    $open = Site::staffSites($world->di, 'view');
+    $world->di['request_cache'] = new ArrayObject();
+    $world->shop->asked = [];
+    $world->shop->staff = fn (?string $key): bool => false;
+
+    expect($open)->toBeNull()
+        ->and(Site::staffSites($world->di, 'view'))->toBe([])
+        ->and($world->shop->asked)->toBe([[3, null, 'view']])
+        ->and(Site::staffMayOpen($world->di, 'order', 1, 'view'))->toBeFalse();
+});
+
+test('an admin call on a record of a closed site is refused; a shared client is viewed through its site B records, not changed', function (): void {
+    $world = staffSites();
+    $world->db->insert('client_order', ['id' => 3, 'client_id' => 6]);
+    // View on site B only, act nowhere.
+    $world->shop->staff = fn (?string $key, string $operation): bool => $key === 'shop/b' && $operation === 'view';
+    staffSignedIn($world);
+    $check = fn (string $mod, string $method, array $data): bool => (function () use ($world, $mod, $method, $data): bool {
+        try {
+            ClientFence\Api\StaffSiteCheck::check($world->di, $mod, $method, $data);
+
+            return true;
+        } catch (InformationException) {
+            return false;
+        }
+    })();
+
+    expect($check('order', 'get', ['id' => 2]))->toBeTrue()
+        ->and($check('order', 'get', ['id' => 3]))->toBeFalse()
+        ->and($check('order', 'update', ['id' => 2]))->toBeFalse()
+        // Client 6 is the primary site's, with order 2 on site B.
+        ->and($check('client', 'get', ['id' => 6]))->toBeTrue()
+        ->and($check('order', 'get_list', ['client_id' => 6]))->toBeTrue()
+        ->and($check('servicehosting', 'account_get', ['order_id' => 3]))->toBeFalse()
+        ->and($check('support', 'batch_delete', ['ids' => [1]]))->toBeFalse()
+        ->and($check('support', 'ticket_get', ['id' => 1]))->toBeTrue()
+        ->and($check('order', 'export_csv', []))->toBeFalse()
+        ->and($check('order', 'batch_suspend_expired', []))->toBeFalse()
+        // Order 9 does not exist: its own lookup says so.
+        ->and($check('order', 'get', ['id' => 9]))->toBeTrue();
+});
+
+test('a new record goes on a site the staff member may act on: the chosen one, else the client\'s own', function (): void {
+    $world = staffSites();
+    $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
+    staffSignedIn($world);
+    $check = fn (string $method, array $data): bool => (function () use ($world, $method, $data): bool {
+        try {
+            ClientFence\Api\StaffSiteCheck::check($world->di, explode('_', $method, 2)[0], explode('_', $method, 2)[1], $data);
+
+            return true;
+        } catch (InformationException) {
+            return false;
+        }
+    })();
+
+    // Client 6 is the primary site's; client 5 site B's.
+    expect($check('order_create', ['client_id' => 6]))->toBeFalse()
+        ->and($check('order_create', ['client_id' => 6, 'site' => 'shop/b']))->toBeTrue()
+        ->and($check('order_create', ['client_id' => 5]))->toBeTrue()
+        ->and($check('support_ticket_create', ['client_id' => 5, 'site' => Site::PRIMARY]))->toBeFalse()
+        ->and($check('client_create', ['site' => 'shop/b']))->toBeTrue()
+        ->and($check('client_create', []))->toBeFalse();
+});
+
+test('the client and ticket lists keep to the staff member\'s sites in their Doctrine query', function (): void {
+    $world = staffSites();
+    $world->di['em'] = $em = staffSitesEm($world->db);
+    $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
+    staffSignedIn($world);
+    $clients = fn (): array => array_map(intval(...), array_column($em->createQuery('SELECT c.id FROM ' . Client::class . ' c ORDER BY c.id')->getScalarResult(), 'id'));
+    $tickets = fn (): array => array_map(intval(...), array_column($em->createQuery('SELECT t.id FROM ' . ClientFence\Mod\Support\Entity\SupportTicket::class . ' t ORDER BY t.id')->getScalarResult(), 'id'));
+
+    expect(Site::filtered($world->di, Site::staffFilter($world->di, null), 'client', $clients))->toBe([5])
+        ->and(Site::filtered($world->di, Site::staffFilter($world->di, null), 'ticket', $tickets))->toBe([1])
+        ->and(Site::filtered($world->di, Site::staffFilter($world->di, 'shop/b'), 'ticket', $tickets))->toBe([1])
+        ->and(Site::filtered($world->di, Site::staffFilter($world->di, Site::PRIMARY), 'ticket', $tickets))->toBe([]);
+});
+
+test('the Stats figures count the staff member\'s sites only, a client once on its own site', function (): void {
+    $world = staffSites();
+    $world->db->executeStatement('ALTER TABLE client ADD COLUMN country TEXT');
+    $world->db->update('client', ['country' => 'NL'], ['id' => 5]);
+    $world->db->update('client', ['country' => 'DE'], ['id' => 6]);
+    $stats = new ClientFence\Mod\Stats\Service();
+    $stats->setDi($world->di);
+    $all = $stats->getClientCountries([]);
+    $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
+    staffSignedIn($world);
+
+    ksort($all);
+
+    expect($all)->toEqual(['DE' => 1, 'NL' => 1])
+        ->and($stats->getClientCountries([]))->toEqual(['NL' => 1]);
+});

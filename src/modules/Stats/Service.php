@@ -44,7 +44,8 @@ class Service implements InjectionAwareInterface
 
         $dbal = $this->di['dbal'];
 
-        $total_query = 'SELECT COUNT(1) FROM :table';
+        // ClientFence core patch: every count keeps to the sites the staff member may view (siteSql()).
+        $total_query = 'SELECT COUNT(1) FROM :table WHERE 1 = 1';
         $yeste_query = "SELECT COUNT(1) FROM :table WHERE DATE_FORMAT(`created_at`, '%Y-%m-%d') = DATE_SUB(CURDATE(), INTERVAL 1 DAY)";
         $today_query = "SELECT COUNT(1) FROM :table WHERE DATE_FORMAT(`created_at`, '%Y-%m-%d') = CURDATE()";
         $month_query = "SELECT COUNT(1) FROM :table WHERE DATE_FORMAT(`created_at`, '%Y-%m') = DATE_FORMAT(NOW(), '%Y-%m')";
@@ -52,70 +53,70 @@ class Service implements InjectionAwareInterface
 
         // client stats
         $table = 'client';
-        $result = $dbal->executeQuery(str_replace(':table', $table, $total_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $total_query) . $this->siteSql($table));
         $stats['clients_total'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery(str_replace(':table', $table, $today_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $today_query) . $this->siteSql($table));
         $stats['clients_today'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery(str_replace(':table', $table, $yeste_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $yeste_query) . $this->siteSql($table));
         $stats['clients_yesterday'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery(str_replace(':table', $table, $month_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $month_query) . $this->siteSql($table));
         $stats['clients_this_month'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery(str_replace(':table', $table, $last_month_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $last_month_query) . $this->siteSql($table));
         $stats['clients_last_month'] = $result->fetchOne();
 
         // orders stats
         $table = 'client_order';
-        $result = $dbal->executeQuery(str_replace(':table', $table, $total_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $total_query) . $this->siteSql($table));
         $stats['orders_total'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery(str_replace(':table', $table, $today_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $today_query) . $this->siteSql($table));
         $stats['orders_today'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery(str_replace(':table', $table, $yeste_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $yeste_query) . $this->siteSql($table));
         $stats['orders_yesterday'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery(str_replace(':table', $table, $month_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $month_query) . $this->siteSql($table));
         $stats['orders_this_month'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery(str_replace(':table', $table, $last_month_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $last_month_query) . $this->siteSql($table));
         $stats['orders_last_month'] = $result->fetchOne();
 
         // invoice stats
         $table = 'invoice';
-        $result = $dbal->executeQuery(str_replace(':table', $table, $total_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $total_query) . $this->siteSql($table));
         $stats['invoices_total'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery(str_replace(':table', $table, $today_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $today_query) . $this->siteSql($table));
         $stats['invoices_today'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery(str_replace(':table', $table, $yeste_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $yeste_query) . $this->siteSql($table));
         $stats['invoices_yesterday'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery(str_replace(':table', $table, $month_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $month_query) . $this->siteSql($table));
         $stats['invoices_this_month'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery(str_replace(':table', $table, $last_month_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $last_month_query) . $this->siteSql($table));
         $stats['invoices_last_month'] = $result->fetchOne();
 
         // ticket stats
         $table = 'support_ticket';
-        $result = $dbal->executeQuery(str_replace(':table', $table, $total_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $total_query) . $this->siteSql($table));
         $stats['tickets_total'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery(str_replace(':table', $table, $today_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $today_query) . $this->siteSql($table));
         $stats['tickets_today'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery(str_replace(':table', $table, $yeste_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $yeste_query) . $this->siteSql($table));
         $stats['tickets_yesterday'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery(str_replace(':table', $table, $month_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $month_query) . $this->siteSql($table));
         $stats['tickets_this_month'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery(str_replace(':table', $table, $last_month_query));
+        $result = $dbal->executeQuery(str_replace(':table', $table, $last_month_query) . $this->siteSql($table));
         $stats['tickets_last_month'] = $result->fetchOne();
 
         return $stats;
@@ -127,25 +128,26 @@ class Service implements InjectionAwareInterface
 
         $dbal = $this->di['dbal'];
 
+        // ClientFence core patch: the income of the sites the staff member may view (siteSql()).
         $total_query = "SELECT (COALESCE(SUM(base_income), 0) - COALESCE(SUM(base_refund), 0)) AS income FROM invoice WHERE approved = 1 AND (status = 'paid' OR status = 'refunded')";
         $yeste_query = "SELECT (COALESCE(SUM(base_income), 0) - COALESCE(SUM(base_refund), 0)) AS income FROM invoice WHERE approved = 1 AND (status = 'paid' OR status = 'refunded') AND DATE_FORMAT(`paid_at`, '%Y-%m-%d') = DATE_SUB(CURDATE(), INTERVAL 1 DAY)";
         $today_query = "SELECT (COALESCE(SUM(base_income), 0) - COALESCE(SUM(base_refund), 0)) AS income FROM invoice WHERE approved = 1 AND (status = 'paid' OR status = 'refunded') AND DATE_FORMAT(`paid_at`, '%Y-%m-%d') = CURDATE()";
         $month_query = "SELECT (COALESCE(SUM(base_income), 0) - COALESCE(SUM(base_refund), 0)) AS income FROM invoice WHERE approved = 1 AND (status = 'paid' OR status = 'refunded') AND DATE_FORMAT(`paid_at`, '%Y-%m') = DATE_FORMAT(NOW(), '%Y-%m')";
         $last_month_query = "SELECT (COALESCE(SUM(base_income), 0) - COALESCE(SUM(base_refund), 0)) AS income FROM invoice WHERE approved = 1 AND (status = 'paid' OR status = 'refunded') AND paid_at BETWEEN DATE_FORMAT(NOW() - INTERVAL 1 MONTH, '%Y-%m-01') AND DATE_FORMAT(NOW() ,'%Y-%m-01')";
 
-        $result = $dbal->executeQuery($total_query);
+        $result = $dbal->executeQuery($total_query . $this->siteSql('invoice'));
         $stats['total'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery($today_query);
+        $result = $dbal->executeQuery($today_query . $this->siteSql('invoice'));
         $stats['today'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery($yeste_query);
+        $result = $dbal->executeQuery($yeste_query . $this->siteSql('invoice'));
         $stats['yesterday'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery($month_query);
+        $result = $dbal->executeQuery($month_query . $this->siteSql('invoice'));
         $stats['this_month'] = $result->fetchOne();
 
-        $result = $dbal->executeQuery($last_month_query);
+        $result = $dbal->executeQuery($last_month_query . $this->siteSql('invoice'));
         $stats['last_month'] = $result->fetchOne();
 
         return $stats;
@@ -167,7 +169,7 @@ class Service implements InjectionAwareInterface
         $query = "SELECT p.id, p.title, COUNT(o.id) as orders
                 FROM `client_order` o
                 RIGHT JOIN `product` p ON(p.id = o.product_id)
-                WHERE o.status = 'active'
+                WHERE o.status = 'active'" . $this->siteSql('client_order', 'o') . "
                 GROUP BY o.product_id
                 ORDER BY orders DESC
                 ";
@@ -186,7 +188,7 @@ class Service implements InjectionAwareInterface
         $query = 'SELECT title, COUNT(product_id) as sales
                 FROM `client_order`
                 WHERE status = :status
-                AND `created_at` BETWEEN :date_from AND :date_to
+                AND `created_at` BETWEEN :date_from AND :date_to' . $this->siteSql('client_order') . '
                 GROUP BY product_id
                 ';
 
@@ -206,7 +208,7 @@ class Service implements InjectionAwareInterface
         $query = 'SELECT COALESCE(SUM(base_refund), 0) AS `refund`, COALESCE(SUM(base_income), 0) AS `income`
                 FROM `invoice`
                 WHERE approved = 1
-                AND (status = :status1 OR status = :status2)
+                AND (status = :status1 OR status = :status2)' . $this->siteSql('invoice') . '
                 ';
 
         $result = $dbal->executeQuery($query, [
@@ -229,8 +231,8 @@ class Service implements InjectionAwareInterface
                 FROM `invoice`
                 WHERE `created_at` BETWEEN :date_from AND :date_to
                 AND approved = 1
-                AND status = :status
-                GROUP BY `date`";
+                AND status = :status" . $this->siteSql('invoice') . '
+                GROUP BY `date`';
 
         $result = $dbal->executeQuery($query, [
             'status' => \Model_Invoice::STATUS_REFUNDED,
@@ -253,8 +255,8 @@ class Service implements InjectionAwareInterface
                 FROM `invoice`
                 WHERE `paid_at` BETWEEN :date_from AND :date_to
                 AND approved = 1
-                AND status = :status
-                GROUP BY `date`";
+                AND status = :status" . $this->siteSql('invoice') . '
+                GROUP BY `date`';
 
         $result = $dbal->executeQuery($query, [
             'status' => \Model_Invoice::STATUS_PAID,
@@ -273,6 +275,7 @@ class Service implements InjectionAwareInterface
         $q = "
             SELECT country, COUNT(id) as clients
             FROM `client`
+            WHERE 1 = 1{$this->siteSql('client')}
             GROUP BY `country`
             ORDER BY clients DESC
             LIMIT $limit
@@ -289,7 +292,7 @@ class Service implements InjectionAwareInterface
         $q = "
             SELECT buyer_country, COUNT(id) as sales
             FROM `invoice`
-            WHERE status = 'paid'
+            WHERE status = 'paid'{$this->siteSql('invoice')}
             GROUP BY `buyer_country`
             ORDER BY sales DESC
             LIMIT $limit
@@ -298,6 +301,14 @@ class Service implements InjectionAwareInterface
         $result = $dbal->executeQuery($q);
 
         return $result->fetchAllKeyValue();
+    }
+
+    // ClientFence core patch: " AND <condition>" keeping a RECORDS table (alias `$alias`) to the sites the staff member may view (ClientFence\Site::staffSql()), else ''.
+    private function siteSql(string $table, ?string $alias = null): string
+    {
+        $sql = \ClientFence\Site::staffSql($this->di, (string) array_search($table, \ClientFence\Site::RECORDS, true), $alias ?? $table);
+
+        return $sql === null ? '' : ' AND ' . $sql;
     }
 
     private function _getDateInterval($data): array
@@ -333,8 +344,8 @@ class Service implements InjectionAwareInterface
 
         $query = "SELECT DATE_FORMAT(`created_at`, '%Y-%m-%d') AS `date`, COUNT(1) AS `count`
                 FROM `$table`
-                WHERE `created_at` BETWEEN :date_from AND :date_to
-                GROUP BY `date`";
+                WHERE `created_at` BETWEEN :date_from AND :date_to" . $this->siteSql($table) . '
+                GROUP BY `date`';
 
         $result = $dbal->executeQuery($query, [
             'date_from' => date('Y-m-d', $time_from),

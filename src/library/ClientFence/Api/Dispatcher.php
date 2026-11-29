@@ -127,6 +127,11 @@ final class Dispatcher implements InjectionAwareInterface
 
         $data = isset($arguments[0]) && is_array($arguments[0]) ? $arguments[0] : [];
 
+        // ClientFence core patch: staff work only on the sites a site module opens to them (ClientFence\Site::staffSites()).
+        if ($role === 'admin' && !($identity instanceof \Model_Admin && $identity->isCron())) {
+            StaffSiteCheck::check($this->getDi(), $mod, $methodName, $data);
+        }
+
         // ClientFence core patch: a site that keeps its records apart (ClientFence\Site::recordScope()) serves client calls on
         // its own services and tickets only: every client call names a service by `order_id`, a support call a ticket by `ticket_id`.
         if ($role === 'client' && ((isset($data['order_id']) && is_scalar($data['order_id']) && !\ClientFence\Site::recordInScope($this->getDi(), 'order', (int) $data['order_id']))

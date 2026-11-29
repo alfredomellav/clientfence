@@ -380,7 +380,8 @@ class Service implements \ClientFence\InjectionAwareInterface
 
     public function counter(): array
     {
-        $data = $this->getSupportTicketRepository()->countGroupedByStatus();
+        // ClientFence core patch: the counts keep to the sites the staff member may view (ClientFence\Site::staffFilter()).
+        $data = \ClientFence\Site::filtered($this->di, \ClientFence\Site::staffFilter($this->di, null), 'ticket', fn (): array => $this->getSupportTicketRepository()->countGroupedByStatus());
 
         return [
             'total' => array_sum($data),
