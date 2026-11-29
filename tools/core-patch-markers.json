@@ -11298,5 +11298,13 @@
     {
         "file": "modules/Client/Service.php",
         "done": "ClientFence core patch: the client picker keeps to the sites the staff member may view (ClientFence\\Site::staffFilter())."
+    },
+    {
+        "file": "modules/Order/Api/Admin.php",
+        "done": "ClientFence core patch: each order is checked as its own call would be (ClientFence\\Site::staffMayOpen())."
+    },
+    {
+        "file": "modules/Support/TicketFeedback.php",
+        "done": "ClientFence core patch: only the tickets of the sites the staff member may view (ClientFence\\Site::staffSql())."
     }
 ]

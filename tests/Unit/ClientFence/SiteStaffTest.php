@@ -442,6 +442,7 @@ function staffSignedIn(object $world, bool $super = false): void
     $auth->allows('isAdminLoggedIn')->andReturn(true);
     $staff = Mockery::mock();
     $staff->allows('isSuperAdministrator')->with(3)->andReturn($super);
+    $staff->allows('checkPermissionsAndThrowException');
     // A second sign-in in one test replaces the first (Pimple keeps a service it has handed out unless it is unset).
     unset($world->di['auth'], $world->di['loggedin_admin']);
     $world->di['auth'] = $auth;
@@ -558,7 +559,10 @@ test('a new record goes on a site the staff member may act on: the chosen one, e
         ->and($check('order_create', ['client_id' => 5]))->toBeTrue()
         ->and($check('support_ticket_create', ['client_id' => 5, 'site' => Site::PRIMARY]))->toBeFalse()
         ->and($check('client_create', ['site' => 'shop/b']))->toBeTrue()
-        ->and($check('client_create', []))->toBeFalse();
+        ->and($check('client_create', []))->toBeFalse()
+        // Moving order 2 (site B) into a client changes that client: act on its own site.
+        ->and($check('order_move_client', ['id' => 2, 'client_id' => 6]))->toBeFalse()
+        ->and($check('order_move_client', ['id' => 2, 'client_id' => 5]))->toBeTrue();
 });
 
 test('the client and ticket lists keep to the staff member\'s sites in their Doctrine query', function (): void {
@@ -607,4 +611,52 @@ test('the Stats figures count the staff member\'s sites only, a client once on i
 
     expect($all)->toEqual(['DE' => 1, 'NL' => 1])
         ->and($stats->getClientCountries([]))->toEqual(['NL' => 1]);
+});
+
+test('Suspend all on a client suspends only the orders of the sites the staff member may act on', function (): void {
+    $world = staffSites();
+    $world->db->executeStatement('ALTER TABLE client_order ADD COLUMN title TEXT');
+    $world->db->executeStatement("ALTER TABLE client_order ADD COLUMN status TEXT DEFAULT 'active'");
+    $world->db->executeStatement('ALTER TABLE client_order ADD COLUMN group_master INTEGER DEFAULT 1');
+    // Order 2 of client 6 is on site B, order 3 on the primary site.
+    $world->db->insert('client_order', ['id' => 3, 'client_id' => 6]);
+    $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
+    staffSignedIn($world);
+    $done = [];
+    $api = Mockery::mock(ClientFence\Mod\Order\Api\Admin::class)->makePartial();
+    $api->setDi($world->di);
+    $api->allows('suspend')->andReturnUsing(function (array $data) use (&$done): bool {
+        $done[] = (int) $data['id'];
+
+        return true;
+    });
+
+    $result = $api->client_services_action(['client_id' => 6, 'action' => 'suspend']);
+
+    expect($done)->toBe([2])
+        ->and($result['done'])->toBe(1)
+        ->and(array_column($result['failed'], 'id'))->toBe([3]);
+});
+
+test('the Ratings and Feedback report shows the tickets of the staff member\'s sites only', function (): void {
+    $world = staffSites();
+    $world->di['em'] = staffSitesEm($world->db);
+    $world->db->executeStatement('ALTER TABLE support_ticket ADD COLUMN subject TEXT');
+    $world->db->executeStatement('CREATE TABLE admin (id INTEGER PRIMARY KEY, name TEXT)');
+    $world->db->executeStatement('CREATE TABLE ' . ClientFence\Mod\Support\TicketFeedback::RATINGS . ' (message_id INTEGER PRIMARY KEY, ticket_id INTEGER, admin_id INTEGER, rating INTEGER, rated_at TEXT)');
+    $world->db->executeStatement('CREATE TABLE ' . ClientFence\Mod\Support\TicketFeedback::FEEDBACK . ' (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id INTEGER, admin_id INTEGER, rating INTEGER, comments TEXT, created_at TEXT)');
+    $now = date('Y-m-d H:i:s');
+    // Ticket 1 is on site B (client 5), ticket 2 on the primary site.
+    foreach ([1, 2] as $ticket) {
+        $world->db->insert(ClientFence\Mod\Support\TicketFeedback::RATINGS, ['message_id' => $ticket, 'ticket_id' => $ticket, 'admin_id' => 1, 'rating' => 5, 'rated_at' => $now]);
+        $world->db->insert(ClientFence\Mod\Support\TicketFeedback::FEEDBACK, ['ticket_id' => $ticket, 'admin_id' => 1, 'rating' => 4, 'comments' => 'Ticket ' . $ticket, 'created_at' => $now]);
+    }
+    $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
+    staffSignedIn($world);
+
+    $report = ClientFence\Mod\Support\TicketFeedback::report($world->di, '90');
+
+    expect(array_column($report['comments'], 'ticket_id'))->toBe([1])
+        ->and($report['ratings'][0]['total'])->toBe(1)
+        ->and($report['feedback'][0]['total'])->toBe(1);
 });

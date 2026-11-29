@@ -332,11 +332,14 @@ final class TicketFeedback
         $since = $days > 0 ? date('Y-m-d H:i:s', strtotime('-' . $days . ' days')) : '1970-01-01 00:00:00';
         $db = self::db($di);
         $report = ['period' => $period, 'ratings' => [], 'feedback' => [], 'comments' => []];
+        // ClientFence core patch: only the tickets of the sites the staff member may view (ClientFence\Site::staffSql()).
+        $site = \ClientFence\Site::staffSql($di, 'ticket', 'cf_t');
+        $tickets = static fn (string $alias): string => $site === null ? '' : " AND {$alias}.ticket_id IN (SELECT cf_t.id FROM support_ticket cf_t WHERE {$site})";
         try {
             foreach ($db->fetchAllAssociative(
                 'SELECT r.admin_id, a.name, COUNT(*) AS total, AVG(r.rating) AS average,'
                 . ' SUM(r.rating = 1) AS s1, SUM(r.rating = 2) AS s2, SUM(r.rating = 3) AS s3, SUM(r.rating = 4) AS s4, SUM(r.rating = 5) AS s5'
-                . ' FROM ' . self::RATINGS . ' r LEFT JOIN admin a ON a.id = r.admin_id WHERE r.rated_at >= ? GROUP BY r.admin_id, a.name ORDER BY average DESC, total DESC',
+                . ' FROM ' . self::RATINGS . ' r LEFT JOIN admin a ON a.id = r.admin_id WHERE r.rated_at >= ?' . $tickets('r') . ' GROUP BY r.admin_id, a.name ORDER BY average DESC, total DESC',
                 [$since]
             ) as $row) {
                 $report['ratings'][] = [
@@ -347,7 +350,7 @@ final class TicketFeedback
             }
             foreach ($db->fetchAllAssociative(
                 'SELECT f.admin_id, a.name, COUNT(*) AS total, AVG(f.rating) AS average FROM ' . self::FEEDBACK . ' f LEFT JOIN admin a ON a.id = f.admin_id'
-                . ' WHERE f.admin_id IS NOT NULL AND f.created_at >= ? GROUP BY f.admin_id, a.name ORDER BY average DESC, total DESC',
+                . ' WHERE f.admin_id IS NOT NULL AND f.created_at >= ?' . $tickets('f') . ' GROUP BY f.admin_id, a.name ORDER BY average DESC, total DESC',
                 [$since]
             ) as $row) {
                 $report['feedback'][] = ['admin_id' => (int) $row['admin_id'], 'name' => self::name($row['name'], (int) $row['admin_id']), 'total' => (int) $row['total'], 'average' => round((float) $row['average'], 2)];
@@ -355,7 +358,7 @@ final class TicketFeedback
             foreach ($db->fetchAllAssociative(
                 'SELECT f.ticket_id, f.admin_id, f.rating, f.comments, f.created_at, a.name, t.subject FROM ' . self::FEEDBACK . ' f'
                 . ' LEFT JOIN admin a ON a.id = f.admin_id LEFT JOIN support_ticket t ON t.id = f.ticket_id'
-                . " WHERE f.comments <> '' AND f.created_at >= ? ORDER BY f.created_at DESC, f.id DESC LIMIT 100",
+                . " WHERE f.comments <> '' AND f.created_at >= ?" . $tickets('f') . ' ORDER BY f.created_at DESC, f.id DESC LIMIT 100',
                 [$since]
             ) as $row) {
                 $report['comments'][] = [

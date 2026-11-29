@@ -383,6 +383,10 @@ class Admin extends \ClientFence\Api\AbstractApi
             }
 
             try {
+                // ClientFence core patch: each order is checked as its own call would be (ClientFence\Site::staffMayOpen()).
+                if (!\ClientFence\Site::staffMayOpen($this->getDi(), 'order', (int) $order['id'], 'act')) {
+                    throw new InformationException('You cannot work on this site.', [], 403);
+                }
                 match ($data['action']) {
                     'suspend' => $this->suspend(['id' => $order['id'], 'reason' => $data['reason'] ?? null]),
                     'unsuspend' => $this->unsuspend(['id' => $order['id']]),

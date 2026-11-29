@@ -33,6 +33,9 @@ final class StaffSiteCheck
             'support_ticket_merge', 'support_batch_delete', 'support_batch_ticket_close', 'support_batch_ticket_pin', 'support_batch_ticket_unpin'],
     ];
 
+    /** Calls of another module that change the client `client_id` names (act on it, not only view its shared profile). */
+    private const array CLIENT_CHANGES = ['order_move_client'];
+
     /** Parameters that name a record in any admin call. */
     private const array PARAMS = ['order_id' => 'order', 'invoice_id' => 'invoice', 'ticket_id' => 'ticket', 'support_ticket_id' => 'ticket', 'quote_id' => 'quote', 'client_id' => 'client'];
 
@@ -74,7 +77,7 @@ final class StaffSiteCheck
         foreach (self::PARAMS as $param => $type) {
             if (isset($data[$param]) && is_scalar($data[$param])) {
                 // Another module's call names a client as a reference: its shared profile.
-                $named[] = [$type, (int) $data[$param], $type === 'client' && $mod !== 'client' ? 'view' : $operation];
+                $named[] = [$type, (int) $data[$param], $type === 'client' && $mod !== 'client' && !in_array($call, self::CLIENT_CHANGES, true) ? 'view' : $operation];
             }
         }
         if ($idType !== null) {
