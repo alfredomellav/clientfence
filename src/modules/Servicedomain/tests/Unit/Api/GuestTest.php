@@ -374,3 +374,31 @@ test('guests answer the domain search CAPTCHA once an hour, signed-in clients ne
     'passed within the hour' => [false, time() + 600, false],
     'signed-in client' => [true, 0, false],
 ]);
+
+test('a brand CAPTCHA protects guest domain searches when the installation CAPTCHA is off', function (): void {
+    $di = container();
+    $di['site'] = new ClientFence\Site('https://shop.example.test/', 'shop.example.test', 'shop/brand');
+    $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+    $di['mod'] = $di->protect(fn (): object => Mockery::mock(['cannotRun' => null]));
+    $di['mod_config'] = $di->protect(fn (): array => ['captcha_enabled' => false]);
+    $shop = new class {
+        public function captchaConfig(ClientFence\Site $site): array
+        {
+            return ['provider' => 'recaptcha_v2', 'public_key' => 'brand-public', 'secret_key' => 'brand-secret'];
+        }
+    };
+    $extension = Mockery::mock();
+    $extension->allows('isExtensionActive')->with('mod', 'antispam')->andReturn(true);
+    $antispam = new ClientFence\Mod\Antispam\Service();
+    $antispam->setDi($di);
+    $di['mod_service'] = $di->protect(moduleService(['extension' => $extension, 'antispam' => $antispam, 'shop' => $shop]));
+    $di['auth'] = Mockery::mock(['isClientLoggedIn' => false]);
+    $di['session'] = Mockery::mock(['get' => null]);
+
+    $guest = apiEndpoint(new Guest());
+    $guest->setDi($di);
+
+    expect($guest->lookup_captcha())->toBeTrue()
+        ->and(fn () => $guest->check(['tld' => '.com', 'sld' => 'example']))
+        ->toThrow(ClientFence\InformationException::class, 'You have to complete the CAPTCHA to continue');
+});

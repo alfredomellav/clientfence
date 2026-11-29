@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace ClientFence\Mod\Servicedomain\Api;
 
+use ClientFence\Mod\Antispam\Service as Antispam;
 use ClientFence\Validation\Api\RequiredParams;
 
 /**
@@ -262,7 +263,7 @@ class Guest extends \ClientFence\Api\AbstractApi
 
     /**
      * Whether the next domain search needs the CAPTCHA: guests answer it once, then search
-     * without it for an hour (signed-in clients never see it).
+     * without it for an hour (signed-in clients never see it). Uses Antispam’s effective captchaConfig for the request site.
      */
     public function lookup_captcha($data = []): bool
     {
@@ -270,7 +271,8 @@ class Guest extends \ClientFence\Api\AbstractApi
         if ($di['auth']->isClientLoggedIn() || !$di['mod_service']('extension')->isExtensionActive('mod', 'antispam')) {
             return false;
         }
-        if (empty($di['mod_config']('Antispam')['captcha_enabled'])) {
+        // ClientFence core patch: use the same site CAPTCHA settings as the widget and verifier.
+        if (empty(Antispam::captchaConfig($di)['captcha_enabled'])) {
             return false;
         }
 

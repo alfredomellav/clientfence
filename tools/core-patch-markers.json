@@ -11206,5 +11206,9 @@
     {
         "file": "modules/Invoice/Quotes.php",
         "done": "ClientFence core patch: an edited legacy quote keeps its original site when its client changes."
+    },
+    {
+        "file": "modules/Servicedomain/Api/Guest.php",
+        "done": "ClientFence core patch: use the same site CAPTCHA settings as the widget and verifier."
     }
 ]
