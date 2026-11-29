@@ -97,11 +97,11 @@ final class MassPay
             }
             // Pay all pays the invoices of the site the client is on; the others stay for their own site. Compared as
             // resolved sites: a stored key whose module is off resolves to the primary site, where its client now is.
-            $site = \ClientFence\Site::byKey($di, $row['site'])->key;
+            $site = self::siteOf($di, $row['site']);
             if ($all && $site !== \ClientFence\Site::current($di)->key) {
                 continue;
             }
-            $groupable = $row['status'] === \Model_Invoice::STATUS_UNPAID && (int) $row['approved'] === 1
+            $groupable = $site !== false && $row['status'] === \Model_Invoice::STATUS_UNPAID && (int) $row['approved'] === 1
                 && (string) $client->currency !== '' && strtoupper((string) $row['currency']) === strtoupper((string) $client->currency)
                 && $db->fetchOne("SELECT 1 FROM invoice_item WHERE invoice_id = ? AND type = 'deposit'", [$id]) === false
                 && PendingPayments::forInvoice($di, $id) === null;
@@ -168,7 +168,7 @@ final class MassPay
         $keys = $di['dbal']->fetchFirstColumn('SELECT ' . \ClientFence\Site::keySql($di, 'i.site', 'c.site') . " FROM invoice i LEFT JOIN client c ON c.id = i.client_id WHERE i.client_id = ? AND i.status = 'unpaid' AND i.approved = 1
              AND NOT EXISTS (SELECT 1 FROM invoice_item d WHERE d.invoice_id = i.id AND d.type = 'deposit')" . ($scope === null ? '' : ' AND ' . $scope[0]), [$clientId, ...($scope[1] ?? [])]);
 
-        return count(array_filter($keys, static fn (?string $key): bool => \ClientFence\Site::byKey($di, $key)->key === $here)) > 1;
+        return count(array_filter($keys, static fn (?string $key): bool => self::siteOf($di, $key) === $here)) > 1;
     }
 
     /** Refuses to start paying a grouped invoice whose invoices were paid or changed since: the client chooses them again. */
@@ -242,6 +242,16 @@ final class MassPay
         }
         if ($notes !== []) {
             $service->addNote($invoice, 'Mass payment applied to invoices ' . implode(', ', $notes) . '.');
+        }
+    }
+
+    /** The site key an invoice is paid on; false while its site is lapsed or retired: its invoices wait (owner 2026-11-29). */
+    private static function siteOf(\Pimple\Container $di, ?string $key): string|false|null
+    {
+        try {
+            return \ClientFence\Site::byKeyStrict($di, $key)->key;
+        } catch (\ClientFence\SiteUnavailableException) {
+            return false;
         }
     }
 }
