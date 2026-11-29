@@ -1461,3 +1461,56 @@ test('a site module that answers with values of the wrong shape fails the email,
     'a template without its content' => [null, null, 'template'],
     'a mailer that is not a DSN' => [42, null, 'transport'],
 ]);
+
+test('visitor pricing uses an enabled site default and refuses an unavailable selection', function (mixed $answer, ?array $offered, ?string $expected): void {
+    $shop = new class($answer, $offered) {
+        public function __construct(private readonly mixed $answer, private readonly ?array $offered)
+        {
+        }
+
+        public function siteDefaultCurrency(Site $site): mixed
+        {
+            if ($this->answer instanceof Throwable) {
+                throw $this->answer;
+            }
+
+            return $this->answer;
+        }
+
+        public function visibility(string $resource, Site $site): ?array
+        {
+            return $this->offered;
+        }
+    };
+    $repo = Mockery::mock(\ClientFence\Mod\Currency\Repository\CurrencyRepository::class);
+    $repo->shouldReceive('findOneByCode')->with('EUR')->andReturn(new \ClientFence\Mod\Currency\Entity\Currency('EUR'));
+    $repo->shouldReceive('findOneByCode')->with('XYZ')->andReturnNull();
+    $currency = Mockery::mock(\ClientFence\Mod\Currency\Service::class);
+    $currency->shouldReceive('getCurrencyRepository')->andReturn($repo);
+    $di = siteDi(['shop' => $shop], ['currency' => $currency]);
+    $di['site'] = servedShop();
+    $session = Mockery::mock(\ClientFence\Session::class);
+    $session->shouldReceive('getId')->andReturn('visitor');
+    $session->shouldReceive('get')->with('client_id')->andReturnNull();
+    $di['session'] = $session;
+    $cartRepo = Mockery::mock(\ClientFence\Mod\Cart\Repository\CartRepository::class);
+    $cartRepo->shouldReceive('findBySessionId')->with('visitor')->andReturnNull();
+    $em = Mockery::mock(\Doctrine\ORM\EntityManagerInterface::class);
+    $em->shouldReceive('getRepository')->with(\ClientFence\Mod\Cart\Entity\Cart::class)->andReturn($cartRepo);
+    $em->shouldReceive('getConnection')->andReturn(Mockery::mock(\Doctrine\DBAL\Connection::class));
+    $di['em'] = $em;
+    $cart = new \ClientFence\Mod\Cart\Service();
+    $cart->setDi($di);
+
+    if ($expected === null) {
+        expect($cart->sessionCurrencyCode(...))->toThrow(\ClientFence\InformationException::class, 'Currency selection is unavailable on this site.');
+    } else {
+        expect($cart->sessionCurrencyCode())->toBe($expected);
+    }
+})->with([
+    'brand preference with base also offered' => ['EUR', ['USD', 'EUR'], 'EUR'],
+    'hidden currency' => ['EUR', ['USD'], null],
+    'unknown currency' => ['XYZ', ['XYZ'], null],
+    'no choices even without a preference' => [null, [], null],
+    'failed hook' => [new RuntimeException('provider failed'), ['USD'], null],
+]);

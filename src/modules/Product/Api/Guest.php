@@ -120,12 +120,12 @@ class Guest extends \ClientFence\Api\AbstractApi
     {
         try {
             $cart = $this->getDi()['mod_service']('cart');
-            $currency = $cart instanceof \ClientFence\Mod\Cart\Service ? $cart->sessionCurrencyCode() : null;
         } catch (\Throwable) {
-            $currency = null;
+            $cart = null;
         }
 
-        return $this->getService()->inCurrency($currency);
+        // ClientFence core patch: a failed site currency choice must reach the catalogue caller.
+        return $this->getService()->inCurrency($cart instanceof \ClientFence\Mod\Cart\Service ? $cart->sessionCurrencyCode() : null);
     }
 
     /**

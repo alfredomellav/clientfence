@@ -17,6 +17,7 @@ use ClientFence\Mod\Cart\Repository\CartProductRepository;
 use ClientFence\Mod\Cart\Repository\CartRepository;
 use ClientFence\Mod\Client\Entity\Client;
 use ClientFence\Mod\Currency\Entity\Currency;
+use ClientFence\Mod\Currency\Service as CurrencyService;
 use ClientFence\Mod\Order\Entity\Order;
 use ClientFence\Mod\Product\Entity\Product;
 use ClientFence\Mod\Product\Entity\Promo;
@@ -253,8 +254,8 @@ class Service implements InjectionAwareInterface
 
     /**
      * ClientFence: the currency the visitor's prices are shown in (fixed currency prices,
-     * Product/CurrencyPrices.php): the session cart's, else the signed-in client's; null for the
-     * default one. Creates no cart.
+     * Product/CurrencyPrices.php): the session cart's, else the signed-in client's, else the site's.
+     * Null uses the installation default. Creates no cart.
      */
     public function sessionCurrencyCode(): ?string
     {
@@ -271,7 +272,12 @@ class Service implements InjectionAwareInterface
             return null;
         }
 
-        return is_string($code) && $code !== '' ? $code : null;
+        if (is_string($code) && $code !== '') {
+            return $code;
+        }
+
+        // ClientFence core patch: the site default also applies to catalogue prices before a cart exists.
+        return CurrencyService::siteDefault($this->di, \ClientFence\Site::current($this->di))?->getCode();
     }
 
     // ClientFence core patch: the header counts cart items on every page, so a visitor without a cart gets no cart row.
@@ -300,6 +306,14 @@ class Service implements InjectionAwareInterface
                 }
             }
 
+            // ClientFence core patch: a site default only supplies a missing cart currency.
+            if ($cart->getCurrencyId() === null) {
+                $currency = CurrencyService::siteDefault($this->di, \ClientFence\Site::current($this->di));
+                if ($currency !== null) {
+                    $this->changeCartCurrency($cart, $currency);
+                }
+            }
+
             return $cart;
         }
 
@@ -308,6 +322,7 @@ class Service implements InjectionAwareInterface
         $currencyRepository = $currencyService->getCurrencyRepository();
 
         // Try to get client's currency if client is logged in
+        $code = null;
         $currency = null;
         $clientId = $this->di['session']->get('client_id');
         if ($clientId) {
@@ -318,11 +333,14 @@ class Service implements InjectionAwareInterface
 
         // Fallback to default currency
         if (!$currency instanceof Currency) {
-            $currency = $currencyRepository->findDefault();
-            // ClientFence core patch: on a site that does not offer it, the first currency the site offers (ClientFence\Site::visible()).
-            $offered = \ClientFence\Site::visible($this->di, 'currency');
-            if ($offered !== null && !in_array($currency?->getCode(), $offered, true)) {
-                $currency = array_values(array_filter(array_map(static fn (int|string $code): ?Currency => $currencyRepository->findOneByCode((string) $code), $offered)))[0] ?? $currency;
+            $currency = $code === null ? CurrencyService::siteDefault($this->di, \ClientFence\Site::current($this->di)) : null;
+            if ($currency === null) {
+                $currency = $currencyRepository->findDefault();
+                // ClientFence core patch: on a site that does not offer it, the first currency the site offers (ClientFence\Site::visible()).
+                $offered = \ClientFence\Site::visible($this->di, 'currency');
+                if ($offered !== null && !in_array($currency?->getCode(), $offered, true)) {
+                    $currency = array_values(array_filter(array_map(static fn (int|string $code): ?Currency => $currencyRepository->findOneByCode((string) $code), $offered)))[0] ?? $currency;
+                }
             }
             if (!$currency instanceof Currency) {
                 throw new \ClientFence\Exception('Default currency not found');
@@ -1463,7 +1481,10 @@ class Service implements InjectionAwareInterface
             throw new \ClientFence\InformationException('Add a product or a domain to the order.');
         }
         $currencyRepository = $this->di['mod_service']('currency')->getCurrencyRepository();
-        $currency = ($client->currency ? $currencyRepository->findOneByCode($client->currency) : null) ?? $currencyRepository->findDefault();
+        // ClientFence core patch: staff pricing uses the order site when the client has no currency.
+        $currency = ($client->currency
+            ? $currencyRepository->findOneByCode($client->currency)
+            : CurrencyService::siteDefault($this->di, \ClientFence\Site::current($this->di))) ?? $currencyRepository->findDefault();
         if (!$currency instanceof Currency) {
             throw new \ClientFence\Exception('Default currency not found.');
         }

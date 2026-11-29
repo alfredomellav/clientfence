@@ -11106,5 +11106,29 @@
     {
         "file": "modules/Email/Service.php",
         "done": "ClientFence core patch: resolve mailHeaders for the same site as the transport."
+    },
+    {
+        "file": "modules/Currency/Service.php",
+        "done": "ClientFence core patch: new prices must not use a different currency when the site default fails."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch: the site default also applies to catalogue prices before a cart exists."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch: a site default only supplies a missing cart currency."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch: staff pricing uses the order site when the client has no currency."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: an invoice without a client currency uses its site’s default when supplied."
+    },
+    {
+        "file": "modules/Product/Api/Guest.php",
+        "done": "ClientFence core patch: a failed site currency choice must reach the catalogue caller."
     }
 ]

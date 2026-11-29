@@ -1388,7 +1388,9 @@ class Service implements InjectionAwareInterface
             $currencyService = $this->di['mod_service']('currency');
             /** @var \ClientFence\Mod\Currency\Repository\CurrencyRepository $currencyRepository */
             $currencyRepository = $currencyService->getCurrencyRepository();
-            $currency = $currencyRepository->findDefault();
+            // ClientFence core patch: an invoice without a client currency uses its site’s default when supplied.
+            $site = \ClientFence\Site::forNew($this->di, (int) $client->id);
+            $currency = \ClientFence\Mod\Currency\Service::siteDefault($this->di, $site) ?? $currencyRepository->findDefault();
 
             if (!$currency instanceof Currency) {
                 throw new \ClientFence\Exception('Default currency not found');
