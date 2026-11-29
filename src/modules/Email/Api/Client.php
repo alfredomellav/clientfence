@@ -30,7 +30,7 @@ class Client extends \ClientFence\Api\AbstractApi
         $client = $this->getIdentity();
         $data['client_id'] = $client->id;
         // ClientFence core patch: the client area of a site that keeps its records apart lists the emails built on that site only (ClientFence\Site::recordScope()).
-        $scope = \ClientFence\Site::scopeSql($this->getDi(), 'site');
+        $scope = \ClientFence\Site::scopeSql($this->getDi(), 'site', null);
         $data['bf_site_ids'] = $scope === null ? null : array_map('intval', $this->getDi()['dbal']->fetchFirstColumn('SELECT id FROM activity_client_email WHERE client_id = ? AND ' . $scope[0], [(int) $client->id, ...$scope[1]]));
 
         $repo = $this->getService()->getActivityClientEmailRepository();
@@ -95,7 +95,7 @@ class Client extends \ClientFence\Api\AbstractApi
     /** ClientFence core patch: the client's email; on a site that keeps its records apart, one built on that site (ClientFence\Site::recordScope()). */
     private function clientEmail(int $id): \ClientFence\Mod\Email\Entity\ActivityClientEmail
     {
-        $scope = \ClientFence\Site::scopeSql($this->getDi(), 'site');
+        $scope = \ClientFence\Site::scopeSql($this->getDi(), 'site', null);
         if ($scope !== null && $this->getDi()['dbal']->fetchOne('SELECT 1 FROM activity_client_email WHERE id = ? AND ' . $scope[0], [$id, ...$scope[1]]) === false) {
             throw new \ClientFence\InformationException('Email not found', [], 404);
         }

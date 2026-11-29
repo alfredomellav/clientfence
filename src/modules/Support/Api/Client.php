@@ -36,7 +36,7 @@ class Client extends \ClientFence\Api\AbstractApi
         // ClientFence core patch: pins and assignees are for the staff list only (TicketBulk, TicketAssign).
         unset($data['bf_pinned_first'], $data['bf_assigned']);
         // ClientFence core patch: the client area of a site that keeps its records apart lists that site's tickets only (ClientFence\Site::recordScope()).
-        $scope = \ClientFence\Site::scopeSql($this->getDi(), 'site');
+        $scope = \ClientFence\Site::scopeSql($this->getDi(), 'site', 'support_ticket.client_id');
         $data['bf_site_ids'] = $scope === null ? null : array_map('intval', $this->getDi()['dbal']->fetchFirstColumn('SELECT id FROM support_ticket WHERE client_id = ? AND ' . $scope[0], [(int) $identity->id, ...$scope[1]]));
 
         $repo = $this->getService()->getSupportTicketRepository();

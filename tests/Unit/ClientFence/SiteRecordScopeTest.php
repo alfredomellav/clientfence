@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * ClientFence: a site that keeps its records apart (ClientFence\Site::recordScope(), the site module's strictRecords()):
  * a client signed in there sees and acts on that site's orders, invoices, statement, quotes and tickets only; a record
- * without a site is the primary site's. Without a site module, or a module that does not ask for it, nothing changes.
+ * without a site follows its client unless primary keeps records apart. Without a site module, or a module that does not ask for it, nothing changes.
  */
 
 use ClientFence\Mod\Invoice\MassPay;
@@ -21,11 +21,11 @@ use function Tests\Helpers\model;
  * module's strictRecords() answer: a Throwable it throws, or null for a module without that answer. `$services`
  * answers the other modules.
  */
-function scopeSites(Pimple\Container $di, ?Site $request, mixed $strict, array $services = []): void
+function scopeSites(Pimple\Container $di, ?Site $request, mixed $strict, array $services = [], ?bool $primaryStrict = null): void
 {
     $shop = $strict === null ? new class {
-    } : new class($strict) {
-        public function __construct(private readonly mixed $strict)
+    } : new class($strict, $primaryStrict) {
+        public function __construct(private readonly mixed $strict, private readonly ?bool $primaryStrict)
         {
         }
 
@@ -40,7 +40,7 @@ function scopeSites(Pimple\Container $di, ?Site $request, mixed $strict, array $
                 throw $this->strict;
             }
 
-            return $this->strict;
+            return $site->key === null ? ($this->primaryStrict ?? $this->strict) : $this->strict;
         }
     };
     $extension = Mockery::mock();
@@ -107,12 +107,12 @@ test('without a site module, or one that does not keep records apart, nothing is
     $extension = Mockery::mock();
     $extension->allows('getCoreAndActiveModules')->andReturn([]);
     $di['mod_service'] = $di->protect(fn (): object => $extension);
-    $answers = [[Site::recordScope($di), Site::inScope($di, 'shop/c'), Site::recordInScope($di, 'order', 3), Site::scopeSql($di, 'co.site', 'site_scope')]];
+    $answers = [[Site::recordScope($di), Site::inScope($di, 'shop/c'), Site::recordInScope($di, 'order', 3), Site::scopeSql($di, 'co.site', 'co.client_id', 'site_scope')]];
     foreach ([false, null] as $strict) {
         $di = container();
         $di['dbal'] = Mockery::mock(Connection::class);
         scopeSites($di, scopeSiteB(), $strict);
-        $answers[] = [Site::recordScope($di), Site::inScope($di, 'shop/c'), Site::recordInScope($di, 'order', 3), Site::scopeSql($di, 'co.site', 'site_scope')];
+        $answers[] = [Site::recordScope($di), Site::inScope($di, 'shop/c'), Site::recordInScope($di, 'order', 3), Site::scopeSql($di, 'co.site', 'co.client_id', 'site_scope')];
     }
 
     expect($answers)->toBe(array_fill(0, 3, [null, true, true, null]));
@@ -123,7 +123,7 @@ test('a site that keeps its records apart has its own records only, and the prim
     $di['dbal'] = scopeDb();
     scopeSites($di, scopeSiteB(), true);
     $siteB = [Site::recordScope($di), Site::inScope($di, 'shop/b'), Site::inScope($di, null), Site::recordInScope($di, 'order', 1), Site::recordInScope($di, 'order', 2),
-        Site::recordInScope($di, 'invoice', 3), Site::scopeSql($di, 'co.site', 'site_scope'), Site::scopeSql($di, 'i.site')];
+        Site::recordInScope($di, 'invoice', 3), Site::scopeSql($di, 'co.site', 'co.client_id', 'site_scope'), Site::scopeSql($di, 'i.site', 'i.client_id')];
     $di = container();
     $di['dbal'] = scopeDb();
     scopeSites($di, null, true);
@@ -131,6 +131,23 @@ test('a site that keeps its records apart has its own records only, and the prim
 
     expect($siteB)->toBe(['shop/b', true, false, true, false, false, ["COALESCE(co.site, '') = :site_scope", ['site_scope' => 'shop/b']], ["COALESCE(i.site, '') = ?", ['shop/b']]])
         ->and($primary)->toBe(['', true, false, true, false]);
+});
+
+test('legacy invoices and orders follow their client unless primary keeps records apart', function (): void {
+    $db = scopeDb();
+    foreach ([[scopeSiteB(), false, [1, 2]], [null, true, [2]]] as [$site, $primaryStrict, $expected]) {
+        $di = container();
+        $di['dbal'] = $db;
+        scopeSites($di, $site, true, primaryStrict: $primaryStrict);
+        foreach (['invoice' => 'invoice', 'order' => 'client_order'] as $type => $table) {
+            [$where, $params] = Site::scopeSql($di, 'r.site', 'r.client_id');
+            $listed = $db->fetchFirstColumn("SELECT r.id FROM {$table} r WHERE r.client_id = 7 AND {$where} ORDER BY r.id", $params);
+
+            expect(array_map('intval', $listed))->toBe($expected)
+                ->and(Site::recordInScope($di, $type, 2))->toBeTrue()
+                ->and(Site::recordInScope($di, $type, 3))->toBeFalse();
+        }
+    }
 });
 
 test('a site module that cannot answer keeps the client area to the site\'s own records', function (): void {
@@ -205,8 +222,8 @@ test('the client area lists and opens that site\'s invoices only; staff still se
     $invoice = new Model_Invoice();
     $invoice->loadBean(new Tests\Helpers\DummyBean());
     $di['db']->allows('findOne')->andReturn($invoice);
-    $open = static function (?string $site) use ($invoice, $api): string {
-        $invoice->site = $site;
+    $open = static function (int $id) use ($invoice, $api): string {
+        $invoice->id = $id;
         try {
             return json_encode($api->get(['hash' => 'abc']));
         } catch (ClientFence\InformationException $e) {
@@ -216,9 +233,9 @@ test('the client area lists and opens that site\'s invoices only; staff still se
 
     expect($list(true))->toBe([1])
         ->and($list(false))->toBe([3, 2, 1])
-        ->and($open('shop/b'))->toBe('{"id":1}')
-        ->and($open('shop/c'))->toBe('Invoice was not found')
-        ->and($open(null))->toBe('Invoice was not found');
+        ->and($open(1))->toBe('{"id":1}')
+        ->and($open(3))->toBe('Invoice was not found')
+        ->and($open(2))->toBe('Invoice was not found');
 });
 
 test('the client area statement has that site\'s invoices and their payments only; staff see the whole account', function (): void {
@@ -294,6 +311,8 @@ test('the client area lists and opens that site\'s quotes only', function (): vo
 test('the client area lists, opens and answers that site\'s tickets only, and a guest ticket link opens on its own site only', function (): void {
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $db->executeStatement('CREATE TABLE support_helpdesk (id INTEGER PRIMARY KEY, name TEXT, email TEXT, can_reopen INTEGER, close_after INTEGER, signature TEXT, created_at TEXT, updated_at TEXT)');
+    $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, site TEXT)');
+    $db->insert('client', ['id' => 7, 'site' => 'shop/b']);
     $db->executeStatement('CREATE TABLE support_ticket (id INTEGER PRIMARY KEY, support_helpdesk_id INTEGER, client_id INTEGER, access_hash TEXT, author_name TEXT, author_email TEXT, priority INTEGER, subject TEXT, status TEXT,
         rel_type TEXT, rel_id INTEGER, rel_task TEXT, rel_new_value TEXT, rel_status TEXT, created_at TEXT, updated_at TEXT, site TEXT)');
     foreach ([1 => 'shop/b', 2 => null, 3 => 'shop/c'] as $id => $site) {
@@ -625,7 +644,7 @@ test('Pay all groups primary invoices on the strict primary site even when the c
         ->and(MassPay::lines($di, (int) $group->id))->toBe($amounts);
 })->with(['the client' => [false], 'staff signed in as the client' => [true]]);
 
-test('the client bell and the Emails page on a site that keeps its records apart show that site\'s notices and emails only', function (): void {
+test('the client bell and the Emails page on a site that keeps its records apart show that site\'s notices and emails only', function (?bool $primaryStrict, array $stamped, array $bell): void {
     $db = scopeDb();
     $db->executeStatement('CREATE TABLE mod_clientfence_notification (id INTEGER PRIMARY KEY AUTOINCREMENT, audience TEXT, recipient_id INTEGER, kind TEXT, params TEXT, url TEXT, dedupe TEXT, created_at TEXT, read_at TEXT, site TEXT)');
     $db->executeStatement('CREATE TABLE activity_client_email (id INTEGER PRIMARY KEY, client_id INTEGER, site TEXT)');
@@ -635,7 +654,7 @@ test('the client bell and the Emails page on a site that keeps its records apart
     $di = container();
     $di['dbal'] = $db;
     $di['em'] = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class)->allows('getConnection')->andReturn($db)->getMock();
-    scopeSites($di, scopeSiteB(), true);
+    scopeSites($di, scopeSiteB(), true, primaryStrict: $primaryStrict);
     $notices = ClientFence\Mod\Clientfence\Notifications::class;
     // Notices about invoice #1 (site B), #2 (the primary site), #3 (site C), and one about no record.
     foreach ([1, 2, 3] as $id) {
@@ -666,12 +685,16 @@ test('the client bell and the Emails page on a site that keeps its records apart
     };
     $api->get_list([]);
 
-    expect($db->fetchFirstColumn('SELECT site FROM mod_clientfence_notification ORDER BY id'))->toBe(['shop/b', '', 'shop/c', null])
-        ->and(array_column($notices::latest($di, $notices::CLIENT, 7, static fn (string $url): string => $url, 10), 'url'))->toBe(['client/balance', 'invoice/h1'])
+    // An email keeps the site it was built on (none: the primary site's), whatever its client's site.
+    expect($db->fetchFirstColumn('SELECT site FROM mod_clientfence_notification ORDER BY id'))->toBe($stamped)
+        ->and(array_column($notices::latest($di, $notices::CLIENT, 7, static fn (string $url): string => $url, 10), 'url'))->toBe($bell)
         ->and($notices::url($di, $notices::CLIENT, 7, 3))->toBeNull()
         ->and($listed)->toBe([1])
-        ->and([$open(1), $open(3)])->toBe(['{"id":1}', 'Email not found']);
-});
+        ->and([$open(1), $open(2), $open(3)])->toBe(['{"id":1}', 'Email not found', 'Email not found']);
+})->with([
+    'the primary site keeps its records apart' => [null, ['shop/b', '', 'shop/c', null], ['client/balance', 'invoice/h1']],
+    'the primary site shares its records' => [false, ['shop/b', 'shop/b', 'shop/c', null], ['client/balance', 'invoice/h2', 'invoice/h1']],
+]);
 
 test('checkout and Add funds offer the methods of the site the new invoice goes on: a client on a strict primary site the primary site\'s', function (bool $strict, bool $client, ?string $expected): void {
     // Client #7 is on site B (ClientFence\Site::forNew(), as stamp() saves the invoice).

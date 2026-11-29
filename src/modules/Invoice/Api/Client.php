@@ -59,7 +59,7 @@ class Client extends \ClientFence\Api\AbstractApi
         // ClientFence core patch: a draft (not yet issued) is not shown to the client, as WHMCS hides drafts.
         $model = $this->getDi()['db']->findOne('Invoice', 'hash = :hash AND client_id = :client_id AND approved = 1', ['hash' => $data['hash'], 'client_id' => $identity->id]);
         // ClientFence core patch: on a site that keeps its records apart, that site's invoices only (ClientFence\Site::recordScope()).
-        if (!$model || !\ClientFence\Site::inScope($this->getDi(), $model->site)) {
+        if (!$model || !\ClientFence\Site::recordInScope($this->getDi(), 'invoice', (int) $model->id)) {
             throw new \ClientFence\InformationException('Invoice was not found');
         }
 
@@ -75,7 +75,7 @@ class Client extends \ClientFence\Api\AbstractApi
     public function apply_credit($data)
     {
         $model = $this->getDi()['db']->findOne('Invoice', 'hash = :hash AND client_id = :client_id AND approved = 1', ['hash' => $data['hash'], 'client_id' => $this->getIdentity()->id]);
-        if (!$model instanceof \Model_Invoice || !\ClientFence\Site::inScope($this->getDi(), $model->site)) {
+        if (!$model instanceof \Model_Invoice || !\ClientFence\Site::recordInScope($this->getDi(), 'invoice', (int) $model->id)) {
             throw new \ClientFence\InformationException('Invoice was not found');
         }
 
@@ -663,6 +663,6 @@ class Client extends \ClientFence\Api\AbstractApi
     /** ClientFence core patch: the invoice, or null when the site keeps its records apart and it is another site's (ClientFence\Site::recordScope()). */
     private function inScope(mixed $invoice): ?\Model_Invoice
     {
-        return $invoice instanceof \Model_Invoice && \ClientFence\Site::inScope($this->getDi(), $invoice->site) ? $invoice : null;
+        return $invoice instanceof \Model_Invoice && \ClientFence\Site::recordInScope($this->getDi(), 'invoice', (int) $invoice->id) ? $invoice : null;
     }
 }

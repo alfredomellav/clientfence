@@ -44,7 +44,7 @@ class Service implements InjectionAwareInterface
     public function getDashboardData(\Model_Client $client): array
     {
         $data['client_id'] = $client->id;
-        $scope = \ClientFence\Site::scopeSql($this->di, 'site', 'site_scope');
+        $scope = \ClientFence\Site::scopeSql($this->di, 'site', (string) (int) $client->id, 'site_scope');
         $this->siteScope = $scope === null ? '' : ' AND ' . $scope[0];
         $data += $scope[1] ?? [];
         // ClientFence core patch: no ticket box or reply alerts while tickets are off (Support settings).

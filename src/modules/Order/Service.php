@@ -740,7 +740,7 @@ class Service implements InjectionAwareInterface
             $bindings['client_id'] = $client_id;
         }
         // ClientFence core patch: the client area of a site that keeps its records apart lists that site's orders only (ClientFence\Site::recordScope()).
-        if ($clientArea && ($scope = \ClientFence\Site::scopeSql($this->di, 'co.site', 'site_scope')) !== null) {
+        if ($clientArea && ($scope = \ClientFence\Site::scopeSql($this->di, 'co.site', 'co.client_id', 'site_scope')) !== null) {
             $where[] = $scope[0];
             $bindings += $scope[1];
         }
@@ -1015,7 +1015,7 @@ class Service implements InjectionAwareInterface
             $bindings['client_id'] = $client_id;
         }
         // ClientFence core patch: the client area of a site that keeps its records apart lists only that site's orders (ClientFence\Site::recordScope()).
-        if ($clientArea && ($scope = \ClientFence\Site::scopeSql($this->di, 'co.site', 'site_scope')) !== null) {
+        if ($clientArea && ($scope = \ClientFence\Site::scopeSql($this->di, 'co.site', 'co.client_id', 'site_scope')) !== null) {
             $where[] = $scope[0];
             $bindings += $scope[1];
         }
