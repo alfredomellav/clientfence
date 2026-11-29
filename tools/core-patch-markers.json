@@ -11334,5 +11334,9 @@
     {
         "file": "modules/Invoice/Service.php",
         "done": "ClientFence core patch: a site that cannot price the renewal now leaves the line out too."
+    },
+    {
+        "file": "modules/Order/Upgrades.php",
+        "done": "ClientFence core patch: a cycle the site prices above 0 is offered as checkout offers it, though the core's is 0."
     }
 ]

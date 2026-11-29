@@ -908,8 +908,13 @@ final class Upgrades
         $prices = [];
         foreach (self::PERIODS as $key => $period) {
             // FOSSBilling enables every cycle at 0 by default: a free cycle is never offered.
-            if ((int) ($row[$key . '_enabled'] ?? 0) === 1 && (float) $row[$key . '_price'] > 0) {
-                $prices[$period] = CurrencyPrices::priced($db, $site === null ? null : $di, $site, 'product', $productId, $currency, $period, 'price', (float) $row[$key . '_price']);
+            if ((int) ($row[$key . '_enabled'] ?? 0) !== 1) {
+                continue;
+            }
+            // ClientFence core patch: a cycle the site prices above 0 is offered as checkout offers it, though the core's is 0.
+            $own = $site === null ? null : CurrencyPrices::site($di, $site, 'product', $productId, $period, 'price', $currency);
+            if (($own ?? (float) $row[$key . '_price']) > 0) {
+                $prices[$period] = $own ?? CurrencyPrices::base($db, 'product', $productId, $currency, $period, 'price', (float) $row[$key . '_price']);
             }
         }
         $upgrades = json_decode((string) $row['upgrades'], true);
