@@ -53,6 +53,7 @@ final class Migrations
         26 => 'm26RecordSite',
         27 => 'm27NumberSeries',
         28 => 'm28NoticeSite',
+        29 => 'm29ClientEmailScope',
     ];
 
     public static function latest(): int
@@ -464,6 +465,35 @@ final class Migrations
         foreach (['mod_clientfence_notification', 'activity_client_email'] as $table) {
             if ($schema->tablesExist([$table]) && !in_array('site', array_map(static fn ($c): string => strtolower($c->getName()), $schema->listTableColumns($table)), true)) {
                 $db->executeStatement("ALTER TABLE `{$table}` ADD COLUMN `site` varchar(255) DEFAULT NULL");
+            }
+        }
+    }
+
+    /**
+     * 29: ClientFence core patch: separate accounts with the same email (ClientFence\Site::emailScope()). Each client gets
+     * the pool of accounts it is in (client.email_scope, '' for the shared pool on every row there) and its email is
+     * unique once per pool: the new key is made before the old one goes, so the email stays unique all along. A Google
+     * account may be linked once in each pool (Client\Google), so its id is no longer unique. Safe to run again.
+     */
+    private static function m29ClientEmailScope(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        $schema = $db->createSchemaManager();
+        $has = static fn (string $table, string $column): bool => $schema->tablesExist([$table])
+            && in_array($column, array_map(static fn ($c): string => strtolower($c->getName()), $schema->listTableColumns($table)), true);
+        if ($has('client', 'email') && !$has('client', 'email_scope')) {
+            $db->executeStatement("ALTER TABLE `client` ADD COLUMN `email_scope` varchar(255) NOT NULL DEFAULT ''");
+        }
+        foreach (['client' => ['email', 'email_scope', 'UNIQUE INDEX `email_scope` ON `client` (`email`, `email_scope`)', 'email_scope'], 'client_google' => ['google', 'google_sub', 'INDEX `google_sub` ON `client_google` (`google_sub`)', 'google_sub']] as $table => [$old, $new, $index, $column]) {
+            if (!$has($table, $column)) {
+                continue;
+            }
+            $indexes = $schema->listTableIndexes($table);
+            if (!array_key_exists($new, $indexes)) {
+                $db->executeStatement('CREATE ' . $index);
+            }
+            if (array_key_exists($old, $indexes)) {
+                $schema->dropIndex($old, $table);
             }
         }
     }

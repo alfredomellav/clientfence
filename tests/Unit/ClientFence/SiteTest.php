@@ -1681,3 +1681,158 @@ test('inside a lenient on() (money already moved, a staff read) the tax of a lap
         return $tax->getLocationTaxRate(taxClient('DE', null));
     }, '20'],
 ]);
+/** A site module whose clientEmailScope() answers `$answer` (or throws it) and keeps the sites it was asked for. */
+function emailPools(mixed $answer): object
+{
+    return new class($answer) {
+        public array $asked = [];
+
+        public function __construct(private readonly mixed $answer)
+        {
+        }
+
+        public function siteByKey(string $key): ?Site
+        {
+            return $key === 'b' ? new Site('https://b.example.test/', 'b.example.test', 'b') : null;
+        }
+
+        public function clientEmailScope(Site $site): mixed
+        {
+            $this->asked[] = $site->key;
+
+            return $this->answer instanceof Closure ? ($this->answer)($site) : ($this->answer instanceof Throwable ? throw $this->answer : $this->answer);
+        }
+    };
+}
+
+test('a site\'s pool of accounts is its module\'s answer kept under the module\'s name, the shared pool for null or without a site module; any other answer blocks', function (mixed $answer, ?string $expected): void {
+    $shop = emailPools($answer);
+    $di = siteDi(['shop' => $shop]);
+    $di['site'] = siteB();
+
+    if ($expected === null) {
+        expect(fn () => Site::emailScope($di))->toThrow(ClientFence\InformationException::class, 'Accounts on this site are not available right now. Please try again later.')
+            ->and($di['logger']->calls)->toHaveCount(1);
+    } else {
+        expect(Site::emailScope($di))->toBe($expected)
+            ->and($di['logger']->calls)->toBe([]);
+    }
+    expect($shop->asked)->toBe(['shop/b'])
+        ->and(Site::emailScope(siteDi([], ['shop' => $shop]), siteB()))->toBe('')
+        ->and($shop->asked)->toBe(['shop/b']);
+})->with([
+    'its own pool' => ['b', 'shop/b'],
+    'the shared pool' => [null, ''],
+    'not an identifier' => ['B b', null],
+    'not text' => [42, null],
+    'a failure' => [new RuntimeException('the database is down'), null],
+]);
+
+test('the same email is one account in each pool of accounts: a site\'s sign-up, sign-in and email checks look only in its pool', function (): void {
+    $di = recordSiteDi(emailPools(static fn (Site $site): ?string => $site->key === 'shop/b' ? 'b' : null));
+    $em = siteEntityManager($di);
+    $di['em'] = $em;
+    $auth = Mockery::mock(ClientFence\Authorization::class);
+    $auth->allows('authorizeUser')->andReturnUsing(static fn (?object $client): ?object => $client);
+    $di['auth'] = $auth;
+    $make = static function (string $email, string $scope) use ($em): ClientFence\Mod\Client\Entity\Client {
+        $client = (new ClientFence\Mod\Client\Entity\Client())->setEmail($email)->setEmailScope($scope);
+        $em->persist($client);
+        $em->flush();
+
+        return $client;
+    };
+    $service = new ClientFence\Mod\Client\Service();
+    $service->setDi($di);
+    $shared = $make('same@example.test', '');
+    $other = $make('other@example.test', 'shop/b');
+    $di['dbal']->update('client', ['site' => 'shop/b'], ['id' => $other->getId()]);
+
+    // On site B the shared account is not there: B signs up an account of its own with the same email.
+    $di['site'] = siteB();
+    expect($service->clientAlreadyExists('same@example.test'))->toBeFalse()
+        ->and($service->authorizeClient('same@example.test', 'secret'))->toBeNull()
+        ->and($service->emailAlreadyRegistered('same@example.test', $other))->toBeFalse();
+    $own = $make('same@example.test', 'shop/b');
+    expect($service->clientAlreadyExists('same@example.test'))->toBeTrue()
+        ->and($service->authorizeClient('same@example.test', 'secret')?->getId())->toBe($own->getId())
+        ->and($service->emailAlreadyRegistered('same@example.test', $other))->toBeTrue();
+
+    // The primary site keeps the shared account; staff there check a new client in the shared pool.
+    unset($di['site']);
+    expect($service->authorizeClient('same@example.test', 'secret')?->getId())->toBe($shared->getId())
+        ->and($service->emailAlreadyRegistered('same@example.test'))->toBeTrue()
+        ->and($service->emailAlreadyRegistered('other@example.test'))->toBeFalse()
+        // The database keeps the email once per pool.
+        ->and(fn () => $make('same@example.test', 'shop/b'))->toThrow(Doctrine\DBAL\Exception\UniqueConstraintViolationException::class);
+});
+
+test('on the primary site an account of a site that is down is found by its email too; elsewhere only the site\'s own pool', function (): void {
+    // Site B is served; site "gone" is not (retired, a lapsed licence: siteByKey() has no site for it).
+    $di = siteDi(['shop' => emailPools(static fn (Site $site): ?string => $site->key === null ? null : substr($site->key, 5))]);
+    $row = static fn (int $id, string $scope, ?string $site): array => ['id' => $id, 'email_scope' => $scope, 'site' => $site];
+    [$shared, $up, $down] = [$row(1, '', null), $row(2, 'shop/b', 'shop/b'), $row(3, 'shop/gone', 'shop/gone')];
+
+    expect(Site::emailAccounts($di, [$up, $down]))->toBe([$down])
+        ->and(Site::emailAccounts($di, [$shared, $up]))->toBe([$shared])
+        // The email in two pools the primary site may pick: the caller picks none.
+        ->and(Site::emailAccounts($di, [$shared, $down]))->toBe([$shared, $down]);
+    $di['site'] = siteB();
+    expect(Site::emailAccounts($di, [$shared, $up, $down]))->toBe([$up])
+        // With the site module switched off every stored key is the primary site's.
+        ->and(Site::emailAccounts(siteDi([]), [$shared, $up]))->toBe([$shared, $up]);
+});
+
+test('on the primary site the email of an account of a site that is down is taken; a served site\'s pool and other sites keep their own', function (): void {
+    $di = recordSiteDi(emailPools(static fn (Site $site): ?string => $site->key === 'shop/b' ? 'b' : null));
+    $em = siteEntityManager($di);
+    $di['em'] = $em;
+    $make = static function (string $email, string $scope) use ($di, $em): void {
+        $client = (new ClientFence\Mod\Client\Entity\Client())->setEmail($email)->setEmailScope($scope);
+        $em->persist($client);
+        $em->flush();
+        $di['dbal']->update('client', ['site' => $scope], ['id' => $client->getId()]);
+    };
+    // Site "gone" is down (its module has no site for it): its client signs in on the primary site. Site B is served.
+    $make('gone@example.test', 'shop/gone');
+    $make('b@example.test', 'shop/b');
+    $service = new ClientFence\Mod\Client\Service();
+    $service->setDi($di);
+
+    expect($service->clientAlreadyExists('gone@example.test'))->toBeTrue()
+        ->and($service->emailAlreadyRegistered('gone@example.test'))->toBeTrue()
+        ->and($service->clientAlreadyExists('b@example.test'))->toBeFalse();
+    $di['site'] = siteB();
+    expect($service->clientAlreadyExists('gone@example.test'))->toBeFalse()
+        ->and($service->clientAlreadyExists('b@example.test'))->toBeTrue();
+});
+
+test('a new client or email change never takes an email of its own pool, nor one the primary site would then pick twice', function (string $email, string $scope, ?string $siteKey, int $except, ?int $takenBy): void {
+    // Site B keeps its own accounts and S shares the primary site's; both are served. Site "gone" is down.
+    $shop = new class {
+        public function siteByKey(string $key): ?Site
+        {
+            return in_array($key, ['b', 's'], true) ? new Site('https://' . $key . '.example.test/', $key . '.example.test', $key) : null;
+        }
+
+        public function clientEmailScope(Site $site): ?string
+        {
+            return $site->key === 'shop/b' ? 'b' : null;
+        }
+    };
+    $di = siteDi(['shop' => $shop]);
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement("CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT, email_scope TEXT NOT NULL DEFAULT '', site TEXT)");
+    $db->executeStatement("INSERT INTO client VALUES (1, 'gone@example.test', 'shop/gone', 'shop/gone'), (2, 'main@example.test', '', NULL), (3, 'b@example.test', 'shop/b', 'shop/b')");
+
+    expect(Site::emailTakenBy($di, $db, $email, $scope, $siteKey, $except))->toBe($takenBy);
+})->with([
+    'sign-up on the shared site S with a down site\'s email' => ['gone@example.test', '', 'shop/s', 0, 1],
+    'sign-up on the primary site with a down site\'s email' => ['gone@example.test', '', null, 0, 1],
+    'sign-up on B with a down site\'s email' => ['gone@example.test', 'shop/b', 'shop/b', 0, null],
+    'sign-up on B with a B email' => ['b@example.test', 'shop/b', 'shop/b', 0, 3],
+    'sign-up on the primary site with a B email' => ['b@example.test', '', null, 0, null],
+    'a down site\'s client changing to a primary email' => ['main@example.test', 'shop/gone', 'shop/gone', 1, 2],
+    'a B client changing to a primary email' => ['main@example.test', 'shop/b', 'shop/b', 3, null],
+    'a client keeping their own email' => ['main@example.test', '', null, 2, null],
+]);

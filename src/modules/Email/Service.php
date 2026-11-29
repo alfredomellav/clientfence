@@ -336,6 +336,12 @@ class Service implements \ClientFence\InjectionAwareInterface
                     try {
                         $site = \ClientFence\Site::forRecordStrict($this->di, $type, (int) $id, $storedSite);
                     } catch (\ClientFence\SiteUnavailableException $e) {
+                        // ClientFence core patch: a sign-in email asked for on the primary site goes out from there, where an account of a down site signs in (Site::emailAccounts()).
+                        if (in_array($data['code'], self::SIGN_IN_LINK_TEMPLATES, true) && \ClientFence\Site::ofRequest($this->di)->key === null) {
+                            $site = \ClientFence\Site::primary();
+
+                            break;
+                        }
                         if ($storedSite === null || in_array($data['code'], self::SIGN_IN_LINK_TEMPLATES, true)) {
                             throw $e;
                         }

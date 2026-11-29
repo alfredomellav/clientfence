@@ -324,9 +324,11 @@ final class Quotes
             if ($quote['items'] === []) {
                 throw new InformationException('Add at least one line to the quote.');
             }
-            $newAccount = $quote['client_id'] === null && $db->fetchOne('SELECT id FROM client WHERE email = ?', [$quote['recipient']['email']]) === false;
+            $newAccount = false;
             // ClientFence core patch: a prospect's account belongs to the quote's site.
-            $clientId = $quote['client_id'] ?? \ClientFence\Site::on($di, 'quote', $id, static fn (): int => self::accountFor($di, $quote, $by === 'link'));
+            $clientId = $quote['client_id'] ?? \ClientFence\Site::on($di, 'quote', $id, static function () use ($di, $quote, $by, &$newAccount): int {
+                return self::accountFor($di, $quote, $by === 'link', $newAccount);
+            });
             $client = $di['db']->load('Client', $clientId);
             if (!$client instanceof \Model_Client) {
                 throw new InformationException('Client not found');
@@ -541,7 +543,10 @@ final class Quotes
         if ($email === '' || mb_strlen($email) > 255 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             throw new InformationException('Enter a valid email for the prospect.');
         }
-        $existing = $db->fetchOne('SELECT id FROM client WHERE email = ?', [$email]);
+        // ClientFence core patch: the prospect's account would be in the pool of accounts of the quote's site; on the
+        // primary site no two accounts it picks by email may share it (ClientFence\Site::emailTakenBy()).
+        $site = \ClientFence\Site::current($di);
+        $existing = \ClientFence\Site::emailTakenBy($di, $db, $email, \ClientFence\Site::emailScope($di, $site), $site->key) ?? false;
         if ($existing !== false) {
             throw new InformationException('Client #:id has this email: choose that client instead.', [':id' => $existing]);
         }
@@ -671,18 +676,20 @@ final class Quotes
     }
 
     /**
-     * The account for a prospect who accepts: the client that has the email by now, else a new one
-     * made as staff make clients (accept() then sends FOSSBilling's welcome email with the link to
-     * set a password).
+     * The account for a prospect who accepts: the client that has the email by now in the pool of
+     * accounts of the quote's site, else a new one made as staff make clients (`$made`: accept() then
+     * sends FOSSBilling's welcome email with the link to set a password).
      */
-    private static function accountFor(\Pimple\Container $di, array $quote, bool $emailShown): int
+    private static function accountFor(\Pimple\Container $di, array $quote, bool $emailShown, bool &$made): int
     {
         $db = self::db($di);
         $email = (string) $quote['recipient']['email'];
-        $existing = $db->fetchOne('SELECT id FROM client WHERE email = ?', [$email]);
+        // ClientFence core patch: the prospect's account is picked in the pool of accounts of the quote's site.
+        $existing = $db->fetchOne('SELECT id FROM client WHERE email = ? AND email_scope = ?', [$email, \ClientFence\Site::emailScope($di)]);
         if ($existing !== false) {
             return (int) $existing;
         }
+        $made = true;
         $clientId = $di['mod_service']('client')->adminCreateClient([
             'email' => $email,
             'first_name' => $quote['recipient']['first_name'],

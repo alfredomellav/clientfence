@@ -168,8 +168,8 @@ test('migration 12 adds the sign-in details to both login histories, once', func
 
     // 21 adds the invoice's copy of the custom client fields shown on it; 24 (and 25) the RP ID each passkey was made for;
     // 26 the site of each record (the tables this database lacks are left out); 27 the counters of the number series;
-    // 28 the site of each notice and logged email.
-    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28])
+    // 28 the site of each notice and logged email; 29 finds no email column on this client table.
+    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29])
         ->and($columns('client_order'))->toBe(['id', 'gateway_id', 'site'])
         ->and($columns('client_passkey'))->toBe(['id', 'rp_id'])
         ->and([$columns('pay_gateway'), $columns('client'), $columns('invoice')])->toBe([['id', 'gateway', 'position'], ['id', 'po_number', 'overdue_notices', 'separate_invoices', 'auto_charge', 'allow_sso', 'status_update', 'site'], ['id', 'po_number', 'buyer_custom', 'site']])
@@ -259,6 +259,31 @@ test('migration 28 adds the site of each client notice and logged email as an em
     }
 });
 
+test('migration 29 puts every client in the shared pool of accounts and keeps an email unique once per pool, once', function (): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    // The keys as structure.sql made them before: the email, and a Google account, once in the whole portal.
+    $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT)');
+    $db->executeStatement('CREATE UNIQUE INDEX email ON client (email)');
+    $db->executeStatement('CREATE TABLE client_google (id INTEGER PRIMARY KEY, kind TEXT, subject_id INTEGER, google_sub TEXT)');
+    $db->executeStatement('CREATE UNIQUE INDEX google ON client_google (google_sub)');
+    $db->insert('client', ['id' => 1, 'email' => 'same@example.test']);
+    $di = Tests\Helpers\container();
+    $di['dbal'] = $db;
+    $migration = new ReflectionMethod(Migrations::class, 'm29ClientEmailScope');
+
+    // Run twice (an interrupted update repeats it).
+    $migration->invoke(null, $di);
+    $migration->invoke(null, $di);
+    $db->insert('client', ['id' => 2, 'email' => 'same@example.test', 'email_scope' => 'shop/b']);
+    $db->insert('client_google', ['kind' => 'client', 'subject_id' => 1, 'google_sub' => 'g1']);
+    $db->insert('client_google', ['kind' => 'client', 'subject_id' => 2, 'google_sub' => 'g1']);
+
+    expect($db->fetchAllKeyValue('SELECT id, email_scope FROM client ORDER BY id'))->toBe([1 => '', 2 => 'shop/b'])
+        ->and(array_keys($db->createSchemaManager()->listTableIndexes('client')))->toContain('email_scope')->not->toContain('email')
+        ->and(array_keys($db->createSchemaManager()->listTableIndexes('client_google')))->toContain('google_sub')->not->toContain('google')
+        ->and(fn () => $db->insert('client', ['id' => 3, 'email' => 'same@example.test']))->toThrow(Doctrine\DBAL\Exception\UniqueConstraintViolationException::class);
+});
+
 test('a database at level 24 that ran its first form gets the RP ID from step 25, once', function (): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $db->executeStatement('CREATE TABLE setting (id INTEGER PRIMARY KEY, param TEXT, value TEXT, public INTEGER, category TEXT, hash TEXT, created_at TEXT, updated_at TEXT)');
@@ -274,8 +299,8 @@ test('a database at level 24 that ran its first form gets the RP ID from step 25
     // The steps as apply() runs them, through the level check.
     $steps = array_map(static fn (string $method): Closure => static fn () => (new ReflectionMethod(Migrations::class, $method))->invoke(null, $di), (new ReflectionClassConstant(Migrations::class, 'LIST'))->getValue());
 
-    // (26 and 28 then find none of their tables here, and 27 its counter table.)
-    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26, 27, 28])
+    // (26, 28 and 29 then find none of their tables here, and 27 its counter table.)
+    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26, 27, 28, 29])
         ->and($columns())->toBe(['id', 'name', 'rp_id'])
         // The other host's passkey stays (it still counts for two-factor sign-in) with an RP ID no host has.
         ->and($db->fetchAllAssociative('SELECT * FROM client_passkey'))->toBe([['id' => 1, 'name' => 'primary', 'rp_id' => null], ['id' => 2, 'name' => 'other host', 'rp_id' => '']])

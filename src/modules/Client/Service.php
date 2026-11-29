@@ -386,7 +386,14 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
             return false;
         }
 
-        return $this->clientRepository->findOneByEmail($new_email) instanceof Client;
+        // ClientFence core patch: a client's new email is checked in their own pool of accounts, a new client's in the site's.
+        if ($model === null) {
+            return $this->clientAlreadyExists($new_email);
+        }
+        $id = $this->getClientId($model);
+        $siteKey = $model instanceof \Model_Client ? $model->site : $this->di['dbal']->fetchOne('SELECT site FROM client WHERE id = ?', [$id]);
+
+        return \ClientFence\Site::emailTakenBy($this->di, $this->di['dbal'], (string) $new_email, $model instanceof Client ? $model->getEmailScope() : (string) $model->email_scope, is_string($siteKey) ? $siteKey : null, $id) !== null;
     }
 
     public function canChangeCurrency(Client|\Model_Client $model, $currency = null): bool
@@ -548,7 +555,10 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
 
     public function clientAlreadyExists($email): bool
     {
-        return $this->clientRepository->findOneByEmail($email) instanceof Client;
+        // ClientFence core patch: a sign-up looks in the pool of accounts of the site it is made on.
+        $site = \ClientFence\Site::current($this->di);
+
+        return \ClientFence\Site::emailTakenBy($this->di, $this->di['dbal'], (string) $email, \ClientFence\Site::emailScope($this->di, $site), $site->key) !== null;
     }
 
     public function getByLoginDetails($email, $password): ?object
@@ -836,6 +846,8 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
         $client = new Client();
         $client->setAuthType($data['auth_type'] ?? null);
         $client->setEmail(strtolower(trim((string) ($data['email'] ?? null))));
+        // ClientFence core patch: a new client is in the pool of accounts of the site it is made on.
+        $client->setEmailScope(\ClientFence\Site::emailScope($this->di));
         $billingEmail = trim((string) ($data['billing_email'] ?? ''));
         $client->setBillingEmail($billingEmail !== '' ? strtolower($billingEmail) : null);
         $client->setFirstName(ucwords((string) ($data['first_name'] ?? null)));
@@ -1219,15 +1231,28 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
         }
     }
 
+    /**
+     * ClientFence core patch: the one Active or Inactive client a sign-in or password reset on the site the browser is on
+     * may pick by this email (ClientFence\Site::emailAccounts()); null for none, and for more than one (no guess).
+     */
+    public function accountForSignIn(string $email): ?int
+    {
+        $rows = \ClientFence\Site::emailAccounts($this->di, $this->di['dbal']->fetchAllAssociative('SELECT id, email_scope, site FROM client WHERE email = ? AND status IN (?, ?)', [$email, ...Client::OPEN]));
+
+        return count($rows) === 1 ? (int) $rows[0]['id'] : null;
+    }
+
     public function authorizeClient($email, $plainTextPassword): ?Client
     {
         // The shared authorization service still reads the legacy bean fields directly.
         // Keep that boundary until the identity/authentication slice migrates as well.
         // ClientFence core patch: Inactive clients sign in as Active ones.
-        $legacyClient = $this->di['db']->findOne('Client', 'email = ? AND status IN (?, ?)', [$email, ...Client::OPEN]);
+        // ClientFence core patch: the account is picked in the pool of accounts of the site the browser is on.
+        $id = $this->accountForSignIn((string) $email);
+        $legacyClient = $id === null ? null : $this->di['db']->findOne('Client', 'id = ?', [$id]);
         $authUser = $legacyClient;
         if (!$authUser) {
-            $candidate = $this->clientRepository->findOneBy(['email' => $email, 'status' => Client::OPEN]);
+            $candidate = $id === null ? null : $this->clientRepository->find($id);
             $authUser = $candidate instanceof Client ? $candidate : null;
         }
 

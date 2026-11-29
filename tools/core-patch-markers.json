@@ -11438,5 +11438,65 @@
     {
         "file": "modules/Order/Api/Admin.php",
         "done": "ClientFence core patch: priced on the client's site, where create_many orders the add-on; none while it cannot price them."
+    },
+    {
+        "file": "install/sql/content.sql",
+        "done": "ClientFence core patch: fresh installs include the separate accounts email migration."
+    },
+    {
+        "file": "install/sql/structure.sql",
+        "done": "ClientFence core patch: the pool of accounts the email is unique in (ClientFence\\Site::emailScope()), '': shared."
+    },
+    {
+        "file": "modules/Client/Entity/Client.php",
+        "done": "ClientFence core patch: an email is unique once per pool of accounts (email_scope, ClientFence\\Site::emailScope())."
+    },
+    {
+        "file": "modules/Client/Service.php",
+        "done": "ClientFence core patch: a client's new email is checked in their own pool of accounts, a new client's in the site's."
+    },
+    {
+        "file": "modules/Client/Service.php",
+        "done": "ClientFence core patch: a sign-up looks in the pool of accounts of the site it is made on."
+    },
+    {
+        "file": "modules/Client/Service.php",
+        "done": "ClientFence core patch: a new client is in the pool of accounts of the site it is made on."
+    },
+    {
+        "file": "modules/Client/Service.php",
+        "done": "ClientFence core patch: the account is picked in the pool of accounts of the site the browser is on."
+    },
+    {
+        "file": "modules/Client/Api/Guest.php",
+        "done": "ClientFence core patch: the account is picked in the pool of accounts of the site the browser is on."
+    },
+    {
+        "file": "modules/Client/Google.php",
+        "done": "ClientFence core patch: each pool of accounts links a Google account on its own (ClientFence\\Site::emailScope())."
+    },
+    {
+        "file": "modules/Clientfence/Migrations.php",
+        "done": "29: ClientFence core patch: separate accounts with the same email"
+    },
+    {
+        "file": "modules/Invoice/Quotes.php",
+        "done": "ClientFence core patch: the prospect's account would be in the pool of accounts of the quote's site; on the"
+    },
+    {
+        "file": "modules/Invoice/Quotes.php",
+        "done": "ClientFence core patch: the prospect's account is picked in the pool of accounts of the quote's site."
+    },
+    {
+        "file": "modules/Support/MailImport.php",
+        "done": "ClientFence core patch: a reply is matched with the ticket's own client; a new ticket with the account of the"
+    },
+    {
+        "file": "modules/Email/Service.php",
+        "done": "ClientFence core patch: a sign-in email asked for on the primary site goes out from there, where an account of a down site signs in (Site::emailAccounts())."
+    },
+    {
+        "file": "modules/Support/MailImport.php",
+        "done": "ClientFence core patch: an authorized user's new ticket goes to one of their accounts in that same pool only."
     }
 ]

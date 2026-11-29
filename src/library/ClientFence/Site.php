@@ -119,6 +119,12 @@ use Symfony\Component\HttpFoundation\Response;
  * payment notices and returns are never limited. The account's credit stays the client's, on every site; the statement
  * of such a site shows only the balance movements of its own invoices.
  *
+ * Accounts with the same email (emailScope()). A site module may give a site a pool of client accounts of its own:
+ * clientEmailScope(Site $site): ?string answers its identifier of the site's pool, null the shared pool every client is
+ * in without a site module. The core keeps each client's pool (client.email_scope) and an email once per pool, picks an
+ * account by email only in the pool of the site the work is on (on the primary site also in the pools of sites that are
+ * down, while the email is in only one of them: emailAccounts()), and uses client ids after that.
+ *
  * The site's identity (presentation()): sitePresentation(Site $site): ?array, asked once per site and request, only for a
  * site that is not the primary one, with these optional keys (anything else is left for other uses):
  * - `company`: values of System\Service::getCompany() (guest.system_company) to replace on the site's pages, documents
@@ -376,6 +382,81 @@ final readonly class Site
 
             return false;
         }
+    }
+
+    /**
+     * The pool of client accounts that `$site` (default: current()) picks and makes accounts in by email
+     * (client.email_scope; an email is unique once per pool): '' for the shared pool, which every client is in without a
+     * site module, else "<module>/<identifier>". The module of the site (on the primary site, the one site module that
+     * has it; capability()) answers clientEmailScope(Site $site): ?string with its own identifier of the site's pool (the
+     * characters of a site key), null for the shared pool. The core asks before it picks an account by email (password
+     * sign-in and reset, sign-up, staff and API create, Google sign-in, a new ticket from email, a quote's prospect) and
+     * stores the answer with each new client; after that it works with client ids, and an email change is checked in the
+     * client's own stored pool. A module that fails or answers anything else blocks the operation (logged), never the
+     * shared pool in its place.
+     *
+     * @throws InformationException when the site's pool cannot be worked out
+     */
+    public static function emailScope(\Pimple\Container $di, ?self $site = null): string
+    {
+        $site ??= self::current($di);
+        $module = '';
+        try {
+            [$module, $service] = self::offer($di, $site->key, 'clientEmailScope') ?? ['', null];
+            // @phpstan-ignore method.notFound (offer() returns only a service that has the method)
+            $scope = $service?->clientEmailScope($site);
+        } catch (\Throwable $e) {
+            $scope = $e;
+        }
+        if ($scope === null) {
+            return '';
+        }
+        if (is_string($scope) && preg_match(self::KEY, $scope) === 1) {
+            return $module . '/' . $scope;
+        }
+        $di['logger']->warning(sprintf('The accounts of %s could not be worked out: %s', $site->host, $scope instanceof \Throwable ? $scope->getMessage() : 'the site module answered clientEmailScope with a value that is not valid'));
+
+        throw new InformationException('Accounts on this site are not available right now. Please try again later.');
+    }
+
+    /**
+     * Of `$rows` (clients with one email, each with its `email_scope` and `site`), those a sign-in, password reset or
+     * Google sign-in on `$site` (default: the request's) may pick: the ones in the site's pool (emailScope()), and on the
+     * primary site also the ones whose own site is down (byKey() gives the primary site: its module switched off or
+     * unable to run, the site retired or not served now), so they can still sign in, pay and get support. More than one
+     * is ambiguous: the caller then picks none. A new client on the primary site cannot take such an email either.
+     *
+     * @param list<array<string, mixed>> $rows
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function emailAccounts(\Pimple\Container $di, array $rows, ?self $site = null): array
+    {
+        $site ??= self::ofRequest($di);
+        $scope = self::emailScope($di, $site);
+
+        return array_values(array_filter($rows, static fn (array $row): bool => (string) $row['email_scope'] === $scope
+            || ($site->key === null && self::byKey($di, is_string($row['site']) ? $row['site'] : null)->key === null)));
+    }
+
+    /**
+     * The client (id) whose email keeps a client of pool `$scope` (with stored site `$siteKey`; a new one: the site it is
+     * made on) other than client `$except` from having `$email`, or null when it is free: one of that pool, or, when the
+     * primary site may pick that client by email (emailAccounts()), another one it may pick there, as two would lock
+     * both out of the primary site. Every new client and email change checks it.
+     */
+    public static function emailTakenBy(\Pimple\Container $di, \Doctrine\DBAL\Connection $db, string $email, string $scope, ?string $siteKey, int $except = 0): ?int
+    {
+        $rows = array_values(array_filter($db->fetchAllAssociative('SELECT id, email_scope, site FROM client WHERE email = ? ORDER BY id', [$email]), static fn (array $row): bool => (int) $row['id'] !== $except));
+        if ($rows === []) {
+            return null;
+        }
+        $taken = array_values(array_filter($rows, static fn (array $row): bool => (string) $row['email_scope'] === $scope));
+        if ($taken === [] && self::emailAccounts($di, [['email_scope' => $scope, 'site' => $siteKey]], self::primary()) !== []) {
+            $taken = self::emailAccounts($di, $rows, self::primary());
+        }
+
+        return isset($taken[0]) ? (int) $taken[0]['id'] : null;
     }
 
     /**

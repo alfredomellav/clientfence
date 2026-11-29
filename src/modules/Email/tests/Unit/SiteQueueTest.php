@@ -80,3 +80,23 @@ test('a paid-invoice email is queued for its unavailable stored brand', function
             'content' => 'encrypted inputs',
         ]);
 });
+
+test('a sign-in email asked for on the main site for an account whose brand is down is built on the main site; on a brand it is still refused', function (): void {
+    $this->db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, site TEXT)');
+    $this->db->insert('client', ['id' => 9, 'site' => 'shop/closed']);
+    $sites = [];
+    $templates = Mockery::mock(ClientFence\Mod\Email\Repository\EmailTemplateRepository::class);
+    $templates->allows('findOneByActionCode')->andReturnUsing(function () use (&$sites): never {
+        $sites[] = Site::current($this->di)->key;
+
+        throw new LogicException('built');
+    });
+    (new ReflectionProperty(Service::class, 'templateRepository'))->setValue($this->email, $templates);
+    $data = ['code' => 'mod_client_password_reset_request', 'to_client' => 9, 'hash' => 'h', 'send_now' => true];
+
+    expect(fn () => $this->email->sendTemplate($data))->toThrow(LogicException::class, 'built')
+        ->and($sites)->toBe([null]);
+    $this->di['site'] = new Site('https://open.example.test/', 'open.example.test', 'shop/open');
+    expect(fn () => $this->email->sendTemplate($data))->toThrow(ClientFence\SiteUnavailableException::class)
+        ->and($sites)->toBe([null]);
+});

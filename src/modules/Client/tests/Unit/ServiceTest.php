@@ -653,6 +653,7 @@ test('clientAlreadyExists returns true when client exists', function (): void {
     $model = createEntity(ClientFence\Mod\Client\Entity\Client::class);
 
     $di = container();
+    $di['dbal']->shouldReceive('fetchAllAssociative')->andReturn([['id' => 1, 'email_scope' => '', 'site' => null]]);
 
     $service->setDi($di);
 
@@ -1025,9 +1026,9 @@ test('authorizeClient returns Client', function (): void {
     $clientModel = createEntity(ClientFence\Mod\Client\Entity\Client::class);
 
     $clientRepoMock = Mockery::mock(ClientFence\Mod\Client\Repository\ClientRepository::class);
-    $clientRepoMock->shouldReceive('findOneBy')
+    $clientRepoMock->shouldReceive('find')
         ->atLeast()->once()
-        ->with(['email' => $email, 'status' => ['active', 'inactive']])
+        ->with(1)
         ->andReturn($clientModel);
 
     $authMock = Mockery::mock('ClientFence\Authorization');
@@ -1040,6 +1041,9 @@ test('authorizeClient returns Client', function (): void {
     $di['em']->shouldReceive('getRepository')
         ->with(ClientFence\Mod\Client\Entity\Client::class)
         ->andReturn($clientRepoMock);
+    $di['dbal']->shouldReceive('fetchAllAssociative')
+        ->with('SELECT id, email_scope, site FROM client WHERE email = ? AND status IN (?, ?)', [$email, 'active', 'inactive'])
+        ->andReturn([['id' => 1, 'email_scope' => '', 'site' => null]]);
     $di['auth'] = $authMock;
     $di['mod_config'] = $di->protect(fn ($name): array => ['require_email_confirmation' => false]);
 
@@ -1057,9 +1061,9 @@ test('authorizeClient with confirmed email returns Client', function (): void {
     $clientModel = createEntity(ClientFence\Mod\Client\Entity\Client::class, ['email_approved' => 1]);
 
     $clientRepoMock = Mockery::mock(ClientFence\Mod\Client\Repository\ClientRepository::class);
-    $clientRepoMock->shouldReceive('findOneBy')
+    $clientRepoMock->shouldReceive('find')
         ->atLeast()->once()
-        ->with(['email' => $email, 'status' => ['active', 'inactive']])
+        ->with(1)
         ->andReturn($clientModel);
 
     $authMock = Mockery::mock('ClientFence\Authorization');
@@ -1072,6 +1076,9 @@ test('authorizeClient with confirmed email returns Client', function (): void {
     $di['em']->shouldReceive('getRepository')
         ->with(ClientFence\Mod\Client\Entity\Client::class)
         ->andReturn($clientRepoMock);
+    $di['dbal']->shouldReceive('fetchAllAssociative')
+        ->with('SELECT id, email_scope, site FROM client WHERE email = ? AND status IN (?, ?)', [$email, 'active', 'inactive'])
+        ->andReturn([['id' => 1, 'email_scope' => '', 'site' => null]]);
     $di['auth'] = $authMock;
     $di['mod_config'] = $di->protect(fn ($name): array => ['require_email_confirmation' => true]);
 

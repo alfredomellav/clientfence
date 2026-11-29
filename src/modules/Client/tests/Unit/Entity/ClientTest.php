@@ -23,7 +23,7 @@ test('maps client tables without changing their columns', function (): void {
 
     expect($client->getTableName())->toBe('client')
         ->and($client->getColumnNames())->toBe([
-            'id', 'aid', 'client_group_id', 'role', 'auth_type', 'email', 'pass', 'salt',
+            'id', 'aid', 'client_group_id', 'role', 'auth_type', 'email', 'email_scope', 'pass', 'salt',
             'status', 'email_approved', 'tax_exempt', 'type', 'first_name', 'last_name',
             'gender', 'birthday', 'phone_cc', 'phone', 'company', 'company_vat',
             'company_number', 'address_1', 'address_2', 'city', 'state', 'postcode',
@@ -34,7 +34,8 @@ test('maps client tables without changing their columns', function (): void {
             'custom_11', 'custom_12', 'custom_13', 'custom_14', 'custom_15', 'custom_16',
             'custom_17', 'custom_18', 'custom_19', 'custom_20', 'created_at', 'updated_at',
         ])
-        ->and($client->getFieldMapping('email')['unique'])->toBeTrue()
+        // An email is unique once per pool of accounts (ClientFence\Site::emailScope()).
+        ->and($client->table['uniqueConstraints']['email_scope']['columns'])->toBe(['email', 'email_scope'])
         ->and($client->getFieldMapping('status')['nullable'])->toBeTrue()
         ->and($client->getFieldMapping('taxExempt')['nullable'])->toBeTrue()
         ->and($client->getFieldMapping('gender')['columnDefinition'])->toContain('ENUM')
