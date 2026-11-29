@@ -360,7 +360,8 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
             throw new InformationException('Invalid per page number');
         }
 
-        return $this->clientRepository->getIdNamePairs($data, (int) $limit);
+        // ClientFence core patch: the client picker keeps to the sites the staff member may view (ClientFence\Site::staffFilter()).
+        return \ClientFence\Site::filtered($this->di, \ClientFence\Site::staffFilter($this->di, null), 'client', fn (): array => $this->clientRepository->getIdNamePairs($data, (int) $limit));
     }
 
     public function toSessionArray(Client|\Model_Client $model): array

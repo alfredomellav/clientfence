@@ -11294,5 +11294,9 @@
     {
         "file": "modules/Client/Controller/Admin.php",
         "done": "ClientFence core patch: the export has the client's records of every site: only for staff whom no site is closed to."
+    },
+    {
+        "file": "modules/Client/Service.php",
+        "done": "ClientFence core patch: the client picker keeps to the sites the staff member may view (ClientFence\\Site::staffFilter())."
     }
 ]

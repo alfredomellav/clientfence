@@ -156,9 +156,9 @@ use Symfony\Component\HttpFoundation\Response;
  * 'view' (reads) or 'act' (writes, creates, "Log in as client"); null keeps the staff permissions as they are, false
  * (or an error or another answer, logged) closes the site to the staff member. Never asked for cron, the console or a
  * Super Administrator. A site that cannot be served now is not asked: its records are open only to staff whom no site
- * is closed to. The core applies it in the SQL of the order, invoice, client, ticket and quote lists (staffFilter(),
- * staffSql()), before pagination, in their status counts and in the Stats figures (a client counted on its own site);
- * to each record an admin API call names (Api\StaffSiteCheck: the record's stored key, a client's own site), the site
+ * is closed to. The core applies it in the SQL of the order, invoice, client, ticket and quote lists and the client
+ * picker (staffFilter(), staffSql()), before pagination, in their status counts and in the Stats figures (a client
+ * counted on its own site); to each record an admin API call names (Api\StaffSiteCheck: the record's stored key, a client's own site), the site
  * a new record is made on and the invoice PDF page. A client's profile is shared: staff may view it where they may
  * view the client's site or one of its orders, invoices, quotes or tickets. Calls that work on every site at once
  * (exports, the batch calls without ids, reports, transactions, the privacy export) are refused to staff with a site

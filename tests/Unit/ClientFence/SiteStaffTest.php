@@ -442,6 +442,8 @@ function staffSignedIn(object $world, bool $super = false): void
     $auth->allows('isAdminLoggedIn')->andReturn(true);
     $staff = Mockery::mock();
     $staff->allows('isSuperAdministrator')->with(3)->andReturn($super);
+    // A second sign-in in one test replaces the first (Pimple keeps a service it has handed out unless it is unset).
+    unset($world->di['auth'], $world->di['loggedin_admin']);
     $world->di['auth'] = $auth;
     $world->di['loggedin_admin'] = $admin;
     $services = $world->di['mod_service'];
@@ -571,6 +573,23 @@ test('the client and ticket lists keep to the staff member\'s sites in their Doc
         ->and(Site::filtered($world->di, Site::staffFilter($world->di, null), 'ticket', $tickets))->toBe([1])
         ->and(Site::filtered($world->di, Site::staffFilter($world->di, 'shop/b'), 'ticket', $tickets))->toBe([1])
         ->and(Site::filtered($world->di, Site::staffFilter($world->di, Site::PRIMARY), 'ticket', $tickets))->toBe([]);
+});
+
+test('the client picker offers the clients of the staff member\'s sites only', function (): void {
+    $world = staffSites();
+    $world->di['em'] = $em = staffSitesEm($world->db);
+    $clients = new ClientFence\Mod\Client\Service();
+    $clients->setDi($world->di);
+    // The repository's own client query, reading the ids only (the test table has no other client columns).
+    $repository = Mockery::mock(ClientFence\Mod\Client\Repository\ClientRepository::class);
+    $repository->allows('getIdNamePairs')->andReturnUsing(fn (): array => array_fill_keys(array_map(intval(...), array_column($em->createQuery('SELECT c.id FROM ' . Client::class . ' c ORDER BY c.id')->getScalarResult(), 'id')), ''));
+    (new ReflectionProperty($clients, 'clientRepository'))->setValue($clients, $repository);
+    $all = array_keys($clients->getPairs([]));
+    $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
+    staffSignedIn($world);
+
+    expect($all)->toBe([5, 6])
+        ->and(array_keys($clients->getPairs([])))->toBe([5]);
 });
 
 test('the Stats figures count the staff member\'s sites only, a client once on its own site', function (): void {
