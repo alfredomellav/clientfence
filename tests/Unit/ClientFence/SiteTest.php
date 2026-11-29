@@ -1648,3 +1648,36 @@ test('the tax of work for a site that cannot be served now (lapsed, retired) sto
     expect(fn () => Site::on($di, 'client', 7, fn () => $tax->getLocationTaxRate(taxClient('DE', null))))->toThrow(ClientFence\SiteUnavailableException::class)
         ->and(fn () => $tax->getLocationTaxRate(taxClient('DE', null)))->toThrow(ClientFence\InformationException::class, $message);
 });
+
+test('inside a lenient on() (money already moved, a staff read) the tax of a lapsed site follows that on(): the primary site\'s policy', function (string $type, Closure $work, mixed $expected): void {
+    $shop = new class {
+        public function siteByKey(string $key): ?Site
+        {
+            return null;
+        }
+
+        public function taxSettings(Site $site): ?array
+        {
+            return $site->key === null ? ['enabled' => true, 'inclusive' => true, 'rules' => [['name' => 'Main VAT', 'rate' => '20', 'country' => null, 'state' => null]]] : null;
+        }
+    };
+    $di = siteDi(['shop' => $shop]);
+    $dbal = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $dbal->shouldReceive('fetchOne')->andReturn('shop/lapsed');
+    $di['dbal'] = $dbal;
+
+    expect(Site::on($di, $type, 7, fn (): mixed => $work($di), false))->toBe($expected);
+})->with([
+    'the staff order page\'s first-payment read' => ['invoice', function (Pimple\Container $di): bool {
+        $invoices = new ClientFence\Mod\Invoice\Service();
+        $invoices->setDi($di);
+
+        return $invoices->pricesIncludeTax();
+    }, true],
+    'a gateway subscription payment\'s renewal invoice' => ['order', function (Pimple\Container $di): mixed {
+        $tax = new ClientFence\Mod\Invoice\ServiceTax();
+        $tax->setDi($di);
+
+        return $tax->getLocationTaxRate(taxClient('DE', null));
+    }, '20'],
+]);

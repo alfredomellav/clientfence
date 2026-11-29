@@ -235,8 +235,8 @@ final readonly class Site
         // ClientFence core patch: new-record defaults honor the primary site when stamp() does.
         $stampsPrimary = $current->key === null && $on !== null && $on[0] === $current && ($on[1] !== null || self::keepsApart($di, $current));
         if ($strict && $stampsPrimary) {
-            // on() resolved the record's key leniently: the primary site may stand in for its unavailable site.
-            return self::byKeyStrict($di, $on[1]);
+            // The record's key, as strictly as its on() resolved it: a lenient on() (money already moved) keeps its site.
+            return ($on[2] ?? true) ? self::byKeyStrict($di, $on[1]) : $current;
         }
         if ($current->key !== null || $stampsPrimary || self::clientOnApartPrimary($di)) {
             return $current;
@@ -290,7 +290,8 @@ final readonly class Site
         $key = self::storedKey($di, $type, $id, preservePrimary: true);
         $site = self::resolveStoredKey($di, $key === '' ? null : $key, $strict);
         $before = isset($di['site_on']) ? $di['site_on'] : null;
-        $di['site_on'] = [$site, $key];
+        // Its strictness too, for what resolves the record's key again (forNew()).
+        $di['site_on'] = [$site, $key, $strict];
         try {
             return self::within($di, $site, $fn);
         } finally {
