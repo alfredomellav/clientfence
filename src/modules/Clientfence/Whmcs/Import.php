@@ -58,12 +58,15 @@ final class Import
         'fossbilling' => 0,
         // 1: import from a Paymenter database (the database fields above; Paymenter/Snapshot.php).
         'paymenter' => 0,
+        'hostfact' => 0,
+        'hostfact_url' => '',
+        'hostfact_key' => '',
     ];
 
     /** ClientFence tables that must be empty: the import keeps WHMCS's ids and numbers. */
     private const TARGET_TABLES = ['client' => 'clients', 'client_order' => 'orders', 'invoice' => 'invoices', 'support_ticket' => 'tickets'];
 
-    /** @return array{host: string, port: int, database: string, username: string, password: string, encryption_key: string, attachments_dir: string, paypal_agreements: int, upmind: int, upmind_token: string, blesta: int, blesta_key: string, clientexec: int, fossbilling: int, paymenter: int} */
+    /** @return array{host: string, port: int, database: string, username: string, password: string, encryption_key: string, attachments_dir: string, paypal_agreements: int, upmind: int, upmind_token: string, blesta: int, blesta_key: string, clientexec: int, fossbilling: int, paymenter: int, hostfact: int, hostfact_url: string, hostfact_key: string} */
     public static function settings(\Pimple\Container $di): array
     {
         $saved = self::state($di, self::SETTINGS) ?? [];
@@ -90,7 +93,8 @@ final class Import
         $settings['has_encryption_key'] = $settings['encryption_key'] !== '';
         $settings['has_upmind_token'] = $settings['upmind_token'] !== '';
         $settings['has_blesta_key'] = $settings['blesta_key'] !== '';
-        unset($settings['password'], $settings['encryption_key'], $settings['upmind_token'], $settings['blesta_key']);
+        $settings['has_hostfact_key'] = $settings['hostfact_key'] !== '';
+        unset($settings['password'], $settings['encryption_key'], $settings['upmind_token'], $settings['blesta_key'], $settings['hostfact_key']);
 
         $run = Run::state($di);
         // The add-on module archive file (Archive.php), once the run wrote to it.
@@ -101,7 +105,7 @@ final class Import
             $archive = ['name' => $name, 'dir' => dirname($path), 'bytes' => (int) filesize($path)];
         }
 
-        return ['settings' => $settings, 'plan' => ($plan = self::state($di, self::PLAN)) === null ? null : self::shown($plan), 'target' => self::target($di), 'run' => $run, 'archive' => $archive, 'warnings' => Run::warnings($di['em']->getConnection(), 500), 'upmind' => \ClientFence\Mod\Clientfence\Upmind\Snapshot::state($di), 'blesta' => \ClientFence\Mod\Clientfence\Blesta\Snapshot::state($di), 'clientexec' => \ClientFence\Mod\Clientfence\Clientexec\Snapshot::state($di), 'fossbilling' => \ClientFence\Mod\Clientfence\Fossbilling\Snapshot::state($di), 'paymenter' => \ClientFence\Mod\Clientfence\Paymenter\Snapshot::state($di)];
+        return ['settings' => $settings, 'plan' => ($plan = self::state($di, self::PLAN)) === null ? null : self::shown($plan), 'target' => self::target($di), 'run' => $run, 'archive' => $archive, 'warnings' => Run::warnings($di['em']->getConnection(), 500), 'upmind' => \ClientFence\Mod\Clientfence\Upmind\Snapshot::state($di), 'blesta' => \ClientFence\Mod\Clientfence\Blesta\Snapshot::state($di), 'clientexec' => \ClientFence\Mod\Clientfence\Clientexec\Snapshot::state($di), 'fossbilling' => \ClientFence\Mod\Clientfence\Fossbilling\Snapshot::state($di), 'paymenter' => \ClientFence\Mod\Clientfence\Paymenter\Snapshot::state($di), 'hostfact' => \ClientFence\Mod\Clientfence\Hostfact\Snapshot::state($di)];
     }
 
     /**
@@ -123,6 +127,7 @@ final class Import
             'clientexec' => 0,
             'fossbilling' => 0,
             'paymenter' => 0,
+            'hostfact' => 0,
         ] + $old;
 
         $source = Source::open($di, $new);
@@ -158,7 +163,7 @@ final class Import
             throw new InformationException('Enter the Upmind API token.');
         }
         [, $clients] = (new \ClientFence\Mod\Clientfence\Upmind\Api($di, $token))->page('clients', 0, 1);
-        self::saveSettings($di, $old, ['upmind' => 1, 'blesta' => 0, 'clientexec' => 0, 'fossbilling' => 0, 'paymenter' => 0, 'upmind_token' => (string) $di['crypt']->encrypt($token)] + $old);
+        self::saveSettings($di, $old, ['upmind' => 1, 'blesta' => 0, 'clientexec' => 0, 'fossbilling' => 0, 'paymenter' => 0, 'hostfact' => 0, 'upmind_token' => (string) $di['crypt']->encrypt($token)] + $old);
 
         return ['clients' => $clients];
     }
@@ -195,6 +200,7 @@ final class Import
             $settings['clientexec'] => 'ClientExec',
             $settings['fossbilling'] => 'FOSSBilling',
             $settings['paymenter'] => 'Paymenter',
+            $settings['hostfact'] => 'HostFact',
             default => 'WHMCS',
         };
     }
@@ -221,6 +227,7 @@ final class Import
             'clientexec' => 0,
             'fossbilling' => 0,
             'paymenter' => 0,
+            'hostfact' => 0,
             'blesta_key' => $key !== '' ? (string) $di['crypt']->encrypt($key) : $old['blesta_key'],
         ] + $old;
 
@@ -269,7 +276,7 @@ final class Import
     public static function saveClientexec(\Pimple\Container $di, #[\SensitiveParameter] array $data): array
     {
         $old = self::settings($di);
-        $new = self::database($di, $data, $old, 'ClientExec') + ['upmind' => 0, 'blesta' => 0, 'clientexec' => 1, 'fossbilling' => 0, 'paymenter' => 0] + $old;
+        $new = self::database($di, $data, $old, 'ClientExec') + ['upmind' => 0, 'blesta' => 0, 'clientexec' => 1, 'fossbilling' => 0, 'paymenter' => 0, 'hostfact' => 0] + $old;
 
         $source = Source::mysql($di, $new, 'ClientExec');
         try {
@@ -316,7 +323,7 @@ final class Import
     public static function saveFossbilling(\Pimple\Container $di, #[\SensitiveParameter] array $data): array
     {
         $old = self::settings($di);
-        $new = self::database($di, $data, $old, 'FOSSBilling') + ['upmind' => 0, 'blesta' => 0, 'clientexec' => 0, 'fossbilling' => 1, 'paymenter' => 0] + $old;
+        $new = self::database($di, $data, $old, 'FOSSBilling') + ['upmind' => 0, 'blesta' => 0, 'clientexec' => 0, 'fossbilling' => 1, 'paymenter' => 0, 'hostfact' => 0] + $old;
 
         $source = Source::mysql($di, $new, 'FOSSBilling');
         try {
@@ -364,7 +371,7 @@ final class Import
     public static function savePaymenter(\Pimple\Container $di, #[\SensitiveParameter] array $data): array
     {
         $old = self::settings($di);
-        $new = self::database($di, $data, $old, 'Paymenter') + ['upmind' => 0, 'blesta' => 0, 'clientexec' => 0, 'fossbilling' => 0, 'paymenter' => 1] + $old;
+        $new = self::database($di, $data, $old, 'Paymenter') + ['upmind' => 0, 'blesta' => 0, 'clientexec' => 0, 'fossbilling' => 0, 'paymenter' => 1, 'hostfact' => 0] + $old;
 
         $source = Source::mysql($di, $new, 'Paymenter');
         try {
@@ -402,6 +409,53 @@ final class Import
         }
 
         return \ClientFence\Mod\Clientfence\Paymenter\Snapshot::fetch($di, $settings, $seconds, $restart);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     *
+     * @return array{clients: int}
+     */
+    public static function saveHostfact(\Pimple\Container $di, #[\SensitiveParameter] array $data): array
+    {
+        $old = self::settings($di);
+        $key = trim((string) ($data['hostfact_key'] ?? ''));
+        if ($key === '' && $old['hostfact_key'] !== '') {
+            $key = (string) $di['crypt']->decrypt($old['hostfact_key']);
+        }
+        if ($key === '') {
+            throw new InformationException('Enter the HostFact API key.');
+        }
+        $api = new \ClientFence\Mod\Clientfence\Hostfact\Api($di, (string) ($data['hostfact_url'] ?? ''), $key);
+        $changed = $old['hostfact_url'] !== $api->url;
+        if ($changed && Run::state($di) !== null) {
+            throw new InformationException('The import has started: the HostFact URL can no longer be changed.');
+        }
+        [, $clients] = $api->page('debtor', 0, 1);
+        self::saveSettings($di, $old, [
+            'upmind' => 0, 'blesta' => 0, 'clientexec' => 0, 'fossbilling' => 0, 'paymenter' => 0, 'hostfact' => 1,
+            'hostfact_url' => $api->url, 'hostfact_key' => (string) $di['crypt']->encrypt($key),
+        ] + $old);
+        if ($changed) {
+            // An offset saved for another HostFact URL names different rows.
+            $di['em']->getConnection()->delete('mod_clientfence_state', ['name' => \ClientFence\Mod\Clientfence\Hostfact\Snapshot::STATE]);
+        }
+
+        return ['clients' => $clients];
+    }
+
+    /** @return array<string, mixed> */
+    public static function fetchHostfact(\Pimple\Container $di, float $seconds, bool $restart = false): array
+    {
+        $settings = self::settings($di);
+        if ($settings['hostfact'] !== 1 || $settings['hostfact_key'] === '') {
+            throw new InformationException('Save the HostFact URL and API key first.');
+        }
+        if (Run::state($di) !== null) {
+            throw new InformationException('The import has started: :name can no longer be read again.', [':name' => 'HostFact']);
+        }
+
+        return \ClientFence\Mod\Clientfence\Hostfact\Snapshot::fetch($di, $settings['hostfact_url'], (string) $di['crypt']->decrypt($settings['hostfact_key']), $seconds, $restart);
     }
 
     /**
@@ -745,7 +799,7 @@ final class Import
     {
         self::saveState($di, self::SETTINGS, $new);
         // A plan describes the system it was made from: moving to the other one needs a new plan.
-        if (self::system($old) !== self::system($new)) {
+        if (self::system($old) !== self::system($new) || ($new['hostfact'] === 1 && $old['hostfact_url'] !== $new['hostfact_url'])) {
             $di['em']->getConnection()->executeStatement('DELETE FROM mod_clientfence_state WHERE name = ?', [self::PLAN]);
         }
         self::forgetChoices($di, $old, $new);
@@ -784,7 +838,11 @@ final class Import
      */
     private static function sourceFields(array $settings): array
     {
-        return [self::system($settings), strtolower(trim((string) $settings['host'])), (int) $settings['port'], (string) $settings['database']];
+        $system = self::system($settings);
+
+        return $system === 'HostFact'
+            ? [$system, (string) $settings['hostfact_url']]
+            : [$system, strtolower(trim((string) $settings['host'])), (int) $settings['port'], (string) $settings['database']];
     }
 
     private static function saveState(\Pimple\Container $di, string $name, array $value): void

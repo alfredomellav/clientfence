@@ -32202,3 +32202,224 @@ msgstr "Mijozning saytidan hozir foydalanib bo'lmaydi, shuning uchun bu saytga s
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "Bu kirish manzili endi ishlamaydi. \"Mijoz sifatida kirish\" bandini qayta oching."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact domains have no subscription, so HostFact did not bill them: they were imported with automatic renewal off."
+msgstr ":count ta HostFact domenida obuna yo‘q, shu sababli HostFact ular uchun hisob-faktura chiqarmagan. Ular avtomatik uzaytirish o‘chirilgan holda import qilindi."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact hosting accounts in status 1 have an active subscription: they were imported as active."
+msgstr "Holati 1 bo‘lgan :count ta HostFact hosting hisobida faol obuna bor. Ular faol holatda import qilindi."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact subscriptions of type \":type\" were skipped."
+msgstr "“:type” turidagi :count ta HostFact obunasi o‘tkazib yuborildi."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Assigned :count HostFact services without a suitable catalogue product to generic products."
+msgstr "Katalogda mos mahsuloti yo‘q :count ta HostFact xizmati umumiy mahsulotlarga biriktirildi."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Check the URL, the API key and that this server's IP address is allowed in HostFact's API settings."
+msgstr "URL va API kalitini tekshiring. Bu serverning IP manziliga HostFact API sozlamalarida ruxsat berilganiga ishonch hosil qiling."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Company number"
+msgstr "Kompaniyaning ro‘yxat raqami"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Connected to HostFact."
+msgstr "HostFact ga ulandi."
+
+#: src/modules/Clientfence/Whmcs/Money.php
+msgid "Credit note #:id: its WHMCS total (:total) differs from its lines and tax by :difference. A line of that amount keeps the WHMCS total."
+msgstr "Kredit-nota № :id. WHMCS jami (:total) qatorlar va soliq yig‘indisidan :difference ga farq qiladi. Shu miqdordagi qator WHMCS jamini saqlaydi."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Currencies: HostFact has none, so every amount is imported in the default currency."
+msgstr "Valyutalar: HostFact valyutani ko‘rsatmaydi, shu sababli barcha summalar standart valyutada import qilinadi."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Debtor code"
+msgstr "Qarzdor kodi"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Enter the HostFact API key."
+msgstr "HostFact API kalitini kiriting."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Enter the HostFact URL starting with https://."
+msgstr "https:// bilan boshlanadigan HostFact URL manzilini kiriting."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Go on reading HostFact"
+msgstr "HostFact'ni o'qishni davom ettirish"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact API key"
+msgstr "HostFact API kaliti"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact URL"
+msgstr "HostFact URL manzili"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact answered :status for :call. :error :hint"
+msgstr "HostFact :call chaqiruviga :status holati bilan javob berdi. :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor #:debtor was not found. Skipped :count records for this debtor."
+msgstr "HostFact qarzdori № :debtor topilmadi. Shu qarzdorga tegishli :count ta yozuv o‘tkazib yuborildi."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor belongs to several groups. Only the first membership was imported."
+msgstr "HostFact qarzdori :debtor bir nechta guruhga a’zo. Faqat birinchi a’zolik import qilindi."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor has several email addresses. Only the first was imported."
+msgstr "HostFact qarzdori :debtor bir nechta elektron pochta manziliga ega. Faqat birinchisi import qilindi."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact did not answer. :error :hint"
+msgstr "HostFact javob bermadi. :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain \":domain\" was skipped because its \":period\" term does not fit a domain billing period in ClientFence."
+msgstr "HostFact domeni “:domain” o‘tkazib yuborildi, chunki uning “:period” muddati ClientFence domenlarining hisob-kitob davriga mos kelmaydi."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain product \":product\" uses period \":period\". Only whole-year domain prices are imported."
+msgstr "HostFact domen mahsuloti “:product” uchun “:period” davri belgilangan. Faqat to‘liq yillar uchun domen narxlari import qilinadi."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact gives no currency. All amounts are imported in the default currency, :currency."
+msgstr "HostFact valyutani ko‘rsatmaydi. Barcha summalar standart valyutada, ya’ni :currency da import qilinadi."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting"
+msgstr "HostFact hostingi"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account #:id"
+msgstr "HostFact hosting hisobi № :id"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account :name had an error in HostFact: check it after the import."
+msgstr ":name hosting hisobida HostFact tizimida xato bor edi. Importdan keyin hisobni tekshiring."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact invoice :invoice is part paid. HostFact gives no payment history, so its paid amount was imported as one payment."
+msgstr "HostFact hisob-fakturasi :invoice qisman to‘langan. HostFact to‘lovlar tarixini bermaydi, shu bois to‘langan summa bitta to‘lov sifatida import qilindi."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact product \":product\": its \":period\" price was skipped because ClientFence does not bill that period."
+msgstr "HostFact mahsuloti “:product” uchun “:period” davri narxi o‘tkazib yuborildi, chunki ClientFence bu davr uchun haq hisoblamaydi."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact rates were copied from products and invoices. Tax stays switched off. Check the tax rules before turning on Enable Tax Support under System > Tax Rules."
+msgstr "Soliq stavkalari HostFact mahsulotlari va hisob-fakturalaridan ko‘chirildi. Soliq o‘chiq qoladi. Tizim > Soliq qoidalari bo‘limida “Soliq qo'llab-quvvatlashini yoqish” bandini tanlashdan oldin soliq qoidalarini tekshiring."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact registrar #:id"
+msgstr "HostFact domen registratori № :id"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no :controller record for #:id."
+msgstr "HostFact № :id uchun :controller yozuvini qaytarmadi."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no rows for :controller at offset :offset before the end of the list."
+msgstr "HostFact ro‘yxat tugamasidan :offset siljishida :controller uchun qator qaytarmadi."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact server #:id"
+msgstr "HostFact serveri № :id"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period(s) of type \":period\"."
+msgstr "HostFact xizmati № :id o‘tkazib yuborildi, chunki ClientFence “:period” turidagi :count ta davr uchun haq hisoblamaydi."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact subscription"
+msgstr "HostFact obunasi"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact was read on :date. Make the plan below."
+msgstr "HostFact :date da o'qildi. Quyidagi rejani tuzing."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Import from HostFact"
+msgstr "HostFact'dan import qilish"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "In HostFact's API settings, allow this server's IP address."
+msgstr "HostFact API sozlamalarida bu serverning IP manziliga ruxsat bering."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Invoice Payment"
+msgstr "Hisob-faktura to‘lovi"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Mobile number"
+msgstr "Mobil telefon raqami"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact"
+msgstr "HostFact ma’lumotlarini o‘qish"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact again"
+msgstr "HostFact'ni qayta o'qish"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact, then make the plan below. Keep this page open while it reads."
+msgstr "HostFact'ni o'qing, so'ng quyidagi rejani tuzing. O'qish paytida bu sahifani ochiq qoldiring."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact stopped. Fix the cause, then go on reading."
+msgstr "HostFact'ni o'qish to'xtadi. Sababini bartaraf eting, so'ng o'qishni davom ettiring."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact… keep this page open."
+msgstr "HostFact o'qilmoqda… bu sahifani ochiq qoldiring."
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Save the HostFact URL and API key first."
+msgstr "Avval HostFact URL manzili va API kalitini saqlang."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Set a default currency before reading HostFact."
+msgstr "HostFact ma’lumotlarini o‘qishdan oldin standart valyutani belgilang."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The https:// address of your HostFact."
+msgstr "HostFact o‘rnatmangizning https:// manzili."
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "The import has started: the HostFact URL can no longer be changed."
+msgstr "Import boshlandi. HostFact URL manzilini endi o‘zgartirib bo‘lmaydi."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The import reads HostFact through its API: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in HostFact."
+msgstr "Import HostFact ma’lumotlarini API orqali o‘qiydi, kerakli ma’lumotlarni shu serverdagi maxfiy faylga ko‘chiradi va faylni quyidagi qadamlar bilan import qiladi. HostFact tizimida hech narsa o‘zgarmaydi."
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "Unknown step \":step\". Steps: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+msgstr "Noma’lum qadam “:step”. Qadamlar: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "VAT :rate%"
+msgstr "QQS :rate%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "What HostFact does not give, so it is not imported"
+msgstr "HostFact bermaydigan va shu sababli import qilinmaydigan narsalar"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter or hostfact (read that system first, with the details saved on the admin tab), plan, apply or verify"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter yoki hostfact (avval boshqaruv varag‘ida saqlangan ma’lumotlar yordamida shu tizimni o‘qing), plan, apply yoki verify"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: boshidan qayta o‘qish"

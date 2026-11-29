@@ -34592,3 +34592,224 @@ msgstr "Сайтът на клиента в момента не е достъп�
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "Този адрес за вход вече не работи. Отворете отново \"Вписване като клиент\"."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact domains have no subscription, so HostFact did not bill them: they were imported with automatic renewal off."
+msgstr ":count домейна в HostFact нямат абонамент и HostFact не ги е таксувал. Импортирани са с изключено автоматично подновяване."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact hosting accounts in status 1 have an active subscription: they were imported as active."
+msgstr ":count хостинг акаунта в HostFact със статус 1 имат активен абонамент. Импортирани са като активни."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact subscriptions of type \":type\" were skipped."
+msgstr "Пропуснати са :count абонамента в HostFact от тип „:type“."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Assigned :count HostFact services without a suitable catalogue product to generic products."
+msgstr ":count услуги от HostFact без подходящ продукт в каталога са свързани с общи продукти."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Check the URL, the API key and that this server's IP address is allowed in HostFact's API settings."
+msgstr "Проверете URL, API ключа и дали IP адресът на този сървър е разрешен в настройките на API в HostFact."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Company number"
+msgstr "Регистрационен номер на фирмата"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Connected to HostFact."
+msgstr "Връзката с HostFact е установена."
+
+#: src/modules/Clientfence/Whmcs/Money.php
+msgid "Credit note #:id: its WHMCS total (:total) differs from its lines and tax by :difference. A line of that amount keeps the WHMCS total."
+msgstr "Кредитно известие № :id. Общата сума в WHMCS (:total) се различава с :difference от сбора на редовете и данъка. Ред за тази сума запазва общата сума в WHMCS."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Currencies: HostFact has none, so every amount is imported in the default currency."
+msgstr "Валути: HostFact не посочва валута, затова всички суми се импортират във валутата по подразбиране."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Debtor code"
+msgstr "Код на длъжника"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Enter the HostFact API key."
+msgstr "Въведете API ключа за HostFact."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Enter the HostFact URL starting with https://."
+msgstr "Въведете URL на HostFact, започващ с https://."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Go on reading HostFact"
+msgstr "Продължи четенето на HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact API key"
+msgstr "API ключ за HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact URL"
+msgstr "URL на HostFact"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact answered :status for :call. :error :hint"
+msgstr "HostFact отговори с :status на извикването :call. :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor #:debtor was not found. Skipped :count records for this debtor."
+msgstr "Длъжник № :debtor в HostFact не е намерен. Пропуснати са :count записа за него."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor belongs to several groups. Only the first membership was imported."
+msgstr "Длъжник :debtor в HostFact е в няколко групи. Импортирано е само първото членство."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor has several email addresses. Only the first was imported."
+msgstr "Длъжник :debtor в HostFact има няколко имейл адреса. Импортиран е само първият."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact did not answer. :error :hint"
+msgstr "HostFact не отговори. :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain \":domain\" was skipped because its \":period\" term does not fit a domain billing period in ClientFence."
+msgstr "Домейнът „:domain“ в HostFact е пропуснат, защото срокът „:period“ не съответства на период за таксуване на домейни в ClientFence."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain product \":product\" uses period \":period\". Only whole-year domain prices are imported."
+msgstr "Продуктът за домейни „:product“ в HostFact използва период „:period“. Импортират се само цени за цели години."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact gives no currency. All amounts are imported in the default currency, :currency."
+msgstr "HostFact не посочва валута. Всички суми се импортират във валутата по подразбиране, :currency."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting"
+msgstr "Хостинг в HostFact"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account #:id"
+msgstr "Хостинг акаунт № :id в HostFact"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account :name had an error in HostFact: check it after the import."
+msgstr "В хостинг акаунта :name е имало грешка в HostFact. Проверете го след импорта."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact invoice :invoice is part paid. HostFact gives no payment history, so its paid amount was imported as one payment."
+msgstr "Фактура :invoice в HostFact е частично платена. HostFact не предоставя история на плащанията, затова платената сума е импортирана като едно плащане."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact product \":product\": its \":period\" price was skipped because ClientFence does not bill that period."
+msgstr "Цената за „:period“ на продукт „:product“ в HostFact е пропусната, защото ClientFence не таксува за този период."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact rates were copied from products and invoices. Tax stays switched off. Check the tax rules before turning on Enable Tax Support under System > Tax Rules."
+msgstr "Данъчните ставки са копирани от продуктите и фактурите в HostFact. Данъците остават изключени. Проверете данъчните правила, преди да изберете „Включване на поддръжка на данъци“ в Система > Данъчни правила."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact registrar #:id"
+msgstr "Регистратор № :id в HostFact"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no :controller record for #:id."
+msgstr "HostFact не върна запис :controller за № :id."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no rows for :controller at offset :offset before the end of the list."
+msgstr "HostFact не върна редове за :controller на позиция :offset преди края на списъка."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact server #:id"
+msgstr "Сървър № :id в HostFact"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period(s) of type \":period\"."
+msgstr "Услуга № :id в HostFact е пропусната, защото ClientFence не таксува за :count периода от тип „:period“."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact subscription"
+msgstr "Абонамент в HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact was read on :date. Make the plan below."
+msgstr "HostFact беше прочетен на :date. Създайте плана по-долу."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Import from HostFact"
+msgstr "Импорт от HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "In HostFact's API settings, allow this server's IP address."
+msgstr "Разрешете IP адреса на този сървър в настройките на API в HostFact."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Invoice Payment"
+msgstr "Плащане на фактура"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Mobile number"
+msgstr "Мобилен номер"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact"
+msgstr "Прочети HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact again"
+msgstr "Прочети HostFact отново"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact, then make the plan below. Keep this page open while it reads."
+msgstr "Прочетете HostFact, после създайте плана по-долу. Дръжте тази страница отворена, докато чете."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact stopped. Fix the cause, then go on reading."
+msgstr "Четенето на HostFact спря. Отстранете причината и продължете четенето."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact… keep this page open."
+msgstr "Четене на HostFact… дръжте тази страница отворена."
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Save the HostFact URL and API key first."
+msgstr "Първо запазете URL и API ключа за HostFact."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Set a default currency before reading HostFact."
+msgstr "Задайте валута по подразбиране, преди да прочетете HostFact."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The https:// address of your HostFact."
+msgstr "Адресът с https:// на вашата инсталация на HostFact."
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "The import has started: the HostFact URL can no longer be changed."
+msgstr "Импортът започна. URL на HostFact вече не може да се променя."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The import reads HostFact through its API: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in HostFact."
+msgstr "Импортът чете HostFact чрез API, копира нужните данни в частен файл на този сървър и импортира файла по стъпките по-долу. В HostFact нищо не се променя."
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "Unknown step \":step\". Steps: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+msgstr "Неизвестна стъпка „:step“. Стъпки: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "VAT :rate%"
+msgstr "ДДС :rate%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "What HostFact does not give, so it is not imported"
+msgstr "Какво HostFact не предоставя и затова не се импортира"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter or hostfact (read that system first, with the details saved on the admin tab), plan, apply or verify"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter или hostfact (първо прочетете системата с данните, запазени в администраторския раздел), plan, apply или verify"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: прочетете отново отначало"

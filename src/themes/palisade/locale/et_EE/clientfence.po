@@ -36576,3 +36576,224 @@ msgstr "Kliendi sait pole praegu saadaval, seega olete sellele saidile kliendina
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "See sisselogimisaadress enam ei tööta. Avage \"Logi sisse kliendina\" uuesti."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact domains have no subscription, so HostFact did not bill them: they were imported with automatic renewal off."
+msgstr ":count HostFacti domeenil pole püsimakset, seega HostFact neile arveid ei esitanud. Domeenid imporditi automaatse pikendamiseta."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact hosting accounts in status 1 have an active subscription: they were imported as active."
+msgstr ":count HostFacti majutuskontol olekuga 1 on aktiivne püsimakse. Need imporditi aktiivsena."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact subscriptions of type \":type\" were skipped."
+msgstr ":count HostFacti püsimakset tüübiga „:type” jäeti vahele."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Assigned :count HostFact services without a suitable catalogue product to generic products."
+msgstr ":count HostFacti teenust, millele kataloogis sobivat toodet ei leitud, seoti üldtoodetega."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Check the URL, the API key and that this server's IP address is allowed in HostFact's API settings."
+msgstr "Kontrollige URL-i ja API-võtit ning veenduge, et serveri IP-aadress on HostFacti API seadetes lubatud."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Company number"
+msgstr "Ettevõtte registrikood"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Connected to HostFact."
+msgstr "Ühendatud HostFact-iga."
+
+#: src/modules/Clientfence/Whmcs/Money.php
+msgid "Credit note #:id: its WHMCS total (:total) differs from its lines and tax by :difference. A line of that amount keeps the WHMCS total."
+msgstr "Kreeditarve nr :id. WHMCS-i kogusumma (:total) erineb ridade ja maksu summast :difference võrra. Selle summaga rida säilitab WHMCS-i kogusumma."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Currencies: HostFact has none, so every amount is imported in the default currency."
+msgstr "Valuutad: HostFact ei anna valuutat, seega imporditakse kõik summad vaikevaluutas."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Debtor code"
+msgstr "Võlgniku kood"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Enter the HostFact API key."
+msgstr "Sisestage HostFacti API-võti."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Enter the HostFact URL starting with https://."
+msgstr "Sisestage HostFacti URL, mis algab prefiksiga https://."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Go on reading HostFact"
+msgstr "Jätka HostFacti lugemist"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact API key"
+msgstr "HostFacti API-võti"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact URL"
+msgstr "HostFacti URL"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact answered :status for :call. :error :hint"
+msgstr "HostFact vastas päringule :call olekuga :status. :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor #:debtor was not found. Skipped :count records for this debtor."
+msgstr "HostFacti võlgnikku nr :debtor ei leitud. :count võlgniku kirjet jäeti vahele."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor belongs to several groups. Only the first membership was imported."
+msgstr "HostFacti võlgnik :debtor kuulub mitmesse rühma. Imporditi ainult esimene liikmesus."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor has several email addresses. Only the first was imported."
+msgstr "HostFacti võlgnikul :debtor on mitu e-posti aadressi. Imporditi ainult esimene."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact did not answer. :error :hint"
+msgstr "HostFact ei vastanud. :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain \":domain\" was skipped because its \":period\" term does not fit a domain billing period in ClientFence."
+msgstr "HostFacti domeen „:domain” jäeti vahele, sest selle kestus „:period” ei vasta ClientFence domeenide arveldusperioodile."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain product \":product\" uses period \":period\". Only whole-year domain prices are imported."
+msgstr "HostFacti domeenitoode „:product” kasutab perioodi „:period”. Imporditakse ainult täisaastate domeenihinnad."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact gives no currency. All amounts are imported in the default currency, :currency."
+msgstr "HostFact ei anna valuutat. Kõik summad imporditakse vaikevaluutas :currency."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting"
+msgstr "HostFacti majutus"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account #:id"
+msgstr "HostFacti majutuskonto nr :id"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account :name had an error in HostFact: check it after the import."
+msgstr "Majutuskontol :name esines HostFactis tõrge. Kontrollige kontot pärast importi."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact invoice :invoice is part paid. HostFact gives no payment history, so its paid amount was imported as one payment."
+msgstr "HostFacti arve :invoice on osaliselt tasutud. HostFact ei anna maksete ajalugu, seega imporditi tasutud summa ühe maksena."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact product \":product\": its \":period\" price was skipped because ClientFence does not bill that period."
+msgstr "HostFacti toote „:product” perioodi „:period” hind jäeti vahele, sest ClientFence ei esita selle perioodi eest arveid."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact rates were copied from products and invoices. Tax stays switched off. Check the tax rules before turning on Enable Tax Support under System > Tax Rules."
+msgstr "Maksumäärad kopeeriti HostFacti toodetest ja arvetest. Maksud jäävad välja lülitatuks. Enne valiku „Luba maksude tugi” tegemist menüüs Süsteem > Maksureeglid kontrollige maksureegleid."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact registrar #:id"
+msgstr "HostFacti domeeniregistraator nr :id"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no :controller record for #:id."
+msgstr "HostFact ei tagastanud nr :id kohta :controller kirjet."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no rows for :controller at offset :offset before the end of the list."
+msgstr "HostFact ei tagastanud :controller ridu nihkel :offset enne loendi lõppu."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact server #:id"
+msgstr "HostFacti server nr :id"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period(s) of type \":period\"."
+msgstr "HostFacti teenus nr :id jäeti vahele, sest ClientFence ei esita arveid :count perioodi eest tüübiga „:period”."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact subscription"
+msgstr "HostFacti püsimakse"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact was read on :date. Make the plan below."
+msgstr "HostFacti loeti :date. Koostage allpool plaan."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Import from HostFact"
+msgstr "Impordi HostFactist"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "In HostFact's API settings, allow this server's IP address."
+msgstr "Lubage selle serveri IP-aadress HostFacti API seadetes."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Invoice Payment"
+msgstr "Arve tasumine"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Mobile number"
+msgstr "Mobiilinumber"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact"
+msgstr "Loe HostFacti andmeid"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact again"
+msgstr "Loe HostFacti uuesti"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact, then make the plan below. Keep this page open while it reads."
+msgstr "Lugege HostFacti, seejärel koostage allpool plaan. Hoidke see leht lugemise ajal avatuna."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact stopped. Fix the cause, then go on reading."
+msgstr "HostFacti lugemine peatus. Kõrvaldage põhjus, seejärel jätkake lugemist."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact… keep this page open."
+msgstr "HostFacti lugemine… hoidke see leht avatuna."
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Save the HostFact URL and API key first."
+msgstr "Salvestage esmalt HostFacti URL ja API-võti."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Set a default currency before reading HostFact."
+msgstr "Enne HostFacti andmete lugemist määrake vaikevaluuta."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The https:// address of your HostFact."
+msgstr "Teie HostFacti paigalduse https:// aadress."
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "The import has started: the HostFact URL can no longer be changed."
+msgstr "Import on alanud. HostFacti URL-i ei saa enam muuta."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The import reads HostFact through its API: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in HostFact."
+msgstr "Import loeb HostFacti andmeid API kaudu, kopeerib vajalikud andmed selles serveris privaatsesse faili ja impordib faili allolevate sammudega. HostFactis ei muutu midagi."
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "Unknown step \":step\". Steps: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+msgstr "Tundmatu samm „:step”. Sammud: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "VAT :rate%"
+msgstr "KM :rate%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "What HostFact does not give, so it is not imported"
+msgstr "Mida HostFact ei anna, seega seda ei impordita"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter or hostfact (read that system first, with the details saved on the admin tab), plan, apply or verify"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter või hostfact (lugege esmalt süsteemi andmed haldusvahekaardile salvestatud teabega), plan, apply või verify"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: loe algusest uuesti"

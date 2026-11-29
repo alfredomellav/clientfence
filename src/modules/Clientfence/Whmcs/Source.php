@@ -40,7 +40,7 @@ final class Source
     public static function open(\Pimple\Container $di, array $settings): self
     {
         // An import through a snapshot: what was read from the other system, laid out as WHMCS's tables (Snapshot.php).
-        foreach (['upmind' => \ClientFence\Mod\Clientfence\Upmind\Snapshot::class, 'blesta' => \ClientFence\Mod\Clientfence\Blesta\Snapshot::class, 'clientexec' => \ClientFence\Mod\Clientfence\Clientexec\Snapshot::class, 'fossbilling' => \ClientFence\Mod\Clientfence\Fossbilling\Snapshot::class, 'paymenter' => \ClientFence\Mod\Clientfence\Paymenter\Snapshot::class] as $key => $snapshot) {
+        foreach (['upmind' => \ClientFence\Mod\Clientfence\Upmind\Snapshot::class, 'blesta' => \ClientFence\Mod\Clientfence\Blesta\Snapshot::class, 'clientexec' => \ClientFence\Mod\Clientfence\Clientexec\Snapshot::class, 'fossbilling' => \ClientFence\Mod\Clientfence\Fossbilling\Snapshot::class, 'paymenter' => \ClientFence\Mod\Clientfence\Paymenter\Snapshot::class, 'hostfact' => \ClientFence\Mod\Clientfence\Hostfact\Snapshot::class] as $key => $snapshot) {
             if ((int) ($settings[$key] ?? 0) === 1) {
                 if (empty($snapshot::state($di)['finished_at'])) {
                     throw new InformationException('Read :name first, until it finishes.', [':name' => $snapshot::NAME]);

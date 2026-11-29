@@ -36576,3 +36576,224 @@ msgstr "Kundens websted er ikke tilgængeligt lige nu, så du er logget ind som 
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "Denne loginadresse virker ikke længere. Åbn \"Log ind som kunde\" igen."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact domains have no subscription, so HostFact did not bill them: they were imported with automatic renewal off."
+msgstr ":count HostFact-domæner har intet abonnement og blev derfor ikke faktureret i HostFact. De blev importeret uden automatisk fornyelse."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact hosting accounts in status 1 have an active subscription: they were imported as active."
+msgstr ":count HostFact-hostingkonti med status 1 har et aktivt abonnement. De blev importeret som aktive."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact subscriptions of type \":type\" were skipped."
+msgstr ":count HostFact-abonnementer af typen ”:type” blev sprunget over."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Assigned :count HostFact services without a suitable catalogue product to generic products."
+msgstr ":count HostFact-tjenester uden et passende katalogprodukt blev knyttet til generiske produkter."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Check the URL, the API key and that this server's IP address is allowed in HostFact's API settings."
+msgstr "Kontrollér URL, API-nøglen og at denne servers IP-adresse er tilladt i HostFacts API-indstillinger."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Company number"
+msgstr "Virksomhedsregistreringsnummer"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Connected to HostFact."
+msgstr "Forbundet med HostFact."
+
+#: src/modules/Clientfence/Whmcs/Money.php
+msgid "Credit note #:id: its WHMCS total (:total) differs from its lines and tax by :difference. A line of that amount keeps the WHMCS total."
+msgstr "Kreditnota nr. :id. Totalen i WHMCS (:total) afviger med :difference fra summen af linjer og moms. En linje på beløbet bevarer totalen fra WHMCS."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Currencies: HostFact has none, so every amount is imported in the default currency."
+msgstr "Valutaer: HostFact angiver ingen, så alle beløb importeres i standardvalutaen."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Debtor code"
+msgstr "Debitorkode"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Enter the HostFact API key."
+msgstr "Indtast API-nøglen til HostFact."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Enter the HostFact URL starting with https://."
+msgstr "Indtast HostFact-URL’en, der starter med https://."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Go on reading HostFact"
+msgstr "Fortsæt med at læse HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact API key"
+msgstr "API-nøgle til HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact URL"
+msgstr "HostFact-URL"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact answered :status for :call. :error :hint"
+msgstr "HostFact svarede :status på kaldet :call. :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor #:debtor was not found. Skipped :count records for this debtor."
+msgstr "HostFact-debitor nr. :debtor blev ikke fundet. :count poster for debitoren blev sprunget over."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor belongs to several groups. Only the first membership was imported."
+msgstr "HostFact-debitor :debtor tilhører flere grupper. Kun det første medlemskab blev importeret."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor has several email addresses. Only the first was imported."
+msgstr "HostFact-debitor :debtor har flere e-mailadresser. Kun den første blev importeret."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact did not answer. :error :hint"
+msgstr "HostFact svarede ikke. :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain \":domain\" was skipped because its \":period\" term does not fit a domain billing period in ClientFence."
+msgstr "HostFact-domænet ”:domain” blev sprunget over, fordi løbetiden ”:period” ikke passer til en faktureringsperiode for domæner i ClientFence."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain product \":product\" uses period \":period\". Only whole-year domain prices are imported."
+msgstr "HostFact-domæneproduktet ”:product” bruger perioden ”:period”. Kun domænepriser for hele år importeres."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact gives no currency. All amounts are imported in the default currency, :currency."
+msgstr "HostFact angiver ingen valuta. Alle beløb importeres i standardvalutaen :currency."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting"
+msgstr "HostFact-hosting"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account #:id"
+msgstr "HostFact-hostingkonto nr. :id"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account :name had an error in HostFact: check it after the import."
+msgstr "Hostingkontoen :name havde en fejl i HostFact. Kontrollér den efter importen."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact invoice :invoice is part paid. HostFact gives no payment history, so its paid amount was imported as one payment."
+msgstr "HostFact-faktura :invoice er delvist betalt. HostFact giver ingen betalingshistorik, så det betalte beløb blev importeret som én betaling."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact product \":product\": its \":period\" price was skipped because ClientFence does not bill that period."
+msgstr "Prisen for ”:period” på HostFact-produktet ”:product” blev sprunget over, fordi ClientFence ikke fakturerer den periode."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact rates were copied from products and invoices. Tax stays switched off. Check the tax rules before turning on Enable Tax Support under System > Tax Rules."
+msgstr "Momssatserne blev kopieret fra produkter og fakturaer i HostFact. Moms er fortsat slået fra. Kontrollér momsreglerne før valg af ”Aktivér momsunderstøttelse” under System > Skatteregler."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact registrar #:id"
+msgstr "HostFact-registrator nr. :id"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no :controller record for #:id."
+msgstr "HostFact returnerede ingen :controller-post for nr. :id."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no rows for :controller at offset :offset before the end of the list."
+msgstr "HostFact returnerede ingen rækker for :controller ved forskydning :offset før listens slutning."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact server #:id"
+msgstr "HostFact-server nr. :id"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period(s) of type \":period\"."
+msgstr "HostFact-tjeneste nr. :id blev sprunget over, fordi ClientFence ikke fakturerer :count periode(r) af typen ”:period”."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact subscription"
+msgstr "HostFact-abonnement"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact was read on :date. Make the plan below."
+msgstr "HostFact blev læst :date. Lav planen nedenfor."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Import from HostFact"
+msgstr "Importer fra HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "In HostFact's API settings, allow this server's IP address."
+msgstr "Tillad denne servers IP-adresse i HostFacts API-indstillinger."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Invoice Payment"
+msgstr "Fakturabetaling"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Mobile number"
+msgstr "Mobilnummer"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact"
+msgstr "Læs HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact again"
+msgstr "Læs HostFact igen"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact, then make the plan below. Keep this page open while it reads."
+msgstr "Læs HostFact, og lav derefter planen nedenfor. Hold denne side åben, mens den læser."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact stopped. Fix the cause, then go on reading."
+msgstr "Læsning af HostFact stoppede. Ret årsagen, og fortsæt derefter med at læse."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact… keep this page open."
+msgstr "Læser HostFact… hold denne side åben."
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Save the HostFact URL and API key first."
+msgstr "Gem først HostFact-URL’en og API-nøglen."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Set a default currency before reading HostFact."
+msgstr "Vælg en standardvaluta, før du læser HostFact."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The https:// address of your HostFact."
+msgstr "https://-adressen til din HostFact-installation."
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "The import has started: the HostFact URL can no longer be changed."
+msgstr "Importen er startet. HostFact-URL’en kan ikke længere ændres."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The import reads HostFact through its API: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in HostFact."
+msgstr "Importen læser HostFact via dets API, kopierer de nødvendige data til en privat fil på denne server og importerer filen med trinene nedenfor. Intet ændres i HostFact."
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "Unknown step \":step\". Steps: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+msgstr "Ukendt trin ”:step”. Trin: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "VAT :rate%"
+msgstr "Moms :rate%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "What HostFact does not give, so it is not imported"
+msgstr "Hvad HostFact ikke giver, så det importeres ikke"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter or hostfact (read that system first, with the details saved on the admin tab), plan, apply or verify"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter eller hostfact (læs først systemet med oplysningerne gemt på administratorfanen), plan, apply eller verify"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: læs igen fra starten"

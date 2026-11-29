@@ -1032,7 +1032,8 @@ function whmcsMoneySource(): Connection
     $db->insert('tblcredit', ['id' => 3, 'clientid' => 3, 'date' => '2026-09-01', 'description' => 'Not imported', 'amount' => 5]);
 
     $db->insert('tblbillingnotes', ['id' => 1, 'note_type' => 'credit', 'custom_number' => '7', 'client_id' => 1, 'date_issued' => '2026-06-10 00:00:00', 'subtotal' => 20, 'total' => 20, 'status' => 'closed', 'notes' => 'Refund of consulting']);
-    $db->insert('tblbillingnoteitems', ['billingnote_id' => 1, 'description' => 'Refund for invoice 102', 'amount' => 20]);
+    $db->insert('tblbillingnoteitems', ['billingnote_id' => 1, 'description' => 'Refund for invoice 102', 'amount' => 25]);
+    $db->insert('tblbillingnoteitems', ['billingnote_id' => 1, 'description' => 'Offset', 'amount' => -5]);
     $db->insert('tblbillingnotes', ['id' => 2, 'note_type' => 'credit', 'client_id' => 1, 'date_issued' => '2026-10-01 00:00:00', 'subtotal' => 3, 'total' => 3, 'status' => 'draft']);
     $db->insert('tblbillingnotes', ['id' => 3, 'note_type' => 'debit', 'client_id' => 2, 'date_issued' => '2026-10-02 00:00:00', 'subtotal' => 40, 'total' => 40, 'status' => 'closed']);
     $db->insert('tblbillingnoteitems', ['billingnote_id' => 3, 'description' => 'Extra work', 'amount' => 40]);
@@ -1142,6 +1143,8 @@ test('invoices keep their ids, numbers and lines; unpaid ones renew their orders
 
 test('transactions, the credit log, balances and credit notes', function (): void {
     $source = whmcsMoneySource();
+    $source->update('tblbillingnotes', ['subtotal' => 19.99, 'total' => 24.19, 'taxrate' => 21], ['id' => 1]);
+    $source->update('tblbillingnoteitems', ['taxed' => 1], ['billingnote_id' => 1]);
     $target = whmcsMoneyTarget();
     whmcsCatalogueAll($source, $target, Cipher::withKey(WHMCS_CATALOGUE_KEY));
     whmcsServicesAll($source, $target);
@@ -1165,12 +1168,16 @@ test('transactions, the credit log, balances and credit notes', function (): voi
         ['client_id' => 2, 'type' => 'default', 'rel_id' => null, 'amount' => 50.0, 'description' => 'Opening balance from WHMCS'],
     ]);
 
-    // A credit note is a refund invoice with negative lines in the credit note series; a debit note an invoice.
+    // A credit note is a refund invoice in the credit note series; a debit note is an invoice.
     $credit = $target->fetchAssociative("SELECT * FROM invoice WHERE serie = 'CN-'");
     // (a document: the refund already counts on invoice 15)
     expect($credit)->toMatchArray(['client_id' => 1, 'nr' => '7', 'status' => 'refunded', 'paid_at' => '2026-06-10 00:00:00', 'base_income' => null])
         ->and($credit['notes'])->toContain('Refund of consulting')
-        ->and($target->fetchAllAssociative('SELECT title, price, status FROM invoice_item WHERE invoice_id = ?', [$credit['id']]))->toBe([['title' => 'Refund for invoice 102', 'price' => -20.0, 'status' => 'executed']])
+        ->and($target->fetchAllAssociative('SELECT title, price, status, taxed FROM invoice_item WHERE invoice_id = ? ORDER BY id', [$credit['id']]))->toBe([
+            ['title' => 'Refund for invoice 102', 'price' => -25.0, 'status' => 'executed', 'taxed' => 1],
+            ['title' => 'Offset', 'price' => 5.0, 'status' => 'executed', 'taxed' => 1],
+            ['title' => Money::ROUNDING_TITLE, 'price' => 0.01, 'status' => 'executed', 'taxed' => 0],
+        ])
         ->and($target->fetchOne("SELECT value FROM setting WHERE param = 'invoice_cn_starting_number'"))->toBe('8')
         ->and($target->fetchOne("SELECT COUNT(*) FROM invoice WHERE notes LIKE 'Credit note #2%'"))->toBe(0)
         ->and($target->fetchAssociative("SELECT client_id, serie, nr, status FROM invoice WHERE notes LIKE 'Debit note%'"))->toBe(['client_id' => 2, 'serie' => '', 'nr' => '105', 'status' => 'paid'])

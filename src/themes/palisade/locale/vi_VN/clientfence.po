@@ -34107,3 +34107,224 @@ msgstr "Trang web của khách hàng hiện không khả dụng, nên quý vị 
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "Địa chỉ đăng nhập này không còn hoạt động. Vui lòng mở lại \"Đăng nhập với tư cách khách hàng\"."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact domains have no subscription, so HostFact did not bill them: they were imported with automatic renewal off."
+msgstr ":count tên miền HostFact không có gói đăng ký nên HostFact không tính phí. Các tên miền này đã được nhập với tính năng tự động gia hạn tắt."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact hosting accounts in status 1 have an active subscription: they were imported as active."
+msgstr ":count tài khoản hosting HostFact có trạng thái 1 và có gói đăng ký đang hoạt động. Các tài khoản này đã được nhập ở trạng thái hoạt động."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact subscriptions of type \":type\" were skipped."
+msgstr "Đã bỏ qua :count gói đăng ký HostFact thuộc loại “:type”."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Assigned :count HostFact services without a suitable catalogue product to generic products."
+msgstr "Đã gán :count dịch vụ HostFact không có sản phẩm phù hợp trong danh mục vào các sản phẩm chung."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Check the URL, the API key and that this server's IP address is allowed in HostFact's API settings."
+msgstr "Kiểm tra URL và khóa API, đồng thời xác nhận địa chỉ IP của máy chủ này được cho phép trong cài đặt API của HostFact."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Company number"
+msgstr "Mã số đăng ký doanh nghiệp"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Connected to HostFact."
+msgstr "Đã kết nối với HostFact."
+
+#: src/modules/Clientfence/Whmcs/Money.php
+msgid "Credit note #:id: its WHMCS total (:total) differs from its lines and tax by :difference. A line of that amount keeps the WHMCS total."
+msgstr "Giấy báo có số :id. Tổng tiền trên WHMCS (:total) chênh :difference so với tổng các dòng và thuế. Thêm một dòng có giá trị bằng khoản chênh lệch để giữ nguyên tổng tiền trên WHMCS."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Currencies: HostFact has none, so every amount is imported in the default currency."
+msgstr "Tiền tệ: HostFact không cung cấp loại tiền tệ nên mọi khoản tiền được nhập theo đơn vị tiền tệ mặc định."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Debtor code"
+msgstr "Mã con nợ"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Enter the HostFact API key."
+msgstr "Nhập khóa API của HostFact."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Enter the HostFact URL starting with https://."
+msgstr "Nhập URL HostFact bắt đầu bằng https://."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Go on reading HostFact"
+msgstr "Tiếp tục đọc HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact API key"
+msgstr "Khóa API HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact URL"
+msgstr "URL HostFact"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact answered :status for :call. :error :hint"
+msgstr "HostFact trả về trạng thái :status cho lệnh gọi :call. :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor #:debtor was not found. Skipped :count records for this debtor."
+msgstr "Không tìm thấy con nợ số :debtor trong HostFact. Đã bỏ qua :count bản ghi của con nợ này."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor belongs to several groups. Only the first membership was imported."
+msgstr "Con nợ :debtor trong HostFact thuộc nhiều nhóm. Chỉ nhập thông tin thành viên của nhóm đầu tiên."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor has several email addresses. Only the first was imported."
+msgstr "Con nợ :debtor trong HostFact có nhiều địa chỉ email. Chỉ nhập địa chỉ đầu tiên."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact did not answer. :error :hint"
+msgstr "HostFact không phản hồi. :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain \":domain\" was skipped because its \":period\" term does not fit a domain billing period in ClientFence."
+msgstr "Đã bỏ qua tên miền HostFact “:domain” vì kỳ hạn “:period” không khớp với kỳ thanh toán tên miền nào trong ClientFence."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain product \":product\" uses period \":period\". Only whole-year domain prices are imported."
+msgstr "Sản phẩm tên miền HostFact “:product” dùng kỳ hạn “:period”. Chỉ nhập giá tên miền theo số năm tròn."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact gives no currency. All amounts are imported in the default currency, :currency."
+msgstr "HostFact không cung cấp loại tiền tệ. Mọi khoản tiền được nhập theo đơn vị tiền tệ mặc định :currency."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting"
+msgstr "Hosting HostFact"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account #:id"
+msgstr "Tài khoản hosting HostFact số :id"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account :name had an error in HostFact: check it after the import."
+msgstr "Tài khoản hosting :name có lỗi trong HostFact. Hãy kiểm tra tài khoản sau khi nhập."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact invoice :invoice is part paid. HostFact gives no payment history, so its paid amount was imported as one payment."
+msgstr "Hóa đơn HostFact :invoice đã được thanh toán một phần. HostFact không cung cấp lịch sử thanh toán nên số tiền đã trả được nhập thành một khoản thanh toán."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact product \":product\": its \":period\" price was skipped because ClientFence does not bill that period."
+msgstr "Đã bỏ qua giá cho kỳ “:period” của sản phẩm HostFact “:product” vì ClientFence không tính phí cho kỳ đó."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact rates were copied from products and invoices. Tax stays switched off. Check the tax rules before turning on Enable Tax Support under System > Tax Rules."
+msgstr "Đã sao chép thuế suất từ các sản phẩm và hóa đơn của HostFact. Tính năng thuế vẫn tắt. Kiểm tra các quy tắc thuế trước khi chọn “Bật hỗ trợ thuế” trong Hệ thống > Quy tắc thuế."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact registrar #:id"
+msgstr "Nhà đăng ký tên miền HostFact số :id"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no :controller record for #:id."
+msgstr "HostFact không trả về bản ghi :controller cho số :id."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no rows for :controller at offset :offset before the end of the list."
+msgstr "HostFact không trả về dòng nào cho :controller tại vị trí :offset dù chưa đến cuối danh sách."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact server #:id"
+msgstr "Máy chủ HostFact số :id"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period(s) of type \":period\"."
+msgstr "Đã bỏ qua dịch vụ HostFact số :id vì ClientFence không tính phí cho :count kỳ thuộc loại “:period”."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact subscription"
+msgstr "Gói đăng ký HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact was read on :date. Make the plan below."
+msgstr "HostFact đã được đọc vào :date. Hãy lập kế hoạch bên dưới."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Import from HostFact"
+msgstr "Nhập từ HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "In HostFact's API settings, allow this server's IP address."
+msgstr "Trong cài đặt API của HostFact, hãy cho phép địa chỉ IP của máy chủ này."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Invoice Payment"
+msgstr "Thanh toán hóa đơn"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Mobile number"
+msgstr "Số điện thoại di động"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact"
+msgstr "Đọc dữ liệu HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact again"
+msgstr "Đọc lại HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact, then make the plan below. Keep this page open while it reads."
+msgstr "Đọc HostFact, rồi lập kế hoạch bên dưới. Giữ trang này mở trong khi đọc."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact stopped. Fix the cause, then go on reading."
+msgstr "Việc đọc HostFact đã dừng. Hãy khắc phục nguyên nhân, rồi tiếp tục đọc."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact… keep this page open."
+msgstr "Đang đọc HostFact… hãy giữ trang này mở."
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Save the HostFact URL and API key first."
+msgstr "Trước tiên hãy lưu URL và khóa API của HostFact."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Set a default currency before reading HostFact."
+msgstr "Đặt đơn vị tiền tệ mặc định trước khi đọc dữ liệu HostFact."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The https:// address of your HostFact."
+msgstr "Địa chỉ https:// của hệ thống HostFact của bạn."
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "The import has started: the HostFact URL can no longer be changed."
+msgstr "Quá trình nhập đã bắt đầu. Không thể thay đổi URL HostFact nữa."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The import reads HostFact through its API: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in HostFact."
+msgstr "Quá trình nhập đọc dữ liệu HostFact qua API, sao chép dữ liệu cần thiết vào một tệp riêng trên máy chủ này rồi nhập tệp theo các bước bên dưới. Dữ liệu trong HostFact không thay đổi."
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "Unknown step \":step\". Steps: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+msgstr "Bước không xác định “:step”. Các bước: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "VAT :rate%"
+msgstr "Thuế GTGT :rate%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "What HostFact does not give, so it is not imported"
+msgstr "Những gì HostFact không cung cấp, nên không được nhập"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter or hostfact (read that system first, with the details saved on the admin tab), plan, apply or verify"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter hoặc hostfact (đọc hệ thống đó trước bằng thông tin đã lưu trong thẻ quản trị), plan, apply hoặc verify"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: đọc lại từ đầu"

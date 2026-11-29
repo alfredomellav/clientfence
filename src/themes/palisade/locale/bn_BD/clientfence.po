@@ -36576,3 +36576,224 @@ msgstr "ক্লায়েন্টের সাইট এখন উপলভ
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "এই সাইন-ইন লিংকটি আর কাজ করে না। \"ক্লায়েন্ট হিসেবে সাইন ইন করুন\" আবার খুলুন।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact domains have no subscription, so HostFact did not bill them: they were imported with automatic renewal off."
+msgstr "HostFact-এর :countটি ডোমেইনে সাবস্ক্রিপশন নেই, তাই HostFact সেগুলোর বিল করেনি। স্বয়ংক্রিয় নবায়ন বন্ধ রেখে সেগুলো ইমপোর্ট করা হয়েছে।"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact hosting accounts in status 1 have an active subscription: they were imported as active."
+msgstr "স্ট্যাটাস 1 থাকা :countটি HostFact হোস্টিং অ্যাকাউন্টে সক্রিয় সাবস্ক্রিপশন আছে। সেগুলো সক্রিয় হিসেবে ইমপোর্ট করা হয়েছে।"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact subscriptions of type \":type\" were skipped."
+msgstr "“:type” ধরনের :countটি HostFact সাবস্ক্রিপশন বাদ দেওয়া হয়েছে।"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Assigned :count HostFact services without a suitable catalogue product to generic products."
+msgstr "ক্যাটালগে উপযুক্ত প্রোডাক্ট নেই এমন :countটি HostFact সার্ভিস সাধারণ প্রোডাক্টের সঙ্গে যুক্ত করা হয়েছে।"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Check the URL, the API key and that this server's IP address is allowed in HostFact's API settings."
+msgstr "URL ও API কী পরীক্ষা করুন। HostFact-এর API সেটিংসে এই সার্ভারের IP ঠিকানা অনুমোদিত কি না দেখুন।"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Company number"
+msgstr "কোম্পানির নিবন্ধন নম্বর"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Connected to HostFact."
+msgstr "HostFact-এর সাথে সংযুক্ত।"
+
+#: src/modules/Clientfence/Whmcs/Money.php
+msgid "Credit note #:id: its WHMCS total (:total) differs from its lines and tax by :difference. A line of that amount keeps the WHMCS total."
+msgstr "ক্রেডিট নোট #:id। WHMCS-এ এর মোট (:total) ও আইটেম এবং ট্যাক্সের যোগফলের মধ্যে :difference পার্থক্য আছে। এই পরিমাণের একটি আইটেম যোগ করলে WHMCS-এর মোট অপরিবর্তিত থাকে।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Currencies: HostFact has none, so every amount is imported in the default currency."
+msgstr "মুদ্রা: HostFact মুদ্রা উল্লেখ করে না, তাই সব পরিমাণ ডিফল্ট মুদ্রায় ইমপোর্ট করা হয়।"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Debtor code"
+msgstr "দেনাদারের কোড"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Enter the HostFact API key."
+msgstr "HostFact-এর API কী লিখুন।"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Enter the HostFact URL starting with https://."
+msgstr "https:// দিয়ে শুরু হওয়া HostFact URL লিখুন।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Go on reading HostFact"
+msgstr "HostFact পড়া চালিয়ে যান"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact API key"
+msgstr "HostFact API কী"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact URL"
+msgstr "HostFact URL"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact answered :status for :call. :error :hint"
+msgstr "HostFact :call কলের জবাবে :status দিয়েছে। :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor #:debtor was not found. Skipped :count records for this debtor."
+msgstr "HostFact-এর দেনাদার #:debtor পাওয়া যায়নি। এই দেনাদারের :countটি রেকর্ড বাদ দেওয়া হয়েছে।"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor belongs to several groups. Only the first membership was imported."
+msgstr "HostFact-এর দেনাদার :debtor একাধিক গ্রুপের সদস্য। শুধু প্রথম সদস্যপদ ইমপোর্ট করা হয়েছে।"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor has several email addresses. Only the first was imported."
+msgstr "HostFact-এর দেনাদার :debtor-এর একাধিক ইমেইল ঠিকানা আছে। শুধু প্রথমটি ইমপোর্ট করা হয়েছে।"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact did not answer. :error :hint"
+msgstr "HostFact সাড়া দেয়নি। :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain \":domain\" was skipped because its \":period\" term does not fit a domain billing period in ClientFence."
+msgstr "HostFact ডোমেইন “:domain” বাদ দেওয়া হয়েছে, কারণ এর “:period” মেয়াদ ClientFence-এর ডোমেইন বিলিংয়ের কোনো মেয়াদের সঙ্গে মেলে না।"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain product \":product\" uses period \":period\". Only whole-year domain prices are imported."
+msgstr "HostFact ডোমেইন প্রোডাক্ট “:product” “:period” মেয়াদ ব্যবহার করে। শুধু পূর্ণ বছরের ডোমেইন মূল্য ইমপোর্ট করা হয়।"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact gives no currency. All amounts are imported in the default currency, :currency."
+msgstr "HostFact মুদ্রা উল্লেখ করে না। সব পরিমাণ ডিফল্ট মুদ্রা :currency-তে ইমপোর্ট করা হয়।"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting"
+msgstr "HostFact হোস্টিং"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account #:id"
+msgstr "HostFact হোস্টিং অ্যাকাউন্ট #:id"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account :name had an error in HostFact: check it after the import."
+msgstr "হোস্টিং অ্যাকাউন্ট :name-এ HostFact-এ একটি ত্রুটি ছিল। ইমপোর্টের পর অ্যাকাউন্টটি পরীক্ষা করুন।"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact invoice :invoice is part paid. HostFact gives no payment history, so its paid amount was imported as one payment."
+msgstr "HostFact ইনভয়েস :invoice আংশিক পরিশোধ করা হয়েছে। HostFact পেমেন্টের ইতিহাস দেয় না, তাই পরিশোধিত পরিমাণ একটি পেমেন্ট হিসেবে ইমপোর্ট করা হয়েছে।"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact product \":product\": its \":period\" price was skipped because ClientFence does not bill that period."
+msgstr "HostFact প্রোডাক্ট “:product”-এর “:period” মেয়াদের মূল্য বাদ দেওয়া হয়েছে, কারণ ClientFence ওই মেয়াদের জন্য বিল করে না।"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact rates were copied from products and invoices. Tax stays switched off. Check the tax rules before turning on Enable Tax Support under System > Tax Rules."
+msgstr "HostFact-এর প্রোডাক্ট ও ইনভয়েস থেকে ট্যাক্সের হার কপি করা হয়েছে। ট্যাক্স বন্ধ থাকবে। সিস্টেম > কর নিয়ম-এ “ট্যাক্স সাপোর্ট চালু করুন” বেছে নেওয়ার আগে ট্যাক্সের নিয়ম পরীক্ষা করুন।"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact registrar #:id"
+msgstr "HostFact ডোমেইন রেজিস্ট্রার #:id"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no :controller record for #:id."
+msgstr "HostFact #:id-এর জন্য কোনো :controller রেকর্ড ফেরত দেয়নি।"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no rows for :controller at offset :offset before the end of the list."
+msgstr "তালিকা শেষ হওয়ার আগেই HostFact :offset অফসেটে :controller-এর কোনো সারি ফেরত দেয়নি।"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact server #:id"
+msgstr "HostFact সার্ভার #:id"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period(s) of type \":period\"."
+msgstr "HostFact সার্ভিস #:id বাদ দেওয়া হয়েছে, কারণ ClientFence “:period” ধরনের :countটি মেয়াদের জন্য বিল করে না।"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact subscription"
+msgstr "HostFact সাবস্ক্রিপশন"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact was read on :date. Make the plan below."
+msgstr "HostFact :date তারিখে পড়া হয়েছে। নিচের পরিকল্পনাটি তৈরি করুন।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Import from HostFact"
+msgstr "HostFact থেকে ইমপোর্ট করুন"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "In HostFact's API settings, allow this server's IP address."
+msgstr "HostFact-এর API সেটিংসে এই সার্ভারের IP ঠিকানা অনুমোদন করুন।"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Invoice Payment"
+msgstr "ইনভয়েস পেমেন্ট"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Mobile number"
+msgstr "মোবাইল নম্বর"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact"
+msgstr "HostFact-এর তথ্য পড়ুন"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact again"
+msgstr "আবার HostFact পড়ুন"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact, then make the plan below. Keep this page open while it reads."
+msgstr "HostFact পড়ুন, তারপর নিচে পরিকল্পনা তৈরি করুন। পড়ার সময় এই পেজ খোলা রাখুন।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact stopped. Fix the cause, then go on reading."
+msgstr "HostFact পড়া থেমে গেছে। কারণটি ঠিক করুন, তারপর পড়া চালিয়ে যান।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact… keep this page open."
+msgstr "HostFact পড়া হচ্ছে… এই পেজ খোলা রাখুন।"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Save the HostFact URL and API key first."
+msgstr "আগে HostFact URL এবং API কী সংরক্ষণ করুন।"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Set a default currency before reading HostFact."
+msgstr "HostFact-এর তথ্য পড়ার আগে ডিফল্ট মুদ্রা সেট করুন।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The https:// address of your HostFact."
+msgstr "আপনার HostFact ইনস্টলেশনের https:// ঠিকানা।"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "The import has started: the HostFact URL can no longer be changed."
+msgstr "ইমপোর্ট শুরু হয়েছে। HostFact URL আর পরিবর্তন করা যাবে না।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The import reads HostFact through its API: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in HostFact."
+msgstr "ইমপোর্ট প্রক্রিয়া API দিয়ে HostFact-এর তথ্য পড়ে, প্রয়োজনীয় তথ্য এই সার্ভারের একটি ব্যক্তিগত ফাইলে কপি করে, তারপর নিচের ধাপগুলো দিয়ে ফাইলটি ইমপোর্ট করে। HostFact-এ কিছুই পরিবর্তন হয় না।"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "Unknown step \":step\". Steps: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+msgstr "অজানা ধাপ “:step”। ধাপগুলো: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "VAT :rate%"
+msgstr "ভ্যাট :rate%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "What HostFact does not give, so it is not imported"
+msgstr "HostFact যা দেয় না, তাই এটি ইমপোর্ট হয় না"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter or hostfact (read that system first, with the details saved on the admin tab), plan, apply or verify"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter অথবা hostfact (অ্যাডমিন ট্যাবে সংরক্ষিত তথ্য দিয়ে আগে সেই সিস্টেমের তথ্য পড়ুন), plan, apply অথবা verify"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: শুরু থেকে আবার পড়ুন"

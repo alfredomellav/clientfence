@@ -36576,3 +36576,224 @@ msgstr "კლიენტის საიტი ამჟამად მიუ
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "შესვლის ეს მისამართი აღარ მუშაობს. კვლავ გახსენით \"კლიენტად შესვლა\"."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact domains have no subscription, so HostFact did not bill them: they were imported with automatic renewal off."
+msgstr "HostFact-ის :count დომენს გამოწერა არ აქვს, ამიტომ HostFact-ს მათთვის ინვოისი არ გამოუწერია. ისინი გამორთული ავტომატური განახლებით შემოიტანეს."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact hosting accounts in status 1 have an active subscription: they were imported as active."
+msgstr "HostFact-ის :count ჰოსტინგის ანგარიშს, რომელთა სტატუსია 1, აქტიური გამოწერა აქვს. ისინი აქტიური სტატუსით შემოიტანეს."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact subscriptions of type \":type\" were skipped."
+msgstr "გამოტოვებულია HostFact-ის :count გამოწერა ტიპით „:type“."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Assigned :count HostFact services without a suitable catalogue product to generic products."
+msgstr "HostFact-ის :count სერვისი, რომლებსაც კატალოგში შესაბამისი პროდუქტი არ ჰქონდათ, ზოგად პროდუქტებს მიეკუთვნა."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Check the URL, the API key and that this server's IP address is allowed in HostFact's API settings."
+msgstr "შეამოწმეთ URL და API გასაღები და დარწმუნდით, რომ ამ სერვერის IP მისამართი დაშვებულია HostFact-ის API პარამეტრებში."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Company number"
+msgstr "კომპანიის რეგისტრაციის ნომერი"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Connected to HostFact."
+msgstr "დაკავშირებულია HostFact-თან."
+
+#: src/modules/Clientfence/Whmcs/Money.php
+msgid "Credit note #:id: its WHMCS total (:total) differs from its lines and tax by :difference. A line of that amount keeps the WHMCS total."
+msgstr "საკრედიტო ნოტა № :id. WHMCS-ის ჯამი (:total) პოზიციებისა და გადასახადის ჯამისგან :difference-ით განსხვავდება. ამ თანხის პოზიცია ინარჩუნებს WHMCS-ის ჯამს."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Currencies: HostFact has none, so every amount is imported in the default currency."
+msgstr "ვალუტები: HostFact ვალუტას არ უთითებს, ამიტომ ყველა თანხა ნაგულისხმევ ვალუტაში შემოდის."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Debtor code"
+msgstr "მოვალის კოდი"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Enter the HostFact API key."
+msgstr "შეიყვანეთ HostFact-ის API გასაღები."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Enter the HostFact URL starting with https://."
+msgstr "შეიყვანეთ HostFact-ის URL, რომელიც იწყება https://-ით."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Go on reading HostFact"
+msgstr "HostFact-ის კითხვის გაგრძელება"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact API key"
+msgstr "HostFact-ის API გასაღები"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact URL"
+msgstr "HostFact-ის URL"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact answered :status for :call. :error :hint"
+msgstr "HostFact-მა გამოძახებაზე :call დააბრუნა სტატუსი :status. :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor #:debtor was not found. Skipped :count records for this debtor."
+msgstr "HostFact-ის მოვალე № :debtor ვერ მოიძებნა. ამ მოვალის :count ჩანაწერი გამოტოვებულია."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor belongs to several groups. Only the first membership was imported."
+msgstr "HostFact-ის მოვალე :debtor რამდენიმე ჯგუფშია. მხოლოდ პირველი წევრობა შემოიტანეს."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor has several email addresses. Only the first was imported."
+msgstr "HostFact-ის მოვალეს :debtor რამდენიმე ელფოსტის მისამართი აქვს. მხოლოდ პირველი შემოიტანეს."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact did not answer. :error :hint"
+msgstr "HostFact-მა არ უპასუხა. :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain \":domain\" was skipped because its \":period\" term does not fit a domain billing period in ClientFence."
+msgstr "HostFact-ის დომენი „:domain“ გამოტოვებულია, რადგან მისი ვადა „:period“ ClientFence-ში დომენების ბილინგის პერიოდს არ შეესაბამება."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain product \":product\" uses period \":period\". Only whole-year domain prices are imported."
+msgstr "HostFact-ის დომენის პროდუქტი „:product“ იყენებს პერიოდს „:period“. მხოლოდ სრულ წლებზე გათვლილი დომენების ფასები შემოდის."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact gives no currency. All amounts are imported in the default currency, :currency."
+msgstr "HostFact ვალუტას არ უთითებს. ყველა თანხა შემოდის ნაგულისხმევ ვალუტაში, :currency."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting"
+msgstr "HostFact-ის ჰოსტინგი"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account #:id"
+msgstr "HostFact-ის ჰოსტინგის ანგარიში № :id"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account :name had an error in HostFact: check it after the import."
+msgstr "ჰოსტინგის ანგარიშს :name HostFact-ში შეცდომა ჰქონდა. შეამოწმეთ ანგარიში იმპორტის შემდეგ."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact invoice :invoice is part paid. HostFact gives no payment history, so its paid amount was imported as one payment."
+msgstr "HostFact-ის ინვოისი :invoice ნაწილობრივ გადახდილია. HostFact გადახდების ისტორიას არ იძლევა, ამიტომ გადახდილი თანხა ერთი გადახდის სახით შემოიტანეს."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact product \":product\": its \":period\" price was skipped because ClientFence does not bill that period."
+msgstr "HostFact-ის პროდუქტის „:product“ ფასი პერიოდისთვის „:period“ გამოტოვებულია, რადგან ClientFence ამ პერიოდისთვის ანგარიშს არ წერს."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact rates were copied from products and invoices. Tax stays switched off. Check the tax rules before turning on Enable Tax Support under System > Tax Rules."
+msgstr "გადასახადის განაკვეთები HostFact-ის პროდუქტებიდან და ინვოისებიდან გადმოიტანეს. გადასახადი გამორთული რჩება. სისტემა > საგადასახადო წესები-ში „გადასახადის მხარდაჭერის ჩართვა“ არჩევამდე შეამოწმეთ გადასახადის წესები."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact registrar #:id"
+msgstr "HostFact-ის დომენის რეგისტრატორი № :id"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no :controller record for #:id."
+msgstr "HostFact-მა № :id-ისთვის :controller ჩანაწერი არ დააბრუნა."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no rows for :controller at offset :offset before the end of the list."
+msgstr "სიის დასრულებამდე HostFact-მა პოზიციაზე :offset არ დააბრუნა სტრიქონები :controller-ისთვის."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact server #:id"
+msgstr "HostFact-ის სერვერი № :id"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period(s) of type \":period\"."
+msgstr "HostFact-ის სერვისი № :id გამოტოვებულია, რადგან ClientFence არ წერს ანგარიშს „:period“ ტიპის :count პერიოდისთვის."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact subscription"
+msgstr "HostFact-ის გამოწერა"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact was read on :date. Make the plan below."
+msgstr "HostFact წაკითხულია :date-ს. შექმენით ქვემოთ მოცემული გეგმა."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Import from HostFact"
+msgstr "იმპორტი HostFact-დან"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "In HostFact's API settings, allow this server's IP address."
+msgstr "HostFact-ის API პარამეტრებში დაუშვით ამ სერვერის IP მისამართი."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Invoice Payment"
+msgstr "ინვოისის გადახდა"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Mobile number"
+msgstr "მობილური ტელეფონის ნომერი"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact"
+msgstr "HostFact-ის მონაცემების წაკითხვა"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact again"
+msgstr "HostFact-ის ხელახლა წაკითხვა"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact, then make the plan below. Keep this page open while it reads."
+msgstr "წაიკითხეთ HostFact, შემდეგ შეადგინეთ გეგმა ქვემოთ. წაკითხვისას ეს გვერდი ღია დატოვეთ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact stopped. Fix the cause, then go on reading."
+msgstr "HostFact-ის წაკითხვა შეჩერდა. აღმოფხვრეთ მიზეზი, შემდეგ გააგრძელეთ წაკითხვა."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact… keep this page open."
+msgstr "HostFact იკითხება… ეს გვერდი ღია დატოვეთ."
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Save the HostFact URL and API key first."
+msgstr "ჯერ შეინახეთ HostFact-ის URL და API გასაღები."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Set a default currency before reading HostFact."
+msgstr "HostFact-ის წაკითხვამდე დააყენეთ ნაგულისხმევი ვალუტა."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The https:// address of your HostFact."
+msgstr "თქვენი HostFact სისტემის https:// მისამართი."
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "The import has started: the HostFact URL can no longer be changed."
+msgstr "იმპორტი დაიწყო. HostFact-ის URL-ის შეცვლა აღარ შეიძლება."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The import reads HostFact through its API: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in HostFact."
+msgstr "იმპორტი API-ის მეშვეობით კითხულობს HostFact-ის მონაცემებს, საჭირო მონაცემებს ამ სერვერზე პირად ფაილში აკოპირებს და ფაილის იმპორტს ქვემოთ მოცემული ნაბიჯებით ასრულებს. HostFact-ში არაფერი იცვლება."
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "Unknown step \":step\". Steps: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+msgstr "უცნობი ნაბიჯი „:step“. ნაბიჯები: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "VAT :rate%"
+msgstr "დღგ :rate%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "What HostFact does not give, so it is not imported"
+msgstr "რასაც HostFact არ იძლევა, ამიტომ არ იმპორტირდება"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter or hostfact (read that system first, with the details saved on the admin tab), plan, apply or verify"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter ან hostfact (ჯერ წაიკითხეთ ამ სისტემის მონაცემები ადმინისტრატორის ჩანართში შენახული ინფორმაციით), plan, apply ან verify"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: თავიდან წაკითხვა"

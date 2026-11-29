@@ -36568,3 +36568,224 @@ msgstr "고객의 사이트를 지금 이용할 수 없어, 이 사이트에 고
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "이 로그인 주소는 더 이상 작동하지 않습니다. \"고객으로 로그인\"을 다시 여세요."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact domains have no subscription, so HostFact did not bill them: they were imported with automatic renewal off."
+msgstr "HostFact 도메인 :count개에 구독이 없어 HostFact에서 요금을 청구하지 않았습니다. 자동 갱신을 끈 상태로 가져왔습니다."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact hosting accounts in status 1 have an active subscription: they were imported as active."
+msgstr "상태가 1인 HostFact 호스팅 계정 :count개에 활성 구독이 있어 활성 상태로 가져왔습니다."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact subscriptions of type \":type\" were skipped."
+msgstr "유형이 “:type”인 HostFact 구독 :count개를 건너뛰었습니다."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Assigned :count HostFact services without a suitable catalogue product to generic products."
+msgstr "카탈로그에 적합한 상품이 없는 HostFact 서비스 :count개를 일반 상품에 연결했습니다."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Check the URL, the API key and that this server's IP address is allowed in HostFact's API settings."
+msgstr "URL과 API 키를 확인하고 HostFact의 API 설정에서 이 서버의 IP 주소를 허용했는지 확인하세요."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Company number"
+msgstr "사업자 등록번호"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Connected to HostFact."
+msgstr "HostFact에 연결되었습니다."
+
+#: src/modules/Clientfence/Whmcs/Money.php
+msgid "Credit note #:id: its WHMCS total (:total) differs from its lines and tax by :difference. A line of that amount keeps the WHMCS total."
+msgstr "대변 메모 #:id. WHMCS 합계(:total)와 항목 및 세금의 합이 :difference만큼 다릅니다. 이 금액의 항목을 추가해 WHMCS 합계를 유지합니다."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Currencies: HostFact has none, so every amount is imported in the default currency."
+msgstr "통화: HostFact에서 통화를 제공하지 않아 모든 금액을 기본 통화로 가져옵니다."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Debtor code"
+msgstr "채무자 코드"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Enter the HostFact API key."
+msgstr "HostFact API 키를 입력하세요."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Enter the HostFact URL starting with https://."
+msgstr "https://로 시작하는 HostFact URL을 입력하세요."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Go on reading HostFact"
+msgstr "HostFact 계속 읽기"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact API key"
+msgstr "HostFact API 키"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact URL"
+msgstr "HostFact URL"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact answered :status for :call. :error :hint"
+msgstr "HostFact가 :call 호출에 :status 상태로 응답했습니다. :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor #:debtor was not found. Skipped :count records for this debtor."
+msgstr "HostFact 채무자 #:debtor을(를) 찾을 수 없습니다. 이 채무자의 레코드 :count개를 건너뛰었습니다."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor belongs to several groups. Only the first membership was imported."
+msgstr "HostFact 채무자 :debtor이(가) 여러 그룹에 속합니다. 첫 번째 그룹 소속만 가져왔습니다."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor has several email addresses. Only the first was imported."
+msgstr "HostFact 채무자 :debtor에 이메일 주소가 여러 개 있습니다. 첫 번째 주소만 가져왔습니다."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact did not answer. :error :hint"
+msgstr "HostFact가 응답하지 않았습니다. :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain \":domain\" was skipped because its \":period\" term does not fit a domain billing period in ClientFence."
+msgstr "HostFact 도메인 “:domain”의 기간 “:period”이(가) ClientFence의 도메인 청구 주기에 맞지 않아 건너뛰었습니다."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain product \":product\" uses period \":period\". Only whole-year domain prices are imported."
+msgstr "HostFact 도메인 상품 “:product”의 주기는 “:period”입니다. 연 단위 도메인 가격만 가져옵니다."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact gives no currency. All amounts are imported in the default currency, :currency."
+msgstr "HostFact에서 통화를 제공하지 않습니다. 모든 금액을 기본 통화인 :currency(으)로 가져옵니다."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting"
+msgstr "HostFact 호스팅"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account #:id"
+msgstr "HostFact 호스팅 계정 #:id"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account :name had an error in HostFact: check it after the import."
+msgstr "호스팅 계정 :name에 HostFact 오류가 있었습니다. 가져온 후 확인하세요."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact invoice :invoice is part paid. HostFact gives no payment history, so its paid amount was imported as one payment."
+msgstr "HostFact 청구서 :invoice은(는) 일부 결제되었습니다. HostFact에서 결제 내역을 제공하지 않아 결제 금액을 결제 한 건으로 가져왔습니다."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact product \":product\": its \":period\" price was skipped because ClientFence does not bill that period."
+msgstr "ClientFence에서 “:period” 주기를 청구하지 않아 HostFact 상품 “:product”의 해당 가격을 건너뛰었습니다."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact rates were copied from products and invoices. Tax stays switched off. Check the tax rules before turning on Enable Tax Support under System > Tax Rules."
+msgstr "HostFact의 상품과 청구서에서 세율을 복사했습니다. 세금은 계속 꺼져 있습니다. 시스템 > 세금 규칙에서 “세금 지원 사용”을 선택하기 전에 세금 규칙을 확인하세요."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact registrar #:id"
+msgstr "HostFact 등록기관 #:id"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no :controller record for #:id."
+msgstr "HostFact가 #:id에 해당하는 :controller 레코드를 반환하지 않았습니다."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no rows for :controller at offset :offset before the end of the list."
+msgstr "목록 끝에 도달하기 전에 HostFact가 :controller의 오프셋 :offset에서 행을 반환하지 않았습니다."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact server #:id"
+msgstr "HostFact 서버 #:id"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period(s) of type \":period\"."
+msgstr "ClientFence에서 “:period” 유형의 기간 :count개에 대해 청구하지 않아 HostFact 서비스 #:id을(를) 건너뛰었습니다."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact subscription"
+msgstr "HostFact 구독"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact was read on :date. Make the plan below."
+msgstr ":date에 HostFact를 읽었습니다. 아래에서 계획을 만드세요."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Import from HostFact"
+msgstr "HostFact에서 가져오기"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "In HostFact's API settings, allow this server's IP address."
+msgstr "HostFact의 API 설정에서 이 서버의 IP 주소를 허용하세요."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Invoice Payment"
+msgstr "청구서 결제"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Mobile number"
+msgstr "휴대전화 번호"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact"
+msgstr "HostFact 읽기"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact again"
+msgstr "HostFact 다시 읽기"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact, then make the plan below. Keep this page open while it reads."
+msgstr "HostFact를 읽은 다음 아래에서 계획을 만드세요. 읽는 동안 이 페이지를 열어 두세요."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact stopped. Fix the cause, then go on reading."
+msgstr "HostFact 읽기가 중단되었습니다. 원인을 해결한 다음 계속 읽으세요."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact… keep this page open."
+msgstr "HostFact 읽는 중… 이 페이지를 열어 두세요."
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Save the HostFact URL and API key first."
+msgstr "HostFact URL과 API 키를 먼저 저장하세요."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Set a default currency before reading HostFact."
+msgstr "HostFact를 읽기 전에 기본 통화를 설정하세요."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The https:// address of your HostFact."
+msgstr "사용 중인 HostFact의 https:// 주소입니다."
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "The import has started: the HostFact URL can no longer be changed."
+msgstr "가져오기가 시작되었습니다. 이제 HostFact URL을 변경할 수 없습니다."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The import reads HostFact through its API: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in HostFact."
+msgstr "가져오기는 API를 통해 HostFact를 읽고 필요한 데이터를 이 서버의 비공개 파일에 복사합니다. 그런 다음 아래 단계에 따라 해당 파일을 가져옵니다. HostFact의 데이터는 변경되지 않습니다."
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "Unknown step \":step\". Steps: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+msgstr "알 수 없는 단계 “:step”. 단계: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "VAT :rate%"
+msgstr "부가가치세 :rate%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "What HostFact does not give, so it is not imported"
+msgstr "HostFact가 제공하지 않아 가져오지 않는 항목"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter or hostfact (read that system first, with the details saved on the admin tab), plan, apply or verify"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter 또는 hostfact (관리자 탭에 저장된 정보로 해당 시스템을 먼저 읽기), plan, apply 또는 verify"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: 처음부터 다시 읽기"

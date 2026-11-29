@@ -37765,3 +37765,224 @@ msgstr "אתר הלקוח אינו זמין כרגע, ולכן התחברתם ל
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "כתובת ההתחברות הזו כבר לא פועלת. פתחו שוב את \"כניסה כלקוח\"."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact domains have no subscription, so HostFact did not bill them: they were imported with automatic renewal off."
+msgstr "ל־:count דומיינים של HostFact אין מינוי, ולכן HostFact לא חייב עליהם. הם יובאו כשהחידוש האוטומטי כבוי."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact hosting accounts in status 1 have an active subscription: they were imported as active."
+msgstr "ל־:count חשבונות אחסון של HostFact במצב 1 יש מינוי פעיל. הם יובאו כחשבונות פעילים."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact subscriptions of type \":type\" were skipped."
+msgstr "דולגו :count מינויים של HostFact מסוג ״:type״."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Assigned :count HostFact services without a suitable catalogue product to generic products."
+msgstr ":count שירותים של HostFact שלא נמצא להם מוצר מתאים בקטלוג שויכו למוצרים כלליים."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Check the URL, the API key and that this server's IP address is allowed in HostFact's API settings."
+msgstr "בדקו את ה־URL ואת מפתח ה־API, וודאו שכתובת ה־IP של שרת זה מורשית בהגדרות ה־API של HostFact."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Company number"
+msgstr "מספר רישום החברה"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Connected to HostFact."
+msgstr "החיבור ל-HostFact הצליח."
+
+#: src/modules/Clientfence/Whmcs/Money.php
+msgid "Credit note #:id: its WHMCS total (:total) differs from its lines and tax by :difference. A line of that amount keeps the WHMCS total."
+msgstr "חשבונית זיכוי מס׳ :id. הסכום הכולל ב־WHMCS ‏(:total) שונה מסכום השורות והמס ב־:difference. שורה בסכום זה שומרת על הסכום הכולל ב־WHMCS."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Currencies: HostFact has none, so every amount is imported in the default currency."
+msgstr "מטבעות: HostFact אינו מציין מטבע, ולכן כל הסכומים מיובאים במטבע ברירת המחדל."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Debtor code"
+msgstr "קוד חייב"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Enter the HostFact API key."
+msgstr "הזינו את מפתח ה־API של HostFact."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Enter the HostFact URL starting with https://."
+msgstr "הזינו את כתובת ה־URL של HostFact המתחילה ב־https://."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Go on reading HostFact"
+msgstr "המשך קריאת HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact API key"
+msgstr "מפתח API של HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact URL"
+msgstr "כתובת URL של HostFact"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact answered :status for :call. :error :hint"
+msgstr "HostFact החזיר :status עבור הקריאה :call. :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor #:debtor was not found. Skipped :count records for this debtor."
+msgstr "חייב מס׳ :debtor לא נמצא ב־HostFact. דולגו :count רשומות של חייב זה."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor belongs to several groups. Only the first membership was imported."
+msgstr "החייב :debtor ב־HostFact שייך לכמה קבוצות. רק השיוך הראשון יובא."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor has several email addresses. Only the first was imported."
+msgstr "לחייב :debtor ב־HostFact יש כמה כתובות דוא״ל. רק הראשונה יובאה."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact did not answer. :error :hint"
+msgstr "HostFact לא השיב. :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain \":domain\" was skipped because its \":period\" term does not fit a domain billing period in ClientFence."
+msgstr "הדומיין ״:domain״ של HostFact דולג כי התקופה שלו ״:period״ אינה תואמת לתקופת חיוב של דומיינים ב־ClientFence."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain product \":product\" uses period \":period\". Only whole-year domain prices are imported."
+msgstr "מוצר הדומיין ״:product״ של HostFact משתמש בתקופה ״:period״. רק מחירי דומיינים לשנים שלמות מיובאים."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact gives no currency. All amounts are imported in the default currency, :currency."
+msgstr "HostFact אינו מציין מטבע. כל הסכומים מיובאים במטבע ברירת המחדל, :currency."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting"
+msgstr "אחסון HostFact"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account #:id"
+msgstr "חשבון אחסון מס׳ :id של HostFact"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account :name had an error in HostFact: check it after the import."
+msgstr "בחשבון האחסון :name הייתה שגיאה ב־HostFact. בדקו אותו לאחר הייבוא."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact invoice :invoice is part paid. HostFact gives no payment history, so its paid amount was imported as one payment."
+msgstr "חשבונית :invoice של HostFact שולמה חלקית. HostFact אינו מספק היסטוריית תשלומים, ולכן הסכום ששולם יובא כתשלום אחד."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact product \":product\": its \":period\" price was skipped because ClientFence does not bill that period."
+msgstr "המחיר לתקופה ״:period״ של המוצר ״:product״ ב־HostFact דולג כי ClientFence אינו מחייב עבור תקופה זו."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact rates were copied from products and invoices. Tax stays switched off. Check the tax rules before turning on Enable Tax Support under System > Tax Rules."
+msgstr "שיעורי המס הועתקו ממוצרים ומחשבוניות ב־HostFact. המס נשאר כבוי. בדקו את כללי המס לפני הבחירה ב״הפעלת תמיכה במס״ תחת מערכת > כללי מס."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact registrar #:id"
+msgstr "רשם דומיינים מס׳ :id של HostFact"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no :controller record for #:id."
+msgstr "HostFact לא החזיר רשומת :controller עבור מס׳ :id."
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no rows for :controller at offset :offset before the end of the list."
+msgstr "HostFact לא החזיר שורות עבור :controller בהיסט :offset לפני סוף הרשימה."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact server #:id"
+msgstr "שרת מס׳ :id של HostFact"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period(s) of type \":period\"."
+msgstr "שירות מס׳ :id של HostFact דולג כי ClientFence אינו מחייב עבור :count תקופות מסוג ״:period״."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact subscription"
+msgstr "מינוי HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact was read on :date. Make the plan below."
+msgstr "HostFact נקרא ב-:date. צרו את התוכנית שלהלן."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Import from HostFact"
+msgstr "ייבוא מ-HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "In HostFact's API settings, allow this server's IP address."
+msgstr "אפשרו את כתובת ה־IP של שרת זה בהגדרות ה־API של HostFact."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Invoice Payment"
+msgstr "תשלום חשבונית"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Mobile number"
+msgstr "מספר טלפון נייד"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact"
+msgstr "קריאה מ־HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact again"
+msgstr "קריאת HostFact שוב"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact, then make the plan below. Keep this page open while it reads."
+msgstr "קראו את HostFact ואז צרו את התוכנית שלהלן. השאירו את הדף הזה פתוח בזמן הקריאה."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact stopped. Fix the cause, then go on reading."
+msgstr "קריאת HostFact נעצרה. תקנו את הסיבה ואז המשיכו לקרוא."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact… keep this page open."
+msgstr "קורא את HostFact… השאירו את הדף הזה פתוח."
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Save the HostFact URL and API key first."
+msgstr "שמרו תחילה את כתובת ה־URL ואת מפתח ה־API של HostFact."
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Set a default currency before reading HostFact."
+msgstr "הגדירו מטבע ברירת מחדל לפני הקריאה מ־HostFact."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The https:// address of your HostFact."
+msgstr "כתובת ה־https:// של התקנת HostFact שלכם."
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "The import has started: the HostFact URL can no longer be changed."
+msgstr "הייבוא התחיל. אי אפשר עוד לשנות את כתובת ה־URL של HostFact."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The import reads HostFact through its API: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in HostFact."
+msgstr "הייבוא קורא נתונים מ־HostFact דרך ה־API, מעתיק את הנתונים הדרושים לקובץ פרטי בשרת זה ומייבא את הקובץ לפי השלבים שלהלן. דבר לא משתנה ב־HostFact."
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "Unknown step \":step\". Steps: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+msgstr "שלב לא מוכר ״:step״. השלבים: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "VAT :rate%"
+msgstr "מע״מ :rate%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "What HostFact does not give, so it is not imported"
+msgstr "מה ש-HostFact אינו נותן, ולכן אינו מיובא"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter or hostfact (read that system first, with the details saved on the admin tab), plan, apply or verify"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter או hostfact (קראו תחילה את נתוני המערכת באמצעות הפרטים שנשמרו בכרטיסיית הניהול), plan, apply או verify"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: קריאה מחדש מההתחלה"

@@ -31927,3 +31927,224 @@ msgstr "ไซต์ของลูกค้าไม่พร้อมใช้
 #: src/modules/Client/Controller/Client.php
 msgid "This sign-in address no longer works. Open \"Log in as client\" again."
 msgstr "ที่อยู่สำหรับเข้าสู่ระบบนี้ใช้ไม่ได้แล้ว โปรดเปิด \"เข้าสู่ระบบในฐานะลูกค้า\" อีกครั้ง"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact domains have no subscription, so HostFact did not bill them: they were imported with automatic renewal off."
+msgstr "โดเมน HostFact จำนวน :count รายการไม่มีการสมัครสมาชิก จึงไม่ได้เรียกเก็บเงินใน HostFact ระบบนำเข้าโดยปิดการต่ออายุอัตโนมัติ"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact hosting accounts in status 1 have an active subscription: they were imported as active."
+msgstr "บัญชีโฮสติ้ง HostFact สถานะ 1 จำนวน :count บัญชีมีการสมัครสมาชิกที่ใช้งานอยู่ ระบบนำเข้าเป็นบัญชีที่ใช้งานอยู่"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact subscriptions of type \":type\" were skipped."
+msgstr "ข้ามการสมัครสมาชิก HostFact ประเภท “:type” จำนวน :count รายการ"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Assigned :count HostFact services without a suitable catalogue product to generic products."
+msgstr "จับคู่บริการ HostFact จำนวน :count รายการที่ไม่มีผลิตภัณฑ์ที่เหมาะสมในแค็ตตาล็อกกับผลิตภัณฑ์ทั่วไปแล้ว"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Check the URL, the API key and that this server's IP address is allowed in HostFact's API settings."
+msgstr "ตรวจสอบ URL และคีย์ API และตรวจสอบว่าได้อนุญาตที่อยู่ IP ของเซิร์ฟเวอร์นี้ในการตั้งค่า API ของ HostFact แล้ว"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Company number"
+msgstr "เลขทะเบียนบริษัท"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Connected to HostFact."
+msgstr "เชื่อมต่อกับ HostFact แล้ว"
+
+#: src/modules/Clientfence/Whmcs/Money.php
+msgid "Credit note #:id: its WHMCS total (:total) differs from its lines and tax by :difference. A line of that amount keeps the WHMCS total."
+msgstr "ใบลดหนี้เลขที่ :id ยอดรวมใน WHMCS (:total) ต่างจากผลรวมรายการและภาษีอยู่ :difference การเพิ่มรายการด้วยยอดนี้จะคงยอดรวมใน WHMCS ไว้"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Currencies: HostFact has none, so every amount is imported in the default currency."
+msgstr "สกุลเงิน: HostFact ไม่ระบุสกุลเงิน จึงนำเข้าทุกยอดเงินในสกุลเงินเริ่มต้น"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Debtor code"
+msgstr "รหัสลูกหนี้"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Enter the HostFact API key."
+msgstr "กรอกคีย์ API ของ HostFact"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Enter the HostFact URL starting with https://."
+msgstr "กรอก URL ของ HostFact ที่ขึ้นต้นด้วย https://"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Go on reading HostFact"
+msgstr "อ่าน HostFact ต่อ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact API key"
+msgstr "คีย์ API ของ HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact URL"
+msgstr "URL ของ HostFact"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact answered :status for :call. :error :hint"
+msgstr "HostFact ตอบกลับการเรียก :call ด้วยสถานะ :status :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor #:debtor was not found. Skipped :count records for this debtor."
+msgstr "ไม่พบลูกหนี้ HostFact เลขที่ :debtor ข้ามข้อมูลของลูกหนี้รายนี้ :count รายการ"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor belongs to several groups. Only the first membership was imported."
+msgstr "ลูกหนี้ HostFact :debtor อยู่ในหลายกลุ่ม ระบบนำเข้าเฉพาะการเป็นสมาชิกกลุ่มแรก"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor has several email addresses. Only the first was imported."
+msgstr "ลูกหนี้ HostFact :debtor มีหลายที่อยู่อีเมล ระบบนำเข้าเฉพาะที่อยู่แรก"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact did not answer. :error :hint"
+msgstr "HostFact ไม่ตอบกลับ :error :hint"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain \":domain\" was skipped because its \":period\" term does not fit a domain billing period in ClientFence."
+msgstr "ข้ามโดเมน HostFact “:domain” เนื่องจากระยะเวลา “:period” ไม่ตรงกับรอบการเรียกเก็บเงินสำหรับโดเมนใน ClientFence"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain product \":product\" uses period \":period\". Only whole-year domain prices are imported."
+msgstr "ผลิตภัณฑ์โดเมน HostFact “:product” ใช้รอบ “:period” ระบบนำเข้าเฉพาะราคาโดเมนที่คิดเป็นจำนวนปีเต็ม"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact gives no currency. All amounts are imported in the default currency, :currency."
+msgstr "HostFact ไม่ระบุสกุลเงิน ทุกยอดเงินจะนำเข้าในสกุลเงินเริ่มต้น :currency"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting"
+msgstr "โฮสติ้ง HostFact"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account #:id"
+msgstr "บัญชีโฮสติ้ง HostFact เลขที่ :id"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account :name had an error in HostFact: check it after the import."
+msgstr "บัญชีโฮสติ้ง :name มีข้อผิดพลาดใน HostFact โปรดตรวจสอบบัญชีหลังนำเข้า"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact invoice :invoice is part paid. HostFact gives no payment history, so its paid amount was imported as one payment."
+msgstr "ใบแจ้งหนี้ HostFact :invoice ชำระแล้วบางส่วน HostFact ไม่ให้ประวัติการชำระเงิน จึงนำเข้ายอดที่ชำระแล้วเป็นการชำระเงินรายการเดียว"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact product \":product\": its \":period\" price was skipped because ClientFence does not bill that period."
+msgstr "ข้ามราคาสำหรับรอบ “:period” ของผลิตภัณฑ์ HostFact “:product” เนื่องจาก ClientFence ไม่เรียกเก็บเงินสำหรับรอบนี้"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact rates were copied from products and invoices. Tax stays switched off. Check the tax rules before turning on Enable Tax Support under System > Tax Rules."
+msgstr "คัดลอกอัตราภาษีจากผลิตภัณฑ์และใบแจ้งหนี้ของ HostFact แล้ว ภาษียังคงปิดอยู่ ตรวจสอบกฎภาษีก่อนเลือก “เปิดใช้การรองรับภาษี” ใน ระบบ > กฎภาษี"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact registrar #:id"
+msgstr "ผู้รับจดทะเบียนโดเมน HostFact เลขที่ :id"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no :controller record for #:id."
+msgstr "HostFact ไม่ส่งคืนข้อมูล :controller สำหรับเลขที่ :id"
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no rows for :controller at offset :offset before the end of the list."
+msgstr "HostFact ไม่ส่งคืนแถวข้อมูลของ :controller ที่ตำแหน่ง :offset ทั้งที่ยังไม่ถึงท้ายรายการ"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact server #:id"
+msgstr "เซิร์ฟเวอร์ HostFact เลขที่ :id"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period(s) of type \":period\"."
+msgstr "ข้ามบริการ HostFact เลขที่ :id เนื่องจาก ClientFence ไม่เรียกเก็บเงินสำหรับรอบประเภท “:period” จำนวน :count รอบ"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact subscription"
+msgstr "การสมัครสมาชิก HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact was read on :date. Make the plan below."
+msgstr "อ่าน HostFact เมื่อ :date แล้ว สร้างแผนด้านล่าง"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Import from HostFact"
+msgstr "นำเข้าจาก HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "In HostFact's API settings, allow this server's IP address."
+msgstr "อนุญาตที่อยู่ IP ของเซิร์ฟเวอร์นี้ในการตั้งค่า API ของ HostFact"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Invoice Payment"
+msgstr "ชำระใบแจ้งหนี้"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Mobile number"
+msgstr "หมายเลขโทรศัพท์มือถือ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact"
+msgstr "อ่านข้อมูล HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact again"
+msgstr "อ่าน HostFact อีกครั้ง"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact, then make the plan below. Keep this page open while it reads."
+msgstr "อ่าน HostFact แล้วสร้างแผนด้านล่าง เปิดหน้านี้ค้างไว้ระหว่างที่อ่าน"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact stopped. Fix the cause, then go on reading."
+msgstr "การอ่าน HostFact หยุดลง แก้ไขสาเหตุ แล้วอ่านต่อ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact… keep this page open."
+msgstr "กำลังอ่าน HostFact… เปิดหน้านี้ค้างไว้"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Save the HostFact URL and API key first."
+msgstr "บันทึก URL และคีย์ API ของ HostFact ก่อน"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Set a default currency before reading HostFact."
+msgstr "ตั้งค่าสกุลเงินเริ่มต้นก่อนอ่านข้อมูล HostFact"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The https:// address of your HostFact."
+msgstr "ที่อยู่ https:// ของระบบ HostFact ของคุณ"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "The import has started: the HostFact URL can no longer be changed."
+msgstr "เริ่มนำเข้าแล้ว จึงไม่สามารถเปลี่ยน URL ของ HostFact ได้อีก"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The import reads HostFact through its API: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in HostFact."
+msgstr "ระบบนำเข้าอ่านข้อมูลจาก HostFact ผ่าน API คัดลอกข้อมูลที่จำเป็นไปยังไฟล์ส่วนตัวบนเซิร์ฟเวอร์นี้ จากนั้นนำเข้าไฟล์ตามขั้นตอนด้านล่าง ไม่มีการเปลี่ยนแปลงใน HostFact"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "Unknown step \":step\". Steps: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+msgstr "ไม่รู้จักขั้นตอน “:step” ขั้นตอนที่ใช้ได้: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "VAT :rate%"
+msgstr "ภาษีมูลค่าเพิ่ม :rate%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "What HostFact does not give, so it is not imported"
+msgstr "สิ่งที่ HostFact ไม่ได้ให้มา จึงไม่ถูกนำเข้า"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter or hostfact (read that system first, with the details saved on the admin tab), plan, apply or verify"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter หรือ hostfact (อ่านข้อมูลระบบนั้นก่อนด้วยรายละเอียดที่บันทึกไว้ในแท็บผู้ดูแลระบบ), plan, apply หรือ verify"
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
+msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: อ่านข้อมูลใหม่ตั้งแต่ต้น"

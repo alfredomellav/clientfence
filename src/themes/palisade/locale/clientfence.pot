@@ -450,6 +450,18 @@ msgstr ""
 msgid ":count ClientFence database update(s) pending: open Finalize update in the admin, or run php console.php system:run-patcher."
 msgstr ""
 
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact domains have no subscription, so HostFact did not bill them: they were imported with automatic renewal off."
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact hosting accounts in status 1 have an active subscription: they were imported as active."
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid ":count HostFact subscriptions of type \":type\" were skipped."
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig
 msgid ":count active"
 msgstr ""
@@ -4242,6 +4254,10 @@ msgstr ""
 msgid "Assign: %name%"
 msgstr ""
 
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Assigned :count HostFact services without a suitable catalogue product to generic products."
+msgstr ""
+
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_index.html.twig src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
 msgid "Assigned IP Addresses"
 msgstr ""
@@ -5744,6 +5760,10 @@ msgstr ""
 
 #: src/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Check that each request comes from the same browser"
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Check the URL, the API key and that this server's IP address is allowed in HostFact's API settings."
 msgstr ""
 
 #: src/themes/palisade/html/mod_order_product.html.twig
@@ -7282,6 +7302,10 @@ msgstr ""
 msgid "Company and Contact Details"
 msgstr ""
 
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Company number"
+msgstr ""
+
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Company outside the UK"
 msgstr ""
@@ -7448,6 +7472,10 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "Connected to FOSSBilling."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Connected to HostFact."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
@@ -8150,6 +8178,10 @@ msgstr ""
 msgid "Credit note"
 msgstr ""
 
+#: src/modules/Clientfence/Whmcs/Money.php
+msgid "Credit note #:id: its WHMCS total (:total) differs from its lines and tax by :difference. A line of that amount keeps the WHMCS total."
+msgstr ""
+
 #: src/modules/Invoice/Reports.php
 msgid "Credits Reviewer"
 msgstr ""
@@ -8196,6 +8228,10 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "Currencies, taxes, options and departments"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Currencies: HostFact has none, so every amount is imported in the default currency."
 msgstr ""
 
 #: src/library/Registrar/Adapter/Dynadot.php src/modules/Client/templates/admin/mod_client_manage.html.twig src/modules/Client/templates/admin/mod_client_new_form.html.twig …
@@ -8916,6 +8952,10 @@ msgstr ""
 
 #: src/modules/Invoice/Reports.php src/modules/Invoice/StatementPdf.php src/themes/palisade/html/mod_invoice_statement.html.twig
 msgid "Debit"
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Debtor code"
 msgstr ""
 
 #: src/modules/Activity/templates/admin/mod_activity_index.html.twig
@@ -11030,6 +11070,14 @@ msgstr ""
 msgid "Enter the DNS provider credentials."
 msgstr ""
 
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Enter the HostFact API key."
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "Enter the HostFact URL starting with https://."
+msgstr ""
+
 #: src/modules/Order/FraudCheck.php
 msgid "Enter the MaxMind account ID (a number)."
 msgstr ""
@@ -12803,6 +12851,10 @@ msgid "Go on reading FOSSBilling"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Go on reading HostFact"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "Go on reading Paymenter"
 msgstr ""
 
@@ -13406,7 +13458,99 @@ msgstr ""
 msgid "Host or IP address"
 msgstr ""
 
-#: src/modules/Product/Service.php
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact API key"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact URL"
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact answered :status for :call. :error :hint"
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor #:debtor was not found. Skipped :count records for this debtor."
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor belongs to several groups. Only the first membership was imported."
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact debtor :debtor has several email addresses. Only the first was imported."
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact did not answer. :error :hint"
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain \":domain\" was skipped because its \":period\" term does not fit a domain billing period in ClientFence."
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact domain product \":product\" uses period \":period\". Only whole-year domain prices are imported."
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact gives no currency. All amounts are imported in the default currency, :currency."
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting"
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account #:id"
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact hosting account :name had an error in HostFact: check it after the import."
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact invoice :invoice is part paid. HostFact gives no payment history, so its paid amount was imported as one payment."
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact product \":product\": its \":period\" price was skipped because ClientFence does not bill that period."
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact rates were copied from products and invoices. Tax stays switched off. Check the tax rules before turning on Enable Tax Support under System > Tax Rules."
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact registrar #:id"
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no :controller record for #:id."
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned no rows for :controller at offset :offset before the end of the list."
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact server #:id"
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period(s) of type \":period\"."
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact subscription"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "HostFact was read on :date. Make the plan below."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig src/modules/Product/Service.php
 msgid "Hosting"
 msgstr ""
 
@@ -14087,6 +14231,10 @@ msgid "Import from FOSSBilling"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Import from HostFact"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "Import from Paymenter"
 msgstr ""
 
@@ -14148,6 +14296,10 @@ msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_settings_google.html.twig
 msgid "In Google Cloud Console (APIs & Services → Credentials), create an OAuth client ID of type “Web application”, add the address below under “Authorized redirect URIs”, then paste the client ID and secret Google gives you here."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "In HostFact's API settings, allow this server's IP address."
 msgstr ""
 
 #: src/modules/Support/NetworkIssues.php
@@ -14708,6 +14860,10 @@ msgstr ""
 
 #: src/modules/Invoice/Controller/Client.php
 msgid "Invoice PDF response could not be generated"
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Invoice Payment"
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings.html.twig
@@ -17080,6 +17236,10 @@ msgstr ""
 
 #: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_config.html.twig src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
 msgid "Mixed"
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Mobile number"
 msgstr ""
 
 #: src/library/ClientFence/Api/AbstractApi.php
@@ -22935,6 +23095,18 @@ msgid "Read FOSSBilling, then make the plan below. Keep this page open while it 
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact again"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Read HostFact, then make the plan below. Keep this page open while it reads."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "Read Paymenter"
 msgstr ""
 
@@ -22996,6 +23168,14 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "Reading FOSSBilling… keep this page open."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact stopped. Fix the cause, then go on reading."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Reading HostFact… keep this page open."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
@@ -24803,6 +24983,10 @@ msgid "Save the FOSSBilling database details first."
 msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Import.php
+msgid "Save the HostFact URL and API key first."
+msgstr ""
+
+#: src/modules/Clientfence/Whmcs/Import.php
 msgid "Save the Paymenter database details first."
 msgstr ""
 
@@ -25872,6 +26056,10 @@ msgstr ""
 
 #: src/themes/admin_default/html/mod_index_dashboard.html.twig
 msgid "Set a date range to update the dashboard graphs."
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "Set a default currency before reading HostFact."
 msgstr ""
 
 #: src/modules/Product/templates/admin/mod_product_currency_prices.html.twig
@@ -27138,7 +27326,7 @@ msgstr ""
 msgid "Subscription sID was not passed"
 msgstr ""
 
-#: src/modules/Invoice/Controller/Admin.php src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig src/modules/Invoice/templates/admin/mod_invoice_subscription.html.twig …
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig src/modules/Invoice/Controller/Admin.php src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig …
 msgid "Subscriptions"
 msgstr ""
 
@@ -29035,6 +29223,10 @@ msgstr ""
 msgid "The hourly system health checks of the billing portal found checks that need attention:"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The https:// address of your HostFact."
+msgstr ""
+
 #: src/modules/Clientfence/Branding.php
 msgid "The image could not be saved: check that :dir is writable."
 msgstr ""
@@ -29063,6 +29255,10 @@ msgstr ""
 msgid "The import has started: :name can no longer be read again."
 msgstr ""
 
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "The import has started: the HostFact URL can no longer be changed."
+msgstr ""
+
 #: src/modules/Clientfence/Whmcs/Import.php src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "The import has started: what the products become can no longer change."
 msgstr ""
@@ -29081,6 +29277,10 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "The import reads FOSSBilling's database directly and only reads it: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in FOSSBilling. The password is kept encrypted and is not shown again; leave it empty to keep the saved one."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The import reads HostFact through its API: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in HostFact."
 msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Import.php
@@ -32315,6 +32515,10 @@ msgstr ""
 msgid "Unknown status."
 msgstr ""
 
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "Unknown step \":step\". Steps: upmind, blesta, clientexec, fossbilling, paymenter, hostfact, plan, apply, verify"
+msgstr ""
+
 #: src/modules/Servicedomain/PriceSync.php
 msgid "Unknown sync mode or rounding."
 msgstr ""
@@ -33111,6 +33315,10 @@ msgstr ""
 msgid "VAT"
 msgstr ""
 
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "VAT :rate%"
+msgstr ""
+
 #: src/modules/Invoice/templates/pdf/default-invoice.twig
 msgid "VAT ID"
 msgstr ""
@@ -33851,7 +34059,7 @@ msgstr ""
 msgid "Webserver Check"
 msgstr ""
 
-#: src/modules/Invoice/InvoicePdf.php src/modules/Invoice/templates/pdf/default-invoice.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig …
+#: src/modules/Clientfence/Hostfact/Snapshot.php src/modules/Invoice/InvoicePdf.php src/modules/Invoice/templates/pdf/default-invoice.twig …
 msgid "Website"
 msgstr ""
 
@@ -33913,6 +34121,10 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "What :source holds and what the import does with it. Making the plan changes nothing in :source. For very large installs, the console runs the same steps: php console.php clientfence:whmcs-import plan"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "What HostFact does not give, so it is not imported"
 msgstr ""
 
 #: src/library/Registrar/Adapter/Nominet.php
@@ -35973,6 +36185,14 @@ msgstr ""
 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_settings_plans.html.twig
 msgid "updated"
+msgstr ""
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter or hostfact (read that system first, with the details saved on the admin tab), plan, apply or verify"
+msgstr ""
+
+#: src/modules/Clientfence/Commands/WhmcsImport.php
+msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
 msgstr ""
 
 #: src/library/Server/Manager/CWP.php src/library/Server/Manager/CyberPanel.php src/library/Server/Manager/Dashmox.php …
