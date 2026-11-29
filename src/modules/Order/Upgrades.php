@@ -337,6 +337,10 @@ final class Upgrades
                 throw new InformationException('This change is not available for this service.');
             }
         }
+        if ($productId !== (int) $order->product_id) {
+            // An extension may refuse the new product by throwing (staffMove() fires the same event).
+            $di['events_manager']->fire(['event' => 'onBeforeOrderProductChange', 'params' => ['id' => (int) $order->id, 'product_id' => $productId]]);
+        }
 
         $db = self::db($di);
         $db->insert(self::TABLE, [
@@ -1582,6 +1586,7 @@ final class Upgrades
         if (!isset(self::moveTargets($di, $order)[$productId])) {
             throw new InformationException('The service can move only to another recurring product of the same type (hosting: the same server group, or the same server without a group, a plan that fits its server, and reseller or not as now).');
         }
+        $di['events_manager']->fire(['event' => 'onBeforeOrderProductChange', 'params' => ['id' => $orderId, 'product_id' => $productId]]);
         $from = self::catalog($di, (int) $order->product_id, false, (string) $order->currency);
         $to = self::catalog($di, $productId, false, (string) $order->currency);
         $period = (string) $order->period;

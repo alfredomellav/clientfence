@@ -11082,5 +11082,9 @@
     {
         "file": "di.php",
         "done": "ClientFence core patch: the admin prefix as whole path segments (Url::inAdminArea())."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch: as onBeforeClientCheckout, extensions may refuse the staff order's cart (every line: linked domains and add-ons too)."
     }
 ]

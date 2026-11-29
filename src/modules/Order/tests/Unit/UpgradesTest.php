@@ -817,7 +817,10 @@ test('monthly to yearly upgrade: invoiced, then applied once when paid', functio
         ->and($db->fetchOne('SELECT status FROM ' . Upgrades::TABLE))->toBe('applied')
         ->and($db->fetchOne('SELECT COUNT(*) FROM client_balance'))->toBe(0)
         ->and($di['status_notes']->getArrayCopy())->toBe([[1, 'Upgrade from Starter (1M) to Pro (1Y)']])
-        ->and($di['events'][0])->toBe(['event' => 'onAfterOrderUpgrade', 'params' => ['id' => 1, 'upgrade_id' => $result['id'], 'kind' => 'upgrade', 'from_product_id' => 1, 'to_product_id' => 2]]);
+        ->and($di['events']->getArrayCopy())->toBe([
+            ['event' => 'onBeforeOrderProductChange', 'params' => ['id' => 1, 'product_id' => 2]],
+            ['event' => 'onAfterOrderUpgrade', 'params' => ['id' => 1, 'upgrade_id' => $result['id'], 'kind' => 'upgrade', 'from_product_id' => 1, 'to_product_id' => 2]],
+        ]);
 
     // The paid event and the cron both arriving: applied once.
     Upgrades::onPaid($di, $result['id'], UPGRADES_NOW);
@@ -1436,7 +1439,7 @@ test('a service keeps the options its new product also has, priced for the new c
     expect($db->fetchAssociative('SELECT product_id, price FROM client_order WHERE id = 1'))->toBe(['product_id' => 2, 'price' => 53.0])
         ->and(upgradesOrderOptions($db, 1))->toBe(['options' => [$o['ram'] => $o['4gb'], $o['backups'] => 1], 'lines' => ['RAM=5', 'Backups=3']])
         ->and($di['status_notes'][0][1])->toBe('Upgrade from Starter (1M) to Pro (1M); options: RAM: 4 GB, Backups, Support: Basic to RAM: 4 GB, Backups')
-        ->and($di['events'][0]['params']['options_changed'])->toBeTrue();
+        ->and($di['events'][1]['params']['options_changed'])->toBeTrue();
 });
 
 test('client quotes and staff moves keep an extra with the same option code at the new price', function (string $code, int $chosen, float $price, array $lines, bool $keepSharedGroup = false, bool $requiredQuantity = false): void {

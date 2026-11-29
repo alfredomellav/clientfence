@@ -1509,6 +1509,8 @@ class Service implements InjectionAwareInterface
                 $this->applyPromo($cart, $promo);
             }
             $quote = $this->toApiArray($cart, false, $client);
+            // ClientFence core patch: as onBeforeClientCheckout, extensions may refuse the staff order's cart (every line: linked domains and add-ons too).
+            $this->di['events_manager']->fire(['event' => 'onBeforeStaffCheckout', 'params' => ['cart_id' => $this->cartId($cart), 'client_id' => (int) $client->id]]);
             [, $invoice, $ids] = $this->createFromCart($client, $gatewayId, $cart, $staff ?? ['invoice' => true, 'quote' => true]);
             if ($staff !== null) {
                 $this->rm($cart);

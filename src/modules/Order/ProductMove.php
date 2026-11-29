@@ -332,6 +332,8 @@ final class ProductMove
         $note = $link === null
             ? sprintf('Moved by staff from %s to %s, account %s on server %s', $from['title'], $to['title'], $login, $server)
             : sprintf('Moved by staff from %s to %s, linked to the existing account %s on the server', $from['title'], $to['title'], $domain);
+        // As Upgrades::staffMove(): an extension may refuse the new product by throwing.
+        $di['events_manager']->fire(['event' => 'onBeforeOrderProductChange', 'params' => ['id' => $orderId, 'product_id' => $to['id']]]);
 
         $db = self::db($di);
         $release = $link === null ? null : self::lock($db, $link);
