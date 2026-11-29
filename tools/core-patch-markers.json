@@ -8056,6 +8056,10 @@
         "done": "ClientFence core patch: an admin list with rows always shows its records selector and its pages, even when it fits on one page."
     },
     {
+        "file": "themes/admin_default/html/partial_pagination.html.twig",
+        "done": "ClientFence core patch: an empty list without paging data (a staff member kept to some sites) shows one empty page."
+    },
+    {
         "file": "modules/Client/templates/admin/mod_client_manage.html.twig",
         "done": "ClientFence core patch: the ticket count cards filter the list by when the ticket was opened (ticket_period); a second click clears it."
     },
@@ -10337,7 +10341,7 @@
     },
     {
         "file": "modules/Invoice/Service.php",
-        "done": "ClientFence core patch: the PDF's website and logo are on the invoice's site (ClientFence\\Site::forRecord())."
+        "done": "ClientFence core patch: the PDF's website and logo are on the invoice's site (ClientFence\\Site::forDocument())."
     },
     {
         "file": "modules/Invoice/Service.php",

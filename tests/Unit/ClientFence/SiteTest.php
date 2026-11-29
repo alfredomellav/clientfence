@@ -1396,6 +1396,15 @@ test('on() refuses the work of a record whose site is lapsed or retired, unless 
         ->and(Site::on($di, 'order', 2, fn (): ?string => Site::current($di)->key))->toBeNull();
 });
 
+test('a document of a record whose site is lapsed or retired waits with a 503 message; a switched-off module\'s is made on the primary site', function (): void {
+    $di = recordSiteDi(mailSites());
+    $di['dbal']->insert('invoice', ['id' => 1, 'site' => 'shop/c']);
+    $di['dbal']->insert('invoice', ['id' => 2, 'site' => 'gone/b']);
+
+    expect(fn () => Site::forDocument($di, 'invoice', 1))->toThrow(ClientFence\InformationException::class, 'This site is not available.')
+        ->and(Site::forDocument($di, 'invoice', 2)->key)->toBeNull();
+});
+
 test('a record stamped on the primary site (an empty site) resolves to the primary site in a strict lookup', function (): void {
     expect(Site::byKeyStrict(recordSiteDi(mailSites()), '')->key)->toBeNull();
 });

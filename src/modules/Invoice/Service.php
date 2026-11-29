@@ -3888,8 +3888,8 @@ class Service implements InjectionAwareInterface
 
     protected function renderInvoicePdfContent(\Model_Invoice $invoiceModel, array $invoice, ?string $locale = null): string
     {
-        // ClientFence core patch: the PDF's website and logo are on the invoice's site (ClientFence\Site::forRecord()).
-        return \ClientFence\Site::within($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoiceModel->id), fn (): string => $this->renderInvoicePdfOnSite($invoiceModel, $invoice, $locale));
+        // ClientFence core patch: the PDF's website and logo are on the invoice's site (ClientFence\Site::forDocument()).
+        return \ClientFence\Site::within($this->di, \ClientFence\Site::forDocument($this->di, 'invoice', (int) $invoiceModel->id), fn (): string => $this->renderInvoicePdfOnSite($invoiceModel, $invoice, $locale));
     }
 
     private function renderInvoicePdfOnSite(\Model_Invoice $invoiceModel, array $invoice, ?string $locale): string

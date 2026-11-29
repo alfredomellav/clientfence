@@ -293,6 +293,22 @@ final readonly class Site
         return self::byKey($di, self::storedKey($di, $type, $id));
     }
 
+    /**
+     * The site a record's document (an invoice, quote or statement PDF) is made on: a lapsed or switched-off brand's
+     * documents wait (owner 2026-11-30), never with another site's branding.
+     *
+     * @throws InformationException (503) while the record's site cannot serve
+     */
+    public static function forDocument(\Pimple\Container $di, string $type, int $id): self
+    {
+        try {
+            // Without a site module nothing is read, as forRecord().
+            return self::active($di) ? self::forRecordStrict($di, $type, $id) : self::primary();
+        } catch (SiteUnavailableException) {
+            throw new InformationException('This site is not available.', [], 503);
+        }
+    }
+
     /** Resolves a record's site for an isolation decision, including queued mail; $storedSite receives the key before resolution. */
     public static function forRecordStrict(\Pimple\Container $di, string $type, int $id, ?string &$storedSite = null): self
     {

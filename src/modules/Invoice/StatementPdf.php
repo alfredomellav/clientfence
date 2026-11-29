@@ -29,8 +29,8 @@ final class StatementPdf
 
     public static function render(\Pimple\Container $di, array $statement, string $locale): string
     {
-        // On the client's site (ClientFence\Site::forRecord()).
-        return \ClientFence\Site::within($di, \ClientFence\Site::forRecord($di, 'client', (int) $statement['client']['id']), static fn (): string => \ClientFence\Translate::with(RtlPdf::labels($locale), static function () use ($di, $statement, $locale): string {
+        // On the client's site (ClientFence\Site::forDocument()).
+        return \ClientFence\Site::within($di, \ClientFence\Site::forDocument($di, 'client', (int) $statement['client']['id']), static fn (): string => \ClientFence\Translate::with(RtlPdf::labels($locale), static function () use ($di, $statement, $locale): string {
             // ClientFence core patch: PDF presentation uses the statement's owning site.
             $presentation = PdfPresentation::resolve($di, 'statement', $locale);
             $pdf = RtlPdf::document($di, $locale, __trans('Account statement'));
