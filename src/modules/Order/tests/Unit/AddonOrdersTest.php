@@ -18,6 +18,7 @@ function addonOrdersDi(bool $parentIsAddon = false): Pimple\Container
 {
     $product = fn (int $id, bool $addon = false): Product => Mockery::mock(Product::class, [
         'getId' => $id,
+        'getProductCategoryId' => 1,
         'isAddon' => $addon,
         'getType' => $id === 4 ? 'example' : 'custom',
     ]);

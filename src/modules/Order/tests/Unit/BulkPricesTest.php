@@ -30,7 +30,7 @@ function bulkDb(): Connection
 {
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     foreach ([
-        'CREATE TABLE product (id INTEGER PRIMARY KEY, title TEXT, type TEXT, status TEXT, is_addon INTEGER DEFAULT 0, config TEXT, upgrades TEXT, product_payment_id INTEGER)',
+        'CREATE TABLE product (id INTEGER PRIMARY KEY, product_category_id INTEGER, title TEXT, type TEXT, status TEXT, is_addon INTEGER DEFAULT 0, config TEXT, upgrades TEXT, product_payment_id INTEGER)',
         'CREATE TABLE product_payment (id INTEGER PRIMARY KEY, type TEXT, w_price REAL DEFAULT 0, m_price REAL DEFAULT 0, q_price REAL DEFAULT 0, b_price REAL DEFAULT 0, a_price REAL DEFAULT 0, bia_price REAL DEFAULT 0, tria_price REAL DEFAULT 0,'
             . ' w_enabled INTEGER DEFAULT 0, m_enabled INTEGER DEFAULT 0, q_enabled INTEGER DEFAULT 0, b_enabled INTEGER DEFAULT 0, a_enabled INTEGER DEFAULT 0, bia_enabled INTEGER DEFAULT 0, tria_enabled INTEGER DEFAULT 0)',
         'CREATE TABLE currency (code TEXT PRIMARY KEY, conversion_rate REAL, is_default INTEGER DEFAULT 0)',

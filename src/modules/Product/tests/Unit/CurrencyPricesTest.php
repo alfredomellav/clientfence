@@ -152,7 +152,7 @@ test('a product priced in a currency lands on its fixed prices after conversion'
 
 test('upgrades and bulk price updates read the fixed prices of the order currency', function (): void {
     $db = currencyPricesDb();
-    $db->executeStatement('CREATE TABLE product (id INTEGER PRIMARY KEY, title TEXT, type TEXT, status TEXT, is_addon INTEGER, config TEXT, upgrades TEXT, product_payment_id INTEGER)');
+    $db->executeStatement('CREATE TABLE product (id INTEGER PRIMARY KEY, product_category_id INTEGER, title TEXT, type TEXT, status TEXT, is_addon INTEGER, config TEXT, upgrades TEXT, product_payment_id INTEGER)');
     $columns = implode(', ', array_map(fn (string $k): string => "{$k}_price REAL NOT NULL DEFAULT 0, {$k}_enabled INTEGER NOT NULL DEFAULT 0", array_keys(Upgrades::PERIODS)));
     $db->executeStatement("CREATE TABLE product_payment (id INTEGER PRIMARY KEY, type TEXT, {$columns})");
     $db->insert('product_payment', ['id' => 1, 'type' => 'recurrent', 'm_price' => 10, 'm_enabled' => 1, 'a_price' => 100, 'a_enabled' => 1]);

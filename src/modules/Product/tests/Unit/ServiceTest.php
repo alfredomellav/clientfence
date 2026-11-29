@@ -1983,6 +1983,7 @@ test('the automatic promotion is the usable one that takes the most off the line
     $service->shouldReceive('canClientUsePromo')->andReturnTrue();
     // Each line's discount: 0 where the promotion does not cover its product or period.
     $service->shouldReceive('getProductDiscountById')->andReturnUsing(fn (int $productId, Promo $p): float => $discounts[$p->getId()][$productId] ?? 0.0);
+    $service->setDi(container());
 
     $lines = [['product_id' => 10, 'config' => ['period' => '1M']], ['product_id' => 11, 'config' => []]];
 
