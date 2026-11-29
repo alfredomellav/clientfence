@@ -2347,8 +2347,10 @@ test('Recalculate on Save keeps a site\'s option price in another currency exact
     $db = upgradesDb();
     $di = upgradesContainer($db);
     $o = upgradesWithOptions($di);
-    $db->executeStatement('ALTER TABLE currency ADD is_default INTEGER NOT NULL DEFAULT 0');
-    $db->update('currency', ['is_default' => 1], ['code' => 'USD']);
+    // The currency table as the core has it (CurrencyPrices reads id and is_default).
+    $db->executeStatement('DROP TABLE currency');
+    $db->executeStatement('CREATE TABLE currency (id INTEGER PRIMARY KEY, code TEXT NOT NULL, conversion_rate REAL NOT NULL, is_default INTEGER NOT NULL DEFAULT 0)');
+    $db->insert('currency', ['code' => 'USD', 'conversion_rate' => 1, 'is_default' => 1]);
     $db->insert('currency', ['code' => 'EGP', 'conversion_rate' => 50]);
     ClientFence\Mod\Product\CurrencyPrices::reset();
     $backups = (int) $db->fetchOne('SELECT id FROM product_option_value WHERE option_id = ?', [$o['backups']]);
