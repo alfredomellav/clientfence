@@ -60,8 +60,9 @@ use Symfony\Component\HttpFoundation\Response;
  *   site of that identifier under the same rules as site() (an http(s) base URL, `host` as in that URL, the same `key`).
  *   NULL, an unknown or switched-off module, one that cannot run, and any other answer give the primary site (logged
  *   once per request);
- * - byKeyStrict() and forRecordStrict() resolve stored sites for isolation. A null key uses primary. A failed
- *   read, invalid answer or unavailable site reaches the caller as an error.
+ * - byKeyStrict() and forRecordStrict() resolve stored sites for isolation. A null or empty key uses primary, and
+ *   so does the key of a switched-off site module (no sites then). A failed read, invalid answer or a site its active
+ *   module cannot serve now (a lapsed or retired site) reaches the caller as an error.
  * - within($di, $site, $fn): runs $fn with current() as $site (restored after it, also when it throws; nests);
  * - on($di, $type, $id, $fn): within() the site of a record, and what is made inside it takes that record's stored key,
  *   read in SQL, not through byKey(): a switched-off module's key is kept, never replaced by the primary site.
@@ -822,7 +823,8 @@ final readonly class Site
                 }
                 $problem = $e->getMessage();
             }
-            if ($strict) {
+            // A switched-off site module means no sites (owner 2026-11-29): only a lapsed or unknown site waits.
+            if ($strict && in_array($module, self::providers($di), true)) {
                 throw new SiteUnavailableException(__trans('This site is not available.'));
             }
             $di['logger']->warning(sprintf('The site %s is not available, the primary site is used: %s', $key, $problem));

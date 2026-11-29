@@ -1386,9 +1386,9 @@ test('a queued email leaves through the mailer of the site it was queued for; on
         ->and(Site::within($di, siteB(), fn (): array => $transport(null)))->toBe($siteB)
         ->and($transport(null))->toBe($settings)
         ->and(ClientFence\Mod\Email\SiteMail::transport($none, 1, $settings))->toBe($settings);
-    foreach ([3, 4] as $id) {
-        expect(fn () => $transport($id))->toThrow(ClientFence\SiteUnavailableException::class);
-    }
+    expect(fn () => $transport(3))->toThrow(ClientFence\SiteUnavailableException::class)
+        // A switched-off site module means no sites: its mail leaves with the Email settings.
+        ->and($transport(4))->toBe($settings);
 });
 
 test('a record stamped on the primary site (an empty site) resolves to the primary site in a strict lookup', function (): void {
