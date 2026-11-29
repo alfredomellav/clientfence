@@ -466,7 +466,7 @@ final class Upgrades
         }
         // ClientFence core patch: with prices that include tax the proration holds the tax, so the stored amount is its
         // net; a client exempt from tax gets the net, as on their invoices (Invoice\Service::applyInclusiveTax()).
-        if ($quote['amount'] != 0 && $di['mod_service']('invoice')->pricesIncludeTax()) {
+        if ($quote['amount'] != 0 && $di['mod_service']('invoice')->pricesIncludeTax((int) $order->client_id)) {
             $client = $di['db']->getExistingModelById('Client', (int) $order->client_id, 'Client not found');
             $deduct = $rate > 0 ? $rate : (float) $di['mod_service']('Invoice', 'Tax')->getLocationTaxRate($client);
             // The credit and charge too: apply() rechecks the amount against them (repriced()).

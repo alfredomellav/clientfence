@@ -1614,3 +1614,28 @@ test('a prospect\'s quote is taxed by the rules of the quote\'s site for its cou
     expect($rule->invoke(null, $di, null, 'NL'))->toBe(['Shop VAT', 21.0])
         ->and($rule->invoke(null, $di, null, 'BE'))->toBe(['Shop rest', 10.0]);
 });
+
+test('the tax of work for a site that cannot be served now (lapsed, retired) stops, never using the primary site\'s policy', function (): void {
+    $shop = new class {
+        public function siteByKey(string $key): ?Site
+        {
+            return null;
+        }
+
+        public function taxSettings(Site $site): array
+        {
+            return ['enabled' => true, 'inclusive' => false, 'rules' => [['name' => 'Main VAT', 'rate' => '20', 'country' => null, 'state' => null]]];
+        }
+    };
+    $di = siteDi(['shop' => $shop]);
+    $dbal = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $dbal->shouldReceive('fetchOne')->andReturn('shop/lapsed');
+    $di['dbal'] = $dbal;
+    $tax = new ClientFence\Mod\Invoice\ServiceTax();
+    $tax->setDi($di);
+    $message = 'Tax cannot be calculated on this site right now.';
+
+    // A renewal or staff work on the record's site (on()), and a main-site checkout for the site's client.
+    expect(fn () => Site::on($di, 'client', 7, fn () => $tax->getLocationTaxRate(taxClient('DE', null))))->toThrow(ClientFence\InformationException::class, $message)
+        ->and(fn () => $tax->getLocationTaxRate(taxClient('DE', null)))->toThrow(ClientFence\InformationException::class, $message);
+});

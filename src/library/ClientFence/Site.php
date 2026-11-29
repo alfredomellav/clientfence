@@ -224,16 +224,24 @@ final readonly class Site
     /**
      * The site a record made now for client `$clientId` goes on, as stamp() saves it: current(), on the primary site the
      * client's own, unless a client makes it on a primary site that keeps its records apart (so a checkout or Add Funds
-     * offers what the new invoice's site offers).
+     * offers what the new invoice's site offers). $strict resolves the key stamp() writes as byKeyStrict() does: a site
+     * its module cannot serve now (a lapsed or retired one) is an error, never the primary site.
      */
-    public static function forNew(\Pimple\Container $di, int $clientId): self
+    public static function forNew(\Pimple\Container $di, int $clientId, bool $strict = false): self
     {
         $current = self::current($di);
         $on = $di['site_on'] ?? null;
         // ClientFence core patch: new-record defaults honor the primary site when stamp() does.
         $stampsPrimary = $current->key === null && $on !== null && $on[0] === $current && ($on[1] !== null || self::keepsApart($di, $current));
+        if ($strict && $stampsPrimary) {
+            // on() resolved the record's key leniently: the primary site may stand in for its unavailable site.
+            return self::byKeyStrict($di, $on[1]);
+        }
+        if ($current->key !== null || $stampsPrimary || self::clientOnApartPrimary($di)) {
+            return $current;
+        }
 
-        return $current->key !== null || $stampsPrimary || self::clientOnApartPrimary($di) ? $current : self::forRecord($di, 'client', $clientId);
+        return $strict && $clientId > 0 && self::active($di) ? self::forRecordStrict($di, 'client', $clientId) : self::forRecord($di, 'client', $clientId);
     }
 
     /**

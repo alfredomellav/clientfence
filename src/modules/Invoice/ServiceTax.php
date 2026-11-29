@@ -86,26 +86,27 @@ class ServiceTax implements InjectionAwareInterface
 
     /**
      * ClientFence: the tax policy of the site that work for client `$clientId` (0: none, a prospect) is on
-     * (Site::forNew(): inside Site::on() the record's). A site module may offer taxSettings(Site $site): ?array with
-     * `enabled` and `inclusive` (bool, as "Enable tax" and "Prices include tax" in the Tax settings) and `rules`: a list
-     * of `name`, `rate` (0 to 100), `country` and `state` (empty or null: every one), found as the installation's rules
-     * are (ruleFor()); an empty list is no rules. Null keeps the installation's settings and rules. A failed or invalid
-     * answer stops the calculation: another site's rules are never used. Saved invoices and quotes keep their saved rate
-     * and name.
+     * (Site::forNew(), strict; inside Site::on() the record's). A site module may offer taxSettings(Site $site): ?array
+     * with `enabled` and `inclusive` (bool, as "Enable tax" and "Prices include tax" in the Tax settings) and `rules`: a
+     * list of `name`, `rate` (0 to 100), `country` and `state` (empty or null: every one), found as the installation's
+     * rules are (ruleFor()); an empty list is no rules. Null keeps the installation's settings and rules. A failed or
+     * invalid answer, or a site its module cannot serve now (lapsed, retired), stops the calculation: another site's
+     * rules are never used. Saved invoices and quotes keep their saved rate and name.
      *
      * @return array{enabled: bool, inclusive: bool, rules: list<array{name: string, rate: int|float|string, country: ?string, state: ?string}>}|null
      */
     public static function siteSettings(\Pimple\Container $di, int $clientId): ?array
     {
-        $site = \ClientFence\Site::forNew($di, $clientId);
         try {
+            // Strict: the work of a site that cannot be served now (a lapsed or retired one) is never taxed by another's rules.
+            $site = \ClientFence\Site::forNew($di, $clientId, true);
             // @phpstan-ignore method.notFound (capability() returns only a service that has the method)
             $answer = \ClientFence\Site::capability($di, $site->key, 'taxSettings')?->taxSettings($site);
             if ($answer !== null && !self::validSettings($answer)) {
                 throw new \UnexpectedValueException('invalid answer');
             }
         } catch (\Throwable $e) {
-            $di['logger']->warning(sprintf('Could not read the tax settings of %s: %s', $site->host, $e->getMessage()));
+            $di['logger']->warning(sprintf('Could not read the tax settings for client #%d: %s', $clientId, $e->getMessage()));
 
             throw new \ClientFence\InformationException('Tax cannot be calculated on this site right now.');
         }
