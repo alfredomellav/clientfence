@@ -325,7 +325,8 @@ final class Quotes
                 throw new InformationException('Add at least one line to the quote.');
             }
             $newAccount = $quote['client_id'] === null && $db->fetchOne('SELECT id FROM client WHERE email = ?', [$quote['recipient']['email']]) === false;
-            $clientId = $quote['client_id'] ?? self::accountFor($di, $quote, $by === 'link');
+            // ClientFence core patch: a prospect's account belongs to the quote's site.
+            $clientId = $quote['client_id'] ?? \ClientFence\Site::on($di, 'quote', $id, static fn (): int => self::accountFor($di, $quote, $by === 'link'));
             $client = $di['db']->load('Client', $clientId);
             if (!$client instanceof \Model_Client) {
                 throw new InformationException('Client not found');

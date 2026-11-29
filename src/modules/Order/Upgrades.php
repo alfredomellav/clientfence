@@ -1202,7 +1202,8 @@ final class Upgrades
             }
         }
         try {
-            $resolved = Options::resolve($di, $productId, $kept, $period, $kept);
+            // ClientFence core patch: a choice mapped to a new option ID has no ownership exemption.
+            $resolved = Options::resolve($di, $productId, $kept, $period, $choice);
         } catch (InformationException) {
             return null;
         }

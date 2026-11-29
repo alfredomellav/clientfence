@@ -140,12 +140,12 @@ test('the affiliate keeps the moved service, unless the new client is the affili
     expect($db->fetchOne('SELECT COUNT(*) FROM client_affiliate_referral'))->toEqual(0);
 });
 
-test('an extension can refuse a staff service move before any write', function (): void {
+test('a staff service move gives extensions its add-on IDs before any write', function (): void {
     $db = clientMoveDb();
     $events = Mockery::mock();
     $events->shouldReceive('fire')->once()->with([
         'event' => 'onBeforeOrderClientMove',
-        'params' => ['id' => 70, 'from_client_id' => 5, 'to_client_id' => 9],
+        'params' => ['id' => 70, 'addon_ids' => [71], 'from_client_id' => 5, 'to_client_id' => 9],
     ])->andReturnUsing(function () use ($db): void {
         expect($db->fetchFirstColumn('SELECT client_id FROM client_order ORDER BY id'))->toEqual([5, 5, 5])
             ->and($db->fetchOne('SELECT currency FROM client WHERE id = 9'))->toBeNull()

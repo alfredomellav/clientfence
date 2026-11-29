@@ -2104,7 +2104,7 @@ test('a renewal without a recurring promotion gets the recurring automatic one, 
     $service->allows('findProductById')->andReturn($product);
     // Renewals ask for a recurring one only; the period comes from the order.
     // Ranked on the order's own price, not the catalog's.
-    $service->shouldReceive('findAutoPromo')->with($client, [['product_id' => 2, 'config' => ['period' => '1M'], 'order' => ['price' => 50.0, 'quantity' => 1.0, 'rate' => 1.0]]], true)->andReturn($promo);
+    $service->shouldReceive('findAutoPromo')->with($client, [['product_id' => 2, 'config' => ['period' => '1M'], 'order' => ['price' => 50.0, 'quantity' => 1.0, 'rate' => 1.0]]], true, Mockery::type(\ClientFence\Site::class))->andReturn($promo);
     $service->allows('isPromoApplicableToProduct')->andReturnTrue();
     $service->shouldNotReceive('getRenewalProductDiscount');
     $preview ? $service->shouldNotReceive('usePromo') : $service->allows('usePromo');
@@ -3191,3 +3191,65 @@ test('a product shows clients its free domain terms but never its server setting
         'free_domain_renewals' => '1',
     ]);
 });
+
+test('renewals skip an automatic promotion when the stored brand excludes it or is unavailable', function (bool $available): void {
+    $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, site TEXT)');
+    $db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, site TEXT, promo_id INTEGER, promo_recurring INTEGER, promo_used INTEGER, discount REAL, updated_at TEXT)');
+    $db->insert('client_order', ['id' => 9, 'client_id' => 7, 'site' => 'brand/shop']);
+    $order = new Model_ClientOrder();
+    $order->loadBean(new Tests\Helpers\DummyBean());
+    foreach (['id' => 9, 'product_id' => 2, 'config' => '{}', 'period' => '1M', 'currency' => 'USD'] as $key => $value) {
+        $order->{$key} = $value;
+    }
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $client->id = 7;
+
+    $service = Mockery::mock(Service::class)->makePartial();
+    $promo = productTestCreatePromoEntity(4)->setRecurring(true);
+    $product = Mockery::mock(Product::class);
+    $product->allows('getType')->andReturn('custom');
+    $repo = Mockery::mock(PromoRepository::class);
+    $repo->allows('findBy')->andReturn([$promo]);
+    $service->allows('getPromoRepository')->andReturn($repo);
+    $service->allows('findProductById')->andReturn($product);
+    $service->allows(['isPromoAvailableForClientGroup' => true, 'canClientUsePromo' => true, 'getOrderPromoDiscount' => 5.0, 'getPromoDiscountTitle' => 'AUTO']);
+    $service->allows('usePromo');
+    $rates = Mockery::mock();
+    $rates->allows('getRateByCode')->andReturn(1.0);
+    $currency = Mockery::mock();
+    $currency->allows('getCurrencyRepository')->andReturn($rates);
+    $brand = new class($available) {
+        public function __construct(private bool $available)
+        {
+        }
+
+        public function siteByKey(string $key): ?\ClientFence\Site
+        {
+            return $this->available ? new \ClientFence\Site('https://shop.example.test/', 'shop.example.test', $key) : null;
+        }
+
+        public function visibility(string $resource, \ClientFence\Site $site): ?array
+        {
+            return $site->key === 'brand/shop' ? [] : null;
+        }
+    };
+    $extension = Mockery::mock();
+    $extension->allows('getCoreAndActiveModules')->andReturn(['brand']);
+    $mod = Mockery::mock(\ClientFence\Module::class);
+    $mod->allows(['hasManifest' => true, 'getManifest' => ['sites' => true], 'cannotRun' => null]);
+    $di = container();
+    $di['dbal'] = $db;
+    $di['request'] = \Symfony\Component\HttpFoundation\Request::create(SYSTEM_URL . ($available ? 'api/admin/invoice/renewal' : ''));
+    $di['mod'] = $di->protect(fn () => $mod);
+    $di['mod_service'] = $di->protect(fn (string $name) => match (strtolower($name)) {
+        'extension' => $extension,
+        'brand' => $brand,
+        'currency' => $currency,
+    });
+    $service->setDi($di);
+
+    expect($service->getAutoRenewalPromoAdjustment($order, $client, 50.0, 1.0))->toBeNull()
+        ->and($db->fetchOne('SELECT promo_id FROM client_order WHERE id = 9'))->toBeNull();
+})->with(['staff renewal on a brand that excludes the promo' => [true], 'renewal on an unavailable brand' => [false]]);

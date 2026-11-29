@@ -1605,14 +1605,16 @@ class Service implements InjectionAwareInterface
      *
      * @param list<array{product_id: int, config: array, setup?: float, options_setup?: float, order?: array{price: float, quantity: float, rate: float}}> $lines
      * @param bool                                                                                                                  $recurringOnly renewals: only a recurring one
+     * @param \ClientFence\Site|null $renewalSite the resolved order site, even for staff-made renewals
      */
-    public function findAutoPromo(Client|\Model_Client $client, array $lines, bool $recurringOnly = false): ?Promo
+    public function findAutoPromo(Client|\Model_Client $client, array $lines, bool $recurringOnly = false, ?\ClientFence\Site $renewalSite = null): ?Promo
     {
         $best = null;
         $bestDiscount = 0.0;
+        $offered = \ClientFence\Site::visible($this->di, 'promo', $renewalSite, forRenewal: $renewalSite !== null);
         foreach ($this->getPromoRepository()->findBy(['active' => true, 'autoApply' => true] + ($recurringOnly ? ['recurring' => true] : []), ['id' => 'ASC']) as $promo) {
             // ClientFence core patch: visibility(promo) also limits automatic promotions.
-            if (!\ClientFence\Site::shows($this->di, 'promo', $promo->getId())
+            if (($offered !== null && !in_array($promo->getId(), $offered, true))
                 || !$this->isPromoAvailableForClientGroup($promo, $client) || !$this->canClientUsePromo($client, $promo)
                 || ($promo->isOncePerClient() && $this->di['dbal']->fetchOne('SELECT 1 FROM promo_redemption WHERE promo_id = ? AND client_id = ? AND status <> ?', [$promo->getId(), $client instanceof Client ? $client->getId() : $client->id, PromoRedemption::STATUS_RELEASED]))) {
                 continue;
@@ -1647,6 +1649,7 @@ class Service implements InjectionAwareInterface
      * ClientFence core patch: the renewal of an order with no recurring promotion gets the client's recurring automatic
      * promotion, as a WHMCS group discount comes off every invoice. It is then recorded on the order like a code, so the
      * next renewals carry it (getRenewalPromoAdjustment()). Returns the same shape as getRenewalPromoAdjustment();
+     * The order’s stored site determines visibility, including for staff-made invoices. An unavailable site adds no promo.
      * $preview only returns the discount, with no use counted and nothing stored (a page showing the next renewal).
      *
      * @return array{promo: Promo, discount_amount: float, title?: string, currency?: string, phase?: string}|null
@@ -1654,6 +1657,14 @@ class Service implements InjectionAwareInterface
     public function getAutoRenewalPromoAdjustment(\Model_ClientOrder $order, \Model_Client $client, float $price, float $quantity, bool $preview = false): ?array
     {
         if ($order->promo_recurring || !$order->product_id) {
+            return null;
+        }
+        // ClientFence core patch: an unavailable order site cannot inherit primary-site promotion eligibility.
+        try {
+            $site = \ClientFence\Site::active($this->di) || $order->site
+                ? \ClientFence\Site::forRecordStrict($this->di, 'order', (int) $order->id)
+                : \ClientFence\Site::primary();
+        } catch (\ClientFence\SiteUnavailableException) {
             return null;
         }
         $product = $this->findProductById((int) $order->product_id);
@@ -1665,8 +1676,8 @@ class Service implements InjectionAwareInterface
         $rate = (float) $this->di['mod_service']('Currency')->getCurrencyRepository()->getRateByCode($currency);
         $promo = \ClientFence\Site::within(
             $this->di,
-            \ClientFence\Site::forRecord($this->di, 'order', (int) $order->id),
-            fn (): ?Promo => $this->findAutoPromo($client, [['product_id' => (int) $order->product_id, 'config' => $config, 'order' => ['price' => $price, 'quantity' => $quantity, 'rate' => $rate]]], true),
+            $site,
+            fn (): ?Promo => $this->findAutoPromo($client, [['product_id' => (int) $order->product_id, 'config' => $config, 'order' => ['price' => $price, 'quantity' => $quantity, 'rate' => $rate]]], true, $site),
         );
         if ($promo === null) {
             return null;

@@ -318,6 +318,7 @@ class Service implements \ClientFence\InjectionAwareInterface
      * (Site::forRecordStrict()); one with neither (a plain address) on the request's.
      * A staff email: to_staff or to_admin, or a staff template sent to a plain address (STAFF_TEMPLATES, mod_staff_*).
      * The record: `<type>` with an id (the API arrays), `<type>_id`, or the first of a `<type>s` list.
+     * When that site is unavailable, the queue holds the template inputs until it can render on that site.
      */
     public function sendTemplate($data)
     {
@@ -331,7 +332,30 @@ class Service implements \ClientFence\InjectionAwareInterface
                     : $field($data[$type] ?? null, 'id') ?? $data[$type . '_id'] ?? $field($field($data[$type . 's'] ?? null, 0), 'id');
                 if (is_numeric($id) && (int) $id > 0) {
                     // ClientFence core patch: resolve the stored site before choosing an email template.
-                    $site = \ClientFence\Site::forRecordStrict($this->di, $type, (int) $id);
+                    $storedSite = null;
+                    try {
+                        $site = \ClientFence\Site::forRecordStrict($this->di, $type, (int) $id, $storedSite);
+                    } catch (\ClientFence\SiteUnavailableException $e) {
+                        if ($storedSite === null || in_array($data['code'], self::SIGN_IN_LINK_TEMPLATES, true)) {
+                            throw $e;
+                        }
+
+                        // ClientFence core patch: render only after the owning site can answer its mail hooks.
+                        $attachment = $data['attachment'] ?? null;
+                        unset($data['attachment']);
+                        $payload = $this->di['crypt']->encrypt(json_encode($data, JSON_THROW_ON_ERROR));
+                        $queue = $this->_queue($data['to'] ?? '', '', $data['code'], $payload, client_id: $data['to_client'] ?? null, attachment: $attachment, persist: false);
+                        $queue->setStatus(QueuedEmail::STATUS_TEMPLATE_WAIT);
+                        $em = $this->di['em'];
+                        $db = $em->getConnection();
+                        $db->transactional(function () use ($em, $db, $queue, $storedSite): void {
+                            $em->persist($queue);
+                            $em->flush();
+                            $db->update('email_queue', ['site' => $storedSite], ['id' => $queue->getId()]);
+                        });
+
+                        return true;
+                    }
 
                     break;
                 }
@@ -341,7 +365,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         return $site === null ? $this->sendTemplateOnSite($data) : \ClientFence\Site::within($this->di, $site, fn () => $this->sendTemplateOnSite($data));
     }
 
-    private function sendTemplateOnSite($data)
+    private function sendTemplateOnSite($data, bool $deferred = false)
     {
         $required = [
             'code' => 'Template code not passed',
@@ -361,11 +385,11 @@ class Service implements \ClientFence\InjectionAwareInterface
         unset($vars['default_description'], $vars['default_subject'], $vars['default_template'], $vars['code'], $vars['send_now'], $vars['throw_exceptions'], $vars['attachment']);
 
         // ClientFence core patch: API callers send 1/0 for these flags; sendMail() takes bool (a 1 threw a TypeError).
-        $send_now = (bool) ($data['send_now'] ?? false);
+        $send_now = !$deferred && (bool) ($data['send_now'] ?? false);
         $throw_exceptions = (bool) ($data['throw_exceptions'] ?? false);
         $attachment = $data['attachment'] ?? null;
         // ClientFence core patch: page emails should arrive promptly while cron keeps its batch limit.
-        $after_response = !(isset($this->di['is_cron']) && $this->di['is_cron']);
+        $after_response = !$deferred && empty($this->di['is_cron']);
 
         $template = $this->getOrCreateTemplateByCode($data['code'], $data);
 
@@ -1535,11 +1559,41 @@ class Service implements \ClientFence\InjectionAwareInterface
         if ($extensionService->isExtensionActive('mod', 'demo')) {
             return false;
         }
+        $stale = new \DateTime('-' . QueuedEmailRepository::SENDING_STALE_MINUTES . ' minutes');
+        if ($queue->getStatus() === QueuedEmail::STATUS_TEMPLATE_WAIT) {
+            $em = $this->di['em'];
+            $db = $em->getConnection();
+            // Claim the template and replace it with its rendered emails in one transaction.
+            try {
+                return $db->transactional(function () use ($db, $em, $queue, $stale): bool {
+                    $claimed = $db->executeStatement(
+                        'UPDATE email_queue SET updated_at = ? WHERE id = ? AND status = ? AND updated_at < ?',
+                        [date('Y-m-d H:i:s'), $queue->getId(), QueuedEmail::STATUS_TEMPLATE_WAIT, $stale->format('Y-m-d H:i:s')],
+                    );
+                    if ($claimed === 0) {
+                        return false;
+                    }
+                    $site = SiteMail::deliverySite($this->di, (int) $queue->getId());
+                    $data = json_decode((string) $this->di['crypt']->decrypt($queue->getContent()), true, flags: JSON_THROW_ON_ERROR);
+                    $data['attachment'] = $this->queuedAttachmentToArray($queue);
+                    \ClientFence\Site::within($this->di, $site, fn () => $this->sendTemplateOnSite($data, deferred: true));
+                    $em->remove($queue);
+                    $em->flush();
+
+                    return true;
+                });
+            } catch (\Throwable $e) {
+                $db->update('email_queue', ['updated_at' => date('Y-m-d H:i:s')], ['id' => $queue->getId(), 'status' => QueuedEmail::STATUS_TEMPLATE_WAIT]);
+                $this->di['logger']->setChannel('email')->error($e->getMessage());
+
+                return false;
+            }
+        }
         if (!$sensitive) {
             // ClientFence core patch: shutdown and cron must not send the same queued email.
             $claimed = $this->di['em']->getConnection()->executeStatement(
-                "UPDATE email_queue SET status = 'sending', updated_at = ? WHERE id = ? AND (status IN (?, ?, ?) OR (status = 'sending' AND updated_at < ?))",
-                [date('Y-m-d H:i:s'), $queue->getId(), QueuedEmail::STATUS_UNSENT, QueuedEmail::STATUS_PENDING, QueuedEmail::STATUS_FAILED, (new \DateTime('-' . QueuedEmailRepository::SENDING_STALE_MINUTES . ' minutes'))->format('Y-m-d H:i:s')]
+                "UPDATE email_queue SET status = 'sending', updated_at = ? WHERE id = ? AND (status IN (?, ?, ?) OR (status IN ('sending', ?) AND updated_at < ?))",
+                [date('Y-m-d H:i:s'), $queue->getId(), QueuedEmail::STATUS_UNSENT, QueuedEmail::STATUS_PENDING, QueuedEmail::STATUS_FAILED, QueuedEmail::STATUS_SITE_WAIT, $stale->format('Y-m-d H:i:s')]
             );
             if ($claimed === 0) {
                 return false;
@@ -1634,8 +1688,8 @@ class Service implements \ClientFence\InjectionAwareInterface
                 $this->di['logger']->setChannel('email')->error($e->getMessage());
             }
         } catch (\ClientFence\SiteUnavailableException $e) {
-            // ClientFence core patch: keep queued mail until its stored site can serve it again.
-            $queue->setStatus(QueuedEmail::STATUS_FAILED);
+            // ClientFence core patch: defer unavailable sites without consuming a send attempt.
+            $queue->setStatus(QueuedEmail::STATUS_SITE_WAIT);
             $this->di['em']->flush();
             $this->di['logger']->setChannel('email')->error($e->getMessage());
             if ($throw_exceptions) {

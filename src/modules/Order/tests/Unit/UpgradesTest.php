@@ -2491,3 +2491,41 @@ test('Edit Order saves the service payment method: an enabled gateway that takes
     $service->updateOrder($order, ['gateway_id' => '']);
     expect($order->gateway_id)->toBeNull();
 });
+
+test('upgrades refuse a hidden option or value mapped to a new option ID', function (string $resource): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    $o = upgradesWithOptions($di);
+    $db->update('product_option', ['code' => 'backup'], ['id' => $o['backups']]);
+    $group = Options::saveGroup($di, ['title' => 'Pro extras']);
+    Options::saveOption($di, ['group_id' => $group, 'title' => 'Backups', 'type' => 'yesno', 'code' => 'backup', 'values' => [['m_price' => '7']]]);
+    Options::setProductGroups($di, 2, [$group]);
+    $brand = new class($resource) {
+        public function __construct(private string $resource)
+        {
+        }
+
+        public function visibility(string $resource, \ClientFence\Site $site): ?array
+        {
+            return $resource === $this->resource ? [] : null;
+        }
+    };
+    $mod = Mockery::mock(\ClientFence\Module::class);
+    $mod->allows(['hasManifest' => true, 'getManifest' => ['sites' => true], 'cannotRun' => null]);
+    $extension = Mockery::mock();
+    $extension->allows('getCoreAndActiveModules')->andReturn(['brand']);
+    $services = $di['mod_service'];
+    unset($di['mod_service']);
+    $di['mod_service'] = $di->protect(fn (string $name, string $sub = '') => match ($name) {
+        'extension' => $extension,
+        'brand' => $brand,
+        default => $services($name, $sub),
+    });
+    $di['mod'] = $di->protect(fn () => $mod);
+    $di['site'] = new \ClientFence\Site('https://shop.example.test/', 'shop.example.test', 'brand/shop');
+    \ClientFence\Site::forgetProviders($di);
+
+    $quotes = Upgrades::options($di, upgradesOrder($di, 1), UPGRADES_NOW)['options'];
+
+    expect(array_column($quotes, 'product_id'))->not->toContain(2);
+})->with(['hidden option' => ['option'], 'hidden value' => ['option_value']]);

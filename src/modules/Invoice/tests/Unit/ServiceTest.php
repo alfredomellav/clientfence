@@ -2452,6 +2452,45 @@ test('prepares invoice with undefined currency', function (): void {
         ->and(array_count_values(array_column($di['events_manager']->events, 'event'))['onAfterNewInvoice'] ?? 0)->toBe(1);
 });
 
+test('an invoice prepared explicitly on the primary site saves its default currency for a brand client', function (): void {
+    $di = container();
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+    $di['mod'] = $di->protect(fn (): object => Mockery::mock(['cannotRun' => null]));
+    $di['dbal']->allows('fetchOne')->andReturn('shop/brand');
+    $shop = new class {
+        public function siteByKey(string $key): \ClientFence\Site
+        {
+            return new \ClientFence\Site('https://shop.example.test/', 'shop.example.test', $key);
+        }
+
+        public function siteDefaultCurrency(\ClientFence\Site $site): ?string
+        {
+            return $site->key === null ? null : 'EUR';
+        }
+    };
+    $repository = Mockery::mock(CurrencyRepository::class);
+    $repository->allows('findDefault')->andReturn(Mockery::mock(CurrencyEntity::class, ['getCode' => 'USD']));
+    $repository->allows('findOneByCode')->with('EUR')->andReturn(Mockery::mock(CurrencyEntity::class, ['getCode' => 'EUR']));
+    $currency = Mockery::mock(CurrencyService::class, ['getCurrencyRepository' => $repository]);
+    $di['mod_service'] = $di->protect(fn (string $module): object => $module === 'shop' ? $shop : $currency);
+
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $client->id = 1;
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new Tests\Helpers\DummyBean());
+    $di['db']->allows('dispense')->with('Invoice')->andReturn($invoice);
+    $di['db']->expects('store')->with($client)->andReturn(1);
+    $service = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $service->allows('setInvoiceDefaults');
+    $service->setDi($di);
+
+    \ClientFence\Site::onKey($di, \ClientFence\Site::PRIMARY, fn () => $service->prepareInvoice($client, []));
+
+    expect($invoice->currency)->toBe('USD')->and($client->currency)->toBe('USD');
+});
+
 test('sets invoice defaults', function (): void {
     $service = new Service();
     $invoiceModel = new Model_Invoice();

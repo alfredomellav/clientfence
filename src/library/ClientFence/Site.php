@@ -224,8 +224,11 @@ final readonly class Site
     public static function forNew(\Pimple\Container $di, int $clientId): self
     {
         $current = self::current($di);
+        $on = $di['site_on'] ?? null;
+        // ClientFence core patch: new-record defaults honor the primary site when stamp() does.
+        $stampsPrimary = $current->key === null && $on !== null && $on[0] === $current && ($on[1] !== null || self::keepsApart($di, $current));
 
-        return $current->key !== null || self::clientOnApartPrimary($di) ? $current : self::forRecord($di, 'client', $clientId);
+        return $current->key !== null || $stampsPrimary || self::clientOnApartPrimary($di) ? $current : self::forRecord($di, 'client', $clientId);
     }
 
     /**
@@ -243,8 +246,8 @@ final readonly class Site
         return self::byKey($di, self::storedKey($di, $type, $id));
     }
 
-    /** Resolves a record's site for an isolation decision, including the site stamped on queued mail. */
-    public static function forRecordStrict(\Pimple\Container $di, string $type, int $id): self
+    /** Resolves a record's site for an isolation decision, including queued mail; $storedSite receives the key before resolution. */
+    public static function forRecordStrict(\Pimple\Container $di, string $type, int $id, ?string &$storedSite = null): self
     {
         try {
             $key = self::readStoredKey($di, $type === 'email_queue' ? $type : self::RECORDS[$type], $id);
@@ -252,7 +255,9 @@ final readonly class Site
             throw new SiteUnavailableException(__trans('The stored site could not be read.'), 0, $e);
         }
 
-        return self::byKeyStrict($di, $key === false ? null : $key);
+        $storedSite = $key === false ? null : $key;
+
+        return self::byKeyStrict($di, $storedSite);
     }
 
     /**
@@ -540,16 +545,16 @@ final readonly class Site
     /**
      * What `$site` (default current()) offers clients and guests of `$resource` (one of VISIBILITY): null for everything,
      * else the ids (codes for 'currency') it offers; see "What a site offers" in the class comment. Asked once per
-     * request for each site and resource; nothing is asked without a site module or in the admin area.
+     * request for each site and resource. Staff bypass it unless the caller is selecting an automatic renewal promotion.
      *
      * @return list<int>|list<string>|null
      */
-    public static function visible(\Pimple\Container $di, string $resource, ?self $site = null): ?array
+    public static function visible(\Pimple\Container $di, string $resource, ?self $site = null, bool $forRenewal = false): ?array
     {
         if (!in_array($resource, self::VISIBILITY, true)) {
             throw new \InvalidArgumentException('Unknown resource ' . $resource);
         }
-        if (self::providers($di) === [] || self::staffArea($di)) {
+        if (self::providers($di) === [] || (!$forRenewal && self::staffArea($di))) {
             return null;
         }
         $site ??= self::current($di);

@@ -11210,5 +11210,37 @@
     {
         "file": "modules/Servicedomain/Api/Guest.php",
         "done": "ClientFence core patch: use the same site CAPTCHA settings as the widget and verifier."
+    },
+    {
+        "file": "library/ClientFence/Site.php",
+        "done": "ClientFence core patch: new-record defaults honor the primary site when stamp() does."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch: staff orders without a currency use the default of the site they are made on."
+    },
+    {
+        "file": "modules/Invoice/Quotes.php",
+        "done": "ClientFence core patch: a prospect's account belongs to the quote's site."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: an unavailable order site cannot inherit primary-site promotion eligibility."
+    },
+    {
+        "file": "modules/Order/Upgrades.php",
+        "done": "ClientFence core patch: a choice mapped to a new option ID has no ownership exemption."
+    },
+    {
+        "file": "modules/Email/Entity/QueuedEmail.php",
+        "done": "ClientFence core patch: keep unavailable-site mail outside the normal send attempt limit."
+    },
+    {
+        "file": "modules/Email/Repository/QueuedEmailRepository.php",
+        "done": "ClientFence core patch: unavailable sites must give other mail a turn in limited batches."
+    },
+    {
+        "file": "modules/Email/Service.php",
+        "done": "ClientFence core patch: render only after the owning site can answer its mail hooks."
     }
 ]

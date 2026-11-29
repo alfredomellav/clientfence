@@ -1157,7 +1157,9 @@ class Service implements InjectionAwareInterface
         } elseif ($clientCurrency) {
             $currency = $currencyRepository->findOneByCode($clientCurrency);
         } else {
-            $currency = $currencyRepository->findDefault();
+            // ClientFence core patch: staff orders without a currency use the default of the site they are made on.
+            $site = \ClientFence\Site::forNew($this->di, (int) ($client instanceof ClientEntity ? $client->getId() : $client->id));
+            $currency = \ClientFence\Mod\Currency\Service::siteDefault($this->di, $site) ?? $currencyRepository->findDefault();
         }
         if (!$currency instanceof Currency) {
             throw new \ClientFence\Exception('Currency could not be determined for order');

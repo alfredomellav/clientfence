@@ -548,6 +548,41 @@ test('a prospect who accepts by the link gets an account with a confirmed email 
         ->and(Quotes::get($di, $id)['client_id'])->toBe((int) $client['id']);
 });
 
+test('staff accepting a branded prospect quote creates the client on the quote site', function (): void {
+    $db = quotesDb();
+    $db->executeStatement('ALTER TABLE client ADD COLUMN site TEXT');
+    [$di] = quotesContainer($db);
+    $di['dbal'] = $db;
+    $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+    $di['mod'] = $di->protect(fn (): object => Mockery::mock(['cannotRun' => null]));
+    $shop = new class {
+        public function siteByKey(string $key): \ClientFence\Site
+        {
+            return new \ClientFence\Site('https://shop.example.test/', 'shop.example.test', $key);
+        }
+    };
+    $id = Quotes::save($di, ['client_id' => 0, 'first_name' => 'Bob', 'email' => 'bob@example.com', 'country' => 'EG'] + quotesForm());
+    $db->update('invoice_quote', ['site' => 'shop/brand'], ['id' => $id]);
+    $services = $di['mod_service'];
+    $client = Mockery::mock();
+    $client->allows('adminCreateClient')->andReturnUsing(function (array $data) use ($di, $services): int {
+        $id = $services('client')->adminCreateClient($data);
+        \ClientFence\Site::stamp($di, 'client', $id);
+
+        return $id;
+    });
+    $client->allows('sendAdminCreatedWelcomeEmailForClient');
+    $di['mod_service'] = $di->protect(fn (string $module): object => match (strtolower($module)) {
+        'shop' => $shop,
+        'client' => $client,
+        default => $services($module),
+    });
+
+    Quotes::accept($di, $id, 'staff');
+
+    expect($db->fetchOne('SELECT site FROM client WHERE email = ?', ['bob@example.com']))->toBe('shop/brand');
+});
+
 test('a prospect whose email got an account in the meantime is quoted to that client', function (): void {
     $db = quotesDb();
     [$di, $log] = quotesContainer($db);

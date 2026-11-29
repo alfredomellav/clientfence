@@ -1801,13 +1801,13 @@ test('createOrder throws when parent order not found', function (): void {
         ->toThrow(ClientFence\Exception::class, 'Parent order 1 was not found');
 });
 
-test('createOrder creates order', function (?string $clientCurrency, array $extra): void {
+test('createOrder creates order', function (?string $clientCurrency, array $extra, ?string $brandCurrency = null): void {
     $modelClient = createEntity(ClientFence\Mod\Client\Entity\Client::class, ['currency' => $clientCurrency]);
 
     $modelProduct = orderServiceCreateProductEntity(1, 'custom');
 
     $currencyModel = Mockery::mock(ClientFence\Mod\Currency\Entity\Currency::class)->shouldIgnoreMissing();
-    $currencyModel->shouldReceive('getCode')->andReturn('USD');
+    $currencyModel->shouldReceive('getCode')->andReturn($brandCurrency ?? 'USD');
 
     $currencyRepositoryMock = Mockery::mock(ClientFence\Mod\Currency\Repository\CurrencyRepository::class);
     $currencyRepositoryMock->shouldReceive('findOneByCode')->atLeast()->once()->andReturn($currencyModel);
@@ -1870,7 +1870,24 @@ test('createOrder creates order', function (?string $clientCurrency, array $extr
     $periodMock->shouldReceive('getCode')->atLeast()->once()->andReturn('1Y');
 
     $di = container();
-    $di['mod_service'] = $di->protect(function ($serviceName) use ($currencyServiceMock, $cartServiceMock, $productServiceMock, $pricingServiceMock) {
+    if ($brandCurrency !== null) {
+        $di['site'] = new \ClientFence\Site('https://shop.example.test/', 'shop.example.test', 'shop/brand');
+        $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+        $di['mod'] = $di->protect(fn (): object => Mockery::mock(['cannotRun' => null]));
+    }
+    $di['mod_service'] = $di->protect(function ($serviceName) use ($currencyServiceMock, $cartServiceMock, $productServiceMock, $pricingServiceMock, $brandCurrency) {
+        if ($serviceName === 'shop') {
+            return new class($brandCurrency) {
+                public function __construct(private readonly string $code)
+                {
+                }
+
+                public function siteDefaultCurrency(\ClientFence\Site $site): string
+                {
+                    return $this->code;
+                }
+            };
+        }
         if ($serviceName == 'currency') {
             return $currencyServiceMock;
         }
@@ -1896,10 +1913,11 @@ test('createOrder creates order', function (?string $clientCurrency, array $extr
 
     expect($result)->toEqual($newId);
     // A client without a currency takes the order's (adding funds needs one).
-    expect($modelClient->getCurrency())->toBe('USD');
+    expect($modelClient->getCurrency())->toBe($brandCurrency ?? 'USD');
 })->with([
     'client currency' => ['USD', []],
     'no client currency' => [null, ['currency' => 'USD']],
+    'brand default currency without a request or client currency' => [null, [], 'EUR'],
 ]);
 
 test('createOrder refuses a currency other than the client\'s', function (): void {
