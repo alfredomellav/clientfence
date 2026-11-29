@@ -1429,7 +1429,7 @@ class Service implements InjectionAwareInterface
             $typedGross = [];
             foreach ($data['items'] as $d) {
                 // ClientFence core patch (CF-137): lines staff type include the tax when prices do, as on the invoice form.
-                $staff = !empty($data['staff_lines']) && is_array($d) && $this->pricesIncludeTax();
+                $staff = !empty($data['staff_lines']) && is_array($d) && $this->pricesIncludeTax((int) $client->id);
                 $itemId = $invoiceItemService->addNew($model, $staff ? $this->staffLineNet($d, (float) $model->taxrate) : $d);
                 $typedGross[$itemId] = $staff ? ($d['price'] ?? null) : null;
             }
@@ -2490,7 +2490,9 @@ class Service implements InjectionAwareInterface
         // charged again later), or showed a payment it never had.
         $result = Tools::withLock($this->di, 'fb:credit_payment:client:' . (int) $model->client_id, function () use ($model, $data): bool {
             $this->refreshStatus($model);
-            return $this->updateInvoiceLocked($model, $data);
+
+            // ClientFence core patch: an invoice is edited with its own site's tax policy (ServiceTax::siteSettings()).
+            return \ClientFence\Site::on($this->di, 'invoice', (int) $model->id, fn (): bool => $this->updateInvoiceLocked($model, $data));
         });
         // After the lock: tryPayWithCredits() takes it itself.
         $this->payIfCovered($model);
@@ -2526,7 +2528,7 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch (CF-137): with prices that include tax, a price typed on a taxed line includes the tax, as
         // at checkout (WHMCS Inclusive Tax); before the amount check, so a line saved as shown is unchanged.
         $typedGross = [];
-        if ($this->pricesIncludeTax()) {
+        if ($this->pricesIncludeTax((int) $model->client_id)) {
             $rate = (float) ($data['taxrate'] ?? $model->taxrate);
             if (isset($data['new_item']) && is_array($data['new_item'])) {
                 $typedGross['new'] = $data['new_item']['price'] ?? null;
@@ -2716,9 +2718,18 @@ class Service implements InjectionAwareInterface
         return true;
     }
 
-    /** ClientFence: whether catalog prices include tax ("Prices include tax" in the Tax settings, WHMCS Inclusive Tax). */
-    public function pricesIncludeTax(): bool
+    /**
+     * ClientFence: whether catalog prices include tax ("Prices include tax" in the Tax settings, WHMCS Inclusive Tax), for
+     * work for client `$clientId` (0: none) on its site (ServiceTax::siteSettings()).
+     */
+    public function pricesIncludeTax(int $clientId = 0): bool
     {
+        // ClientFence core patch: a site's own tax policy replaces the Tax settings.
+        $site = ServiceTax::siteSettings($this->di, $clientId);
+        if ($site !== null) {
+            return $site['enabled'] && $site['inclusive'];
+        }
+
         return (int) $this->di['dbal']->fetchOne("SELECT COUNT(*) FROM setting WHERE param IN ('tax_enabled', 'tax_inclusive') AND value = '1'") === 2;
     }
 
@@ -2730,7 +2741,7 @@ class Service implements InjectionAwareInterface
      */
     public function applyInclusiveTax(\Model_Invoice $invoice): void
     {
-        if (!$this->pricesIncludeTax()) {
+        if (!$this->pricesIncludeTax((int) $invoice->client_id)) {
             return;
         }
         $rate = (float) $invoice->taxrate;
@@ -2771,7 +2782,7 @@ class Service implements InjectionAwareInterface
     private function inclusiveCents(\Model_Invoice $invoice, array $typedGross = []): float
     {
         $rate = (float) $invoice->taxrate;
-        if ($rate <= 0 || !$this->pricesIncludeTax()) {
+        if ($rate <= 0 || !$this->pricesIncludeTax((int) $invoice->client_id)) {
             return 0.0;
         }
         $lines = $this->di['dbal']->fetchAllAssociative('SELECT id, price, quantity FROM invoice_item WHERE invoice_id = ? AND type <> ? AND taxed = 1', [(int) $invoice->id, \Model_InvoiceItem::TYPE_DEPOSIT]);
@@ -3113,16 +3124,19 @@ class Service implements InjectionAwareInterface
         }
         // Rounded as the stored invoice lines are: the price per year, then the discount line.
         [$unit, $off] = [round($line['price'], 2), round((float) ($promo['discount_amount'] ?? 0), 2)];
-        // Prices that include tax lose it for a client exempt from tax (applyInclusiveTax()).
-        $taxService = $this->di['mod_service']('Invoice', 'Tax');
-        if ($this->pricesIncludeTax() && (float) $taxService->getTaxRateForClient($client) <= 0 && ($rate = (float) $taxService->getLocationTaxRate($client)) > 0) {
-            [$unit, $off] = [round($unit * 100 / (100 + $rate), 2), round($off * 100 / (100 + $rate), 2)];
-        }
-        $amount = max(0.0, $unit * $years - $off);
-        // Prices without tax: the invoice adds it on the line total (taxOf()).
-        if (!$this->pricesIncludeTax()) {
-            $amount += self::taxOf($amount, (float) $taxService->getTaxRateForClient($client), 0.0);
-        }
+        // ClientFence core patch: the tax of the renewal invoice, made on the order's site (ServiceTax::siteSettings()).
+        $amount = \ClientFence\Site::on($this->di, 'order', (int) $order->id, function () use ($client, $unit, $off, $years): float {
+            // Prices that include tax lose it for a client exempt from tax (applyInclusiveTax()).
+            $taxService = $this->di['mod_service']('Invoice', 'Tax');
+            $inclusive = $this->pricesIncludeTax((int) $client->id);
+            if ($inclusive && (float) $taxService->getTaxRateForClient($client) <= 0 && ($rate = (float) $taxService->getLocationTaxRate($client)) > 0) {
+                [$unit, $off] = [round($unit * 100 / (100 + $rate), 2), round($off * 100 / (100 + $rate), 2)];
+            }
+            $amount = max(0.0, $unit * $years - $off);
+
+            // Prices without tax: the invoice adds it on the line total (taxOf()).
+            return $inclusive ? $amount : $amount + self::taxOf($amount, (float) $taxService->getTaxRateForClient($client), 0.0);
+        });
 
         return ['amount' => round($amount, 2), 'years' => $years, 'free' => $productService->hasFreeDomainRenewal((int) $order->id)];
     }

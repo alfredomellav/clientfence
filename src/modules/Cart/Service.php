@@ -1605,7 +1605,8 @@ class Service implements InjectionAwareInterface
                     'discount' => $cart['discount'] * $rate,
                     'tax' => $invoice instanceof \Model_Invoice ? $invoiceService->getTax($invoice) : 0.0,
                     'tax_name' => $invoice instanceof \Model_Invoice ? (string) $invoice->taxname : '',
-                    'tax_included' => $invoiceService->pricesIncludeTax(),
+                    // ClientFence core patch: the tax policy of the site the invoice is made on (Invoice\ServiceTax::siteSettings()).
+                    'tax_included' => $invoiceService->pricesIncludeTax((int) $client->id),
                     'total' => $total,
                     'credit' => $credit,
                     'fee' => $fee($total),

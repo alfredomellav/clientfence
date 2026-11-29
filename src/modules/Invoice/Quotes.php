@@ -648,11 +648,18 @@ final class Quotes
 
             return [(string) $title, $rate];
         }
-        if (!$di['mod_service']('system')->getParamValue('tax_enabled', false)) {
+        // The quote's site's own tax policy, when it has one (ServiceTax::siteSettings()).
+        $site = ServiceTax::siteSettings($di, 0);
+        if (!($site['enabled'] ?? $di['mod_service']('system')->getParamValue('tax_enabled', false))) {
             return ['', 0.0];
         }
         if ($country === '') {
             $country = (string) ($di['mod']('system')->getConfig()['default_country'] ?? '');
+        }
+        if ($site !== null) {
+            $rule = ServiceTax::ruleFor($site['rules'], $country, null);
+
+            return $rule === null ? ['', 0.0] : [(string) $rule['name'], (float) $rule['rate']];
         }
         $db = self::db($di);
         $rule = $country !== '' ? $db->fetchAssociative("SELECT name, taxrate FROM tax WHERE country = ? AND (state IS NULL OR state = '') LIMIT 1", [$country]) : false;

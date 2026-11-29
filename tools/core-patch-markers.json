@@ -11246,5 +11246,37 @@
     {
         "file": "modules/Email/Repository/QueuedEmailRepository.php",
         "done": "ClientFence core patch: mail waiting for its site goes after all other due mail."
+    },
+    {
+        "file": "modules/Invoice/ServiceTax.php",
+        "done": "ClientFence core patch: a site's own tax rules replace the installation's, in the same order (siteSettings())."
+    },
+    {
+        "file": "modules/Client/Service.php",
+        "done": "ClientFence core patch: a site's own tax policy replaces \"Enable tax\" (Invoice\\ServiceTax::siteSettings())."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: a site's own tax policy replaces the Tax settings."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: an invoice is edited with its own site's tax policy (ServiceTax::siteSettings())."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: the tax of the renewal invoice, made on the order's site (ServiceTax::siteSettings())."
+    },
+    {
+        "file": "modules/Invoice/Controller/Admin.php",
+        "done": "ClientFence core patch: the invoice's own site's tax policy (Invoice\\ServiceTax::siteSettings())."
+    },
+    {
+        "file": "modules/Order/Api/Admin.php",
+        "done": "ClientFence core patch: the invoice's own site's tax policy (Invoice\\ServiceTax::siteSettings())."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch: the tax policy of the site the invoice is made on (Invoice\\ServiceTax::siteSettings())."
     }
 ]

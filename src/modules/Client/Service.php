@@ -784,8 +784,10 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
     public function isClientTaxable(Client|\Model_Client $model): bool
     {
         $systemService = $this->di['mod_service']('system');
+        // ClientFence core patch: a site's own tax policy replaces "Enable tax" (Invoice\ServiceTax::siteSettings()).
+        $site = \ClientFence\Mod\Invoice\ServiceTax::siteSettings($this->di, (int) ($model instanceof Client ? $model->getId() : $model->id));
 
-        if (!$systemService->getParamValue('tax_enabled', false)) {
+        if (!($site['enabled'] ?? $systemService->getParamValue('tax_enabled', false))) {
             return false;
         }
 

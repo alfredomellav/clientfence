@@ -68,10 +68,12 @@ class Guest extends \ClientFence\Api\AbstractApi
         ];
     }
 
-    /** Whether invoices get tax (the checkout tells guests tax may be added). */
+    /** Whether invoices get tax on this site (the checkout tells guests tax may be added; Invoice\ServiceTax::siteSettings()). */
     public function tax_enabled(): bool
     {
-        return (bool) $this->getDi()['mod_service']('system')->getParamValue('tax_enabled', false);
+        $di = $this->getDi();
+
+        return (bool) (\ClientFence\Mod\Invoice\ServiceTax::siteSettings($di, 0)['enabled'] ?? $di['mod_service']('system')->getParamValue('tax_enabled', false));
     }
 
     /** Whether EU VAT numbers are checked (sign-up forms then ask for one, Invoice/EuVat.php). */

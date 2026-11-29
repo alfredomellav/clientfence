@@ -444,6 +444,17 @@ final class Upgrades
      */
     private static function quoteWithTax(\Pimple\Container $di, \Model_ClientOrder $order, array $quote): array
     {
+        // With the tax policy of the order's site, where its invoice is made (Invoice\ServiceTax::siteSettings()).
+        return \ClientFence\Site::on($di, 'order', (int) $order->id, static fn (): array => self::quoteWithTaxOnSite($di, $order, $quote));
+    }
+
+    /**
+     * @param array<string, mixed> $quote
+     *
+     * @return array<string, mixed>
+     */
+    private static function quoteWithTaxOnSite(\Pimple\Container $di, \Model_ClientOrder $order, array $quote): array
+    {
         // ClientFence core patch (QA r8 C-01): show the invoice or credit note total, keeping the stored proration net.
         $rate = 0.0;
         if ($quote['amount'] < 0) {
@@ -1751,15 +1762,20 @@ final class Upgrades
         }
         $paid = null;
         if ($last !== false && $price) {
-            // With prices that include tax the line holds the net price (Invoice Service::applyInclusiveTax(), same rate).
-            $rate = 0.0;
-            if ($di['mod_service']('invoice')->pricesIncludeTax()) {
-                $rate = (float) $last['taxrate'];
-                if ($rate <= 0) {
-                    $client = $di['db']->load('Client', (int) $order->client_id);
-                    $rate = $client instanceof \Model_Client ? (float) $di['mod_service']('Invoice', 'Tax')->getLocationTaxRate($client) : 0.0;
+            // With prices that include tax the line holds the net price (Invoice Service::applyInclusiveTax(), same rate), by
+            // the tax policy of the order's site (Invoice\ServiceTax::siteSettings()).
+            $rate = \ClientFence\Site::on($di, 'order', (int) $order->id, static function () use ($di, $order, $last): float {
+                $rate = 0.0;
+                if ($di['mod_service']('invoice')->pricesIncludeTax((int) $order->client_id)) {
+                    $rate = (float) $last['taxrate'];
+                    if ($rate <= 0) {
+                        $client = $di['db']->load('Client', (int) $order->client_id);
+                        $rate = $client instanceof \Model_Client ? (float) $di['mod_service']('Invoice', 'Tax')->getLocationTaxRate($client) : 0.0;
+                    }
                 }
-            }
+
+                return $rate;
+            });
             $paid = (float) $last['amount'] * (100 + max(0.0, $rate)) / 100;
             // ClientFence core patch: an add-on's first invoice charged part of a period (Order/AddonOrders.php), not a lower price.
             if ($last['task'] === \Model_InvoiceItem::TASK_ACTIVATE && !empty((json_decode((string) $order->config, true) ?? [])['addon_due'])) {

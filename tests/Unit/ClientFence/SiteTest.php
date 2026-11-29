@@ -1514,3 +1514,103 @@ test('visitor pricing uses an enabled site default and refuses an unavailable se
     'no choices even without a preference' => [null, [], null],
     'failed hook' => [new RuntimeException('provider failed'), ['USD'], null],
 ]);
+
+/** A site module's service that answers taxSettings() with `$answer` (a Throwable is thrown). */
+function taxSite(mixed $answer): object
+{
+    return new class($answer) {
+        public function __construct(private readonly mixed $answer)
+        {
+        }
+
+        public function taxSettings(Site $site): mixed
+        {
+            if ($this->answer instanceof Throwable) {
+                throw $this->answer;
+            }
+
+            return $this->answer;
+        }
+    };
+}
+
+function taxClient(?string $country, ?string $state, bool $exempt = false): Model_Client
+{
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $client->id = 7;
+    $client->country = $country;
+    $client->state = $state;
+    $client->tax_exempt = $exempt;
+
+    return $client;
+}
+
+test('a site\'s own tax policy replaces the Tax settings and rules, found by state, then country, then for every country', function (): void {
+    $rules = [
+        ['name' => 'Everywhere', 'rate' => '5', 'country' => null, 'state' => null],
+        ['name' => 'Germany', 'rate' => '19', 'country' => 'DE', 'state' => ''],
+        ['name' => 'Bavaria', 'rate' => '7.5', 'country' => 'de', 'state' => 'BY'],
+    ];
+    $system = Mockery::mock(ClientFence\Mod\System\Service::class);
+    $system->shouldNotReceive('getParamValue');
+    $di = siteDi(['shop' => taxSite(['enabled' => true, 'inclusive' => true, 'rules' => $rules])], ['system' => $system]);
+    $di['site'] = servedShop();
+    $db = Mockery::mock(ClientFence\Database::class);
+    $db->shouldNotReceive('findOne');
+    $di['db'] = $db;
+    $dbal = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $dbal->shouldNotReceive('fetchOne');
+    $di['dbal'] = $dbal;
+    $clients = new ClientFence\Mod\Client\Service();
+    $clients->setDi($di);
+    $tax = new ClientFence\Mod\Invoice\ServiceTax();
+    $tax->setDi($di);
+    $invoices = new ClientFence\Mod\Invoice\Service();
+    $invoices->setDi($di);
+    $rate = function (Model_Client $client) use ($tax): array {
+        $title = '';
+
+        return [$tax->getLocationTaxRate($client, $title), $title];
+    };
+
+    expect($rate(taxClient('DE', 'by')))->toBe(['7.5', 'Bavaria'])
+        ->and($rate(taxClient('DE', 'HH')))->toBe(['19', 'Germany'])
+        ->and($rate(taxClient('FR', 'BY')))->toBe(['5', 'Everywhere'])
+        ->and($clients->isClientTaxable(taxClient('DE', null)))->toBeTrue()
+        ->and($clients->isClientTaxable(taxClient('DE', null, true)))->toBeFalse()
+        ->and($invoices->pricesIncludeTax(7))->toBeTrue();
+});
+
+test('a site with an empty rule list charges no tax; a failed or invalid answer stops the calculation, never using the installation\'s rules', function (mixed $answer, ?string $error): void {
+    $di = siteDi(['shop' => taxSite($answer)]);
+    $di['site'] = servedShop();
+    $db = Mockery::mock(ClientFence\Database::class);
+    $db->shouldNotReceive('findOne');
+    $di['db'] = $db;
+    $tax = new ClientFence\Mod\Invoice\ServiceTax();
+    $tax->setDi($di);
+
+    if ($error === null) {
+        expect($tax->getLocationTaxRate(taxClient('DE', null)))->toBe(0);
+    } else {
+        expect(fn () => $tax->getLocationTaxRate(taxClient('DE', null)))->toThrow(ClientFence\InformationException::class, $error);
+    }
+})->with([
+    'no rules' => [['enabled' => true, 'inclusive' => false, 'rules' => []], null],
+    'failed hook' => [new RuntimeException('provider failed'), 'Tax cannot be calculated on this site right now.'],
+    'a rate above 100' => [['enabled' => true, 'inclusive' => false, 'rules' => [['name' => 'VAT', 'rate' => 150, 'country' => 'DE', 'state' => null]]], 'Tax cannot be calculated on this site right now.'],
+    'no inclusive switch' => [['enabled' => true, 'rules' => []], 'Tax cannot be calculated on this site right now.'],
+]);
+
+test('a prospect\'s quote is taxed by the rules of the quote\'s site for its country', function (): void {
+    $di = siteDi(['shop' => taxSite(['enabled' => true, 'inclusive' => false, 'rules' => [
+        ['name' => 'Shop VAT', 'rate' => '21', 'country' => 'NL', 'state' => null],
+        ['name' => 'Shop rest', 'rate' => '10', 'country' => null, 'state' => null],
+    ]])]);
+    $di['site'] = servedShop();
+    $rule = new ReflectionMethod(ClientFence\Mod\Invoice\Quotes::class, 'taxRule');
+
+    expect($rule->invoke(null, $di, null, 'NL'))->toBe(['Shop VAT', 21.0])
+        ->and($rule->invoke(null, $di, null, 'BE'))->toBe(['Shop rest', 10.0]);
+});

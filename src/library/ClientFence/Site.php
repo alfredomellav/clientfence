@@ -146,6 +146,11 @@ use Symfony\Component\HttpFoundation\Response;
  * and promotions for new applications. Staff pages and the admin API are never limited by it. A module that throws or
  * answers with anything else offers nothing on that site (logged).
  *
+ * Tax (Invoice\ServiceTax::siteSettings()): taxSettings(Site $site): ?array gives a site its own "Enable tax", "Prices
+ * include tax" and tax rules in place of the Tax settings, for tax worked out for that site: the checkout and its
+ * invoice, an order's invoices and previews (on the order's site), an invoice staff edit or discount (on the invoice's),
+ * and quotes, a prospect's too. Null keeps the Tax settings; a failed or invalid answer stops the calculation.
+ *
  * For staff. A site module names its sites with siteNames(): array (its own identifier => the name staff see), read
  * once per request (names()). Staff lists show each row's site (named()) and can be narrowed to one site, or to the
  * primary site with PRIMARY (staffFilter(), then where() in SQL or filtered() for a Doctrine query); new clients, orders
