@@ -13,7 +13,10 @@ use Doctrine\ORM\Tools\SchemaTool;
 beforeEach(function (): void {
     $this->di = Tests\Helpers\container();
     $this->db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-    $this->em = new EntityManager($this->db, ORMSetup::createAttributeMetadataConfig([dirname(__DIR__, 2) . '/Entity'], true));
+    $config = ORMSetup::createAttributeMetadataConfig([dirname(__DIR__, 2) . '/Entity'], true);
+    $config->setProxyDir(sys_get_temp_dir());
+    $config->setProxyNamespace('ClientFence\\Tests\\DoctrineProxies');
+    $this->em = new EntityManager($this->db, $config);
     (new SchemaTool($this->em))->createSchema([$this->em->getClassMetadata(QueuedEmail::class)]);
     $this->db->executeStatement('ALTER TABLE email_queue ADD site VARCHAR(255)');
     $this->di['em'] = $this->em;
