@@ -449,9 +449,11 @@ class ServiceTransaction implements InjectionAwareInterface
 
     public function counter(): array
     {
-        $sql = 'SELECT status, count(id) as counter
-            FROM transaction
-            GROUP BY status';
+        // ClientFence core patch: the counts keep to the payments of the staff member's sites' invoices (ClientFence\Site::staffSql()).
+        $site = \ClientFence\Site::staffSql($this->di, 'invoice', 'i');
+        $sql = 'SELECT m.status, count(m.id) as counter
+            FROM transaction m' . ($site === null ? '' : ' LEFT JOIN invoice i ON i.id = m.invoice_id WHERE ' . $site) . '
+            GROUP BY m.status';
         $rows = $this->di['db']->getAll($sql);
         $data = [];
         foreach ($rows as $row) {

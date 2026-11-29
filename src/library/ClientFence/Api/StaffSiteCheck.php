@@ -36,7 +36,8 @@ final class StaffSiteCheck
 
     /**
      * Calls whose `id` (and `ids`) are rows of another table: [table, column, RECORDS type] checks each as the record in
-     * that column; a null type checks the row's own `site` column (a sent email).
+     * that column, or (a fourth column) as its client when it has none; a null type checks the row's own `site` column
+     * (a sent email).
      */
     private const array ROWS = [
         'order_cancel_request_accept' => ['client_order_cancel_request', 'client_order_id', 'order'],
@@ -46,9 +47,9 @@ final class StaffSiteCheck
         'order_failed_action_dismiss' => ['client_order_action_failure', 'client_order_id', 'order'],
         'order_status_history_delete' => ['client_order_status', 'client_order_id', 'order'],
         'invoice_item_delete' => ['invoice_item', 'invoice_id', 'invoice'], 'invoice_item_requeue' => ['invoice_item', 'invoice_id', 'invoice'],
-        // A subscription's rel_id is its invoice (rel_type 'invoice', the only one made).
-        'invoice_subscription_get' => ['subscription', 'rel_id', 'invoice'], 'invoice_subscription_update' => ['subscription', 'rel_id', 'invoice'],
-        'invoice_subscription_delete' => ['subscription', 'rel_id', 'invoice'],
+        // A subscription's rel_id is its invoice (rel_type 'invoice'); one staff made without an invoice goes by its client.
+        'invoice_subscription_get' => ['subscription', 'rel_id', 'invoice', 'client_id'], 'invoice_subscription_update' => ['subscription', 'rel_id', 'invoice', 'client_id'],
+        'invoice_subscription_delete' => ['subscription', 'rel_id', 'invoice', 'client_id'],
         'invoice_transaction_get' => ['transaction', 'invoice_id', 'invoice'], 'invoice_transaction_update' => ['transaction', 'invoice_id', 'invoice'],
         'invoice_transaction_delete' => ['transaction', 'invoice_id', 'invoice'], 'invoice_transaction_process' => ['transaction', 'invoice_id', 'invoice'],
         'support_ticket_message_update' => ['support_ticket_message', 'support_ticket_id', 'ticket'],
@@ -95,7 +96,7 @@ final class StaffSiteCheck
      */
     public static function check(\Pimple\Container $di, string $mod, string $method, array $data): void
     {
-        $operation = preg_match('/(^|_)(get|list|pdf|history|targets|offers|summary|page|score|network|service|addons|options|period_end)$/', $method) === 1 ? 'view' : 'act';
+        $operation = preg_match('/(^|_)(get|list|pdf|history|targets|offers|summary|page|score|network|service|addons|options|period_end|statuses|pairs)$/', $method) === 1 ? 'view' : 'act';
         $sites = Site::staffSites($di, $operation);
         if ($sites === null) {
             return;
@@ -107,8 +108,9 @@ final class StaffSiteCheck
             $idType = in_array($call, $calls, true) ? $type : $idType;
         }
         $scoped = isset($data['client_id']) || isset($data['invoice_id']) || isset($data['order_id']);
-        // The transaction list keeps to the staff member's sites in its own SQL; its rows are checked as their invoices.
-        $transactions = $mod === 'invoice' && str_starts_with($method, 'transaction_') && $method !== 'transaction_get_list' && !isset(self::ROWS[$call]);
+        // The transaction list and its counts keep to the staff member's sites in their own SQL; its rows are checked as their invoices.
+        $transactions = $mod === 'invoice' && str_starts_with($method, 'transaction_') && !in_array($method, ['transaction_get_list', 'transaction_get_statuses'], true)
+            && !isset(self::ROWS[$call]);
         if ((!$scoped && (in_array($call, self::EVERY_SITE, true) || $transactions))
             || ($idType === null && !isset(self::ROWS[$call]) && in_array($mod, ['order', 'invoice', 'client', 'support'], true) && str_starts_with($method, 'batch_'))
             || in_array($call, self::WHOLE_ACCOUNT, true) || $mod === 'massmailer' || ($mod === 'invoice' && str_starts_with($method, 'accounting_'))) {
@@ -130,14 +132,21 @@ final class StaffSiteCheck
         }
         if (isset(self::ROWS[$call])) {
             [$table, $column, $type] = self::ROWS[$call];
+            $client = self::ROWS[$call][3] ?? null;
             // A row named another way (a subscription by its sid) is not checked here: refused.
             if ($ids === []) {
                 throw $refused;
             }
             foreach ($ids as $id) {
-                $parent = $di['dbal']->fetchOne("SELECT `{$column}` FROM `{$table}` WHERE id = ?", [$id]);
-                if ($parent === false) {
+                $row = $di['dbal']->fetchAssociative("SELECT `{$column}` AS parent" . ($client === null ? '' : ", `{$client}` AS client") . " FROM `{$table}` WHERE id = ?", [$id]);
+                if ($row === false) {
                     // A row that does not exist: its own lookup says so.
+                    continue;
+                }
+                $parent = $row['parent'];
+                if ($parent === null && ($row['client'] ?? null) !== null) {
+                    $named[] = ['client', (int) $row['client'], $operation];
+
                     continue;
                 }
                 if ($type === null ? !in_array($parent === '' ? null : $parent, $sites, true) : $parent === null) {

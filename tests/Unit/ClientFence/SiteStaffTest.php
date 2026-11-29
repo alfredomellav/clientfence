@@ -725,9 +725,12 @@ test('the payments, subscriptions and sent emails staff list keep to their sites
     $world->db->executeStatement('CREATE TABLE activity_client_email (id INTEGER PRIMARY KEY, client_id INTEGER, site TEXT)');
     // Invoice 1 is on site B (client 5), invoice 2 on the primary site (client 6); so are their payment, subscription and email.
     foreach ([1, 2] as $id) {
-        $world->db->executeStatement('INSERT INTO "transaction" (id, invoice_id) VALUES (?, ?)', [$id, $id]);
+        $world->db->executeStatement('INSERT INTO "transaction" (id, invoice_id, status) VALUES (?, ?, ?)', [$id, $id, 'processed']);
         $world->db->insert('subscription', ['id' => $id, 'client_id' => $id + 4, 'rel_type' => 'invoice', 'rel_id' => $id]);
     }
+    // Subscriptions 3 (client 5, site B) and 4 (client 6, the primary site) were made by staff without an invoice.
+    $world->db->insert('subscription', ['id' => 3, 'client_id' => 5]);
+    $world->db->insert('subscription', ['id' => 4, 'client_id' => 6]);
     $world->db->insert('activity_client_email', ['id' => 1, 'client_id' => 5, 'site' => 'shop/b']);
     $world->db->insert('activity_client_email', ['id' => 2, 'client_id' => 6]);
     $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
@@ -742,20 +745,33 @@ test('the payments, subscriptions and sent emails staff list keep to their sites
     // SQLite needs the table name "transaction" quoted; MySQL does not.
     [$sql, $params] = $transactions->getSearchQuery([]);
 
+    // The status counts of the Transactions page, run as the list.
+    $counted = null;
+    $world->di['db']->allows('getAll')->andReturnUsing(function (string $sql) use (&$counted): array {
+        $counted = $sql;
+
+        return [];
+    });
+    $transactions->counter();
+
     expect($ids([str_replace('FROM transaction as m', 'FROM "transaction" as m', $sql), $params]))->toBe([1])
-        ->and($ids($subscriptions->getSearchQuery([])))->toBe([1])
+        ->and($world->db->fetchAllKeyValue(str_replace('FROM transaction m', 'FROM "transaction" m', (string) $counted)))->toEqual(['processed' => 1])
+        ->and($ids($subscriptions->getSearchQuery([])))->toBe([3, 1])
         ->and(Site::filtered($world->di, Site::staffFilter($world->di, null), 'activity_client_email', $emails))->toBe([1]);
 });
 
 test('calls on a row of another table are checked as its record; whole-account and every-site calls are refused to staff kept to some sites', function (): void {
     $world = staffSites();
     $world->db->executeStatement('CREATE TABLE support_ticket_note (id INTEGER PRIMARY KEY, support_ticket_id INTEGER)');
-    $world->db->executeStatement('CREATE TABLE subscription (id INTEGER PRIMARY KEY, rel_id INTEGER, sid TEXT)');
+    $world->db->executeStatement('CREATE TABLE subscription (id INTEGER PRIMARY KEY, rel_id INTEGER, sid TEXT, client_id INTEGER)');
     $world->db->executeStatement('CREATE TABLE activity_client_email (id INTEGER PRIMARY KEY, site TEXT)');
     // Note 1 on ticket 1 (site B), note 2 on ticket 2 (primary); email 1 built on site B, email 2 on the primary site.
     $world->db->insert('support_ticket_note', ['id' => 1, 'support_ticket_id' => 1]);
     $world->db->insert('support_ticket_note', ['id' => 2, 'support_ticket_id' => 2]);
     $world->db->insert('subscription', ['id' => 1, 'rel_id' => 1, 'sid' => 'sub_1']);
+    // Without an invoice: subscription 2 of client 6 (the primary site), 3 of client 5 (site B).
+    $world->db->insert('subscription', ['id' => 2, 'client_id' => 6]);
+    $world->db->insert('subscription', ['id' => 3, 'client_id' => 5]);
     $world->db->insert('activity_client_email', ['id' => 1, 'site' => 'shop/b']);
     $world->db->insert('activity_client_email', ['id' => 2]);
     $world->db->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER)');
@@ -786,7 +802,11 @@ test('calls on a row of another table are checked as its record; whole-account a
         // The Transactions page: the list keeps to the sites in its SQL; a payment is checked as its invoice (1: site B).
         ->and($check('invoice', 'transaction_get_list', []))->toBeTrue()
         ->and($check('invoice', 'transaction_get', ['id' => 1]))->toBeTrue()
-        ->and($check('invoice', 'transaction_process_all', []))->toBeFalse();
+        ->and($check('invoice', 'transaction_process_all', []))->toBeFalse()
+        ->and($check('invoice', 'transaction_get_statuses', []))->toBeTrue()
+        // A subscription without an invoice is changed by those who may act on its client's site.
+        ->and($check('invoice', 'subscription_update', ['id' => 2]))->toBeFalse()
+        ->and($check('invoice', 'subscription_update', ['id' => 3]))->toBeTrue();
 });
 
 test('the dashboard\'s latest orders are the staff member\'s sites\' only', function (): void {

@@ -11321,10 +11321,14 @@
     },
     {
         "file": "modules/Invoice/ServiceSubscription.php",
-        "done": "ClientFence core patch: staff see the subscriptions of their sites' invoices only (ClientFence\\Site::staffSql())."
+        "done": "ClientFence core patch: staff see the subscriptions of their sites' invoices only, one without an invoice by its client's site (ClientFence\\Site::staffSql())."
     },
     {
         "file": "modules/Email/Api/Admin.php",
         "done": "ClientFence core patch: staff see the emails built on their sites only (ClientFence\\Site::staffFilter())."
+    },
+    {
+        "file": "modules/Invoice/ServiceTransaction.php",
+        "done": "ClientFence core patch: the counts keep to the payments of the staff member's sites' invoices (ClientFence\\Site::staffSql())."
     }
 ]
