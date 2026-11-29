@@ -2999,6 +2999,41 @@ test('records a renewal against its renewal invoice when the subscription origin
         ->and($tx->invoice_id)->toBe(43);
 })->with([false, true]);
 
+test('a renewal payment for an order whose site cannot serve now stays as account credit: no invoice is made or paid', function (): void {
+    $tx = buildTransaction();
+    $tx->id = 101;
+    $original = new Model_Invoice();
+    $original->loadBean(new DummyBean());
+    $original->id = 42;
+    $original->status = Model_Invoice::STATUS_PAID;
+    $invoice = (object) ['id' => 'in_renewal', 'subscription' => 'sub_abc', 'billing_reason' => 'subscription_cycle', 'amount_paid' => 1000, 'currency' => 'usd'];
+    $stripe = Mockery::mock(StripeClient::class);
+    $stripe->subscriptions = Mockery::mock();
+    $stripe->subscriptions->shouldReceive('retrieve')->once()->with('sub_abc', [])->andReturn((object) [
+        'id' => 'sub_abc', 'metadata' => (object) ['invoice_id' => '42', 'client_id' => '7'],
+    ]);
+    setPrivateProperty($this->adapter, 'stripe', $stripe);
+    $di = container();
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['db']->shouldReceive('findOne')->with('Invoice', 'id = :id', [':id' => 42])->andReturn($original);
+    expectPaymentIntentLock($di['dbal'], 'in_renewal', 1);
+    $transactionService = Mockery::mock();
+    $transactionService->shouldReceive('claimForProcessing')->once()->with(101)->andReturnTrue();
+    $invoiceService = Mockery::mock();
+    $invoiceService->shouldReceive('generateRenewalInvoiceForSubscriptionPayment')->once()->with('sub_abc', 7)->andThrow(new ClientFence\SiteUnavailableException('Order #5 is not renewed while its site cannot serve'));
+    $invoiceService->shouldNotReceive('payInvoiceWithCredits');
+    $di['mod_service'] = $di->protect(fn ($module, $service = null) => $service === 'Transaction' ? $transactionService : $invoiceService);
+    $this->adapter->setDi($di);
+    $api = Mockery::mock();
+    $api->shouldReceive('client_balance_add_funds')->once()->with(Mockery::on(fn ($data) => $data['amount'] === 10.0));
+    // The client's other unpaid invoices stay unpaid: the credit waits for that order's next renewal.
+    $api->shouldNotReceive('invoice_batch_pay_with_credits');
+
+    expect(invokePrivateMethod($this->adapter, 'handleInvoicePaymentSucceeded', [$api, $tx, (object) ['data' => (object) ['object' => $invoice]], 1]))->toBeTrue()
+        ->and($tx->invoice_id)->toBeNull()
+        ->and(array_column($di['logger']->calls, 'method'))->toContain('warning');
+});
+
 describe('saved cards', function (): void {
     beforeEach(function (): void {
         $this->cards = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
