@@ -778,7 +778,7 @@ class Service
 
     public function getNameservers()
     {
-        $query = "SELECT param, value FROM setting WHERE param IN ('nameserver_1', 'nameserver_2', 'nameserver_3', 'nameserver_4')";
+        $query = "SELECT param, value FROM setting WHERE param IN ('nameserver_1', 'nameserver_2', 'nameserver_3', 'nameserver_4', 'nameserver_5')";
 
         return $this->di['db']->getAssoc($query);
     }

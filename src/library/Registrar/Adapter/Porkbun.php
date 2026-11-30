@@ -104,7 +104,7 @@ class Registrar_Adapter_Porkbun extends Registrar_AdapterAbstract implements Reg
 
     public function modifyNs(Registrar_Domain $domain): bool
     {
-        $hosts = array_values(array_unique(array_filter(array_map(fn ($ns) => strtolower(rtrim(trim((string) $ns), '.')), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()]))));
+        $hosts = array_values(array_unique(array_filter(array_map(fn ($ns) => strtolower(rtrim(trim((string) $ns), '.')), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()]))));
         if (count($hosts) < 2) {
             throw new Registrar_Exception('At least two name servers are required.');
         }
@@ -171,7 +171,7 @@ class Registrar_Adapter_Porkbun extends Registrar_AdapterAbstract implements Reg
         $details->setLocked((int) ($info['securityLock'] ?? 0) === 1);
         $details->setPrivacyEnabled((int) ($info['whoisPrivacy'] ?? 0) === 1);
         $details->setEpp($domain->getEpp());
-        foreach (array_slice(array_values(array_filter(array_map(fn ($ns) => strtolower(trim((string) $ns)), (array) ($this->request('GET', '/domain/getNs/' . $this->name($domain))['ns'] ?? [])))), 0, 4) as $i => $host) {
+        foreach (array_slice(array_values(array_filter(array_map(fn ($ns) => strtolower(trim((string) $ns)), (array) ($this->request('GET', '/domain/getNs/' . $this->name($domain))['ns'] ?? [])))), 0, 5) as $i => $host) {
             $details->{'setNs' . ($i + 1)}($host);
         }
         $p = $this->request('GET', '/domain/getContacts/' . $this->name($domain))['contacts']['registrant'] ?? [];

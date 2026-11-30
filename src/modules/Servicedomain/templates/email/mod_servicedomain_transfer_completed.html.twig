@@ -16,7 +16,7 @@
 				</table>
 			</td></tr>
 		</table>
-		{% if service.ns1|default('') or service.ns2|default('') or service.ns3|default('') or service.ns4|default('') %}
+		{% if service.ns1|default('') or service.ns2|default('') or service.ns3|default('') or service.ns4|default('') or service.ns5|default('') %}
 		<h2 style="margin:8px 0 10px; font-size:16px; line-height:24px; color:#0c2738;">{{ 'Nameservers'|trans }}</h2>
 		<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px; background-color:#f8fafc; border:1px solid #e4eaee; border-radius:12px;">
 			<tr><td height="4" style="height:4px; font-size:0; line-height:0; background-color:#14a39a; background-image:linear-gradient(90deg, #14a39a 0%, {{ guest.system_company.brand_color|default('#2563eb') }} 100%); border-radius:12px 12px 0 0;"></td></tr>
@@ -26,6 +26,7 @@
 					{% if service.ns2|default('') %}<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Nameserver 2'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ service.ns2|default('') }}</td></tr>{% endif %}
 					{% if service.ns3|default('') %}<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Nameserver 3'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ service.ns3|default('') }}</td></tr>{% endif %}
 					{% if service.ns4|default('') %}<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Nameserver 4'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ service.ns4|default('') }}</td></tr>{% endif %}
+					{% if service.ns5|default('') %}<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Nameserver 5'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ service.ns5|default('') }}</td></tr>{% endif %}
 				</table>
 			</td></tr>
 		</table>

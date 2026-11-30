@@ -24,7 +24,7 @@
 {% set tlsVerify = server.config.tls_verify is defined ? server.config.tls_verify : true %}
 {# ClientFence core patch: the server reads first: name, status and panel chips, the panel and connection test buttons, then its key facts; the form follows under ruled section headings (CF-135 redesign). #}
 {% set manager = admin.servicehosting_manager_get_pairs[server.manager]|default({}) %}
-{% set nameservers = [server.ns1, server.ns2, server.ns3, server.ns4]|filter(ns => ns) %}
+{% set nameservers = [server.ns1, server.ns2, server.ns3, server.ns4, server.ns5]|filter(ns => ns) %}
 <div class="card cf-hero-card mb-3">
     <div class="cf-inv">
         <div class="cf-inv-client cf-client-hero">
@@ -197,6 +197,10 @@
                     <div class="col-lg-6">
                         <label class="form-label">{{ 'Nameserver 4'|trans }}</label>
                         <input class="form-control" type="text" name="ns4" value="{{ server.ns4 }}" placeholder="ns4.yourdomain.com">
+                    </div>
+                    <div class="col-lg-6">
+                        <label class="form-label">{{ 'Nameserver 5'|trans }}</label>
+                        <input class="form-control" type="text" name="ns5" value="{{ server.ns5 }}" placeholder="ns5.yourdomain.com">
                     </div>
                 </div>
             </div>

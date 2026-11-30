@@ -240,6 +240,10 @@
                                                 <label class="form-label">{{ 'Nameserver 4'|trans }}</label>
                                                 <input class="form-control" type="text" name="nameserver_4" value="{{ params.nameserver_4 }}">
                                             </div>
+                                            <div class="col-lg-6">
+                                                <label class="form-label">{{ 'Nameserver 5'|trans }}</label>
+                                                <input class="form-control" type="text" name="nameserver_5" value="{{ params.nameserver_5|default('') }}">
+                                            </div>
                                         </div>
                                     {% endblock %}
 

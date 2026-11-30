@@ -177,7 +177,7 @@ class Registrar_Adapter_Namesilo extends Registrar_AdapterAbstract implements Re
         $details->setEpp($domain->getEpp());
         $i = 1;
         foreach ($info->nameservers->nameserver ?? [] as $host) {
-            if ($i <= 4 && trim((string) $host) !== '') {
+            if ($i <= 5 && trim((string) $host) !== '') {
                 $details->{'setNs' . $i++}(strtolower(trim((string) $host)));
             }
         }
@@ -344,7 +344,7 @@ class Registrar_Adapter_Namesilo extends Registrar_AdapterAbstract implements Re
 
     private function nameservers(Registrar_Domain $domain): array
     {
-        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()])));
+        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()])));
         if (count($hosts) < 2) {
             throw new Registrar_Exception('At least two name servers are required.');
         }

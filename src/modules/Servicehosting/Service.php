@@ -762,6 +762,7 @@ class Service implements InjectionAwareInterface
             ->setNs2($server->ns2)
             ->setNs3($server->ns3)
             ->setNs4($server->ns4)
+            ->setNs5($server->ns5)
             ->setIp($model->ip);
 
         $orderService = $this->di['mod_service']('order');
@@ -855,6 +856,7 @@ class Service implements InjectionAwareInterface
             'ns2' => $model->ns2,
             'ns3' => $model->ns3,
             'ns4' => $model->ns4,
+            'ns5' => $model->ns5,
             'cpanel_url' => $cpanel_url,
             'reseller_cpanel_url' => $whm_url,
         ];
@@ -1340,6 +1342,7 @@ class Service implements InjectionAwareInterface
         $model->ns2 = $data['ns2'] ?? null;
         $model->ns3 = $data['ns3'] ?? null;
         $model->ns4 = $data['ns4'] ?? null;
+        $model->ns5 = $data['ns5'] ?? null;
 
         $model->manager = $manager;
         // ClientFence core patch: credentials encrypted at rest (ServerSecrets.php).
@@ -1495,6 +1498,7 @@ class Service implements InjectionAwareInterface
         $model->ns2 = $data['ns2'] ?? $model->ns2;
         $model->ns3 = $data['ns3'] ?? $model->ns3;
         $model->ns4 = $data['ns4'] ?? $model->ns4;
+        $model->ns5 = $data['ns5'] ?? $model->ns5;
         if (isset($data['manager'])) {
             if (!in_array($data['manager'], $this->_getServerManagers(), true)) {
                 throw new Exception('Server manager :manager is not a valid server manager', [':manager' => $data['manager']]);

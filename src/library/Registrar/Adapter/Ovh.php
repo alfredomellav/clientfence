@@ -145,7 +145,7 @@ class Registrar_Adapter_Ovh extends Registrar_AdapterAbstract implements Registr
         $details->setEpp($domain->getEpp());
         $i = 1;
         foreach ($info['nameServers'] ?? [] as $host) {
-            if ($i <= 4 && trim((string) ($host['nameServer'] ?? '')) !== '') {
+            if ($i <= 5 && trim((string) ($host['nameServer'] ?? '')) !== '') {
                 $details->{'setNs' . $i++}(strtolower(trim((string) $host['nameServer'])));
             }
         }
@@ -283,7 +283,7 @@ class Registrar_Adapter_Ovh extends Registrar_AdapterAbstract implements Registr
         $path = '/order/cart/' . $item['cartId'] . '/item/' . $item['itemId'];
         $this->request('POST', '/order/cart/' . $item['cartId'] . '/assign');
 
-        $hosts = $action === 'create' ? $this->nameservers($domain) : array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()])));
+        $hosts = $action === 'create' ? $this->nameservers($domain) : array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()])));
         $wanted = array_column((array) $this->request('GET', $path . '/requiredConfiguration'), 'label');
         $values = [
             'OWNER_LEGAL_AGE' => 'true',
@@ -404,7 +404,7 @@ class Registrar_Adapter_Ovh extends Registrar_AdapterAbstract implements Registr
     /** @return list<string> */
     private function nameservers(Registrar_Domain $domain): array
     {
-        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()])));
+        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()])));
         if (count($hosts) < 2) {
             throw new Registrar_Exception('At least two name servers are required.');
         }

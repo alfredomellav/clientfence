@@ -154,7 +154,7 @@ class Registrar_Adapter_Subreg extends Registrar_AdapterAbstract implements Regi
         }
         if (isset($info['hosts'])) {
             $hosts = array_values(array_filter(array_map(static fn (mixed $h): string => is_scalar($h) ? trim((string) $h) : '', (array) $info['hosts'])));
-            foreach ([1, 2, 3, 4] as $i) {
+            foreach ([1, 2, 3, 4, 5] as $i) {
                 $domain->{'setNs' . $i}($hosts[$i - 1] ?? '');
             }
         }
@@ -373,7 +373,7 @@ class Registrar_Adapter_Subreg extends Registrar_AdapterAbstract implements Regi
     /** Type_Host: one {hostname} per name server. */
     private function nameservers(Registrar_Domain $domain): array
     {
-        $hosts = array_filter(array_map(static fn (mixed $ns): string => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()]));
+        $hosts = array_filter(array_map(static fn (mixed $ns): string => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()]));
 
         return array_map(static fn (string $host): array => ['hostname' => $host], array_values($hosts));
     }

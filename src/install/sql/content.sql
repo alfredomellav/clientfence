@@ -325,6 +325,7 @@ VALUES
 	(25,'nameserver_2',NULL,0,NULL,NULL,NOW(),NOW()),
 	(26,'nameserver_3',NULL,0,NULL,NULL,NOW(),NOW()),
 	(27,'nameserver_4',NULL,0,NULL,NULL,NOW(),NOW()),
+	(37,'nameserver_5',NULL,0,NULL,NULL,NOW(),NOW()),
 	(28,'funds_min_amount','10',0,NULL,NULL,NOW(),NOW()),
 	(29,'funds_max_amount','200',0,NULL,NULL,NOW(),NOW()),
 	(30,'company_favicon','public/branding/favicon.ico',0,NULL,NULL,NOW(),NOW()),
@@ -343,7 +344,7 @@ VALUES
 	-- ClientFence core patch: fresh installs include the number series migration.
 	-- ClientFence core patch: fresh installs include the notice and email log site migration.
 	-- ClientFence core patch: fresh installs include the separate accounts email migration.
-	(33,'clientfence_patch','29',0,NULL,NULL,NOW(),NOW()),
+	(33,'clientfence_patch','30',0,NULL,NULL,NOW(),NOW()),
 	(34,'clientfence_setup','pending',0,NULL,NULL,NOW(),NOW()),
 	(35,'invoice_series_paid','CF',0,NULL,NULL,NOW(),NOW()),
 	(36,'migrations_servicednshosting','1',0,NULL,NULL,NOW(),NOW());

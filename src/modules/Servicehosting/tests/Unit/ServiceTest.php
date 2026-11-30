@@ -1324,11 +1324,12 @@ test('create server', function (): void {
     $name = 'newSuperFastServer';
     $ip = '1.1.1.1';
     $manager = 'Custom';
-    $data = ['max_accounts' => '  '];
+    $data = ['max_accounts' => '  ', 'ns5' => 'ns5.testserver.eu'];
     $result = $service->createServer($name, $ip, $manager, $data);
     expect($result)->toBeInt();
     expect($result)->toBe($newId);
     expect($hostingServerModel->max_accounts)->toBeNull();
+    expect($hostingServerModel->ns5)->toBe('ns5.testserver.eu');
 });
 
 test('delete server', function (): void {
@@ -1361,6 +1362,7 @@ test('update server', function (): void {
         'ns2' => 'ns2.testserver.eu',
         'ns3' => 'ns3.testserver.eu',
         'ns4' => 'ns4.testserver.eu',
+        'ns5' => 'ns5.testserver.eu',
         'manager' => 'Custom',
         'username' => 'testingJohn',
         'password' => 'hardToGuess',
@@ -1386,6 +1388,7 @@ test('update server', function (): void {
     $result = $service->updateServer($hostingServerModel, $data);
     expect($result)->toBeTrue()
         ->and($hostingServerModel->max_accounts)->toBeNull()
+        ->and($hostingServerModel->ns5)->toBe('ns5.testserver.eu')
         // ClientFence: the password and API key are stored encrypted (ServerSecrets.php).
         ->and($hostingServerModel->password)->toBe('cfsecret:enc(' . base64_encode('hardToGuess') . ')')
         ->and($hostingServerModel->accesshash)->toBe('cfsecret:enc(' . base64_encode('secret') . ')')
@@ -1813,6 +1816,7 @@ test('to hosting server api array masks secrets for an admin', function (): void
     $hostingServerModel->id = 1;
     $hostingServerModel->name = 'Test';
     $hostingServerModel->hostname = 'host.example.com';
+    $hostingServerModel->ns5 = 'ns5.example.com';
     $hostingServerModel->ip = '127.0.0.1';
     $hostingServerModel->manager = 'Whm';
     $hostingServerModel->username = 'real-admin';
@@ -1823,6 +1827,7 @@ test('to hosting server api array masks secrets for an admin', function (): void
 
     $result = $service->toHostingServerApiArray($hostingServerModel, true, $identity);
 
+    expect($result['ns5'])->toBe($hostingServerModel->ns5);
     expect($result['username'])->toBeNull();
     expect($result['accesshash'])->toBeNull();
     expect($result['password'])->toBeNull();

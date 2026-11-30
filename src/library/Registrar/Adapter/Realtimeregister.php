@@ -222,7 +222,7 @@ class Registrar_Adapter_Realtimeregister extends Registrar_AdapterAbstract imple
         $details->setLocked(in_array('CLIENT_TRANSFER_PROHIBITED', (array) ($info['status'] ?? []), true));
         $details->setPrivacyEnabled(!empty($info['privacyProtect']));
         $details->setEpp((string) ($info['authcode'] ?? $domain->getEpp()));
-        foreach (array_slice(array_values(array_filter(array_map(fn ($ns) => strtolower(trim((string) $ns)), (array) ($info['ns'] ?? [])))), 0, 4) as $i => $host) {
+        foreach (array_slice(array_values(array_filter(array_map(fn ($ns) => strtolower(trim((string) $ns)), (array) ($info['ns'] ?? [])))), 0, 5) as $i => $host) {
             $details->{'setNs' . ($i + 1)}($host);
         }
         // The API returns contact handles, not contacts: keep ClientFence's copy.
@@ -488,7 +488,7 @@ class Registrar_Adapter_Realtimeregister extends Registrar_AdapterAbstract imple
 
     private function nameservers(Registrar_Domain $domain): array
     {
-        $hosts = array_values(array_filter(array_map(fn ($ns) => strtolower(trim((string) $ns)), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()])));
+        $hosts = array_values(array_filter(array_map(fn ($ns) => strtolower(trim((string) $ns)), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()])));
         if (count($hosts) < 2) {
             throw new Registrar_Exception('At least two name servers are required.');
         }

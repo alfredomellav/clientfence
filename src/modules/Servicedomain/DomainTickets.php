@@ -196,6 +196,7 @@ final class DomainTickets
             'ns2' => __trans('Nameserver 2'),
             'ns3' => __trans('Nameserver 3'),
             'ns4' => __trans('Nameserver 4'),
+            'ns5' => __trans('Nameserver 5'),
             'contact_first_name' => __trans('First Name'),
             'contact_last_name' => __trans('Last Name'),
             'contact_email' => __trans('Email'),

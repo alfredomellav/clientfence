@@ -262,7 +262,7 @@ class Registrar_Adapter_Opensrs extends Registrar_AdapterAbstract implements Reg
         $i = 1;
         foreach (is_array($info['nameserver_list'] ?? null) ? $info['nameserver_list'] : [] as $ns) {
             $host = strtolower(trim((string) (is_array($ns) ? ($ns['name'] ?? '') : '')));
-            if ($i <= 4 && $host !== '') {
+            if ($i <= 5 && $host !== '') {
                 $details->{'setNs' . $i++}($host);
             }
         }
@@ -524,7 +524,7 @@ class Registrar_Adapter_Opensrs extends Registrar_AdapterAbstract implements Reg
 
     private function hosts(Registrar_Domain $domain): array
     {
-        return array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()])));
+        return array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()])));
     }
 
     private function nameserverList(array $hosts): array

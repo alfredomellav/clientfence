@@ -28,6 +28,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @optional string $ns2 - 2 Nameserver hostname, ie: ns2.mydomain.com
      * @optional string $ns3 - 3 Nameserver hostname, ie: ns3.mydomain.com
      * @optional string $ns4 - 4 Nameserver hostname, ie: ns4.mydomain.com
+     * @optional string $ns5 - 5 Nameserver hostname, ie: ns5.mydomain.com
      * @optional int $period - domain registration years
      * @optional bool $privacy - flag to define if domain privacy protection is enabled/disabled
      * @optional bool $locked - flag to define if domain is locked or not
@@ -51,6 +52,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      *
      * @optional string $ns3 - 3 Nameserver hostname, ie: ns3.mydomain.com
      * @optional string $ns4 - 4 Nameserver hostname, ie: ns4.mydomain.com
+     * @optional string $ns5 - 5 Nameserver hostname, ie: ns5.mydomain.com
      *
      * @return bool
      */

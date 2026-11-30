@@ -54,6 +54,7 @@ final class Migrations
         27 => 'm27NumberSeries',
         28 => 'm28NoticeSite',
         29 => 'm29ClientEmailScope',
+        30 => 'm30NameserverFive',
     ];
 
     public static function latest(): int
@@ -495,6 +496,21 @@ final class Migrations
             if (array_key_exists($old, $indexes)) {
                 $schema->dropIndex($old, $table);
             }
+        }
+    }
+
+    private static function m30NameserverFive(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        $schema = $db->createSchemaManager();
+        foreach (['service_domain' => 255, 'service_hosting_server' => 100] as $table => $length) {
+            if (!in_array('ns5', array_map(static fn ($c): string => strtolower($c->getName()), $schema->listTableColumns($table)), true)) {
+                $db->executeStatement("ALTER TABLE `{$table}` ADD COLUMN `ns5` varchar({$length}) DEFAULT NULL AFTER `ns4`");
+            }
+        }
+        if ($db->fetchOne('SELECT 1 FROM setting WHERE param = ?', ['nameserver_5']) === false) {
+            $now = date('Y-m-d H:i:s');
+            $db->insert('setting', ['param' => 'nameserver_5', 'value' => null, 'public' => 0, 'created_at' => $now, 'updated_at' => $now]);
         }
     }
 }

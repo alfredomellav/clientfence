@@ -122,6 +122,9 @@ class Registrar_Adapter_Resellerclub extends Registrar_AdapterAbstract implement
         if ($domain->getNs4()) {
             $ns[] = $domain->getNs4();
         }
+        if ($domain->getNs5()) {
+            $ns[] = $domain->getNs5();
+        }
 
         $params = [
             'order-id' => $this->_getDomainOrderId($domain),
@@ -175,6 +178,9 @@ class Registrar_Adapter_Resellerclub extends Registrar_AdapterAbstract implement
         }
         if ($domain->getNs4()) {
             $ns[] = $domain->getNs4();
+        }
+        if ($domain->getNs5()) {
+            $ns[] = $domain->getNs5();
         }
 
         $required_params = [
@@ -274,6 +280,9 @@ class Registrar_Adapter_Resellerclub extends Registrar_AdapterAbstract implement
         if (isset($data['ns4'])) {
             $d->setNs4($data['ns4']);
         }
+        if (isset($data['ns5'])) {
+            $d->setNs5($data['ns5']);
+        }
 
         return $d;
     }
@@ -308,6 +317,9 @@ class Registrar_Adapter_Resellerclub extends Registrar_AdapterAbstract implement
         }
         if ($domain->getNs4()) {
             $ns[] = $domain->getNs4();
+        }
+        if ($domain->getNs5()) {
+            $ns[] = $domain->getNs5();
         }
 
         [$reg_contact_id, $admin_contact_id, $tech_contact_id, $billing_contact_id] = $this->roleContactIds($domain, $tld, $customer_id, $this->_getAllContacts($tld, $customer_id, $domain->getContactRegistrar()));

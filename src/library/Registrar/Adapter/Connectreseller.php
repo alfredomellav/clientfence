@@ -151,7 +151,7 @@ class Registrar_Adapter_Connectreseller extends Registrar_AdapterAbstract implem
         $i = 1;
         foreach (range(1, 13) as $n) {
             $host = strtolower(trim((string) ($info['nameserver' . $n] ?? '')));
-            if ($i <= 4 && $host !== '') {
+            if ($i <= 5 && $host !== '') {
                 $details->{'setNs' . $i++}($host);
             }
         }
@@ -359,7 +359,7 @@ class Registrar_Adapter_Connectreseller extends Registrar_AdapterAbstract implem
 
     private function nameservers(Registrar_Domain $domain): array
     {
-        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()])));
+        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()])));
         if (count($hosts) < 2) {
             throw new Registrar_Exception('At least two name servers are required.');
         }

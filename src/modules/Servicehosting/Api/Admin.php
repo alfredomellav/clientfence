@@ -257,6 +257,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @optional string $ns2 - default nameserver 2
      * @optional string $ns3 - default nameserver 3
      * @optional string $ns4 - default nameserver 4
+     * @optional string $ns5 - default nameserver 5
      * @optional string $username - server API login username
      * @optional string $password - server API login password
      * @optional string $accesshash - server API login access hash
@@ -352,6 +353,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @optional string $ns2 - default nameserver 2
      * @optional string $ns3 - default nameserver 3
      * @optional string $ns4 - default nameserver 4
+     * @optional string $ns5 - default nameserver 5
      * @optional string $username - server API login username
      * @optional string $password - server API login password
      * @optional string $accesshash - server API login access hash

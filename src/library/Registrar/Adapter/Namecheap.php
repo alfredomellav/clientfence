@@ -227,7 +227,7 @@ class Registrar_Adapter_Namecheap extends Registrar_AdapterAbstract implements R
         $params = [
             'SLD' => $domain->getSld(),
             'TLD' => $domain->getTld($with_dot = false),
-            'NameServers' => $domain->getNs1() . ',' . $domain->getNs2() . ',' . $domain->getNs3() . ',' . $domain->getNs4(),
+            'NameServers' => $domain->getNs1() . ',' . $domain->getNs2() . ',' . $domain->getNs3() . ',' . $domain->getNs4() . ',' . $domain->getNs5(),
             'Command' => 'namecheap.domains.dns.setCustom',
         ];
 
@@ -434,7 +434,7 @@ class Registrar_Adapter_Namecheap extends Registrar_AdapterAbstract implements R
             $NsArr[] = $Nameserver;
         }
 
-        for ($i = 1; $i <= 4; ++$i) {
+        for ($i = 1; $i <= 5; ++$i) {
             if (isset($NsArr[$i - 1])) {
                 $newDomain->{'setNs' . $i}((string) $NsArr[$i - 1]);
             }
@@ -474,6 +474,9 @@ class Registrar_Adapter_Namecheap extends Registrar_AdapterAbstract implements R
             }
             if ($domain->getNs4()) {
                 $nsList[] = $domain->getNs4();
+            }
+            if ($domain->getNs5()) {
+                $nsList[] = $domain->getNs5();
             }
             $params['Nameservers'] = implode(',', $nsList);
         }

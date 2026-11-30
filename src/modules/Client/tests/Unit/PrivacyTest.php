@@ -31,7 +31,7 @@ function privacyDb(): Connection
         'CREATE TABLE client_order_hold (id INTEGER PRIMARY KEY, client_order_id INTEGER, client_id INTEGER, reason TEXT, note TEXT, status TEXT)',
         'CREATE TABLE admin (id INTEGER PRIMARY KEY, name TEXT)',
         'CREATE TABLE invoice_quote (id INTEGER PRIMARY KEY, client_id INTEGER, first_name TEXT, last_name TEXT, company TEXT, email TEXT, country TEXT, currency TEXT, subject TEXT, stage TEXT, valid_until TEXT, customer_notes TEXT, admin_notes TEXT, sent_at TEXT, accepted_at TEXT, declined_at TEXT, created_at TEXT)',
-        'CREATE TABLE service_domain (id INTEGER PRIMARY KEY, client_id INTEGER, sld TEXT, tld TEXT, ns1 TEXT, ns2 TEXT, ns3 TEXT, ns4 TEXT, period INTEGER, privacy INTEGER, transfer_code TEXT, contact_email TEXT, contact_company TEXT, contact_first_name TEXT, contact_last_name TEXT, contact_address1 TEXT, contact_address2 TEXT, contact_city TEXT, contact_state TEXT, contact_postcode TEXT, contact_country TEXT, contact_phone_cc TEXT, contact_phone TEXT, registered_at TEXT, expires_at TEXT)',
+        'CREATE TABLE service_domain (id INTEGER PRIMARY KEY, client_id INTEGER, sld TEXT, tld TEXT, ns1 TEXT, ns2 TEXT, ns3 TEXT, ns4 TEXT, ns5 TEXT, period INTEGER, privacy INTEGER, transfer_code TEXT, contact_email TEXT, contact_company TEXT, contact_first_name TEXT, contact_last_name TEXT, contact_address1 TEXT, contact_address2 TEXT, contact_city TEXT, contact_state TEXT, contact_postcode TEXT, contact_country TEXT, contact_phone_cc TEXT, contact_phone TEXT, registered_at TEXT, expires_at TEXT)',
         'CREATE TABLE support_ticket (id INTEGER PRIMARY KEY, client_id INTEGER, subject TEXT, status TEXT, priority INTEGER, author_name TEXT, author_email TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE support_ticket_message (id INTEGER PRIMARY KEY, support_ticket_id INTEGER, client_id INTEGER, admin_id INTEGER, content TEXT, ip TEXT, created_at TEXT)',
         'CREATE TABLE support_ticket_note (id INTEGER PRIMARY KEY, support_ticket_id INTEGER, note TEXT)',
@@ -57,7 +57,7 @@ function privacyDb(): Connection
     $db->insert('invoice_item', ['invoice_id' => 3, 'title' => 'Hosting', 'price' => 10, 'quantity' => 1]);
     $db->executeStatement('INSERT INTO "transaction" (invoice_id, txn_id, amount, ip, ipn) VALUES (3, ?, 10, ?, ?)', ['T1', '203.0.113.7', 'payer=alice@client.test']);
     $db->insert('invoice_quote', ['client_id' => 7, 'first_name' => 'Alice', 'last_name' => 'Smith', 'email' => 'alice@client.test', 'admin_notes' => 'staff only']);
-    $db->insert('service_domain', ['client_id' => 7, 'sld' => 'alice', 'tld' => '.test', 'contact_first_name' => 'Alice', 'contact_email' => 'alice@client.test', 'transfer_code' => 'EPP-SECRET']);
+    $db->insert('service_domain', ['client_id' => 7, 'sld' => 'alice', 'tld' => '.test', 'ns5' => 'ns5.alice.test', 'contact_first_name' => 'Alice', 'contact_email' => 'alice@client.test', 'transfer_code' => 'EPP-SECRET']);
     $db->insert('support_ticket', ['id' => 9, 'client_id' => 7, 'subject' => 'My password', 'status' => 'closed']);
     $db->insert('support_ticket_message', ['support_ticket_id' => 9, 'client_id' => 7, 'content' => 'Here is my address', 'ip' => '203.0.113.7']);
     $db->insert('support_ticket_message', ['support_ticket_id' => 9, 'admin_id' => 1, 'content' => 'Thanks Alice']);
@@ -116,6 +116,7 @@ test('the export holds the client\'s data and no secrets or staff notes', functi
     expect($data['client']['email'])->toBe('alice@client.test')
         ->and($data['orders'])->toHaveCount(1)
         ->and($data['invoices'][0]['buyer_last_name'])->toBe('Smith')
+        ->and($data['domains'][0]['ns5'])->toBe('ns5.alice.test')
         ->and($data['tickets'][0]['messages'])->toHaveCount(2)
         ->and($data['tickets'][0]['messages'][0]['author'])->toBe('you')
         ->and($data['emails_sent'][0]['subject'])->toBe('Welcome Alice')

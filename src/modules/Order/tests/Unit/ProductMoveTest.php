@@ -60,7 +60,7 @@ beforeEach(function (): void {
         'CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, company TEXT, address_1 TEXT, postcode TEXT, city TEXT, state TEXT, country TEXT, phone TEXT, email_approved INTEGER, lang TEXT)',
         'CREATE TABLE service_custom (id INTEGER PRIMARY KEY, client_id INTEGER, plugin TEXT, plugin_config TEXT, config TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE service_hosting (id INTEGER PRIMARY KEY, client_id INTEGER, service_hosting_server_id INTEGER, service_hosting_hp_id INTEGER, sld TEXT, tld TEXT, ip TEXT, username TEXT, pass TEXT, reseller INTEGER, panel_org_id TEXT, panel_subscription_id INTEGER, created_at TEXT, updated_at TEXT)',
-        'CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, name TEXT, ip TEXT, hostname TEXT, manager TEXT, active INTEGER, max_accounts INTEGER, ns1 TEXT, ns2 TEXT, ns3 TEXT, ns4 TEXT, config TEXT)',
+        'CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, name TEXT, ip TEXT, hostname TEXT, manager TEXT, active INTEGER, max_accounts INTEGER, ns1 TEXT, ns2 TEXT, ns3 TEXT, ns4 TEXT, ns5 TEXT, config TEXT)',
         'CREATE TABLE service_hosting_server_group (id INTEGER PRIMARY KEY, servers TEXT)',
         'CREATE TABLE service_hosting_hp (id INTEGER PRIMARY KEY, name TEXT, config TEXT)',
         'CREATE TABLE product_payment (id INTEGER PRIMARY KEY, type TEXT, w_price REAL DEFAULT 0, m_price REAL DEFAULT 0, q_price REAL DEFAULT 0, b_price REAL DEFAULT 0, a_price REAL DEFAULT 0, bia_price REAL DEFAULT 0, tria_price REAL DEFAULT 0,'

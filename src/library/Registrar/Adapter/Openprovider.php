@@ -138,7 +138,7 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         $details->setEpp($domain->getEpp());
         $i = 1;
         foreach ($info['name_servers'] ?? [] as $host) {
-            if ($i <= 4 && trim((string) ($host['name'] ?? '')) !== '') {
+            if ($i <= 5 && trim((string) ($host['name'] ?? '')) !== '') {
                 $details->{'setNs' . $i++}(strtolower(trim((string) $host['name'])));
             }
         }
@@ -300,7 +300,7 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
 
     private function nameservers(Registrar_Domain $domain): array
     {
-        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()])));
+        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()])));
         if (count($hosts) < 2) {
             throw new Registrar_Exception('At least two name servers are required.');
         }

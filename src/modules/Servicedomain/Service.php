@@ -305,10 +305,10 @@ class Service implements \ClientFence\InjectionAwareInterface
         $config = $serverId === null ? json_decode((string) $hosting['config'], true) : [];
         if (empty($config['server_group_id'])) {
             $serverId = (int) ($serverId ?? $config['server_id'] ?? 0);
-            $row = $serverId > 0 ? $this->di['dbal']->fetchAssociative('SELECT ns1, ns2, ns3, ns4 FROM service_hosting_server WHERE id = ?', [$serverId]) : false;
+            $row = $serverId > 0 ? $this->di['dbal']->fetchAssociative('SELECT ns1, ns2, ns3, ns4, ns5 FROM service_hosting_server WHERE id = ?', [$serverId]) : false;
         } else {
             $ids = json_decode((string) $this->di['dbal']->fetchOne('SELECT servers FROM service_hosting_server_group WHERE id = ?', [(int) $config['server_group_id']]), true) ?? [];
-            $rows = $this->di['dbal']->fetchAllAssociative('SELECT ns1, ns2, ns3, ns4 FROM service_hosting_server WHERE id IN (?) ORDER BY id', [$ids], [\Doctrine\DBAL\ArrayParameterType::INTEGER]);
+            $rows = $this->di['dbal']->fetchAllAssociative('SELECT ns1, ns2, ns3, ns4, ns5 FROM service_hosting_server WHERE id IN (?) ORDER BY id', [$ids], [\Doctrine\DBAL\ArrayParameterType::INTEGER]);
             if ($rows === [] || count($rows) !== count($ids)) {
                 return null;
             }
@@ -325,7 +325,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             return null;
         }
 
-        return ['nameserver_1' => (string) $row['ns1'], 'nameserver_2' => (string) $row['ns2'], 'nameserver_3' => (string) $row['ns3'], 'nameserver_4' => (string) $row['ns4']];
+        return ['nameserver_1' => (string) $row['ns1'], 'nameserver_2' => (string) $row['ns2'], 'nameserver_3' => (string) $row['ns3'], 'nameserver_4' => (string) $row['ns4'], 'nameserver_5' => (string) $row['ns5']];
     }
 
     /**
@@ -367,6 +367,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         $model->ns2 = (isset($c['ns2']) && !empty($c['ns1'])) ? $c['ns2'] : $ns['nameserver_2'];
         $model->ns3 = (isset($c['ns3']) && !empty($c['ns1'])) ? $c['ns3'] : $ns['nameserver_3'];
         $model->ns4 = (isset($c['ns4']) && !empty($c['ns1'])) ? $c['ns4'] : $ns['nameserver_4'];
+        // An order with its own nameservers keeps them: one placed before ns5 existed must not get the default fifth.
+        $model->ns5 = !empty($c['ns1']) ? ($c['ns5'] ?? null) : $ns['nameserver_5'];
 
         $client = $this->di['db']->getExistingModelById('Client', $model->client_id, 'Client not found');
 
@@ -427,7 +429,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         // @adapterAction
         [$domain, $adapter] = $this->_getD($model);
         // ClientFence core patch: the Email registrar asks staff in the domain's ticket (DomainTickets.php).
-        if (in_array($model->action, ['register', 'transfer'], true) && $this->requested($model, $adapter, $model->action, ['period' => $model->period, 'ns1' => $model->ns1, 'ns2' => $model->ns2, 'ns3' => $model->ns3, 'ns4' => $model->ns4])) {
+        if (in_array($model->action, ['register', 'transfer'], true) && $this->requested($model, $adapter, $model->action, ['period' => $model->period, 'ns1' => $model->ns1, 'ns2' => $model->ns2, 'ns3' => $model->ns3, 'ns4' => $model->ns4, 'ns5' => $model->ns5])) {
             $model->action = null;
             $this->di['db']->store($model);
 
@@ -595,7 +597,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         [$domain, $adapter] = $this->_getD($model);
 
         // update whois
-        $domain->setNs1(null)->setNs2(null)->setNs3(null)->setNs4(null);
+        $domain->setNs1(null)->setNs2(null)->setNs3(null)->setNs4(null)->setNs5(null);
         $whois = $adapter->getDomainDetails($domain);
 
         $locked = $whois->getLocked();
@@ -609,7 +611,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         }
 
         // ClientFence core patch: registrar nameservers can differ after registration setup fails.
-        $nameservers = [$whois->getNs1(), $whois->getNs2(), $whois->getNs3(), $whois->getNs4()];
+        $nameservers = [$whois->getNs1(), $whois->getNs2(), $whois->getNs3(), $whois->getNs4(), $whois->getNs5()];
         if (array_filter($nameservers)) {
             foreach ($nameservers as $index => $nameserver) {
                 $model->{'ns' . ($index + 1)} = $nameserver ?? '';
@@ -690,6 +692,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         $ns2 = $data['ns2'];
         $ns3 = $data['ns3'] ?? null;
         $ns4 = $data['ns4'] ?? null;
+        $ns5 = $data['ns5'] ?? null;
 
         // @adapterAction
         [$domain, $adapter] = $this->_getD($model);
@@ -697,7 +700,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         $domain->setNs2($ns2);
         $domain->setNs3($ns3);
         $domain->setNs4($ns4);
-        if ($this->requested($model, $adapter, 'nameservers', ['ns1' => $ns1, 'ns2' => $ns2, 'ns3' => $ns3, 'ns4' => $ns4])) {
+        $domain->setNs5($ns5);
+        if ($this->requested($model, $adapter, 'nameservers', ['ns1' => $ns1, 'ns2' => $ns2, 'ns3' => $ns3, 'ns4' => $ns4, 'ns5' => $ns5])) {
             return true;
         }
         $adapter->modifyNs($domain);
@@ -706,6 +710,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         $model->ns2 = $ns2;
         $model->ns3 = $ns3;
         $model->ns4 = $ns4;
+        $model->ns5 = $ns5;
         $model->updated_at = date('Y-m-d H:i:s');
 
         $id = $this->di['db']->store($model);
@@ -970,6 +975,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             'ns2' => $model->ns2,
             'ns3' => $model->ns3,
             'ns4' => $model->ns4,
+            'ns5' => $model->ns5,
             'period' => $model->period,
             'privacy' => $model->privacy,
             // ClientFence core patch (CF-240): with the company contact on, the client's Contact tab says the form is the owner (registrant) contact.
@@ -1079,6 +1085,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         $d->setNs2($model->ns2);
         $d->setNs3($model->ns3);
         $d->setNs4($model->ns4);
+        $d->setNs5($model->ns5);
 
         // merge info with current profile
         $client = $this->di['db']->load('Client', $model->client_id)
@@ -1999,6 +2006,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         $s->ns2 = $data['ns2'] ?? $s->ns2;
         $s->ns3 = $data['ns3'] ?? $s->ns3;
         $s->ns4 = $data['ns4'] ?? $s->ns4;
+        $s->ns5 = $data['ns5'] ?? $s->ns5;
 
         $s->period = (int) ($data['period'] ?? $s->period);
         $s->privacy = (bool) ($data['privacy'] ?? $s->privacy);

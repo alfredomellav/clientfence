@@ -231,7 +231,7 @@ class Registrar_Adapter_Nominet extends Registrar_AdapterAbstract implements Reg
         $details->setExpirationTime(strtotime($this->values($info, '//domain:infData/domain:exDate')[0] ?? '') ?: $domain->getExpirationTime());
         $details->setLocked(in_array(self::TRANSFER_LOCK, $this->values($info, '//domain:infData/domain:status/@s'), true));
         $details->setEpp($domain->getEpp());
-        foreach (array_slice($this->hosts($info), 0, 4) as $i => $host) {
+        foreach (array_slice($this->hosts($info), 0, 5) as $i => $host) {
             $details->{'setNs' . ($i + 1)}($host);
         }
         // domain:info returns the registrant's handle only: keep ClientFence's copy of the contact.
@@ -572,7 +572,7 @@ class Registrar_Adapter_Nominet extends Registrar_AdapterAbstract implements Reg
     /** @return list<string> */
     private function nameservers(Registrar_Domain $domain): array
     {
-        $hosts = array_values(array_unique(array_filter(array_map(fn ($ns) => strtolower(rtrim(trim((string) $ns), '.')), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()]))));
+        $hosts = array_values(array_unique(array_filter(array_map(fn ($ns) => strtolower(rtrim(trim((string) $ns), '.')), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()]))));
         if (count($hosts) < 2) {
             throw new Registrar_Exception('At least two name servers are required.');
         }

@@ -21,6 +21,7 @@ class Client extends \ClientFence\Api\AbstractApi
      *
      * @optional string $ns3 - 3 Nameserver hostname, ie: ns3.mydomain.com
      * @optional string $ns4 - 4 Nameserver hostname, ie: ns4.mydomain.com
+     * @optional string $ns5 - 5 Nameserver hostname, ie: ns5.mydomain.com
      *
      * @return true
      */

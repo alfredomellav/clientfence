@@ -153,6 +153,8 @@ test('migration 12 adds the sign-in details to both login histories, once', func
     $db->executeStatement('CREATE TABLE pay_gateway (id INTEGER PRIMARY KEY, gateway TEXT)');
     $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY)');
     $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY)');
+    $db->executeStatement('CREATE TABLE service_domain (id INTEGER PRIMARY KEY, ns4 TEXT, ns5 TEXT)');
+    $db->executeStatement('CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, ns4 TEXT, ns5 TEXT)');
     // 19 adds the client profile switches and checks the import's state.
     $db->executeStatement('CREATE TABLE mod_clientfence_state (name TEXT PRIMARY KEY, value TEXT, updated_at TEXT)');
     // 20 adds the service's payment method.
@@ -169,7 +171,7 @@ test('migration 12 adds the sign-in details to both login histories, once', func
     // 21 adds the invoice's copy of the custom client fields shown on it; 24 (and 25) the RP ID each passkey was made for;
     // 26 the site of each record (the tables this database lacks are left out); 27 the counters of the number series;
     // 28 the site of each notice and logged email; 29 finds no email column on this client table.
-    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29])
+    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30])
         ->and($columns('client_order'))->toBe(['id', 'gateway_id', 'site'])
         ->and($columns('client_passkey'))->toBe(['id', 'rp_id'])
         ->and([$columns('pay_gateway'), $columns('client'), $columns('invoice')])->toBe([['id', 'gateway', 'position'], ['id', 'po_number', 'overdue_notices', 'separate_invoices', 'auto_charge', 'allow_sso', 'status_update', 'site'], ['id', 'po_number', 'buyer_custom', 'site']])
@@ -284,6 +286,25 @@ test('migration 29 puts every client in the shared pool of accounts and keeps an
         ->and(fn () => $db->insert('client', ['id' => 3, 'email' => 'same@example.test']))->toThrow(Doctrine\DBAL\Exception\UniqueConstraintViolationException::class);
 });
 
+test('migration 30 adds the fifth nameserver columns and default once', function (): void {
+    $db = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $schema = Mockery::mock(Doctrine\DBAL\Schema\AbstractSchemaManager::class);
+    $db->allows('createSchemaManager')->andReturn($schema);
+    $column = new Doctrine\DBAL\Schema\Column('ns5', Doctrine\DBAL\Types\Type::getType('string'));
+    foreach (['service_domain' => 255, 'service_hosting_server' => 100] as $table => $length) {
+        $schema->allows('listTableColumns')->with($table)->andReturn([], [$column]);
+        $db->expects('executeStatement')->with("ALTER TABLE `{$table}` ADD COLUMN `ns5` varchar({$length}) DEFAULT NULL AFTER `ns4`")->andReturn(1);
+    }
+    $db->allows('fetchOne')->with('SELECT 1 FROM setting WHERE param = ?', ['nameserver_5'])->andReturn(false, 1);
+    $db->expects('insert')->with('setting', Mockery::subset(['param' => 'nameserver_5', 'value' => null]))->andReturn(1);
+    $di = Tests\Helpers\container();
+    $di['dbal'] = $db;
+    $migration = new ReflectionMethod(Migrations::class, 'm30NameserverFive');
+
+    $migration->invoke(null, $di);
+    $migration->invoke(null, $di);
+});
+
 test('a database at level 24 that ran its first form gets the RP ID from step 25, once', function (): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $db->executeStatement('CREATE TABLE setting (id INTEGER PRIMARY KEY, param TEXT, value TEXT, public INTEGER, category TEXT, hash TEXT, created_at TEXT, updated_at TEXT)');
@@ -293,6 +314,8 @@ test('a database at level 24 that ran its first form gets the RP ID from step 25
     $db->insert('client_passkey', ['id' => 1, 'name' => 'primary']);
     $db->insert('client_passkey', ['id' => 2, 'name' => 'other host', 'site' => 'shop/shop']);
     $db->executeStatement('CREATE TABLE invoice_number_counter (prefix TEXT PRIMARY KEY)');
+    $db->executeStatement('CREATE TABLE service_domain (id INTEGER PRIMARY KEY, ns4 TEXT, ns5 TEXT)');
+    $db->executeStatement('CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, ns4 TEXT, ns5 TEXT)');
     $di = Tests\Helpers\container();
     $di['dbal'] = $db;
     $columns = static fn (): array => array_map(static fn ($c): string => $c->getName(), array_values($db->createSchemaManager()->listTableColumns('client_passkey')));
@@ -300,7 +323,7 @@ test('a database at level 24 that ran its first form gets the RP ID from step 25
     $steps = array_map(static fn (string $method): Closure => static fn () => (new ReflectionMethod(Migrations::class, $method))->invoke(null, $di), (new ReflectionClassConstant(Migrations::class, 'LIST'))->getValue());
 
     // (26, 28 and 29 then find none of their tables here, and 27 its counter table.)
-    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26, 27, 28, 29])
+    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26, 27, 28, 29, 30])
         ->and($columns())->toBe(['id', 'name', 'rp_id'])
         // The other host's passkey stays (it still counts for two-factor sign-in) with an RP ID no host has.
         ->and($db->fetchAllAssociative('SELECT * FROM client_passkey'))->toBe([['id' => 1, 'name' => 'primary', 'rp_id' => null], ['id' => 2, 'name' => 'other host', 'rp_id' => '']])

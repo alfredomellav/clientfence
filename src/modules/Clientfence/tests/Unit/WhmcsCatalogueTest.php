@@ -42,7 +42,7 @@ function whmcsCatalogueSource(): Connection
         'CREATE TABLE tblconfiguration (setting TEXT, value TEXT)',
         'CREATE TABLE tblcurrencies (id INTEGER PRIMARY KEY, code TEXT, rate REAL, "default" INTEGER)',
         'CREATE TABLE tblproductgroups (id INTEGER PRIMARY KEY, name TEXT, slug TEXT, headline TEXT, tagline TEXT, hidden INTEGER DEFAULT 0, "order" INTEGER DEFAULT 0)',
-        "CREATE TABLE tblservers (id INTEGER PRIMARY KEY, name TEXT, ipaddress TEXT, assignedips TEXT, hostname TEXT, statusaddress TEXT, nameserver1 TEXT, nameserver2 TEXT, nameserver3 TEXT, nameserver4 TEXT, maxaccounts INTEGER, type TEXT, username TEXT, password TEXT, accesshash TEXT, secure TEXT, port TEXT, active INTEGER, disabled INTEGER DEFAULT 0)",
+        "CREATE TABLE tblservers (id INTEGER PRIMARY KEY, name TEXT, ipaddress TEXT, assignedips TEXT, hostname TEXT, statusaddress TEXT, nameserver1 TEXT, nameserver2 TEXT, nameserver3 TEXT, nameserver4 TEXT, nameserver5 TEXT, maxaccounts INTEGER, type TEXT, username TEXT, password TEXT, accesshash TEXT, secure TEXT, port TEXT, active INTEGER, disabled INTEGER DEFAULT 0)",
         'CREATE TABLE tblservergroups (id INTEGER PRIMARY KEY, name TEXT, filltype INTEGER)',
         'CREATE TABLE tblservergroupsrel (id INTEGER PRIMARY KEY, groupid INTEGER, serverid INTEGER)',
         "CREATE TABLE tblproducts (id INTEGER PRIMARY KEY, type TEXT, gid INTEGER, name TEXT, slug TEXT DEFAULT '', description TEXT, hidden INTEGER DEFAULT 0, stockcontrol INTEGER DEFAULT 0, qty INTEGER DEFAULT 0, proratabilling INTEGER DEFAULT 0, paytype TEXT, allowqty INTEGER DEFAULT 0, autosetup TEXT DEFAULT '', servertype TEXT DEFAULT '', servergroup INTEGER DEFAULT 0, configoption1 TEXT DEFAULT '', freedomain TEXT DEFAULT '', freedomainpaymentterms TEXT DEFAULT '', freedomaintlds TEXT DEFAULT '', recurringcycles INTEGER DEFAULT 0, autoterminatedays INTEGER DEFAULT 0, overagesenabled INTEGER DEFAULT 0, \"order\" INTEGER DEFAULT 0, retired INTEGER DEFAULT 0)",
@@ -62,7 +62,7 @@ function whmcsCatalogueSource(): Connection
     $db->insert('tblproductgroups', ['id' => 2, 'name' => 'Secret deals', 'hidden' => 1]);
 
     $cipher = Cipher::withKey(WHMCS_CATALOGUE_KEY);
-    $db->insert('tblservers', ['id' => 1, 'name' => 'cp1', 'ipaddress' => '203.0.113.5', 'assignedips' => "203.0.113.6\nnot-an-ip", 'hostname' => 'cp1.host.test', 'nameserver1' => 'ns1.host.test', 'type' => 'cpanel', 'username' => 'root', 'password' => $cipher->encrypt('server-pass', 'iv-of-the-server-01'), 'accesshash' => 'whm-token', 'secure' => 'on', 'port' => '', 'active' => 1, 'maxaccounts' => 200]);
+    $db->insert('tblservers', ['id' => 1, 'name' => 'cp1', 'ipaddress' => '203.0.113.5', 'assignedips' => "203.0.113.6\nnot-an-ip", 'hostname' => 'cp1.host.test', 'nameserver1' => 'ns1.host.test', 'nameserver5' => 'ns5.host.test', 'type' => 'cpanel', 'username' => 'root', 'password' => $cipher->encrypt('server-pass', 'iv-of-the-server-01'), 'accesshash' => 'whm-token', 'secure' => 'on', 'port' => '', 'active' => 1, 'maxaccounts' => 200]);
     $db->insert('tblservers', ['id' => 2, 'name' => 'odd', 'ipaddress' => '203.0.113.9', 'type' => 'virtualmin', 'username' => 'x', 'password' => '', 'accesshash' => '', 'secure' => '', 'port' => '', 'active' => 1]);
     $db->insert('tblservergroups', ['id' => 1, 'name' => 'cPanel', 'filltype' => 1]);
     $db->insert('tblservergroupsrel', ['groupid' => 1, 'serverid' => 1]);
@@ -121,7 +121,7 @@ function whmcsCatalogueTarget(): Connection
         'CREATE TABLE product_category (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, description TEXT, icon_url TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE product (id INTEGER PRIMARY KEY AUTOINCREMENT, product_category_id INTEGER, product_payment_id INTEGER, form_id INTEGER, title TEXT, slug TEXT UNIQUE, description TEXT, unit TEXT, active INTEGER, status TEXT, hidden INTEGER, is_addon INTEGER, setup TEXT, addons TEXT, icon_url TEXT, allow_quantity_select INTEGER, stock_control INTEGER, quantity_in_stock INTEGER, plugin TEXT, plugin_config TEXT, upgrades TEXT, priority INTEGER, config TEXT, created_at TEXT, updated_at TEXT, type TEXT)',
         "CREATE TABLE product_payment (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT, once_price REAL DEFAULT 0, once_setup_price REAL DEFAULT 0, {$payment})",
-        'CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, ip TEXT, hostname TEXT, assigned_ips TEXT, status_url TEXT, active INTEGER, max_accounts INTEGER, ns1 TEXT, ns2 TEXT, ns3 TEXT, ns4 TEXT, manager TEXT, username TEXT, password TEXT, accesshash TEXT, password_length INTEGER, port TEXT, config TEXT, secure INTEGER, created_at TEXT, updated_at TEXT)',
+        'CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, ip TEXT, hostname TEXT, assigned_ips TEXT, status_url TEXT, active INTEGER, max_accounts INTEGER, ns1 TEXT, ns2 TEXT, ns3 TEXT, ns4 TEXT, ns5 TEXT, manager TEXT, username TEXT, password TEXT, accesshash TEXT, password_length INTEGER, port TEXT, config TEXT, secure INTEGER, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE service_hosting_server_group (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, fill_type TEXT, servers TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE service_hosting_hp (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, quota TEXT, bandwidth TEXT, max_ftp TEXT, max_sql TEXT, max_pop TEXT, max_sub TEXT, max_park TEXT, max_addon TEXT, config TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE form (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, style TEXT, created_at TEXT, updated_at TEXT)',
@@ -205,7 +205,7 @@ test('groups, servers (switched off, keys kept encrypted) and hosting products',
     expect($servers)->toHaveCount(1)
         ->and($servers[0])->toMatchArray([
             'name' => 'cp1', 'ip' => '203.0.113.5', 'hostname' => 'cp1.host.test', 'manager' => 'Whm', 'active' => 0, 'secure' => 1, 'port' => null,
-            'username' => 'sealed:root', 'password' => 'sealed:server-pass', 'accesshash' => 'sealed:whm-token', 'ns1' => 'ns1.host.test', 'max_accounts' => 200,
+            'username' => 'sealed:root', 'password' => 'sealed:server-pass', 'accesshash' => 'sealed:whm-token', 'ns1' => 'ns1.host.test', 'ns5' => 'ns5.host.test', 'max_accounts' => 200,
         ])
         ->and(json_decode((string) $servers[0]['assigned_ips'], true))->toBe(['203.0.113.6']);
 

@@ -31,6 +31,7 @@
                 <div><dt>{{ 'Nameserver 2'|trans }}</dt><dd><bdi>{{ server.ns2|default('-') }}</bdi></dd></div>
                 {% if server.ns3 %}<div><dt>{{ 'Nameserver 3'|trans }}</dt><dd><bdi>{{ server.ns3 }}</bdi></dd></div>{% endif %}
                 {% if server.ns4 %}<div><dt>{{ 'Nameserver 4'|trans }}</dt><dd><bdi>{{ server.ns4 }}</bdi></dd></div>{% endif %}
+                {% if server.ns5 %}<div><dt>{{ 'Nameserver 5'|trans }}</dt><dd><bdi>{{ server.ns5 }}</bdi></dd></div>{% endif %}
                 {% endif %}
             </dl>
         </div>

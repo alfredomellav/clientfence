@@ -232,6 +232,7 @@ final class Catalogue
             'ns2' => self::cut($row['nameserver2'] ?? '', 100) ?: null,
             'ns3' => self::cut($row['nameserver3'] ?? '', 100) ?: null,
             'ns4' => self::cut($row['nameserver4'] ?? '', 100) ?: null,
+            'ns5' => self::cut($row['nameserver5'] ?? '', 100) ?: null,
             'manager' => $manager,
             'username' => $username === '' ? null : (in_array('username', $secret, true) ? ($this->seal)($username) : $username),
             'password' => $password === null || $password === '' ? null : ($this->seal)($password),
