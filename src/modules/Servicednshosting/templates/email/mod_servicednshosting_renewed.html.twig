@@ -15,6 +15,6 @@ SPDX-License-Identifier: Apache-2.0
 <h1>{{ 'DNS hosting renewed'|trans }}</h1>
 <p>{{ 'Dear :first_name :last_name,'|trans({':first_name': c.first_name|default(''), ':last_name': c.last_name|default('')}) }}</p>
 <p>{{ 'Your DNS hosting service :title has been renewed.'|trans({':title': order.title|default('')}) }}</p>
-<p><a href="{{ ('order/service/manage/' ~ order.id)|url(area: 'client') }}">{{ 'View your DNS service'|trans }}</a></p>
+<p><a href="{{ ('order/service/manage/' ~ order.id|default(''))|url(area: 'client') }}">{{ 'View your DNS service'|trans }}</a></p>
 <p>{{ guest.system_email.signature }}</p>
 {% endblock %}

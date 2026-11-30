@@ -35438,3 +35438,32 @@ msgstr "upmind, blesta, clientexec, fossbilling, paymenter vagy hostfact (elősz
 #: src/modules/Clientfence/Commands/WhmcsImport.php
 msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
 msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: újbóli beolvasás az elejétől"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "A payment reminder is emailed for invoices %list%."
+msgstr "A(z) %list% számlákhoz e-mailben fizetési emlékeztetőt küldünk."
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "Most kiállítjuk a számlát a(z) %list% szolgáltatások következő időszakára, és e-mailben elküldjük az ügyfélnek. Először a fiókjóváírást használjuk fel. Kihagyjuk azokat a szolgáltatásokat, amelyekhez már van ki nem fizetett számla."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Cancelled invoices %list% are set back to unpaid."
+msgstr "A lemondott számlák (%list%) visszakerülnek fizetetlen állapotba."
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Invoice the selected services?"
+msgstr "Kiszámlázza a kiválasztott szolgáltatásokat?"
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Issue invoices"
+msgstr "Számlák kiállítása"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Mark invoices unpaid?"
+msgstr "Fizetetlenként jelöli meg a számlákat?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Send payment reminders?"
+msgstr "Elküldi a fizetési emlékeztetőket?"

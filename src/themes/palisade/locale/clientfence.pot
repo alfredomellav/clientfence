@@ -1522,6 +1522,10 @@ msgstr ""
 msgid "A payment for this invoice is still clearing."
 msgstr ""
 
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "A payment reminder is emailed for invoices %list%."
+msgstr ""
+
 #: src/modules/Invoice/PaymentReversal.php
 msgid "A payment was recorded on this invoice after it was paid, so its payment cannot be reversed. Refund it instead."
 msgstr ""
@@ -3826,6 +3830,10 @@ msgstr ""
 msgid "An invitation to %account%."
 msgstr ""
 
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr ""
+
 #: src/modules/Invoice/MassPay.php
 msgid "An invoice in this payment was paid or changed since. Choose the invoices to pay again on your invoice list."
 msgstr ""
@@ -5308,6 +5316,10 @@ msgstr ""
 
 #: src/themes/palisade/html/mod_invoice_index.html.twig
 msgid "Cancelled and refunded"
+msgstr ""
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Cancelled invoices %list% are set back to unpaid."
 msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig
@@ -15002,6 +15014,10 @@ msgstr ""
 msgid "Invoice summary"
 msgstr ""
 
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Invoice the selected services?"
+msgstr ""
+
 #: src/modules/Invoice/Api/Client.php src/modules/Invoice/Api/Guest.php src/modules/Invoice/MassPay.php …
 msgid "Invoice was not found"
 msgstr ""
@@ -15072,6 +15088,10 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_network_issue.html.twig
 msgid "Issue deleted"
+msgstr ""
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Issue invoices"
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_network_issue.html.twig
@@ -16880,6 +16900,10 @@ msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
 msgid "Mark invoices paid?"
+msgstr ""
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Mark invoices unpaid?"
 msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_affiliate_payouts.html.twig
@@ -25620,6 +25644,10 @@ msgstr ""
 
 #: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig
 msgid "Send password reset"
+msgstr ""
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Send payment reminders?"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig src/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig

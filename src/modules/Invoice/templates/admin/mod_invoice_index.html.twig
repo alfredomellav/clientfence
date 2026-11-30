@@ -280,15 +280,21 @@
                         data-bf-cancel-title="{{ 'Cancel invoices?'|trans }}"
                         data-bf-cancel-text="{{ 'Unpaid invoices %list% will be cancelled. Credit applied to them goes back to the client.'|trans }}"
                         data-bf-cancel-confirm="{{ 'Cancel Invoices'|trans }}"
+                        data-bf-unpaid-title="{{ 'Mark invoices unpaid?'|trans }}"
+                        data-bf-unpaid-text="{{ 'Cancelled invoices %list% are set back to unpaid.'|trans }}"
+                        data-bf-unpaid-confirm="{{ 'Mark Unpaid'|trans }}"
+                        data-bf-remind-title="{{ 'Send payment reminders?'|trans }}"
+                        data-bf-remind-text="{{ 'A payment reminder is emailed for invoices %list%.'|trans }}"
+                        data-bf-remind-confirm="{{ 'Send Reminder'|trans }}"
                         data-bf-delete-title="{{ 'Delete invoices?'|trans }}"
                         data-bf-delete-text="{{ 'Invoices %list% will be deleted. This cannot be undone.'|trans }}"
                         data-bf-delete-confirm="{{ 'Delete'|trans }}"
                         data-bf-cancel="{{ 'Close'|trans }}">
                         <span class="bf-bulk-label">{{ 'With Selected:'|trans }}</span>
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-bf-bulk-action="paid" data-bf-bulk-call="invoice/batch_mark_paid" data-bf-bulk-ask="Paid">{{ 'Mark Paid'|trans }}</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bf-bulk-action="unpaid" data-bf-bulk-call="invoice/batch_mark_unpaid">{{ 'Mark Unpaid'|trans }}</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bf-bulk-action="unpaid" data-bf-bulk-call="invoice/batch_mark_unpaid" data-bf-bulk-ask="Unpaid">{{ 'Mark Unpaid'|trans }}</button>
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-bf-bulk-action="cancel" data-bf-bulk-call="invoice/batch_cancel" data-bf-bulk-ask="Cancel">{{ 'Mark Cancelled'|trans }}</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bf-bulk-action="remind" data-bf-bulk-call="invoice/batch_send_reminder">{{ 'Send Reminder'|trans }}</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bf-bulk-action="remind" data-bf-bulk-call="invoice/batch_send_reminder" data-bf-bulk-ask="Remind">{{ 'Send Reminder'|trans }}</button>
                         <button type="button" class="btn btn-sm btn-danger" data-bf-bulk-action="delete" data-bf-bulk-call="invoice/batch_delete" data-bf-bulk-ask="Delete">{{ 'Delete'|trans }}</button>
                     </div>
                     <div class="d-flex align-items-center gap-2 flex-wrap flex-grow-1">

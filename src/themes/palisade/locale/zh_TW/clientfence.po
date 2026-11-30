@@ -35987,3 +35987,32 @@ msgstr "upmind, blesta, clientexec, fossbilling, paymenter 或 hostfact（使用
 #: src/modules/Clientfence/Commands/WhmcsImport.php
 msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
 msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact：從頭重新讀取"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "A payment reminder is emailed for invoices %list%."
+msgstr "收據 %list% 的付款提醒會以電子郵件寄出。"
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "現在開立服務 %list% 下一個計費週期的發票，並以電子郵件寄給客戶。優先使用帳戶餘額。已有未付款發票的服務會略過。"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Cancelled invoices %list% are set back to unpaid."
+msgstr "已取消的收據 %list% 將恢復為未付款狀態。"
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Invoice the selected services?"
+msgstr "為選取的服務開立發票？"
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Issue invoices"
+msgstr "開立發票"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Mark invoices unpaid?"
+msgstr "將收據標記為未付款？"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Send payment reminders?"
+msgstr "寄送付款提醒？"

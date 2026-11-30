@@ -39113,3 +39113,32 @@ msgstr "upmind, blesta, clientexec, fossbilling, paymenter ಅಥವಾ hostfact
 #: src/modules/Clientfence/Commands/WhmcsImport.php
 msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
 msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: ಆರಂಭದಿಂದ ಮತ್ತೆ ಓದಿ"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "A payment reminder is emailed for invoices %list%."
+msgstr "%list% ಇನ್‌ವಾಯ್ಸ್‌ಗಳಿಗೆ ಪಾವತಿ ಜ್ಞಾಪನೆಯನ್ನು ಇಮೇಲ್ ಮೂಲಕ ಕಳುಹಿಸಲಾಗುತ್ತದೆ."
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "%list% ಸೇವೆಗಳ ಮುಂದಿನ ಅವಧಿಗೆ ಈಗ ಇನ್‌ವಾಯ್ಸ್ ನೀಡಲಾಗುತ್ತದೆ ಮತ್ತು ಕ್ಲೈಂಟ್‌ಗೆ ಇಮೇಲ್ ಮೂಲಕ ಕಳುಹಿಸಲಾಗುತ್ತದೆ. ಮೊದಲು ಖಾತೆ ಕ್ರೆಡಿಟ್ ಬಳಸಲಾಗುತ್ತದೆ. ಈಗಾಗಲೇ ಪಾವತಿಯಾಗದ ಇನ್‌ವಾಯ್ಸ್ ಇರುವ ಸೇವೆಯನ್ನು ಬಿಟ್ಟುಬಿಡಲಾಗುತ್ತದೆ."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Cancelled invoices %list% are set back to unpaid."
+msgstr "ರದ್ದಾದ ಇನ್‌ವಾಯ್ಸ್‌ಗಳನ್ನು (%list%) ಮತ್ತೆ ಪಾವತಿಯಾಗಿಲ್ಲ ಎಂದು ಗುರುತಿಸಲಾಗುತ್ತದೆ."
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Invoice the selected services?"
+msgstr "ಆಯ್ಕೆ ಮಾಡಿದ ಸೇವೆಗಳಿಗೆ ಇನ್‌ವಾಯ್ಸ್ ನೀಡಬೇಕೆ?"
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Issue invoices"
+msgstr "ಇನ್‌ವಾಯ್ಸ್‌ಗಳನ್ನು ನೀಡಿ"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Mark invoices unpaid?"
+msgstr "ಇನ್‌ವಾಯ್ಸ್‌ಗಳನ್ನು ಪಾವತಿಯಾಗಿಲ್ಲ ಎಂದು ಗುರುತಿಸಬೇಕೆ?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Send payment reminders?"
+msgstr "ಪಾವತಿ ಜ್ಞಾಪನೆಗಳನ್ನು ಕಳುಹಿಸಬೇಕೆ?"

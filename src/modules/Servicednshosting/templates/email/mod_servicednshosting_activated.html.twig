@@ -19,6 +19,6 @@ SPDX-License-Identifier: Apache-2.0
 <p>{{ 'Set these nameservers at your domain registrar.'|trans }}</p>
 <ul>{% for server in service.nameservers %}<li><bdi dir="ltr">{{ server }}</bdi></li>{% endfor %}</ul>
 {% endif %}
-<p><a href="{{ ('order/service/manage/' ~ order.id)|url(area: 'client') }}">{{ 'View your DNS service'|trans }}</a></p>
+<p><a href="{{ ('order/service/manage/' ~ order.id|default(''))|url(area: 'client') }}">{{ 'View your DNS service'|trans }}</a></p>
 <p>{{ guest.system_email.signature }}</p>
 {% endblock %}

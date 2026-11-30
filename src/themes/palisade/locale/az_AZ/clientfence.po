@@ -39113,3 +39113,32 @@ msgstr "upmind, blesta, clientexec, fossbilling, paymenter və ya hostfact (əvv
 #: src/modules/Clientfence/Commands/WhmcsImport.php
 msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
 msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: əvvəldən yenidən oxu"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "A payment reminder is emailed for invoices %list%."
+msgstr "%list% hesab-fakturaları üçün ödəniş xatırlatması e-poçtla göndərilir."
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "%list% xidmətlərinin növbəti dövrü üçün hesab-faktura indi verilir və müştəriyə e-poçtla göndərilir. Əvvəlcə hesab krediti istifadə olunur. Artıq ödənilməmiş hesab-fakturası olan xidmət buraxılır."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Cancelled invoices %list% are set back to unpaid."
+msgstr "Ləğv edilmiş %list% hesab-fakturaları yenidən ödənilməmiş kimi qeyd olunur."
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Invoice the selected services?"
+msgstr "Seçilmiş xidmətlər üçün hesab-faktura verilsin?"
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Issue invoices"
+msgstr "Hesab-fakturaları verin"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Mark invoices unpaid?"
+msgstr "Hesab-fakturalar ödənilməmiş kimi qeyd edilsin?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Send payment reminders?"
+msgstr "Ödəniş xatırlatmaları göndərilsin?"

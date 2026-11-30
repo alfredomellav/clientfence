@@ -33096,3 +33096,32 @@ msgstr "upmind, blesta, clientexec, fossbilling, paymenter veya hostfact (önce 
 #: src/modules/Clientfence/Commands/WhmcsImport.php
 msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
 msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: baştan tekrar oku"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "A payment reminder is emailed for invoices %list%."
+msgstr "%list% numaralı faturalar için e-postayla ödeme hatırlatması gönderilir."
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "%list% numaralı hizmetlerin bir sonraki dönemi için hemen fatura kesilir ve müşteriye e-postayla gönderilir. Önce hesap kredisi kullanılır. Zaten ödenmemiş faturası olan hizmetler atlanır."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Cancelled invoices %list% are set back to unpaid."
+msgstr "İptal edilen %list% numaralı faturalar tekrar ödenmemiş olarak işaretlenir."
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Invoice the selected services?"
+msgstr "Seçili hizmetler faturalandırılsın mı?"
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Issue invoices"
+msgstr "Faturaları kesin"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Mark invoices unpaid?"
+msgstr "Faturalar ödenmemiş olarak işaretlensin mi?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Send payment reminders?"
+msgstr "Ödeme hatırlatmaları gönderilsin mi?"

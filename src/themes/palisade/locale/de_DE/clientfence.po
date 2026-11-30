@@ -34906,3 +34906,32 @@ msgstr "upmind, blesta, clientexec, fossbilling, paymenter oder hostfact (lesen 
 #: src/modules/Clientfence/Commands/WhmcsImport.php
 msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
 msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: erneut von Anfang an auslesen"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "A payment reminder is emailed for invoices %list%."
+msgstr "Für die Rechnungen %list% wird eine Zahlungserinnerung per E-Mail gesendet."
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "Für die nächste Abrechnungsperiode der Services %list% wird jetzt eine Rechnung ausgestellt und dem Kunden per E-Mail zugeschickt. Kontoguthaben wird zuerst verwendet. Services, für die bereits eine unbezahlte Rechnung vorliegt, werden übersprungen."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Cancelled invoices %list% are set back to unpaid."
+msgstr "Die stornierten Rechnungen %list% werden wieder als unbezahlt markiert."
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Invoice the selected services?"
+msgstr "Ausgewählte Services abrechnen?"
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Issue invoices"
+msgstr "Rechnungen ausstellen"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Mark invoices unpaid?"
+msgstr "Rechnungen als unbezahlt markieren?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Send payment reminders?"
+msgstr "Zahlungserinnerungen senden?"

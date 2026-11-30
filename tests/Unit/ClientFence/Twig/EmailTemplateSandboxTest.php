@@ -58,6 +58,24 @@ test('shipped email templates use only what the email sandbox allows', function 
     expect(true)->toBeTrue();
 })->with('shipped email templates');
 
+test('shipped email templates pass Validate with their preview variables', function (string $file): void {
+    // GitHub #91: Email Templates > Validate renders with strict variables and the preview variables
+    // (Email\Service::getVars()); a fresh install has only the defaults, so a template must not need more.
+    $twig = emailSandboxEnvironment();
+    $twig->enableStrictVariables();
+    $twig->addGlobal('guest', ['system_company' => ['name' => 'Example', 'brand_color' => '#2563eb', 'brand_text' => '#ffffff', 'brand_link' => '#2563eb'], 'system_email' => ['signature' => '']]);
+    foreach (['default_currency' => 'USD', 'ClientFenceVersion' => '1.0.0', 'locale' => 'en-US', 'dir' => 'ltr'] as $name => $value) {
+        $twig->addGlobal($name, $value);
+    }
+    $code = basename($file, '.html.twig');
+    $vars = (new ReflectionMethod(ClientFence\Mod\Email\Service::class, 'getTemplateVarDefaults'))->invoke(new ClientFence\Mod\Email\Service(), $code, false);
+    if (str_starts_with($code, 'mod_invoice_')) {
+        $vars['invoice'] = ['total' => 0, 'currency' => 'USD'];  // as getVars() adds for invoice templates
+    }
+
+    expect($twig->createTemplate((string) file_get_contents($file), $code)->render($vars))->not->toBe('');
+})->with('shipped email templates');
+
 test('shipped email templates are the message only and render in the email layout', function (string $file): void {
     // CF-234: the layout (Email\Layout) adds the page; a template that kept its own page would skip the layout.
     preg_match('/{%.?block content.?%}((.*?\n)+){%.?endblock.?%}/m', (string) file_get_contents($file), $mc);

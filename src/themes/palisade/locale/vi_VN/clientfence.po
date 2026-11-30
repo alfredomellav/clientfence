@@ -35507,3 +35507,32 @@ msgstr "upmind, blesta, clientexec, fossbilling, paymenter hoặc hostfact (đ�
 #: src/modules/Clientfence/Commands/WhmcsImport.php
 msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
 msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: đọc lại từ đầu"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "A payment reminder is emailed for invoices %list%."
+msgstr "Thông báo nhắc thanh toán cho các hóa đơn %list% được gửi qua email."
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "Hóa đơn cho kỳ tiếp theo của các dịch vụ %list% được phát hành ngay và gửi cho khách hàng qua email. Tín dụng tài khoản được dùng trước. Dịch vụ đã có hóa đơn chưa thanh toán sẽ được bỏ qua."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Cancelled invoices %list% are set back to unpaid."
+msgstr "Các hóa đơn %list% đã hủy được chuyển lại về trạng thái chưa thanh toán."
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Invoice the selected services?"
+msgstr "Lập hóa đơn cho các dịch vụ đã chọn?"
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Issue invoices"
+msgstr "Phát hành hóa đơn"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Mark invoices unpaid?"
+msgstr "Đánh dấu hóa đơn là chưa thanh toán?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Send payment reminders?"
+msgstr "Gửi nhắc thanh toán?"

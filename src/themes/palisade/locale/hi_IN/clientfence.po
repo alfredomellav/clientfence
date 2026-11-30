@@ -39113,3 +39113,32 @@ msgstr "upmind, blesta, clientexec, fossbilling, paymenter या hostfact (ए�
 #: src/modules/Clientfence/Commands/WhmcsImport.php
 msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
 msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: शुरू से फिर पढ़ें"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "A payment reminder is emailed for invoices %list%."
+msgstr "इनवॉइस %list% के लिए भुगतान रिमाइंडर ईमेल से भेजा जाएगा।"
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "सेवाओं %list% की अगली अवधि के लिए अभी इनवॉइस जारी करके ग्राहक को ईमेल से भेजा जाएगा। पहले खाता क्रेडिट का उपयोग किया जाएगा। जिस सेवा का पहले से कोई बकाया इनवॉइस है, उसे छोड़ दिया जाएगा।"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Cancelled invoices %list% are set back to unpaid."
+msgstr "रद्द किए गए इनवॉइस %list% को फिर से बकाया के रूप में चिह्नित किया जाएगा।"
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Invoice the selected services?"
+msgstr "चुनी गई सेवाओं के लिए इनवॉइस जारी करें?"
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Issue invoices"
+msgstr "इनवॉइस जारी करें"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Mark invoices unpaid?"
+msgstr "इनवॉइस को बकाया के रूप में चिह्नित करें?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Send payment reminders?"
+msgstr "भुगतान रिमाइंडर भेजें?"

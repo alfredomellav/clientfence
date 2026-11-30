@@ -39113,3 +39113,32 @@ msgstr "upmind, blesta, clientexec, fossbilling, paymenter অথবা hostfact
 #: src/modules/Clientfence/Commands/WhmcsImport.php
 msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
 msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: শুরু থেকে আবার পড়ুন"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "A payment reminder is emailed for invoices %list%."
+msgstr "ইনভয়েস %list%-এর জন্য ইমেইলে পেমেন্ট রিমাইন্ডার পাঠানো হবে।"
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "%list% সার্ভিসের পরবর্তী মেয়াদের জন্য এখন ইনভয়েস ইস্যু করে ক্লায়েন্টকে ইমেইলে পাঠানো হবে। প্রথমে অ্যাকাউন্ট ক্রেডিট ব্যবহার করা হবে। কোনো সার্ভিসের জন্য আগেই অপরিশোধিত ইনভয়েস থাকলে সেই সার্ভিসটি বাদ দেওয়া হবে।"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Cancelled invoices %list% are set back to unpaid."
+msgstr "বাতিল ইনভয়েস %list% আবার অপরিশোধিত হিসেবে চিহ্নিত করা হবে।"
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Invoice the selected services?"
+msgstr "নির্বাচিত সার্ভিসের জন্য ইনভয়েস ইস্যু করবেন?"
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Issue invoices"
+msgstr "ইনভয়েস ইস্যু করুন"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Mark invoices unpaid?"
+msgstr "ইনভয়েস অপরিশোধিত হিসেবে চিহ্নিত করবেন?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Send payment reminders?"
+msgstr "পেমেন্ট রিমাইন্ডার পাঠাবেন?"

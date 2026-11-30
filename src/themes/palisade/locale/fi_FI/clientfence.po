@@ -35884,3 +35884,32 @@ msgstr "upmind, blesta, clientexec, fossbilling, paymenter tai hostfact (lue ens
 #: src/modules/Clientfence/Commands/WhmcsImport.php
 msgid "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: read it again from the start"
 msgstr "upmind, blesta, clientexec, fossbilling, paymenter, hostfact: lue uudelleen alusta"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "A payment reminder is emailed for invoices %list%."
+msgstr "Laskuista %list% lähetetään maksumuistutus sähköpostitse."
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "Palveluiden %list% seuraavasta kaudesta laaditaan nyt lasku, joka lähetetään asiakkaalle sähköpostitse. Tilin hyvitys käytetään ensin. Palvelut, joista on jo maksamaton lasku, ohitetaan."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Cancelled invoices %list% are set back to unpaid."
+msgstr "Peruutetut laskut %list% merkitään uudelleen maksamattomiksi."
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Invoice the selected services?"
+msgstr "Laskutetaanko valitut palvelut?"
+
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "Issue invoices"
+msgstr "Laadi laskut"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Mark invoices unpaid?"
+msgstr "Merkitäänkö laskut maksamattomiksi?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
+msgid "Send payment reminders?"
+msgstr "Lähetetäänkö maksumuistutukset?"
