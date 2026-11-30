@@ -16,12 +16,15 @@ RUN set -eux; \
     libfreetype6-dev \
     libicu-dev \
     libjpeg62-turbo-dev \
+    libonig-dev \
     libpng-dev \
     libzip-dev \
     unzip \
     zlib1g-dev; \
   docker-php-ext-configure gd --with-freetype --with-jpeg; \
   docker-php-ext-install -j"$(nproc)" bz2 gd intl pdo_mysql zip; \
+  # The PHP 8.6 images no longer build mbstring in (8.5 and older do); hosts ship it.
+  php -m | grep -qx mbstring || docker-php-ext-install -j"$(nproc)" mbstring; \
   a2enmod rewrite headers; \
   apt-mark auto '.*' > /dev/null; \
   apt-mark manual \
@@ -71,9 +74,10 @@ COPY composer.json composer.lock ./
 COPY src/library ./src/library
 COPY src/modules ./src/modules
 
+# php+ ignores only upper PHP bounds: no paratest release covers both PHP 8.3 and 8.6 (test tools only).
 RUN --mount=type=cache,target=/tmp/composer-cache,id=composer-dev \
   COMPOSER_CACHE_DIR=/tmp/composer-cache \
-  composer install --prefer-dist --optimize-autoloader --no-interaction --no-progress
+  composer install --prefer-dist --optimize-autoloader --no-interaction --no-progress --ignore-platform-req=php+
 
 FROM node:${NODE_VERSION}-bookworm-slim AS frontend-assets
 

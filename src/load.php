@@ -142,6 +142,11 @@ function hasDatabaseTables(): bool
  */
 function errorHandler(int $number, string $message, string $file, int $line): bool
 {
+    // ClientFence core patch: no log line for a library's deprecation notice (PHP 8.6 logs one per RedBean query); the owner cannot act on it.
+    if ($number === E_DEPRECATED && str_contains($file, DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR)) {
+        return true;
+    }
+
     // If it's an exception, handle it. Otherwise we don't need to do anything as PHP will log it for us.
     if ($number === E_RECOVERABLE_ERROR) {
         exceptionHandler(new ErrorException($message, $number, 0, $file, $line));

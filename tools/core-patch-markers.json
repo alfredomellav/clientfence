@@ -11702,5 +11702,9 @@
     {
         "file": "themes/palisade/html/partials/auth_shell.html.twig",
         "done": "ClientFence core patch: the \"Powered by ClientFence\" line on the sign-in screens too."
+    },
+    {
+        "file": "load.php",
+        "done": "ClientFence core patch: no log line for a library's deprecation notice (PHP 8.6 logs one per RedBean query); the owner cannot act on it."
     }
 ]
