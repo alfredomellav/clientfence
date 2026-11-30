@@ -149,9 +149,9 @@ final class Run
                 $catalogue = new Catalogue($source, $db, $map, $cipher, $seal, $secretFields, $registrars, $now, $choices);
                 $runner = match (true) {
                     isset(Accounts::STEPS[$step]) => new Accounts($source, $db, $map, $cipher, $encrypt, $config, $now),
-                    isset(Services::STEPS[$step]) => new Services($source, $db, $map, $catalogue, $now),
-                    isset(Money::STEPS[$step]) => new Money($source, $db, $map, $now, $settings['paypal_agreements'] === 1),
-                    isset(Support::STEPS[$step]) => new Support($source, $db, $map, $cipher, $encrypt, $config, $attachments, \ClientFence\Mod\Support\TicketFiles::dir(), $keepDays(), $now),
+                    isset(Services::STEPS[$step]) => new Services($source, $db, $map, $catalogue, $now, $system),
+                    isset(Money::STEPS[$step]) => new Money($source, $db, $map, $now, $settings['paypal_agreements'] === 1, $system),
+                    isset(Support::STEPS[$step]) => new Support($source, $db, $map, $cipher, $encrypt, $config, $attachments, \ClientFence\Mod\Support\TicketFiles::dir(), $keepDays(), $now, $system),
                     isset(Licensing::STEPS[$step]) => new Licensing($source, $db, $map, $now),
                     isset(Affiliates::STEPS[$step]) => new Affiliates($source, $db, $map, $now),
                     isset(Archive::STEPS[$step]) => new Archive($source, $map, $archive),

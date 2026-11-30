@@ -1191,6 +1191,20 @@ test('transactions, the credit log, balances and credit notes', function (): voi
         ->and((int) $target->fetchOne('SELECT COUNT(*) FROM client_balance'))->toBe(3);
 });
 
+test('credit note text names the source system', function (): void {
+    $source = whmcsMoneySource();
+    $source->update('tblbillingnotes', ['total' => 19.99], ['id' => 1]);
+
+    foreach (['WHMCS' => [], 'HostFact' => ['system' => 'HostFact']] as $system => $arguments) {
+        $target = whmcsMoneyTarget();
+        $money = new Money(new Source($source), $target, new Map($target), '2026-10-19 00:00:00', ...$arguments);
+        $money->batch('notes', 0, 1);
+
+        expect($target->fetchOne('SELECT notes FROM invoice'))->toBe("Credit note 7 from {$system}. Refund of consulting")
+            ->and($target->fetchOne('SELECT title FROM invoice_item ORDER BY id DESC LIMIT 1'))->toBe("Rounding to the {$system} total");
+    }
+});
+
 test('WHMCS invoice numbers split into series and number', function (): void {
     expect(Money::number('408'))->toBe(['', '408'])
         ->and(Money::number('INV-2026-0012'))->toBe(['INV-2026-', '0012'])

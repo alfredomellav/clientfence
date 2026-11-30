@@ -70,6 +70,7 @@ final class Services
         private readonly Map $map,
         private readonly Catalogue $catalogue,
         private readonly string $now,
+        private string $system = 'WHMCS',
     ) {
     }
 
@@ -643,7 +644,7 @@ final class Services
         $request = $this->cancelRequest($cancelId);
         $reason = match ($status) {
             'suspended' => trim((string) ($row['suspendreason'] ?? '')) ?: null,
-            'canceled' => trim(sprintf('%s in WHMCS%s', ucwords($whmcsStatus) ?: 'Ended', $request === null || $request['reason'] === '' ? '' : ': ' . $request['reason'])),
+            'canceled' => trim(sprintf('%s in %s%s', ucwords($whmcsStatus) ?: 'Ended', $this->system, $request === null || $request['reason'] === '' ? '' : ': ' . $request['reason'])),
             default => null,
         };
         $values['config'] = json_encode($values['config'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -673,7 +674,7 @@ final class Services
         $orderId = (int) $this->db->lastInsertId();
         $this->db->insert('client_order_status', [
             'client_order_id' => $orderId, 'status' => $status,
-            'notes' => sprintf('Imported from WHMCS (%s, status %s)', $name, (string) ($row['domainstatus'] ?? $row['status'] ?? '')),
+            'notes' => sprintf('Imported from %s (%s, status %s)', $this->system, $name, (string) ($row['domainstatus'] ?? $row['status'] ?? '')),
             'created_at' => $this->now, 'updated_at' => $this->now,
         ]);
         $subscription = trim((string) ($row['subscriptionid'] ?? ''));
@@ -688,7 +689,7 @@ final class Services
             \ClientFence\Mod\Order\CancelRequests::insert(
                 $this->db, $orderId, (int) $values['client_id'],
                 strcasecmp($request['type'], 'Immediate') === 0 ? \ClientFence\Mod\Order\CancelRequests::IMMEDIATE : \ClientFence\Mod\Order\CancelRequests::END_OF_PERIOD,
-                $request['reason'] === '' ? 'Cancellation requested in WHMCS' : $request['reason'], $request['date'] ?? $this->now,
+                $request['reason'] === '' ? 'Cancellation requested in ' . $this->system : $request['reason'], $request['date'] ?? $this->now,
             );
             $this->warn(sprintf('%s has a cancellation request (%s): it waits in Orders > Cancellation Requests.', $name, $request['type'] ?: 'no type'));
         }

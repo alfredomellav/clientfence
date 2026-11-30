@@ -101,6 +101,7 @@ final class Support
         private readonly string $files,
         private readonly int $keepDays,
         private readonly string $now,
+        private string $system = 'WHMCS',
     ) {
     }
 
@@ -246,7 +247,7 @@ final class Support
         }
         $superAdmin = (int) ($row['roleid'] ?? 0) === 1;
         $hash = (string) ($row['passwordhash'] ?? '');
-        $staffId = $this->newStaff($name !== '' ? $name : ($email !== '' ? $email : 'WHMCS admin ' . $id), $email !== '' ? $email : self::placeholderEmail('admin-' . $id), password_get_info($hash)['algo'] !== null ? $hash : null, $superAdmin, self::cut($row['signature'] ?? '', 255) ?: null, Accounts::date($row['created_at'] ?? null));
+        $staffId = $this->newStaff($name !== '' ? $name : ($email !== '' ? $email : $this->system . ' admin ' . $id), $email !== '' ? $email : self::placeholderEmail('admin-' . $id), password_get_info($hash)['algo'] !== null ? $hash : null, $superAdmin, self::cut($row['signature'] ?? '', 255) ?: null, Accounts::date($row['created_at'] ?? null));
         $this->map->put('staff', $id, $staffId);
         $this->staffByName = null;
         if (!$superAdmin && (int) ($row['roleid'] ?? 0) !== 3) {
@@ -437,7 +438,7 @@ final class Support
             array_unshift($names, trim((string) $cat['name']));
             $id = (int) $cat['parentid'];
         }
-        $this->db->insert('support_pr_category', ['title' => self::cut(implode(' / ', array_filter($names)) ?: 'WHMCS', 100), 'created_at' => $this->now, 'updated_at' => $this->now]);
+        $this->db->insert('support_pr_category', ['title' => self::cut(implode(' / ', array_filter($names)) ?: $this->system, 100), 'created_at' => $this->now, 'updated_at' => $this->now]);
         $categoryId = (int) $this->db->lastInsertId();
         $this->map->put('prcategory', $catId, $categoryId);
 
@@ -573,7 +574,7 @@ final class Support
             // A reply WHMCS took from an address that is not the client's (piped mail).
             if ($clientId !== null && (int) ($row['userid'] ?? 0) === 0 && (int) ($row['requestor_id'] ?? 0) === 0 && trim((string) ($row['email'] ?? '')) !== '') {
                 $sender = trim(trim((string) ($row['name'] ?? '')) . ' <' . trim((string) $row['email']) . '>');
-                $this->db->insert('support_ticket_message_unverified', ['message_id' => $messageId, 'ticket_id' => $ticketId, 'sender' => self::cut($sender, 255), 'reason' => 'Sent from an address that is not the client\'s (imported from WHMCS)', 'created_at' => $date]);
+                $this->db->insert('support_ticket_message_unverified', ['message_id' => $messageId, 'ticket_id' => $ticketId, 'sender' => self::cut($sender, 255), 'reason' => 'Sent from an address that is not the client\'s (imported from ' . $this->system . ')', 'created_at' => $date]);
             }
         }
         $rating = (int) ($row['rating'] ?? 0);

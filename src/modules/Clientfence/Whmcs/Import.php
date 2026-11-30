@@ -97,6 +97,9 @@ final class Import
         unset($settings['password'], $settings['encryption_key'], $settings['upmind_token'], $settings['blesta_key'], $settings['hostfact_key']);
 
         $run = Run::state($di);
+        if ($run !== null) {
+            $run['warnings'] = Run::warningCount($di['em']->getConnection());
+        }
         // The add-on module archive file (Archive.php), once the run wrote to it.
         $archive = null;
         $name = is_string($run['archive'] ?? null) ? basename($run['archive']) : '';
