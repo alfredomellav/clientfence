@@ -11674,5 +11674,33 @@
     {
         "file": "modules/Extension/templates/admin/mod_extension_index.html.twig",
         "done": "ClientFence core patch: a module without its own icon gets the cog of the icon set"
+    },
+    {
+        "file": "modules/Extension/Service.php",
+        "done": "ClientFence core patch: an added module's manifest \"badge\" (a short tag) goes on its menu entries."
+    },
+    {
+        "file": "modules/System/templates/admin/mod_system_index.html.twig",
+        "done": "ClientFence core patch: a module's manifest badge (a short tag, as written) next to its name."
+    },
+    {
+        "file": "modules/Extension/templates/admin/mod_extension_index.html.twig",
+        "done": "ClientFence core patch: a module's manifest badge (a short tag, as written) next to its name."
+    },
+    {
+        "file": "modules/System/templates/admin/mod_system_settings.html.twig",
+        "done": "ClientFence core patch: a module's manifest badge (a short tag, as written) next to its name."
+    },
+    {
+        "file": "library/ClientFence/Twig/Extension/ClientFenceExtension.php",
+        "done": "Fires onBeforeClientPoweredBy (no parameters) once per request; a listener hides the line with"
+    },
+    {
+        "file": "themes/palisade/html/layout_default.html.twig",
+        "done": "ClientFence core patch: the \"Powered by ClientFence\" line shows with or without the footer."
+    },
+    {
+        "file": "themes/palisade/html/partials/auth_shell.html.twig",
+        "done": "ClientFence core patch: the \"Powered by ClientFence\" line on the sign-in screens too."
     }
 ]

@@ -62,6 +62,8 @@
                     </li>
                 {% endfor %}
             </ol>
+            {# While the modules are written the site pauses and the steps cannot update (clientfence-pro.js). #}
+            <p class="text-secondary small mt-3 mb-0" role="status" data-cf-pro-pause hidden>{{ 'Writing the modules: the site pauses for a moment.'|trans }}</p>
             <div class="alert alert-danger mt-3 mb-0" role="alert" data-cf-pro-error hidden></div>
             <div class="alert alert-success mt-3 mb-0" role="status" data-cf-pro-done hidden>{{ 'ClientFence Pro is installed. The page reloads in a moment.'|trans }}</div>
         </div>
@@ -101,6 +103,7 @@
                                 <tr><th scope="row">{{ 'Multi-Brand'|trans }}</th><td>{{ '1 additional brand'|trans }}</td><td>{{ '%count% additional brands'|trans({ '%count%': 5 }) }}</td></tr>
                                 <tr><th scope="row">{{ 'Usage billing'|trans }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
                                 <tr><th scope="row">{{ 'AI reply drafts'|trans }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
+                                <tr><th scope="row">{{ 'No “Powered by” link in the client area and store'|trans }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
                             </tbody>
                         </table>
                     </div>

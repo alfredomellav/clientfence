@@ -522,7 +522,8 @@
                                                             <use href="#settings" />
                                                         </svg>
                                                     {% endif %}
-                                                    <span title="Module ID: {{ module.id }}">{{ module.name }}</span>
+                                                    {# ClientFence core patch: a module's manifest badge (a short tag, as written) next to its name. #}
+                                                    <span title="Module ID: {{ module.id }}">{{ module.name }}</span>{% if module.badge|default('') %}<span class="cf-mod-badge">{{ module.badge }}</span>{% endif %}
                                                     </span>
                                                     <span class="badge bg-default text-default-fg">{{ module.version }}</span>
                                                 </div>

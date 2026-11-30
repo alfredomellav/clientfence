@@ -226,8 +226,10 @@ test('an Active answer past the 7 days shows a problem, with the features stoppe
     $blob = base64_encode((string) json_encode(['p' => base64_encode((string) json_encode($payload)), 's' => $old['s']]));
     file_put_contents($world->root . '/site/data/pro/answer', $blob);
     file_put_contents($world->root . '/site/data/pro/good', $blob);
+    file_put_contents($world->root . '/site/data/pro/state.json', json_encode(['installed' => ['version' => '1.0.3', 'modules' => ['Foo']]] + $world->state()));
 
-    expect($world->pro->view())->toMatchArray(['problem' => true, 'stopped' => true, 'days_left' => 0]);
+    expect($world->pro->view())->toMatchArray(['problem' => true, 'stopped' => true, 'days_left' => 0])
+        ->and($world->pro->activeVersion())->toBeNull();
 
     // Without a check on record (state.json missing), a stopped licence is still a problem.
     unlink($world->root . '/site/data/pro/state.json');
@@ -285,8 +287,10 @@ test('an install writes only the modules pro.json names and switches each on', f
     mkdir($world->root . '/site/modules/Foo');
     file_put_contents($world->root . '/site/modules/Foo/Dropped.php', 'a file the new release no longer has');
     $world->pro->saveKey('KEY-123');
+    expect($world->pro->activeVersion())->toBeNull();
 
     expect($world->pro->install())->toBe(['version' => '1.0.3', 'modules' => ['Foo', 'Bar']])
+        ->and($world->pro->activeVersion())->toBe('1.0.3')
         ->and(file_get_contents($world->root . '/site/modules/Foo/Service.php'))->toBe('new foo')
         ->and(is_file($world->root . '/site/modules/Foo/Dropped.php'))->toBeFalse()
         ->and(is_dir($world->root . '/site/modules/Other'))->toBeFalse()

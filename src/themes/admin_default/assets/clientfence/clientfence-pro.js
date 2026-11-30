@@ -1,7 +1,8 @@
 // ClientFence Pro page (mod_clientfence_pro.html.twig; Clientfence Pro.php): Save and install saves the key
 // (clientfence/pro_key_save), then it and Update modules run clientfence/pro_install and show its steps from
 // clientfence/pro_install_progress. While the backup and the modules are written the site answers "updating",
-// so those polls fail and the steps finish when the install answers. Server text goes in with textContent only.
+// so those polls fail (a line under the steps says the site pauses) and the steps finish when the install answers.
+// Server text goes in with textContent only.
 
 const api = window.ClientFence?.api;
 const page = document.querySelector('[data-cf-pro]');
@@ -26,6 +27,7 @@ function show(step, failed = false) {
 
 async function install(key, buttons) {
   const error = card.querySelector('[data-cf-pro-error]');
+  const pause = card.querySelector('[data-cf-pro-pause]');
   buttons.forEach((b) => { b.disabled = true; });
   error.hidden = true;
   card.hidden = false;
@@ -33,24 +35,34 @@ async function install(key, buttons) {
   let step = 1;
   // Once the key is saved (or was already), the progress file is this run's.
   let saved = key === null;
+  // A poll still on its way when the install answers must not show the line again.
+  let ended = false;
   show(step);
   const timer = setInterval(async () => {
     try {
       const progress = await call('clientfence/pro_install_progress');
+      pause.hidden = true;
       // 6 (done) and errors come from the install's own answer: the file may still hold an earlier run's.
       if (progress?.step > step && progress.step < 6 && !progress.error) { step = progress.step; show(step); }
-    } catch (e) { /* the site answers "updating" while the modules are written */ }
+    } catch (e) {
+      // The site answers "updating" while the modules are written.
+      if (saved && !ended) pause.hidden = false;
+    }
   }, 1500);
   try {
     if (key !== null) { await call('clientfence/pro_key_save', { key }); saved = true; }
     // The backup of a large database can take minutes.
     await call('clientfence/pro_install', {}, 900000);
     clearInterval(timer);
+    ended = true;
+    pause.hidden = true;
     show(6);
     card.querySelector('[data-cf-pro-done]').hidden = false;
     setTimeout(() => window.location.reload(), 2000);
   } catch (e) {
     clearInterval(timer);
+    ended = true;
+    pause.hidden = true;
     // The step that failed, now that the site answers again.
     const progress = saved ? await call('clientfence/pro_install_progress').catch(() => null) : null;
     show(progress?.error ? progress.step : step, true);

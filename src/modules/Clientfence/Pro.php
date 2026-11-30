@@ -270,6 +270,17 @@ class Pro
         ];
     }
 
+    /** The installed modules' release while the licence runs (grace included), or null: local files only (the staff footer). */
+    public function activeVersion(): ?string
+    {
+        if ($this->read('key') === null || ($this->stopsAt() ?? 0) <= time()) {
+            return null;
+        }
+        $version = $this->state()['installed']['version'] ?? null;
+
+        return is_string($version) ? $version : null;
+    }
+
     /**
      * Display and emails only: when paid features stop if nothing changes (as the paid modules count it), or null
      * without an Active answer.

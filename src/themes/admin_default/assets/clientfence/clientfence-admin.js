@@ -334,6 +334,13 @@ if (palette) {
     const label = document.createElement('span');
     label.className = 'bf-result-label';
     label.textContent = item.label;
+    // A module's manifest badge (a short tag), as on its menu entry.
+    if (item.badge) {
+      const badge = document.createElement('span');
+      badge.className = 'cf-mod-badge';
+      badge.textContent = item.badge;
+      label.append(badge);
+    }
     main.append(label);
     if (item.meta) {
       const meta = document.createElement('span');
@@ -373,7 +380,7 @@ if (palette) {
         const all = `${name} ${e.tab} ${e.page} ${e.words}`.toLowerCase();
         if (!words.every((w) => all.includes(w))) return null;
         const score = name.startsWith(q) ? 0 : name.includes(q) ? 1 : e.kind === 'field' ? 3 : 2;
-        return { score, item: { label: e.label, meta: [e.page, e.tab].filter(Boolean).join(' → '), href: link(e.url), find: e.kind === 'tab' ? '' : e.label } };
+        return { score, item: { label: e.label, meta: [e.page, e.tab].filter(Boolean).join(' → '), href: link(e.url), find: e.kind === 'tab' ? '' : e.label, badge: e.badge } };
       })
       .filter(Boolean)
       .sort((a, b) => a.score - b.score)
@@ -397,7 +404,7 @@ if (palette) {
     const matched = pages
       .filter((p) => !q || p.label.toLowerCase().includes(q) || (p.group || '').toLowerCase().includes(q))
       .slice(0, q ? 8 : 12)
-      .map((p) => ({ label: p.label, meta: p.group, href: p.uri }));
+      .map((p) => ({ label: p.label, meta: p.group, href: p.uri, badge: p.badge }));
     const nodes = [];
     results = [];
     if (matched.length) {

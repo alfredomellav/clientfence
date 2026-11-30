@@ -1134,6 +1134,23 @@ dd {
   }
 }
 
+// partials/powered_by.html.twig: under the footer (or the content when the footer is off) and on the sign-in screens.
+.cf-powered-by {
+  margin: 0;
+  padding: 0 1rem 1rem;
+  color: var(--bs-secondary-color);
+  font-size: .75rem;
+  text-align: center;
+
+  a {
+    color: inherit;
+  }
+}
+
+.app-footer + .cf-powered-by {
+  margin-top: -.75rem;
+}
+
 // Theme setting "Show Top Button" (js/palisade.js): a round button that fades in after some
 // scrolling; its ring fills as the page goes down (--bf-top-progress, 0 to 100).
 .bf-to-top {

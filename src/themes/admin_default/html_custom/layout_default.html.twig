@@ -191,6 +191,11 @@
                 <span>&copy; {{ 'now'|date('Y') }} {{ company.name }}</span>
                 <span class="bf-footer-links">
                     <a href="https://clientfence.com/" target="_blank" rel="noopener" dir="ltr">ClientFence {{ ClientFenceVersion }}</a>
+                    {# The installed Pro release while its licence runs (Clientfence Pro.php, local files only); a link for Super Administrators. #}
+                    {% set pro_version = admin.clientfence_pro_version %}
+                    {% if pro_version %}
+                        {% if admin.clientfence_setup_allowed %}<a class="cf-mod-badge" href="{{ 'clientfence/pro'|url }}" dir="ltr">Pro {{ pro_version }}</a>{% else %}<span class="cf-mod-badge" dir="ltr">Pro {{ pro_version }}</span>{% endif %}
+                    {% endif %}
                 </span>
                 {{ render_widgets('admin.theme.footer.end') }}
             </footer>

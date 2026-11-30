@@ -1335,6 +1335,12 @@ class Admin extends \ClientFence\Api\AbstractApi
         return (new Pro($this->getDi()))->view();
     }
 
+    /** The installed Pro release while the licence runs, or null, for every staff member (the footer); no remote call. */
+    public function pro_version(): ?string
+    {
+        return (new Pro($this->getDi()))->activeVersion();
+    }
+
     /** Saves a licence `key` once the licensing server answers Active for it (Save and install, Change key). */
     public function pro_key_save($data): array
     {

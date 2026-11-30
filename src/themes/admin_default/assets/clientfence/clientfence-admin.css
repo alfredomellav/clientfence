@@ -280,6 +280,7 @@ body { font-family: var(--bf-font); }
   html.bf-collapsed { --bf-side-w: 76px; }
   html.bf-collapsed .bf-sidebar .bf-label,
   html.bf-collapsed .bf-sidebar .bf-brand-tag,
+  html.bf-collapsed .bf-sidebar .cf-mod-badge,
   html.bf-collapsed .bf-sidebar .bf-subnav { display: none; }
   html.bf-collapsed .bf-sidebar .bf-item { justify-content: center; padding: 0; position: relative; }
   html.bf-collapsed .bf-sidebar .bf-badge { position: absolute; top: 4px; inset-inline-end: 6px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; }
@@ -1009,6 +1010,7 @@ a.bf-file-name:hover .icon { color: inherit; }
   html.bf-collapsed .bf-sidebar:hover .bf-label,
   html.bf-collapsed .bf-sidebar:hover .bf-brand-tag { display: revert; }
   html.bf-collapsed .bf-sidebar:hover .bf-group[open] > .bf-subnav { display: flex; }
+  html.bf-collapsed .bf-sidebar:hover .cf-mod-badge { display: inline-flex; }
   html.bf-collapsed .bf-sidebar:hover .bf-item { justify-content: flex-start; padding: 0 12px; }
   html.bf-collapsed .bf-sidebar:hover .bf-badge { position: static; min-width: 22px; height: 22px; padding: 0 7px; font-size: 12px; }
   html.bf-collapsed .bf-sidebar:hover .bf-nav-title { height: auto; margin: 0; padding: 16px 12px 6px; background: none; }
@@ -1365,6 +1367,18 @@ a.bf-file-name:hover .icon { color: inherit; }
 [dir="rtl"] .cf-pro-open:hover .bf-flip { translate: -3px 0; }
 /* With a licence: the Pro card at the head of the Billing group, its ribbon and tile in the Pro colours. */
 .cf-pro-ribbon { background: linear-gradient(135deg, #4c1d95 0%, #0f766e 100%); color: #fde68a; }
+/* A module's manifest "badge" (a short tag such as Pro) next to its name: the sidebar, Settings cards, Extensions,
+   Ctrl+K results and the footer. The Pro colours; the same in light and dark mode. */
+.cf-mod-badge {
+  flex: none; display: inline-flex; align-items: center; margin-inline-start: 6px; padding: 1px 7px;
+  border-radius: 999px; background: linear-gradient(135deg, #4c1d95 0%, #0f766e 100%); color: #fde68a;
+  box-shadow: inset 0 0 0 1px rgba(253, 230, 138, .3);
+  font-size: 10px; font-weight: 700; letter-spacing: .04em; line-height: 1.5; white-space: nowrap; vertical-align: middle;
+}
+.bf-item .cf-mod-badge { margin-inline-start: 0; }
+/* In the footer, close to the version it follows (the links keep a 14px gap). */
+.bf-footer .cf-mod-badge { margin-inline-start: -8px; }
+.bf-footer a.cf-mod-badge, .bf-footer a.cf-mod-badge:hover { color: #fde68a; text-decoration: none; }
 .cf-pro-hub-tile { background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 55%, #0f766e 100%); color: #fde68a; }
 .cf-pro-hub { border-color: color-mix(in srgb, #7c3aed 35%, var(--bf-line)); }
 .cf-pro-pill { padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .16); font-size: 13px; font-weight: 700; }

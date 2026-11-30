@@ -36,6 +36,7 @@
                             <li>{{ 'Multi-Brand'|trans }}</li>
                             <li>{{ 'Usage billing'|trans }}</li>
                             <li>{{ 'AI reply drafts'|trans }}</li>
+                            <li>{{ 'No “Powered by” link'|trans }}</li>
                         </ul>
                         <p class="cf-pro-note">{{ 'More features are coming to the paid plans soon.'|trans }}</p>
                     </div>
@@ -86,7 +87,8 @@
                                                 {% endif %}
                                             </span>
                                             <div class="flex-fill min-w-0">
-                                                <div class="fw-semibold">{{ ext.name|trans }}</div>
+                                                {# ClientFence core patch: a module's manifest badge (a short tag, as written) next to its name. #}
+                                                <div class="fw-semibold">{{ ext.name|trans }}{% if ext.badge|default('') %} <span class="cf-mod-badge">{{ ext.badge }}</span>{% endif %}</div>
                                                 <div class="text-secondary small">{{ ext.description ? ext.description|trans : 'Manage module settings and operational defaults.'|trans }}</div>
                                             </div>
                                             <svg class="icon text-secondary flex-shrink-0 bf-flip" aria-hidden="true">

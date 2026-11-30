@@ -172,6 +172,17 @@ class ClientFenceExtension
         return \ClientFence\ServiceTypes::declared($this->di, $type);
     }
 
+    /**
+     * ClientFence core patch: whether the client area shows its "Powered by ClientFence" line (partials/powered_by.html.twig).
+     * Fires onBeforeClientPoweredBy (no parameters) once per request; a listener hides the line with
+     * $event->setReturnValue(false). A failing listener is logged and leaves the line shown.
+     */
+    #[AsTwigFunction('powered_by_shown')]
+    public function poweredByShown(): bool
+    {
+        return \ClientFence\RequestCache::remember($this->di, 'powered_by_shown', fn (): bool => $this->di['events_manager']->fire(['event' => 'onBeforeClientPoweredBy', 'isolated' => true]) !== false);
+    }
+
     #[AsTwigFunction('antispam_honeypot')]
     public function antispamHoneypot(): array
     {

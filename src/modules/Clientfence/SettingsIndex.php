@@ -78,7 +78,7 @@ final class SettingsIndex
      * The entries a staff member may open, in their language: label, kind (tab, section, field),
      * page and tab names, extra words and the address (relative to the admin area).
      *
-     * @return list<array{label: string, kind: string, page: string, tab: string, words: string, url: string}>
+     * @return list<array{label: string, kind: string, page: string, tab: string, words: string, url: string, badge?: string}>
      */
     public static function forAdmin(\Pimple\Container $di, string $modules = PATH_MODS): array
     {
@@ -89,6 +89,8 @@ final class SettingsIndex
         $entries = [...$entries, ...self::added($di, $modules, array_column($entries, 'mod'))];
         $extension = $di['mod_service']('extension');
         $pages = [];
+        // A module's manifest "badge" (a short tag), shown next to its results.
+        $badges = [];
         $tabs = [];
         foreach ($entries as $entry) {
             if ($entry['kind'] === 'tab') {
@@ -103,7 +105,9 @@ final class SettingsIndex
                     $pages[$mod] = null;
                     if ($extension->isExtensionActive('mod', $mod)) {
                         $extension->hasManagePermission($mod);
-                        $pages[$mod] = __trans((string) ($di['mod']($mod)->getManifest()['name'] ?? ucfirst($mod)));
+                        $manifest = $di['mod']($mod)->getManifest();
+                        $pages[$mod] = __trans((string) ($manifest['name'] ?? ucfirst($mod)));
+                        $badges[$mod] = is_string($manifest['badge'] ?? null) ? $manifest['badge'] : '';
                     }
                 } catch (\Throwable) {
                     $pages[$mod] = null;
@@ -120,7 +124,7 @@ final class SettingsIndex
                 'tab' => $entry['kind'] !== 'tab' && isset($tabs[$mod . '#' . $tab]) ? __trans($tabs[$mod . '#' . $tab]) : '',
                 'words' => trim((self::WORDS[$mod] ?? '') . ' ' . (self::WORDS[$mod . '#' . $tab] ?? '')),
                 'url' => 'extension/settings/' . $mod . ($tab !== '' ? '#' . $tab : ''),
-            ];
+            ] + ($badges[$mod] !== '' ? ['badge' => $badges[$mod]] : []);
         }
 
         return $out;

@@ -59,7 +59,8 @@
                                             {% endif %}
                                         </td>
                                         <td>
-                                            <strong>{{ ext.name|trans }}</strong> <span class="text-secondary">{{ ext.version }}</span>
+                                            {# ClientFence core patch: a module's manifest badge (a short tag, as written) next to its name. #}
+                                            <strong>{{ ext.name|trans }}</strong>{% if ext.badge|default('') %} <span class="cf-mod-badge">{{ ext.badge }}</span>{% endif %} <span class="text-secondary">{{ ext.version }}</span>
                                             {% if ext.type == 'mod' %}<span class="bf-chip ms-1{{ ext.status == 'installed' ? ' bf-tone-ok' }}">{{ ext.status == 'installed' ? 'Active'|trans : 'Inactive'|trans }}</span>{% endif %}<br>
                                             <span>by <a href="{{ ext.author_url }}" target="_blank">{{ ext.author }}</a></span>
                                         </td>
