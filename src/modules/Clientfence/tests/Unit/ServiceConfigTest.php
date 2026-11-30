@@ -248,3 +248,38 @@ test('the store title versions are saved and read with the title, and the store 
     expect($info('de_DE'))->toBe(['title' => 'Shop', 'subtitle' => 'Alles'])
         ->and($info('fr_FR'))->toBe(['title' => 'Store', 'subtitle' => '']);
 });
+
+// Forum #189: with sign-up off, a visitor still makes an account with an order, as WHMCS.
+test('sign-up stays open to a visitor with a product in the cart of an open store only', function (string $mode, bool $item, bool $open): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE cart (id INTEGER PRIMARY KEY, session_id TEXT)');
+    $db->executeStatement('CREATE TABLE cart_product (id INTEGER PRIMARY KEY, cart_id INTEGER, product_id INTEGER)');
+    $db->executeStatement('CREATE TABLE product (id INTEGER PRIMARY KEY)');
+    $db->executeStatement('INSERT INTO product (id) VALUES (7)');
+    $db->executeStatement("INSERT INTO cart (id, session_id) VALUES (1, 'visitor'), (2, 'other')");
+    // Product 8 was deleted: its cart line no longer counts.
+    $db->executeStatement('INSERT INTO cart_product (cart_id, product_id) VALUES (2, 7), (1, 8)' . ($item ? ', (1, 7)' : ''));
+    $di = container();
+    $di['mod_config'] = $di->protect(fn (string $name): array => $name === 'order' ? ['store_mode' => $mode] : []);
+    $di['session'] = new class {
+        public function get(string $key): mixed
+        {
+            return null;
+        }
+
+        public function getId(): string
+        {
+            return 'visitor';
+        }
+    };
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->shouldReceive('getConnection')->andReturn($db);
+    $di['em'] = $em;
+
+    expect(Service::signupOpen($di))->toBe($open);
+})->with([
+    'public store, product in the cart' => ['public', true, true],
+    'public store, empty cart' => ['public', false, false],
+    'closed store, product in the cart' => ['closed', true, false],
+    'store for testers, product in the cart' => ['testers', true, false],
+]);

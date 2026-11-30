@@ -653,11 +653,15 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
 
     /**
      * Whether sign-up is open to this session although client sign-up is off (core patch in
-     * modules/Client/Api/Guest.php create()).
+     * modules/Client/Api/Guest.php create()): a store preview, or, as WHMCS, a visitor placing an
+     * order (a product in the cart of a store open to visitors; forum #189).
      */
     public static function signupOpen(\Pimple\Container $di): bool
     {
-        return self::previewActive($di);
+        return self::previewActive($di) || (self::storeOpenTo($di, 0) && (bool) $di['em']->getConnection()->fetchOne(
+            'SELECT 1 FROM cart_product p JOIN cart c ON c.id = p.cart_id JOIN product pr ON pr.id = p.product_id WHERE c.session_id = ?',
+            [$di['session']->getId()]
+        ));
     }
 
     /**

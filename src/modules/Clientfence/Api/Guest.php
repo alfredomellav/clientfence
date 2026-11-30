@@ -45,6 +45,8 @@ class Guest extends \ClientFence\Api\AbstractApi
             'cycle' => (string) $config['store_cycle'],
             'preview' => Service::previewActive($di),
             'signup' => Service::registrationOpen($di),
+            // A visitor may still make an account with an order when sign-up is off (Service::signupOpen()).
+            'order_signup' => Service::storeOpenTo($di, 0),
         ];
     }
 

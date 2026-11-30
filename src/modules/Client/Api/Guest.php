@@ -90,7 +90,7 @@ class Guest extends \ClientFence\Api\AbstractApi
             $config = $this->getDi()['mod_config']('client');
 
             // ClientFence core patch: store preview. Sign-up stays off except for a browser session
-            // that opened the store preview link (modules/Clientfence/Service.php "Store page and preview link").
+            // that opened the store preview link, or one placing an order (Clientfence Service::signupOpen()).
             if (isset($config['disable_signup']) && $config['disable_signup']
                 && !\ClientFence\Mod\Clientfence\Service::signupOpen($this->getDi())) {
                 throw new \ClientFence\InformationException('New registrations are temporarily disabled');

@@ -4160,6 +4160,10 @@
         "done": "ClientFence core patch: the sign-up here asks name, email, password, country and the custom fields shown on the order form"
     },
     {
+        "file": "themes/palisade/html/mod_order_product.html.twig",
+        "done": "ClientFence core patch: with sign-up off, as WHMCS, the account is still made here with the order"
+    },
+    {
         "file": "install/sql/structure.sql",
         "done": "ClientFence core patch: the custom client fields shown on the invoice, copied when it is made (JSON)."
     },

@@ -57,7 +57,10 @@
 {% set back = 'order/' ~ product.slug ~ (back_query ? '?' ~ back_query|url_encode : '') %}
 {# ClientFence core patch: the sign-up here asks name, email, password, country and the custom fields shown on the order form (and the VAT number
    where EU VAT numbers are checked); a store requiring more signs up on its sign-up page. #}
-{% set signup_page = store.signup|default(false) and guest.client_required|filter(n => n not in ['first_name', 'last_name', 'email', 'password', 'country'] and not (n == 'company_vat' and guest.clientfence_eu_vat))|length > 0 %}
+{% set signup_extra = guest.client_required|filter(n => n not in ['first_name', 'last_name', 'email', 'password', 'country'] and not (n == 'company_vat' and guest.clientfence_eu_vat))|length > 0 %}
+{% set signup_page = store.signup|default(false) and signup_extra %}
+{# ClientFence core patch: with sign-up off, as WHMCS, the account is still made here with the order (store_info order_signup). #}
+{% set signup_here = (store.signup|default(false) or store.order_signup|default(false)) and not signup_extra %}
 {% set addons = [] %}
 {% for addon in product.addons|default([]) %}
     {% set aprices = {} %}
@@ -104,7 +107,7 @@
     signedIn: client ? true : false,
     cartCount: guest.cart_count,
     linkRedo: link_redo,
-    signup: store.signup|default(false) and not signup_page,
+    signup: signup_here,
     balance: profile ? (profile.balance|default(0)) : 0,
     tax: client ? client.clientfence_tax : { name: '', rate: 0 },
     urls: {
@@ -307,7 +310,7 @@
                     {% if registrant %}{{ include('partials/registrant_fields.html.twig', { fields: registrant, country: profile.country|default(''), hidden: true }) }}{% endif %}
                 {% elseif signup_page %}
                     <p class="mb-0">{{ 'Create your account first, then come back to this page.'|trans }} <a href="{{ 'signup'|url({back: '/' ~ back}) }}">{{ 'Sign up'|trans }}</a> · <a href="{{ 'login'|url({back: '/' ~ back}) }}">{{ 'Sign in'|trans }}</a></p>
-                {% elseif store.signup|default(false) %}
+                {% elseif signup_here %}
                     {# Shown once the account is made but the sign-up did not sign in (checkout.js). #}
                     <div class="alert alert-info" role="status" tabindex="-1" data-bf-account-ready hidden>
                         <p class="mb-2">{{ 'Your account is ready. Sign in to place your order; you come back here.'|trans }}</p>
