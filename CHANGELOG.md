@@ -13,6 +13,7 @@ Server groups as in WHMCS: one hosting product on several servers, an import fro
 - **Orders > Move services by account list:** for panels that cannot look accounts up, paste the server's account list (one "domain username" per line; cPanel's /etc/trueuserdomains as it is). Each listed service is linked to that server and username; nothing is created on the server.
 - **Subreg:** WHOIS privacy on and off (Subreg does not offer it for .cz and .eu), and Get EPP Code shows the code or has Subreg email it to the domain contact ([#82](https://github.com/cPFence/clientfence/issues/82)).
 - **ClientFence Pro (coming soon):** a card on System > Settings and a Pro page for the paid plans: Cloud and Proxmox VPS, Multi-Brand, usage billing and AI reply drafts. Licences are not on sale yet.
+- **Nameserver 5:** a fifth nameserver, as WHMCS: the default nameservers (System > Domain Registration > Nameservers), the staff and client domain pages, the order form, hosting servers and the domain emails.
 
 ### Changed
 
@@ -27,6 +28,9 @@ Server groups as in WHMCS: one hosting product on several servers, an import fro
 - With Disable New Signups on, new clients can still create their account to place an order: the sign-up page opens once a product is in their cart, and stays closed without one.
 - Client area and store pages show a small "Powered by ClientFence" link at the bottom (no version number). It has no setting; ClientFence Pro plans remove it.
 - Quotes, the quotes list and the account statement show amounts in the format of the page language, like the rest of the client area ([#93](https://github.com/cPFence/clientfence/issues/93)).
+- The Ctrl+K settings search also finds the Domain Registration, Hosting Plans and Servers, Tax Rules, Payment Gateways and Update pages and their tabs (for example "nameserver"), and knows more common words, such as registrar, panel and gateway names.
+- Invoice Settings > Tax Number Label has language versions, like Document Title.
+- **Openprovider:** uses API v1 (Openprovider switches v1beta off on 30 June 2027).
 
 ### Fixed
 
@@ -41,6 +45,7 @@ Server groups as in WHMCS: one hosting product on several servers, an import fro
 - On a client's page, actions such as Close Client Account no longer open a page that was not found after a Profile sub-tab was used ([#95](https://github.com/cPFence/clientfence/issues/95)).
 - Products of a service module switched off in Extensions no longer show in the store, cart, checkout or add-on offers, and their product page opens again (it showed an error).
 - Extensions no longer uninstalls a service module while orders of it exist (after a new install, an old order could open another client's service).
+- TLDs and prices > Get it again no longer fetches Openprovider's whole price list in one long request (it could fail with "MySQL server has gone away"): Openprovider, Enom and OpenSRS prices are fetched in short steps ([#96](https://github.com/cPFence/clientfence/issues/96)).
 
 ## 1.0.63 (2026-11-25)
 
