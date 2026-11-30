@@ -1646,7 +1646,8 @@ if (profileNav && window.bootstrap?.Tab) {
     outer.addEventListener('shown.bs.tab', () => window.bootstrap.Tab.getOrCreateInstance(link).show(), { once: true });
     window.bootstrap.Tab.getOrCreateInstance(outer).show();
   }
-  profileNav.addEventListener('shown.bs.tab', (event) => history.replaceState(null, '', event.target.getAttribute('href')));
+  // The full address: a bare "#tab" would resolve against the theme's <base href> (issue #95).
+  profileNav.addEventListener('shown.bs.tab', (event) => history.replaceState(null, '', window.location.pathname + window.location.search + event.target.getAttribute('href')));
 }
 
 document.querySelectorAll('[data-bf-client-files] input[type="file"]').forEach((input) => {
