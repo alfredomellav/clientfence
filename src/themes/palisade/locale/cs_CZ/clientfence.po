@@ -35639,3 +35639,8 @@ msgstr "%count% dalších značek"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "1 additional brand"
 msgstr "1 další značka"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Licence, allowance and module updates"
+msgstr "Licence, limity tarifu a aktualizace modulů"

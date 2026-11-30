@@ -39534,3 +39534,8 @@ msgstr "%count%টি অতিরিক্ত ব্র্যান্ড"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "1 additional brand"
 msgstr "1টি অতিরিক্ত ব্র্যান্ড"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Licence, allowance and module updates"
+msgstr "লাইসেন্স, প্ল্যানের সীমা ও মডিউল আপডেট"

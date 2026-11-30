@@ -15930,12 +15930,16 @@ msgstr ""
 msgid "Licence key saved."
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Licence problem"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "Licence product"
+msgstr ""
+
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Licence, allowance and module updates"
 msgstr ""
 
 #: src/modules/System/templates/admin/mod_system_settings.html.twig

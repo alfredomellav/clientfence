@@ -228,6 +228,10 @@ test('an Active answer past the 7 days shows a problem, with the features stoppe
     file_put_contents($world->root . '/site/data/pro/good', $blob);
 
     expect($world->pro->view())->toMatchArray(['problem' => true, 'stopped' => true, 'days_left' => 0]);
+
+    // Without a check on record (state.json missing), a stopped licence is still a problem.
+    unlink($world->root . '/site/data/pro/state.json');
+    expect($world->pro->view())->toMatchArray(['problem' => true, 'stopped' => true]);
 });
 
 test('a key the licence server does not answer Active for is not saved', function (string|MockResponse $answer, string $message): void {

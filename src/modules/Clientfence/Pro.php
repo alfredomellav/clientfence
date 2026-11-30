@@ -250,7 +250,7 @@ class Pro
         return [
             'has_key' => $hasKey,
             // A stopped licence is a problem even when its last answer was Active (no check for more than 7 days).
-            'problem' => $hasKey && $state['checked_at'] !== null && (!$state['reachable'] || $state['status'] !== 'Active' || $stopped),
+            'problem' => $hasKey && ($stopped || ($state['checked_at'] !== null && (!$state['reachable'] || $state['status'] !== 'Active'))),
             'stopped' => $stopped,
             'status' => $state['status'],
             'reachable' => $state['reachable'],

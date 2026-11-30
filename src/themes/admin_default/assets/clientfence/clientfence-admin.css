@@ -1363,6 +1363,10 @@ a.bf-file-name:hover .icon { color: inherit; }
 .cf-pro-open .bf-flip { transition: translate .3s var(--bf-ease); }
 .cf-pro-open:hover .bf-flip { translate: 3px 0; }
 [dir="rtl"] .cf-pro-open:hover .bf-flip { translate: -3px 0; }
+/* With a licence: the Pro card at the head of the Billing group, its ribbon and tile in the Pro colours. */
+.cf-pro-ribbon { background: linear-gradient(135deg, #4c1d95 0%, #0f766e 100%); color: #fde68a; }
+.cf-pro-hub-tile { background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 55%, #0f766e 100%); color: #fde68a; }
+.cf-pro-hub { border-color: color-mix(in srgb, #7c3aed 35%, var(--bf-line)); }
 .cf-pro-pill { padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .16); font-size: 13px; font-weight: 700; }
 .cf-pro-pill-ok { background: #bbf7d0; color: #14532d; }
 .cf-pro-pill-bad { background: #fecaca; color: #7f1d1d; }

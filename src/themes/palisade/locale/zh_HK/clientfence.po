@@ -39526,3 +39526,8 @@ msgstr "額外 %count% 個品牌"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "1 additional brand"
 msgstr "額外 1 個品牌"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Licence, allowance and module updates"
+msgstr "許可證、計劃額度及模組更新"
