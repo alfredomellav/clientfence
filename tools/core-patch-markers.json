@@ -3028,6 +3028,10 @@
         "done": "ClientFence core patch (0.8.9 port): session recovery is restricted to the bound Google callback."
     },
     {
+        "file": "index.php",
+        "done": "ClientFence core patch: only the leading prefix goes (a prefix of /staff kept /staff/staff/login from its route)."
+    },
+    {
         "file": "ipn.php",
         "done": "ClientFence core patch (0.8.9 port): bound callback input before parsing or queuing it."
     },

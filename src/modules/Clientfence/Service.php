@@ -513,7 +513,7 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
             return null;
         }
         // Admin pages list TLDs through guest calls (Add New Order, a hosting product's free domains): the gate closes the public store only.
-        if ($role === 'guest' && strncasecmp(\ClientFence\Http\RequestFactory::getRoutePath($di['request']), ADMIN_PREFIX, strlen(ADMIN_PREFIX)) === 0 && $di['auth']->isAdminLoggedIn()) {
+        if ($role === 'guest' && \ClientFence\Url::inAdminArea(\ClientFence\Http\RequestFactory::getRoutePath($di['request'])) && $di['auth']->isAdminLoggedIn()) {
             return null;
         }
 

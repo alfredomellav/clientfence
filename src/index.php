@@ -93,7 +93,8 @@ $timeCollector?->stopMeasure('session_start');
 if (\ClientFence\Url::inAdminArea($url)) {
     define('ADMIN_AREA', true);
     $urlWithoutQueryString = parse_url($url, PHP_URL_PATH) ?? $url;
-    $adminRelativeUrl = str_replace(ADMIN_PREFIX, '', (string) $urlWithoutQueryString);
+    // ClientFence core patch: only the leading prefix goes (a prefix of /staff kept /staff/staff/login from its route).
+    $adminRelativeUrl = substr((string) $urlWithoutQueryString, strlen(ADMIN_PREFIX));
     $appUrl = $adminRelativeUrl;
     $app = new \ClientFence\AppAdmin([], $debugBar);
 } else {
