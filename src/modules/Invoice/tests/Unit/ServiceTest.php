@@ -27,6 +27,7 @@ use ClientFence\Mod\System\Service as SystemService;
 
 use function Tests\Helpers\container;
 use function Tests\Helpers\moduleService;
+use function Tests\Helpers\order;
 
 test('markAsPaid leaves a concurrently paid invoice and its items alone', function (): void {
     $invoice = new Model_Invoice();
@@ -3974,6 +3975,33 @@ test('a staff batch renewal leaves a lapsed or retired brand\'s order out and st
 
     expect($service->batchRenewalInvoice([1, 2]))->toBe(['invoice_ids' => [50], 'skipped_order_ids' => [1]]);
 });
+
+test('groups selected renewals due on the same day unless Separate Invoices is on', function (bool $separate, array $invoiceIds): void {
+    $di = container();
+    foreach ([1 => '10:00:00', 2 => '18:00:00'] as $id => $time) {
+        $di['db']->shouldReceive('getExistingModelById')->with('ClientOrder', $id, 'Order not found')->andReturn(order([
+            'id' => $id, 'client_id' => 7, 'currency' => 'USD', 'expires_at' => '2030-01-01 ' . $time,
+        ]));
+    }
+    $di['dbal']->shouldReceive('fetchOne')->with('SELECT separate_invoices FROM client WHERE id = ?', [7])->andReturn((int) $separate);
+    $di['dbal']->shouldReceive('fetchOne')->andReturn(false);
+    $orderService = Mockery::mock(OrderService::class);
+    $di['mod_service'] = $di->protect(moduleService(['order' => $orderService]));
+    $service = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $service->shouldReceive('renewTogether')->times($separate ? 0 : 1)->with([1, 2], $orderService, false, null)
+        ->andReturnUsing(function (array $ids, OrderService $orderService, bool $dueOnly, ?int &$invoiceId): array {
+            $invoiceId = 50;
+
+            return [];
+        });
+    $service->shouldReceive('renewInvoice')->times($separate ? 2 : 0)->andReturn(51, 52);
+    $service->setDi($di);
+
+    expect($service->batchRenewalInvoice([1, 2]))->toBe(['invoice_ids' => $invoiceIds, 'skipped_order_ids' => []]);
+})->with([
+    'grouped invoices' => [false, [50]],
+    'Separate Invoices' => [true, [51, 52]],
+]);
 
 test('pays invoice with credits', function (): void {
     $service = new Service();

@@ -39142,3 +39142,8 @@ msgstr "इनवॉइस को बकाया के रूप में च
 #: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
 msgid "Send payment reminders?"
 msgstr "भुगतान रिमाइंडर भेजें?"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date share one invoice, unless the client has Separate Invoices on. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "सेवाओं %list% की अगली अवधि के लिए अभी इनवॉइस जारी करके ग्राहक को ईमेल से भेजा जाएगा। जिन सेवाओं की अगली देय तिथि एक ही है, उन्हें एक ही इनवॉइस में शामिल किया जाएगा, बशर्ते ग्राहक के लिए “अलग इनवॉइस” का विकल्प चालू न हो। पहले खाता क्रेडिट का उपयोग किया जाएगा। जिस सेवा का पहले से कोई बकाया इनवॉइस है, उसे छोड़ दिया जाएगा।"

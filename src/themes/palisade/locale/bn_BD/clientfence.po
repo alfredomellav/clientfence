@@ -39142,3 +39142,8 @@ msgstr "ইনভয়েস অপরিশোধিত হিসেবে চ
 #: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
 msgid "Send payment reminders?"
 msgstr "পেমেন্ট রিমাইন্ডার পাঠাবেন?"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date share one invoice, unless the client has Separate Invoices on. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "%list% সার্ভিসের পরবর্তী মেয়াদের জন্য এখন ইনভয়েস ইস্যু করে ক্লায়েন্টকে ইমেইলে পাঠানো হবে। ক্লায়েন্টের জন্য ‘আলাদা ইনভয়েস’ চালু না থাকলে, একই পরবর্তী নির্ধারিত তারিখের সার্ভিসগুলো একটি ইনভয়েসে অন্তর্ভুক্ত হবে। প্রথমে অ্যাকাউন্ট ক্রেডিট ব্যবহার করা হবে। কোনো সার্ভিসের জন্য আগেই অপরিশোধিত ইনভয়েস থাকলে সেই সার্ভিসটি বাদ দেওয়া হবে।"

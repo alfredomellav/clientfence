@@ -34913,3 +34913,8 @@ msgstr "将发票标记为未付款？"
 #: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
 msgid "Send payment reminders?"
 msgstr "发送付款提醒？"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date share one invoice, unless the client has Separate Invoices on. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "现在为服务 %list% 的下一计费周期开具发票，并通过电子邮件发送给客户。下次到期日相同的服务会合并到一张发票上，除非客户已启用“单独发票”。优先使用账户余额。已有未付款发票的服务将跳过。"

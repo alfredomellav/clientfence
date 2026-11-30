@@ -2953,11 +2953,7 @@ class Service implements InjectionAwareInterface
         // request within a minute of a paid renewal (a double click, or staff and the client at once) is refused: it
         // charged the client twice for one period.
         $invoice = Tools::withLock($this->di, 'fb:renewal:order:' . (int) $model->id, function () use ($model, $due_days): \Model_Invoice {
-            $paidAt = $this->di['dbal']->fetchOne(
-                'SELECT MAX(i.paid_at) FROM invoice i JOIN invoice_item ii ON ii.invoice_id = i.id WHERE ii.type = ? AND ii.rel_id = ? AND i.status = ?',
-                [\Model_InvoiceItem::TYPE_ORDER, (string) $model->id, \Model_Invoice::STATUS_PAID]
-            );
-            if (is_string($paidAt) && strtotime($paidAt) > time() - 60) {
+            if ($this->renewedMomentAgo((int) $model->id)) {
                 throw new \ClientFence\InformationException('This order was renewed a moment ago. Reload the page to see it.');
             }
             $invoice = $this->generateForOrder($model, $due_days);
@@ -3352,22 +3348,23 @@ class Service implements InjectionAwareInterface
      * by a gateway subscription, or with an unpaid invoice already, keeps its own: those are returned for the
      * one-by-one path.
      */
-    protected function renewTogether(array $ids, $orderService): array
+    protected function renewTogether(array $ids, $orderService, bool $dueOnly = true, ?int &$invoiceId = null): array
     {
         $subscriptions = $this->di['mod_service']('Invoice', 'Subscription');
         $alone = [];
         $invoice = $first = null;
         foreach ($ids as $id) {
             try {
-                Tools::withLock($this->di, 'fb:renewal:order:' . $id, function () use ($id, $orderService, $subscriptions, &$alone, &$invoice, &$first): void {
-                    if ($orderService->getSoonExpiringActiveOrders(['id' => $id]) === []) {
+                Tools::withLock($this->di, 'fb:renewal:order:' . $id, function () use ($id, $orderService, $dueOnly, $subscriptions, &$alone, &$invoice, &$first): void {
+                    if ($dueOnly && $orderService->getSoonExpiringActiveOrders(['id' => $id]) === []) {
                         return;
                     }
                     $order = $this->di['db']->getExistingModelById('ClientOrder', $id);
                     $unpaid = $this->di['dbal']->fetchOne('SELECT unpaid_invoice_id FROM client_order WHERE id = ?', [$id]);
                     $order->unpaid_invoice_id = $unpaid ? (int) $unpaid : null;
                     $existing = $unpaid ? $this->di['db']->load('Invoice', (int) $unpaid) : null;
-                    if (($existing instanceof \Model_Invoice && $existing->status === \Model_Invoice::STATUS_UNPAID) || $subscriptions->hasGatewaySubscriptionForOrder($order)) {
+                    // A staff selection sent twice goes one by one, where renewInvoice() refuses a renewal paid a moment ago.
+                    if (($existing instanceof \Model_Invoice && $existing->status === \Model_Invoice::STATUS_UNPAID) || $subscriptions->hasGatewaySubscriptionForOrder($order) || (!$dueOnly && $this->renewedMomentAgo($id))) {
                         $alone[] = $id;
 
                         return;
@@ -3380,6 +3377,7 @@ class Service implements InjectionAwareInterface
             }
         }
         if ($invoice instanceof \Model_Invoice && $first instanceof \Model_ClientOrder) {
+            $invoiceId = (int) $invoice->id;
             try {
                 // On the orders' site, as one order's renewal (generateForOrderLocked()).
                 \ClientFence\Site::on($this->di, 'order', (int) $first->id, function () use ($invoice, $first): void {
@@ -3412,6 +3410,30 @@ class Service implements InjectionAwareInterface
             $orders[(int) $id] = $order;
         }
         $created = $skipped = [];
+        if (count($orders) > 1 && !$this->di['dbal']->fetchOne('SELECT separate_invoices FROM client WHERE id = ?', [$clientId])) {
+            $groups = [];
+            foreach ($orders as $id => $order) {
+                if ($order->expires_at !== null) {
+                    $groups[$this->renewalGroupKey($order->unbox()->getProperties())][] = $id;
+                }
+            }
+            $orderService = $this->di['mod_service']('order');
+            foreach ($groups as $group) {
+                if (count($group) < 2) {
+                    continue;
+                }
+                $invoiceId = null;
+                $alone = $this->renewTogether($group, $orderService, false, $invoiceId);
+                if ($invoiceId === null) {
+                    // Nothing renewed together (each one refused): one by one, so each is renewed or reported as before.
+                    continue;
+                }
+                $created[] = $invoiceId;
+                foreach (array_diff($group, $alone) as $id) {
+                    unset($orders[$id]);
+                }
+            }
+        }
         foreach ($orders as $id => $order) {
             $invoiceId = Tools::withLock($this->di, 'fb:renewal:order:' . $id, function () use ($order): ?int {
                 $unpaid = $this->di['dbal']->fetchOne(
@@ -3439,6 +3461,30 @@ class Service implements InjectionAwareInterface
         return ['invoice_ids' => $created, 'skipped_order_ids' => $skipped];
     }
 
+    private function renewedMomentAgo(int $orderId): bool
+    {
+        $paidAt = $this->di['dbal']->fetchOne(
+            'SELECT MAX(i.paid_at) FROM invoice i JOIN invoice_item ii ON ii.invoice_id = i.id WHERE ii.type = ? AND ii.rel_id = ? AND i.status = ?',
+            [\Model_InvoiceItem::TYPE_ORDER, (string) $orderId, \Model_Invoice::STATUS_PAID]
+        );
+
+        return is_string($paidAt) && strtotime($paidAt) > time() - 60;
+    }
+
+    /** The orders that renew on one invoice share this key (Generate Due Invoices and Invoice Selected Items, as WHMCS). */
+    private function renewalGroupKey(array $order): string
+    {
+        // ClientFence core patch: services with different payment methods renew on separate invoices, as WHMCS: the method
+        // the invoice gets (renewalGatewayId()), so one that is left out renews with the client's choice.
+        $model = empty($order['gateway_id']) ? null : $this->di['db']->load('ClientOrder', (int) $order['id']);
+        $gatewayId = $model instanceof \Model_ClientOrder ? $this->renewalGatewayId($model) : null;
+        // ClientFence core patch: services of different sites renew on separate invoices, each on its own site (ClientFence\Site::on()).
+        // An order made before a site module was switched on has no site of its own: its client's.
+        $site = $order['site'] ?? \ClientFence\Site::storedKey($this->di, 'order', (int) $order['id']);
+
+        return ($order['client_id'] ?? '') . '|' . ($order['currency'] ?? '') . '|' . substr((string) ($order['expires_at'] ?? ''), 0, 10) . '|' . $gatewayId . '|' . $site;
+    }
+
     public function generateInvoicesForExpiringOrders(?int $clientId = null): bool
     {
         $orderService = $this->di['mod_service']('Order');
@@ -3450,14 +3496,7 @@ class Service implements InjectionAwareInterface
 
         $groups = [];
         foreach ($orders as $order) {
-            // ClientFence core patch: services with different payment methods renew on separate invoices, as WHMCS: the method
-            // the invoice gets (renewalGatewayId()), so one that is left out renews with the client's choice.
-            $model = empty($order['gateway_id']) ? null : $this->di['db']->load('ClientOrder', (int) $order['id']);
-            $gatewayId = $model instanceof \Model_ClientOrder ? $this->renewalGatewayId($model) : null;
-            // ClientFence core patch: services of different sites renew on separate invoices, each on its own site (ClientFence\Site::on()).
-            // An order made before a site module was switched on has no site of its own: its client's.
-            $site = $order['site'] ?? \ClientFence\Site::storedKey($this->di, 'order', (int) $order['id']);
-            $groups[($order['client_id'] ?? '') . '|' . ($order['currency'] ?? '') . '|' . substr((string) ($order['expires_at'] ?? ''), 0, 10) . '|' . $gatewayId . '|' . $site][] = (int) $order['id'];
+            $groups[$this->renewalGroupKey($order)][] = (int) $order['id'];
         }
         $single = [];
         foreach ($groups as $key => $ids) {

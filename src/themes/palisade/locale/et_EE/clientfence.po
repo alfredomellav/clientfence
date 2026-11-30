@@ -39142,3 +39142,8 @@ msgstr "Kas märkida arved maksmatuks?"
 #: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
 msgid "Send payment reminders?"
 msgstr "Kas saata makse meeldetuletused?"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date share one invoice, unless the client has Separate Invoices on. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "Teenuste %list% järgmise perioodi eest väljastatakse kohe arve ja saadetakse see kliendile e-postiga. Sama järgmise maksetähtajaga teenused koondatakse ühele arvele, kui kliendil ei ole valik „Eraldi arved“ sisse lülitatud. Esmalt kasutatakse konto krediiti. Teenus, mille eest on juba maksmata arve, jäetakse vahele."

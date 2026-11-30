@@ -39150,3 +39150,8 @@ msgstr "Označiť faktúry ako nezaplatené?"
 #: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
 msgid "Send payment reminders?"
 msgstr "Odoslať pripomienky platby?"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date share one invoice, unless the client has Separate Invoices on. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "Faktúra za ďalšie obdobie pre služby %list% sa vystaví hneď a odošle klientovi e-mailom. Služby s rovnakým ďalším dátumom splatnosti sa zahrnú do jednej faktúry, ak klient nemá zapnutú možnosť „Samostatné faktúry“. Najprv sa použije kredit účtu. Služby, za ktoré už existuje nezaplatená faktúra, sa vynechajú."

@@ -35507,3 +35507,8 @@ msgstr "Позначити рахунки як несплачені?"
 #: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
 msgid "Send payment reminders?"
 msgstr "Надіслати нагадування про оплату?"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date share one invoice, unless the client has Separate Invoices on. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "Рахунок за наступний період для послуг %list% виставляється зараз і надсилається клієнту електронною поштою. Послуги з однаковим наступним строком оплати включаються в один рахунок, якщо для клієнта не ввімкнено опцію «Окремі рахунки». Спочатку використовується кредит на рахунку. Послуги, за якими вже є неоплачений рахунок, пропускаються."

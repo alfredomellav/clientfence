@@ -39142,3 +39142,8 @@ msgstr "Markera fakturorna som obetalda?"
 #: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
 msgid "Send payment reminders?"
 msgstr "Skicka betalningspåminnelser?"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date share one invoice, unless the client has Separate Invoices on. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "En faktura för nästa period för tjänsterna %list% utfärdas nu och skickas till kunden via e-post. Tjänster med samma nästa förfallodatum samlas på en faktura, om inte inställningen ”Separata fakturor” är aktiverad för kunden. Tillgodohavandet används först. Tjänster som redan har en obetald faktura hoppas över."

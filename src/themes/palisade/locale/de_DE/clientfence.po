@@ -34935,3 +34935,8 @@ msgstr "Rechnungen als unbezahlt markieren?"
 #: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
 msgid "Send payment reminders?"
 msgstr "Zahlungserinnerungen senden?"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date share one invoice, unless the client has Separate Invoices on. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "Für die nächste Abrechnungsperiode der Services %list% wird jetzt eine Rechnung ausgestellt und dem Kunden per E-Mail zugeschickt. Services mit demselben nächsten Fälligkeitsdatum werden auf einer Rechnung zusammengefasst, sofern beim Kunden „Getrennte Rechnungen“ deaktiviert ist. Kontoguthaben wird zuerst verwendet. Services, für die bereits eine unbezahlte Rechnung vorliegt, werden übersprungen."

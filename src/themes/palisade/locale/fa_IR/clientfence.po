@@ -34965,3 +34965,8 @@ msgstr "فاکتورها به‌عنوان پرداخت‌نشده علامت‌
 #: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
 msgid "Send payment reminders?"
 msgstr "یادآوری‌های پرداخت ارسال شوند؟"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date share one invoice, unless the client has Separate Invoices on. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "فاکتور دوره بعدی سرویس‌های %list% اکنون صادر و با ایمیل برای مشتری ارسال می‌شود. سرویس‌هایی که سررسید بعدی یکسانی دارند در یک فاکتور درج می‌شوند، مگر اینکه گزینه «فاکتورهای جداگانه» برای مشتری فعال باشد. ابتدا از اعتبار حساب استفاده می‌شود. سرویس‌هایی که از قبل فاکتور پرداخت‌نشده دارند، در نظر گرفته نمی‌شوند."

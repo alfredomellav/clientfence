@@ -3831,7 +3831,7 @@ msgid "An invitation to %account%."
 msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
-msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date share one invoice, unless the client has Separate Invoices on. Account credit is used first. A service that already has an unpaid invoice is skipped."
 msgstr ""
 
 #: src/modules/Invoice/MassPay.php

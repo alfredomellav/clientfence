@@ -35536,3 +35536,8 @@ msgstr "Đánh dấu hóa đơn là chưa thanh toán?"
 #: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
 msgid "Send payment reminders?"
 msgstr "Gửi nhắc thanh toán?"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date share one invoice, unless the client has Separate Invoices on. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "Hóa đơn cho kỳ tiếp theo của các dịch vụ %list% được phát hành ngay và gửi cho khách hàng qua email. Các dịch vụ có cùng ngày đến hạn kế tiếp được gộp vào một hóa đơn, trừ khi tùy chọn “Hóa đơn riêng” được bật cho khách hàng. Tín dụng tài khoản được dùng trước. Dịch vụ đã có hóa đơn chưa thanh toán sẽ được bỏ qua."
