@@ -18,7 +18,7 @@
 {% block content %}
 {# ClientFence core patch: a Back link to the list this page belongs to. #}
 {% if quote.mine %}<a class="bf-linkbtn" href="{{ 'invoice/quotes'|url }}"><span class="flip-rtl d-inline-block" aria-hidden="true">←</span> {{ 'Back'|trans }}</a>{% endif %}
-{% macro amount(value, currency) %}<span dir="ltr">{{ value|format_currency(currency, {}, 'en_US') }}</span>{% endmacro %}
+{% macro amount(value, currency) %}<span dir="ltr">{{ value|format_currency(currency) }}</span>{% endmacro %}
 {% import _self as m %}
 {% set link = ('quote/' ~ quote.hash)|url %}
 {% set can_answer = quote.open and not quote.expired %}
@@ -39,7 +39,7 @@
     </div>
     <div class="cf-pay-hero-figure">
         <span>{{ 'Total'|trans }}</span>
-        <strong dir="ltr">{{ quote.total|format_currency(quote.currency, {}, 'en_US') }}</strong>
+        <strong dir="ltr">{{ quote.total|format_currency(quote.currency) }}</strong>
     </div>
 </section>
 <div class="card mb-4">
