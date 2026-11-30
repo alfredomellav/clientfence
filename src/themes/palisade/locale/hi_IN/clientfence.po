@@ -39560,4 +39560,4 @@ msgstr "मॉड्यूल लिखे जा रहे हैं। सा�
 # To translate (tools/locales.py starter).
 #: src/modules/Servicedomain/DomainTickets.php src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig …
 msgid "Nameserver 5"
-msgstr ""
+msgstr "नेमसर्वर 5"

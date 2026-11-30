@@ -33916,4 +33916,4 @@ msgstr "Modullar yozilmoqda. Sayt bir zumga to‘xtaydi."
 # To translate (tools/locales.py starter).
 #: src/modules/Servicedomain/DomainTickets.php src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig …
 msgid "Nameserver 5"
-msgstr ""
+msgstr "Nomlar serveri 5"

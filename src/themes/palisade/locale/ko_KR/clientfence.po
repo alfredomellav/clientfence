@@ -39552,4 +39552,4 @@ msgstr "모듈을 쓰는 중입니다. 사이트가 잠시 중단됩니다."
 # To translate (tools/locales.py starter).
 #: src/modules/Servicedomain/DomainTickets.php src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig …
 msgid "Nameserver 5"
-msgstr ""
+msgstr "네임서버 5"

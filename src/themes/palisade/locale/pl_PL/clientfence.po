@@ -36067,4 +36067,4 @@ msgstr "Trwa zapisywanie modułów. Witryna zatrzyma się na chwilę."
 # To translate (tools/locales.py starter).
 #: src/modules/Servicedomain/DomainTickets.php src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig …
 msgid "Nameserver 5"
-msgstr ""
+msgstr "Serwer nazw 5"
