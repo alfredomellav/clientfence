@@ -36046,3 +36046,20 @@ msgstr "1 dodatkowa marka"
 #: src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Licence, allowance and module updates"
 msgstr "Licencja, limity planu i aktualizacje modułów"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "No “Powered by” link"
+msgstr "Bez odnośnika „Działa na platformie”"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No “Powered by” link in the client area and store"
+msgstr "Bez odnośnika „Działa na platformie” w strefie klienta i sklepie"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Powered by :name"
+msgstr "Działa na platformie :name"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Writing the modules: the site pauses for a moment."
+msgstr "Trwa zapisywanie modułów. Witryna zatrzyma się na chwilę."

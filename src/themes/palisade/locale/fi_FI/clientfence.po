@@ -36310,3 +36310,20 @@ msgstr "1 lisäbrändi"
 #: src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Licence, allowance and module updates"
 msgstr "Lisenssi, tilauksen rajat ja moduulipäivitykset"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "No “Powered by” link"
+msgstr "Ei ”Toimii alustalla” -linkkiä"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No “Powered by” link in the client area and store"
+msgstr "Ei ”Toimii alustalla” -linkkiä asiakasalueella eikä kaupassa"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Powered by :name"
+msgstr "Toimii alustalla :name"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Writing the modules: the site pauses for a moment."
+msgstr "Moduuleja kirjoitetaan. Sivusto pysähtyy hetkeksi."

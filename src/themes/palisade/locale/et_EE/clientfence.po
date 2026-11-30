@@ -39539,3 +39539,20 @@ msgstr "1 lisakaubamärk"
 #: src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Licence, allowance and module updates"
 msgstr "Litsents, paketi piirmäärad ja moodulite uuendused"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "No “Powered by” link"
+msgstr "Ilma lingita „Töötab platvormil“"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No “Powered by” link in the client area and store"
+msgstr "Ilma lingita „Töötab platvormil“ kliendialal ja poes"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Powered by :name"
+msgstr "Töötab platvormil :name"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Writing the modules: the site pauses for a moment."
+msgstr "Mooduleid kirjutatakse. Sait peatub hetkeks."

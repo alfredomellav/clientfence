@@ -18974,6 +18974,14 @@ msgstr ""
 msgid "No widgets registered"
 msgstr ""
 
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "No “Powered by” link"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No “Powered by” link in the client area and store"
+msgstr ""
+
 #: src/modules/Support/templates/admin/mod_support_ticket.html.twig src/modules/Support/templates/admin/mod_support_tickets.html.twig
 msgid "Nobody"
 msgstr ""
@@ -22412,6 +22420,10 @@ msgstr ""
 
 #: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
 msgid "PowerDNS SOA email address"
+msgstr ""
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Powered by :name"
 msgstr ""
 
 #: src/library/Registrar/Adapter/Synergywholesale.php
@@ -34861,6 +34873,10 @@ msgstr ""
 
 #: src/modules/Custompages/manifest.json
 msgid "Write pages for the client area, as drafts or published, with menu and footer links and who may see them."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Writing the modules: the site pauses for a moment."
 msgstr ""
 
 #: src/modules/Security/templates/admin/mod_security_settings.html.twig

@@ -39539,3 +39539,20 @@ msgstr "1 अतिरिक्त ब्रांड"
 #: src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Licence, allowance and module updates"
 msgstr "लाइसेंस, प्लान की सीमाएँ और मॉड्यूल अपडेट"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "No “Powered by” link"
+msgstr "“द्वारा संचालित” लिंक नहीं"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No “Powered by” link in the client area and store"
+msgstr "क्लाइंट क्षेत्र और स्टोर में “द्वारा संचालित” लिंक नहीं"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Powered by :name"
+msgstr ":name द्वारा संचालित"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Writing the modules: the site pauses for a moment."
+msgstr "मॉड्यूल लिखे जा रहे हैं। साइट कुछ पल के लिए रुक जाएगी।"

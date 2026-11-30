@@ -35332,3 +35332,20 @@ msgstr "1 zusätzliche Marke"
 #: src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Licence, allowance and module updates"
 msgstr "Lizenz, Tarifkontingent und Modul-Updates"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "No “Powered by” link"
+msgstr "Kein „Bereitgestellt von“-Link"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No “Powered by” link in the client area and store"
+msgstr "Kein „Bereitgestellt von“-Link im Kundenbereich und Shop"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Powered by :name"
+msgstr "Bereitgestellt von :name"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Writing the modules: the site pauses for a moment."
+msgstr "Die Module werden geschrieben. Die Website pausiert kurz."

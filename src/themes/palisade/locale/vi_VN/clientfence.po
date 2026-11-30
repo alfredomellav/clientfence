@@ -35933,3 +35933,20 @@ msgstr "Thêm 1 thương hiệu"
 #: src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Licence, allowance and module updates"
 msgstr "Giấy phép, hạn mức của gói và bản cập nhật mô-đun"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "No “Powered by” link"
+msgstr "Không có liên kết “Vận hành bằng”"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No “Powered by” link in the client area and store"
+msgstr "Không có liên kết “Vận hành bằng” trong khu vực khách hàng và cửa hàng"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Powered by :name"
+msgstr "Vận hành bằng :name"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Writing the modules: the site pauses for a moment."
+msgstr "Đang ghi các mô-đun. Trang web sẽ tạm dừng trong chốc lát."

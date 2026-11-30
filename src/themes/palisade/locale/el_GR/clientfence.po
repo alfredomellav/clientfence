@@ -35969,3 +35969,20 @@ msgstr "1 επιπλέον επωνυμία"
 #: src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Licence, allowance and module updates"
 msgstr "Άδεια, όρια προγράμματος και ενημερώσεις ενοτήτων"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "No “Powered by” link"
+msgstr "Χωρίς σύνδεσμο «Με την τεχνολογία του»"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No “Powered by” link in the client area and store"
+msgstr "Χωρίς σύνδεσμο «Με την τεχνολογία του» στον χώρο πελατών και στο κατάστημα"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Powered by :name"
+msgstr "Με την τεχνολογία του :name"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Writing the modules: the site pauses for a moment."
+msgstr "Γίνεται εγγραφή των μονάδων. Ο ιστότοπος σταματά για λίγο."

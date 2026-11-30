@@ -39531,3 +39531,20 @@ msgstr "추가 브랜드 1개"
 #: src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Licence, allowance and module updates"
 msgstr "라이선스, 요금제 한도 및 모듈 업데이트"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "No “Powered by” link"
+msgstr "‘제공’ 링크 없음"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No “Powered by” link in the client area and store"
+msgstr "고객 영역과 스토어에 ‘제공’ 링크 없음"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Powered by :name"
+msgstr ":name 제공"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Writing the modules: the site pauses for a moment."
+msgstr "모듈을 쓰는 중입니다. 사이트가 잠시 중단됩니다."

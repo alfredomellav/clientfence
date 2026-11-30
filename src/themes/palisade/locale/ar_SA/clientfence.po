@@ -34790,3 +34790,20 @@ msgstr "1 علامة تجارية إضافية"
 #: src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Licence, allowance and module updates"
 msgstr "الترخيص وحدود الخطة وتحديثات الوحدات"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "No “Powered by” link"
+msgstr "بلا رابط «يعمل بواسطة»"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No “Powered by” link in the client area and store"
+msgstr "بلا رابط «يعمل بواسطة» في منطقة العملاء والمتجر"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Powered by :name"
+msgstr "يعمل بواسطة :name"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Writing the modules: the site pauses for a moment."
+msgstr "تجري كتابة الوحدات. يتوقف الموقع للحظة."

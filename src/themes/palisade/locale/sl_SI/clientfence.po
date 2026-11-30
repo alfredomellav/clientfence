@@ -39555,3 +39555,20 @@ msgstr "1 dodatna znamka"
 #: src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Licence, allowance and module updates"
 msgstr "Licenca, omejitve paketa in posodobitve modulov"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "No “Powered by” link"
+msgstr "Brez povezave »Uporablja tehnologijo«"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No “Powered by” link in the client area and store"
+msgstr "Brez povezave »Uporablja tehnologijo« na območju za stranke in v trgovini"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Powered by :name"
+msgstr "Uporablja tehnologijo :name"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Writing the modules: the site pauses for a moment."
+msgstr "Moduli se zapisujejo. Spletno mesto se za trenutek ustavi."

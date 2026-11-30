@@ -33895,3 +33895,20 @@ msgstr "1 ta qo‘shimcha brend"
 #: src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Licence, allowance and module updates"
 msgstr "Litsenziya, tarif limitlari va modul yangilanishlari"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "No “Powered by” link"
+msgstr "“Platformasida ishlaydi” havolasi yo‘q"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No “Powered by” link in the client area and store"
+msgstr "Mijozlar bo‘limi va do‘konda “Platformasida ishlaydi” havolasi yo‘q"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Powered by :name"
+msgstr ":name platformasida ishlaydi"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Writing the modules: the site pauses for a moment."
+msgstr "Modullar yozilmoqda. Sayt bir zumga to‘xtaydi."

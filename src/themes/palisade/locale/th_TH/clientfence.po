@@ -33586,3 +33586,20 @@ msgstr "อีก 1 แบรนด์"
 #: src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Licence, allowance and module updates"
 msgstr "สิทธิ์ใช้งาน ขีดจำกัดของแพ็กเกจ และการอัปเดตโมดูล"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "No “Powered by” link"
+msgstr "ไม่มีลิงก์ “ขับเคลื่อนโดย”"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No “Powered by” link in the client area and store"
+msgstr "ไม่มีลิงก์ “ขับเคลื่อนโดย” ในพื้นที่ลูกค้าและร้านค้า"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Powered by :name"
+msgstr "ขับเคลื่อนโดย :name"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Writing the modules: the site pauses for a moment."
+msgstr "กำลังเขียนโมดูล เว็บไซต์จะหยุดชั่วครู่"

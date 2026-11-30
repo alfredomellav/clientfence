@@ -35864,3 +35864,20 @@ msgstr "1 további márka"
 #: src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Licence, allowance and module updates"
 msgstr "Licenc, csomagkorlátok és modulfrissítések"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "No “Powered by” link"
+msgstr "„A rendszer alapja” hivatkozás nélkül"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No “Powered by” link in the client area and store"
+msgstr "„A rendszer alapja” hivatkozás nélkül az ügyfélfelületen és az üzletben"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Powered by :name"
+msgstr "A rendszer alapja: :name"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Writing the modules: the site pauses for a moment."
+msgstr "A modulok írása folyamatban van. A webhely egy pillanatra leáll."
