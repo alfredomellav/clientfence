@@ -34728,3 +34728,8 @@ msgstr "¿Enviar recordatorios de pago?"
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date share one invoice, unless the client has Separate Invoices on. Account credit is used first. A service that already has an unpaid invoice is skipped."
 msgstr "Se emite ahora una factura por el próximo periodo de los servicios %list% y se envía al cliente por correo electrónico. Los servicios con la misma próxima fecha de vencimiento se incluyen en una sola factura, salvo que el cliente tenga activada la opción «Facturas separadas». Primero se utiliza el crédito de cuenta. Se omiten los servicios que ya tienen una factura impagada."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date and payment method share one invoice. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "Se emite ahora una factura por el próximo periodo de los servicios %list% y se envía al cliente por correo electrónico. Los servicios con la misma próxima fecha de vencimiento y el mismo método de pago se incluyen en una sola factura. Primero se utiliza el crédito de cuenta. Se omiten los servicios que ya tienen una factura impagada."

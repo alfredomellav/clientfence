@@ -34410,3 +34410,8 @@ msgstr "إرسال تذكيرات الدفع؟"
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date share one invoice, unless the client has Separate Invoices on. Account credit is used first. A service that already has an unpaid invoice is skipped."
 msgstr "تُصدر الآن فاتورة للفترة التالية من الخدمات %list% وتُرسل بالبريد الإلكتروني إلى العميل. تُجمع الخدمات التي لها تاريخ الاستحقاق القادم نفسه في فاتورة واحدة، إلا إذا كان خيار «فواتير منفصلة» مفعّلًا للعميل. يُستخدم الرصيد الدائن أولًا. تُتخطّى أي خدمة لها فاتورة غير مدفوعة بالفعل."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date and payment method share one invoice. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "تُصدر الآن فاتورة للفترة التالية من الخدمات %list% وتُرسل بالبريد الإلكتروني إلى العميل. تُجمع الخدمات التي لها تاريخ الاستحقاق القادم نفسه وطريقة الدفع نفسها في فاتورة واحدة. يُستخدم الرصيد الدائن أولًا. تُتخطّى أي خدمة لها فاتورة غير مدفوعة بالفعل."

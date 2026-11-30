@@ -35985,3 +35985,8 @@ msgstr "Да се изпратят ли напомняния за плащане
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date share one invoice, unless the client has Separate Invoices on. Account credit is used first. A service that already has an unpaid invoice is skipped."
 msgstr "Сега се издава фактура за следващия период на услугите %list% и се изпраща на клиента по имейл. Услугите с един и същ следващ падеж се включват в една фактура, освен ако за клиента е включена настройката „Отделни фактури“. Първо се използва кредитът по сметката. Услуга, за която вече има неплатена фактура, се пропуска."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date and payment method share one invoice. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "Сега се издава фактура за следващия период на услугите %list% и се изпраща на клиента по имейл. Услугите с един и същ следващ падеж и един и същ начин на плащане се включват в една фактура. Първо се използва кредитът по сметката. Услуга, за която вече има неплатена фактура, се пропуска."

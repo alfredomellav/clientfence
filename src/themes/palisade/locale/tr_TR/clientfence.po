@@ -33130,3 +33130,8 @@ msgstr "Ödeme hatırlatmaları gönderilsin mi?"
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date share one invoice, unless the client has Separate Invoices on. Account credit is used first. A service that already has an unpaid invoice is skipped."
 msgstr "%list% numaralı hizmetlerin bir sonraki dönemi için hemen fatura kesilir ve müşteriye e-postayla gönderilir. Müşteri için “Ayrı faturalar” seçeneği açık değilse, sonraki son ödeme tarihi aynı olan hizmetler tek faturada birleştirilir. Önce hesap kredisi kullanılır. Zaten ödenmemiş faturası olan hizmetler atlanır."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date and payment method share one invoice. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "%list% numaralı hizmetlerin bir sonraki dönemi için hemen fatura kesilir ve müşteriye e-postayla gönderilir. Bir sonraki son ödeme tarihi ve ödeme yöntemi aynı olan hizmetler tek faturada birleştirilir. Önce hesap kredisi kullanılır. Zaten ödenmemiş faturası olan hizmetler atlanır."

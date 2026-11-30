@@ -3976,31 +3976,32 @@ test('a staff batch renewal leaves a lapsed or retired brand\'s order out and st
     expect($service->batchRenewalInvoice([1, 2]))->toBe(['invoice_ids' => [50], 'skipped_order_ids' => [1]]);
 });
 
-test('groups selected renewals due on the same day unless Separate Invoices is on', function (bool $separate, array $invoiceIds): void {
+test('groups selected renewals due on the same day, as WHMCS also with Separate Invoices on', function (string $second, array $invoiceIds): void {
     $di = container();
-    foreach ([1 => '10:00:00', 2 => '18:00:00'] as $id => $time) {
+    foreach ([1 => '2030-01-01 10:00:00', 2 => $second] as $id => $expires) {
         $di['db']->shouldReceive('getExistingModelById')->with('ClientOrder', $id, 'Order not found')->andReturn(order([
-            'id' => $id, 'client_id' => 7, 'currency' => 'USD', 'expires_at' => '2030-01-01 ' . $time,
+            'id' => $id, 'client_id' => 7, 'currency' => 'USD', 'expires_at' => $expires,
         ]));
     }
-    $di['dbal']->shouldReceive('fetchOne')->with('SELECT separate_invoices FROM client WHERE id = ?', [7])->andReturn((int) $separate);
+    $di['dbal']->shouldReceive('fetchOne')->with('SELECT separate_invoices FROM client WHERE id = ?', [7])->never();
     $di['dbal']->shouldReceive('fetchOne')->andReturn(false);
     $orderService = Mockery::mock(OrderService::class);
     $di['mod_service'] = $di->protect(moduleService(['order' => $orderService]));
     $service = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
-    $service->shouldReceive('renewTogether')->times($separate ? 0 : 1)->with([1, 2], $orderService, false, null)
+    $sameDay = count($invoiceIds) === 1;
+    $service->shouldReceive('renewTogether')->times($sameDay ? 1 : 0)->with([1, 2], $orderService, false, null)
         ->andReturnUsing(function (array $ids, OrderService $orderService, bool $dueOnly, ?int &$invoiceId): array {
             $invoiceId = 50;
 
             return [];
         });
-    $service->shouldReceive('renewInvoice')->times($separate ? 2 : 0)->andReturn(51, 52);
+    $service->shouldReceive('renewInvoice')->times($sameDay ? 0 : 2)->andReturn(51, 52);
     $service->setDi($di);
 
     expect($service->batchRenewalInvoice([1, 2]))->toBe(['invoice_ids' => $invoiceIds, 'skipped_order_ids' => []]);
 })->with([
-    'grouped invoices' => [false, [50]],
-    'Separate Invoices' => [true, [51, 52]],
+    'same due date' => ['2030-01-01 18:00:00', [50]],
+    'other due date' => ['2030-02-15 10:00:00', [51, 52]],
 ]);
 
 test('pays invoice with credits', function (): void {

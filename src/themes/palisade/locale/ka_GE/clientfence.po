@@ -39147,3 +39147,8 @@ msgstr "გაიგზავნოს გადახდის შეხსე�
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date share one invoice, unless the client has Separate Invoices on. Account credit is used first. A service that already has an unpaid invoice is skipped."
 msgstr "სერვისების %list% მომდევნო პერიოდის ინვოისი ახლავე გამოიწერება და კლიენტს ელფოსტით გაეგზავნება. ერთი და იმავე შემდეგი გადახდის თარიღის მქონე სერვისები ერთ ინვოისში გაერთიანდება, თუ კლიენტისთვის „ცალკე ინვოისები“ არ არის ჩართული. ჯერ ანგარიშის კრედიტი გამოიყენება. სერვისი, რომელსაც უკვე აქვს გადაუხდელი ინვოისი, გამოტოვებული იქნება."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date and payment method share one invoice. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "სერვისების %list% მომდევნო პერიოდის ინვოისი ახლავე გამოიწერება და კლიენტს ელფოსტით გაეგზავნება. ერთი და იმავე შემდეგი გადახდის თარიღისა და გადახდის მეთოდის მქონე სერვისები ერთ ინვოისში გაერთიანდება. ჯერ ანგარიშის კრედიტი გამოიყენება. სერვისი, რომელსაც უკვე აქვს გადაუხდელი ინვოისი, გამოტოვებული იქნება."

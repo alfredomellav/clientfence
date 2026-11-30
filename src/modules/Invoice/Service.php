@@ -3410,7 +3410,8 @@ class Service implements InjectionAwareInterface
             $orders[(int) $id] = $order;
         }
         $created = $skipped = [];
-        if (count($orders) > 1 && !$this->di['dbal']->fetchOne('SELECT separate_invoices FROM client WHERE id = ?', [$clientId])) {
+        // As WHMCS, Separate Invoices does not apply here: staff chose these services to invoice together.
+        if (count($orders) > 1) {
             $groups = [];
             foreach ($orders as $id => $order) {
                 if ($order->expires_at !== null) {

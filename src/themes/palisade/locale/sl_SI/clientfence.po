@@ -39163,3 +39163,8 @@ msgstr "Poslati opomnike o plačilu?"
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date share one invoice, unless the client has Separate Invoices on. Account credit is used first. A service that already has an unpaid invoice is skipped."
 msgstr "Račun za naslednje obdobje za storitve %list% se izda takoj in pošlje stranki po e-pošti. Storitve z istim naslednjim datumom zapadlosti se združijo na enem računu, razen če ima stranka vklopljeno možnost »Ločeni računi«. Najprej se porabi dobroimetje. Storitve, za katere že obstaja neplačan račun, se preskočijo."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date and payment method share one invoice. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "Račun za naslednje obdobje za storitve %list% se izda takoj in pošlje stranki po e-pošti. Storitve z istim naslednjim datumom zapadlosti in istim načinom plačila se združijo na enem računu. Najprej se porabi dobroimetje. Storitve, za katere že obstaja neplačan račun, se preskočijo."

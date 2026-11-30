@@ -39139,3 +39139,8 @@ msgstr "發送付款提醒？"
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date share one invoice, unless the client has Separate Invoices on. Account credit is used first. A service that already has an unpaid invoice is skipped."
 msgstr "現在為服務 %list% 的下一個計費週期開立發票，並以電郵發送給客戶。下次到期日相同的服務會合併在同一張發票上，除非客戶已啟用「獨立發票」。優先使用帳戶餘額。已有未付款發票的服務會被略過。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/mod_client_manage.html.twig
+msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date and payment method share one invoice. Account credit is used first. A service that already has an unpaid invoice is skipped."
+msgstr "現在為服務 %list% 的下一個計費週期開立發票，並以電郵發送給客戶。下次到期日和付款方式均相同的服務會合併在同一張發票上。優先使用帳戶餘額。已有未付款發票的服務會被略過。"
