@@ -35881,3 +35881,8 @@ msgstr "A rendszer alapja: :name"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Writing the modules: the site pauses for a moment."
 msgstr "A modulok írása folyamatban van. A webhely egy pillanatra leáll."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/DomainTickets.php src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig …
+msgid "Nameserver 5"
+msgstr ""
