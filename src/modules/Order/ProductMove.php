@@ -488,7 +488,8 @@ final class ProductMove
         $out = [];
         foreach ($domains as $domain) {
             $out[] = $domain;
-            $out[] = mb_strtolower((string) (idn_to_utf8($domain, IDNA_NONTRANSITIONAL_TO_UNICODE) ?: $domain));
+            // idn_to_utf8() refuses an empty name (a panel website without a domain).
+            $out[] = $domain === '' ? '' : mb_strtolower((string) (idn_to_utf8($domain, IDNA_NONTRANSITIONAL_TO_UNICODE) ?: $domain));
         }
 
         return array_values(array_unique($out));

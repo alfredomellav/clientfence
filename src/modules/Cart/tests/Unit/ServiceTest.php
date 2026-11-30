@@ -1942,6 +1942,12 @@ test('addItem rejects overlapping DNS hosting zones and accepts a different zone
             ->toThrow(ClientFence\InformationException::class, 'This domain is already in the cart.');
     }
     expect($service->addItem($cartModel, $productModel, ['domain_name' => 'example.net']))->toBeTrue();
+
+    // An empty domain reaches the module's own check instead of a PHP error from idn_to_ascii().
+    $productService->shouldReceive('prepareCartProductConfig')->with($productModel, ['domain_name' => ' . '], false)
+        ->andThrow(new ClientFence\InformationException('Enter a valid domain name.'));
+    expect(fn () => $service->addItem($cartModel, $productModel, ['domain_name' => ' . ']))
+        ->toThrow(ClientFence\InformationException::class, 'Enter a valid domain name.');
 });
 
 test('addItem rejects duplicate domain nested', function (): void {
