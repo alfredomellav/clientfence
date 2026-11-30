@@ -1373,6 +1373,8 @@ a.bf-file-name:hover .icon { color: inherit; }
 .cf-pro-problem { border-color: color-mix(in srgb, var(--bf-bad) 40%, var(--bf-line)); }
 .cf-pro-problem > .card-header { background: var(--bf-bad-soft); color: var(--bf-bad); }
 .cf-pro-key-input { flex: 1 1 240px; width: auto; }
+/* The plan names keep their own spelling in the table head (the theme's thead is upper case). */
+.bf-body .table.cf-pro-plans > thead > tr > th { text-transform: none; letter-spacing: normal; }
 .cf-pro-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .cf-pro-steps > li { display: flex; align-items: center; gap: 10px; color: var(--bf-muted); }
 .cf-pro-steps > li:is(.is-run, .is-done) { color: var(--bf-ink); }

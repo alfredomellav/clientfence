@@ -35955,3 +35955,12 @@ msgstr "Χρέωση βάσει χρήσης"
 #: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
 msgid "You get this email once a day while the problem lasts, and once more when the licence is active again."
 msgstr "Θα λαμβάνετε αυτό το email μία φορά την ημέρα όσο διαρκεί το πρόβλημα και άλλη μία φορά όταν η άδεια γίνει ξανά ενεργή."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%count% additional brands"
+msgstr "%count% επιπλέον επωνυμίες"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "1 additional brand"
+msgstr "1 επιπλέον επωνυμία"

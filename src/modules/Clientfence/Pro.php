@@ -245,10 +245,13 @@ class Pro
         }
         $at = static fn (?int $time): ?string => $time !== null ? date('Y-m-d H:i:s', $time) : null;
         $stops = $this->stopsAt();
+        $stopped = $stops === null || $stops <= time();
 
         return [
             'has_key' => $hasKey,
-            'problem' => $hasKey && $state['checked_at'] !== null && (!$state['reachable'] || $state['status'] !== 'Active'),
+            // A stopped licence is a problem even when its last answer was Active (no check for more than 7 days).
+            'problem' => $hasKey && $state['checked_at'] !== null && (!$state['reachable'] || $state['status'] !== 'Active' || $stopped),
+            'stopped' => $stopped,
             'status' => $state['status'],
             'reachable' => $state['reachable'],
             'checked_at' => $at($state['checked_at']),

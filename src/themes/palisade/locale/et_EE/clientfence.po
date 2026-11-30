@@ -39525,3 +39525,12 @@ msgstr "Kasutuspõhine arveldamine"
 #: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
 msgid "You get this email once a day while the problem lasts, and once more when the licence is active again."
 msgstr "Saate selle e-kirja kord päevas, kuni probleem püsib, ja veel kord, kui litsents on taas aktiivne."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%count% additional brands"
+msgstr "%count% lisakaubamärki"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "1 additional brand"
+msgstr "1 lisakaubamärk"

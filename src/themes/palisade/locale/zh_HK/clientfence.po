@@ -39517,3 +39517,12 @@ msgstr "按用量計費"
 #: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
 msgid "You get this email once a day while the problem lasts, and once more when the licence is active again."
 msgstr "問題持續期間，您每日會收到一封此電郵。許可證恢復有效時，您還會收到一次通知。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%count% additional brands"
+msgstr "額外 %count% 個品牌"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "1 additional brand"
+msgstr "額外 1 個品牌"

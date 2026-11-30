@@ -39525,3 +39525,12 @@ msgstr "Bruksbasert fakturering"
 #: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
 msgid "You get this email once a day while the problem lasts, and once more when the licence is active again."
 msgstr "Du får denne e-posten én gang om dagen så lenge problemet varer, og én gang til når lisensen er aktiv igjen."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%count% additional brands"
+msgstr "%count% ekstra merkevarer"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "1 additional brand"
+msgstr "1 ekstra merkevare"

@@ -35919,3 +35919,12 @@ msgstr "Tính phí theo mức sử dụng"
 #: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
 msgid "You get this email once a day while the problem lasts, and once more when the licence is active again."
 msgstr "Quý vị sẽ nhận được email này mỗi ngày một lần trong thời gian xảy ra sự cố và thêm một lần khi giấy phép hoạt động trở lại."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%count% additional brands"
+msgstr "Thêm %count% thương hiệu"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "1 additional brand"
+msgstr "Thêm 1 thương hiệu"

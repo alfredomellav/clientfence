@@ -39517,3 +39517,12 @@ msgstr "사용량 기반 청구"
 #: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
 msgid "You get this email once a day while the problem lasts, and once more when the licence is active again."
 msgstr "문제가 지속되는 동안 이 이메일을 하루에 한 번 받으며, 라이선스가 다시 활성화되면 한 번 더 받습니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%count% additional brands"
+msgstr "추가 브랜드 %count%개"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "1 additional brand"
+msgstr "추가 브랜드 1개"

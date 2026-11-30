@@ -218,6 +218,18 @@ test('a check answer is kept as it came for the licence code, and read for the p
         ->and($world->pro->view())->toMatchArray(['has_key' => true, 'problem' => true, 'plan' => 'ClientFence Pro', 'owned' => false, 'due' => '2027-11-30', 'days_left' => 2]);
 });
 
+test('an Active answer past the 7 days shows a problem, with the features stopped', function (): void {
+    $world = $this->world;
+    $world->pro->saveKey('KEY-123');
+    $old = json_decode(base64_decode((string) $world->file('answer')), true);
+    $payload = ['issued' => time() - 8 * 86400] + json_decode(base64_decode($old['p']), true);
+    $blob = base64_encode((string) json_encode(['p' => base64_encode((string) json_encode($payload)), 's' => $old['s']]));
+    file_put_contents($world->root . '/site/data/pro/answer', $blob);
+    file_put_contents($world->root . '/site/data/pro/good', $blob);
+
+    expect($world->pro->view())->toMatchArray(['problem' => true, 'stopped' => true, 'days_left' => 0]);
+});
+
 test('a key the licence server does not answer Active for is not saved', function (string|MockResponse $answer, string $message): void {
     $world = $this->world;
     $world->answer = $answer;

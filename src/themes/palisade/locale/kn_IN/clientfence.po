@@ -39525,3 +39525,12 @@ msgstr "ಬಳಕೆಯ ಆಧಾರದ ಬಿಲ್ಲಿಂಗ್"
 #: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
 msgid "You get this email once a day while the problem lasts, and once more when the licence is active again."
 msgstr "ಸಮಸ್ಯೆ ಇರುವವರೆಗೆ ದಿನಕ್ಕೊಮ್ಮೆ ಮತ್ತು ಪರವಾನಗಿ ಮತ್ತೆ ಸಕ್ರಿಯವಾದಾಗ ಮತ್ತೊಮ್ಮೆ ಈ ಇಮೇಲ್ ನಿಮಗೆ ಬರುತ್ತದೆ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%count% additional brands"
+msgstr "%count% ಹೆಚ್ಚುವರಿ ಬ್ರ್ಯಾಂಡ್‌ಗಳು"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "1 additional brand"
+msgstr "1 ಹೆಚ್ಚುವರಿ ಬ್ರ್ಯಾಂಡ್"

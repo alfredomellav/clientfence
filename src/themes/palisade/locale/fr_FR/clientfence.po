@@ -35273,3 +35273,12 @@ msgstr "Facturation à l’usage"
 #: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
 msgid "You get this email once a day while the problem lasts, and once more when the licence is active again."
 msgstr "Vous recevrez cet e-mail chaque jour tant que le problème persiste, puis une dernière fois lorsque la licence sera de nouveau active."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%count% additional brands"
+msgstr "%count% marques supplémentaires"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "1 additional brand"
+msgstr "1 marque supplémentaire"

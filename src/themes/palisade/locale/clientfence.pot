@@ -79,7 +79,7 @@ msgid "%company% declined quote %quote%. It is now lost."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
-msgid "%count% brands"
+msgid "%count% additional brands"
 msgstr ""
 
 #: src/modules/System/templates/admin/mod_system_update.html.twig
@@ -315,7 +315,7 @@ msgid "1 Year From Now"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
-msgid "1 brand"
+msgid "1 additional brand"
 msgstr ""
 
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig

@@ -98,7 +98,7 @@
                             <tbody>
                                 <tr><th scope="row">{{ 'Cloud VPS'|trans }}</th><td>{{ 'Up to %count% VPS'|trans({ '%count%': 10 }) }}</td><td>{{ 'No limit'|trans }}</td></tr>
                                 <tr><th scope="row">{{ 'Proxmox VPS'|trans }}</th><td><span class="text-secondary">{{ 'Not included'|trans }}</span></td><td>{{ 'No limit'|trans }}</td></tr>
-                                <tr><th scope="row">{{ 'Multi-Brand'|trans }}</th><td>{{ '1 brand'|trans }}</td><td>{{ '%count% brands'|trans({ '%count%': 5 }) }}</td></tr>
+                                <tr><th scope="row">{{ 'Multi-Brand'|trans }}</th><td>{{ '1 additional brand'|trans }}</td><td>{{ '%count% additional brands'|trans({ '%count%': 5 }) }}</td></tr>
                                 <tr><th scope="row">{{ 'Usage billing'|trans }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
                                 <tr><th scope="row">{{ 'AI reply drafts'|trans }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
                             </tbody>
@@ -166,13 +166,15 @@
             <div class="col-lg-6">
                 <div class="card h-100">
                     <div class="card-header"><h3 class="card-title">{{ 'Allowance'|trans }}</h3></div>
-                    {% if pro.usage is empty %}
+                    {% if pro.stopped %}
+                        <div class="card-body text-secondary">{{ 'Stopped'|trans }}</div>
+                    {% elseif pro.usage is empty %}
                         <div class="card-body text-secondary">{{ 'The installed modules show what they use of the plan here.'|trans }}</div>
                     {% else %}
                         <ul class="list-group list-group-flush">
                             {% for label, count in pro.usage %}
                                 <li class="list-group-item d-flex justify-content-between gap-3">
-                                    <span>{{ label }}</span>
+                                    <span>{{ label|trans }}</span>
                                     <strong>{{ count[1] is null ? '%used% (no limit)'|trans({ '%used%': count[0] }) : '%used% of %max%'|trans({ '%used%': count[0], '%max%': count[1] }) }}</strong>
                                 </li>
                             {% endfor %}

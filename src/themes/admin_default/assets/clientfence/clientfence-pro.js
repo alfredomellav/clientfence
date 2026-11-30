@@ -31,6 +31,8 @@ async function install(key, buttons) {
   card.hidden = false;
   card.scrollIntoView({ behavior: 'smooth', block: 'start' });
   let step = 1;
+  // Once the key is saved (or was already), the progress file is this run's.
+  let saved = key === null;
   show(step);
   const timer = setInterval(async () => {
     try {
@@ -40,7 +42,7 @@ async function install(key, buttons) {
     } catch (e) { /* the site answers "updating" while the modules are written */ }
   }, 1500);
   try {
-    if (key !== null) await call('clientfence/pro_key_save', { key });
+    if (key !== null) { await call('clientfence/pro_key_save', { key }); saved = true; }
     // The backup of a large database can take minutes.
     await call('clientfence/pro_install', {}, 900000);
     clearInterval(timer);
@@ -50,7 +52,7 @@ async function install(key, buttons) {
   } catch (e) {
     clearInterval(timer);
     // The step that failed, now that the site answers again.
-    const progress = key === null || step > 1 ? await call('clientfence/pro_install_progress').catch(() => null) : null;
+    const progress = saved ? await call('clientfence/pro_install_progress').catch(() => null) : null;
     show(progress?.error ? progress.step : step, true);
     error.textContent = e?.message || String(e);
     error.hidden = false;
