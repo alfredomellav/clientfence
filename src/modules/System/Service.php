@@ -263,9 +263,9 @@ class Service
         ];
         $results = $this->getSettingsByParams($c);
         // The default language has no versions; a turned-off or unknown locale gets the default.
-        // ClientFence core patch (forum #181): the signature, legal texts and invoice title have versions too (i18n::text()).
+        // ClientFence core patch (forum #181): the signature, legal texts, invoice title and tax number label have versions too (i18n::text()).
         if ($locale !== null && $locale !== \ClientFence\Config::getProperty('i18n.locale', 'en_US') && in_array($locale, \ClientFence\i18n::getLocales(), true)) {
-            $fields = ['company_name', 'company_address_1', 'company_address_2', 'company_address_3', 'company_signature', 'company_note', 'company_privacy_policy', 'company_tos', 'invoice_title'];
+            $fields = ['company_name', 'company_address_1', 'company_address_2', 'company_address_3', 'company_signature', 'company_note', 'company_privacy_policy', 'company_tos', 'invoice_title', 'invoice_tax_label'];
             $results += $this->getSettingsByParams(array_map(fn (string $field): string => \ClientFence\i18n::textKey($field, $locale), $fields));
             foreach ($fields as $field) {
                 $results[$field] = \ClientFence\i18n::text($results, $field, $locale);

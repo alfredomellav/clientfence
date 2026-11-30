@@ -3942,8 +3942,9 @@ class Service implements InjectionAwareInterface
         $presentation = PdfPresentation::resolve($this->di, $creditNote ? 'credit_note' : 'invoice', $locale);
         // ClientFence core patch (GitHub #51): the footer and bank block name the seller as the invoice stored it, in its client's language.
         $c = $systemService->getCompany(($invoice['client']['lang'] ?? '') ?: null);
-        // The document title and signature in the PDF's language, as its labels (forum #181); the seller's name stays as above.
-        $c = array_replace($c, array_intersect_key($systemService->getCompany($locale), array_flip(['invoice_title', 'signature'])));
+        $template = isset($presentation['template']) ? $presentation['template'] . '-invoice.twig' : $this->getPdfTemplate();
+        // The document title, tax number label and signature in the language of the PDF's labels (forum #181): the built-in PDF prints English where its font lacks the script; the seller's name stays as above.
+        $c = array_replace($c, array_intersect_key($systemService->getCompany($template === 'custom-invoice.twig' ? $locale : RtlPdf::labels($locale)), array_flip(['invoice_title', 'tax_label', 'signature'])));
 
         if (isset($invoiceModel->currency)) {
             $currencyCode = $invoiceModel->currency;
@@ -3974,7 +3975,6 @@ class Service implements InjectionAwareInterface
             'locale' => $locale,
         ];
 
-        $template = isset($presentation['template']) ? $presentation['template'] . '-invoice.twig' : $this->getPdfTemplate();
         if ($template !== 'custom-invoice.twig') {
             return InvoicePdf::render($this->di, $vars, $locale);
         }

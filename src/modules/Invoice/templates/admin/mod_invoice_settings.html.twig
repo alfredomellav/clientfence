@@ -160,9 +160,13 @@
                             {% endembed %}
                         </div>
                         <div class="col-lg-6">
-                            <label class="form-label" for="invoice_tax_label">{{ 'Tax Number Label'|trans }}</label>
-                            <input class="form-control" id="invoice_tax_label" type="text" maxlength="30" name="invoice_tax_label" value="{{ params.invoice_tax_label|default('') }}" placeholder="{{ 'VAT'|trans }}">
-                            <small class="form-hint">{{ 'Printed before your company tax number and the client tax number on invoices, for example ABN. Leave empty to keep the default VAT labels.'|trans }}</small>
+                            {% embed 'mod_system_text_versions.html.twig' with { fields: [{ key: 'invoice_tax_label', label: 'Tax Number Label'|trans, maxlength: 30 }], values: params } %}
+                                {% block cf_label %}<label class="form-label mb-0" for="invoice_tax_label">{{ 'Tax Number Label'|trans }}</label>{% endblock %}
+                                {% block cf_field %}
+                                    <input class="form-control" id="invoice_tax_label" dir="auto" type="text" maxlength="30" name="invoice_tax_label" value="{{ params.invoice_tax_label|default('') }}" placeholder="{{ 'VAT'|trans }}">
+                                    <small class="form-hint">{{ 'Printed before your company tax number and the client tax number on invoices, for example ABN. Leave empty to keep the default VAT labels.'|trans }}</small>
+                                {% endblock %}
+                            {% endembed %}
                         </div>
                     </div>
                 </div>

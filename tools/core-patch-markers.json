@@ -10041,7 +10041,7 @@
     },
     {
         "file": "modules/System/Service.php",
-        "done": "ClientFence core patch (forum #181): the signature, legal texts and invoice title have versions too (i18n::text())."
+        "done": "ClientFence core patch (forum #181): the signature, legal texts, invoice title and tax number label have versions too (i18n::text())."
     },
     {
         "file": "modules/System/Service.php",
