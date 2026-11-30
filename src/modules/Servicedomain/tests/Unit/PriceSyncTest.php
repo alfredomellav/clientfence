@@ -32,10 +32,11 @@ final class PriceSyncFakeRegistrar implements Registrar_TldPrices
         }
         $wanted = $tlds === [] ? [...$this->unpriced, ...array_keys($this->prices)] : $tlds;
         $now = $this->slice > 0 ? array_slice($wanted, 0, $this->slice) : $wanted;
+        $prices = array_intersect_key($this->prices, array_flip($now));
 
         return [
-            'currency' => $this->currency,
-            'prices' => array_intersect_key($this->prices, array_flip($now)),
+            'currency' => $prices === [] ? '' : $this->currency,
+            'prices' => $prices,
             'remaining' => array_values(array_diff($wanted, $now)),
         ];
     }
@@ -194,7 +195,7 @@ test('the price list is fetched in slices, kept a day, and needs a store currenc
     expect(fn () => PriceSync::fetch($di, 2, 30))->toThrow(ClientFence\InformationException::class, 'Not supported');
 });
 
-test('a slice of TLDs without prices does not stop the list, a list without any does', function (): void {
+test('a slice without prices or a currency can advance, while an entirely empty list fails', function (): void {
     $registrar = new PriceSyncFakeRegistrar(PRICE_LIST, 'USD', 2);
     $registrar->unpriced = ['.aa', '.bb'];
     [$di] = priceSyncFixture($registrar);

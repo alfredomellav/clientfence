@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * Based on the OpenProvider adapter for FOSSBilling by Devife (https://github.com/Devife/fossbilling-registrar-openprovider,
  * Apache-2.0), rewritten for ClientFence. Uses the Openprovider REST API (https://docs.openprovider.com):
- * POST /v1beta/auth/login gives a bearer token for the other calls; the registrar's test mode uses the sandbox
+ * POST /v1/auth/login gives a bearer token for the other calls; the registrar's test mode uses the sandbox
  * (https://api.sandbox.openprovider.nl; the old http port 8480 no longer answers) with a sandbox account. Each registration, transfer and contact change
  * creates an Openprovider customer (contact handle) for each role's details. .us names ask the nexus questions on the
  * order form (getDomainFields()), sent as the customer's extension data.
@@ -15,8 +15,9 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 
 class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implements Registrar_TldPrices, Registrar_TransferStatus
 {
-    private const LIVE_URL = 'https://api.openprovider.eu/v1beta';
-    private const SANDBOX_URL = 'https://api.sandbox.openprovider.nl/v1beta';
+    private const LIVE_URL = 'https://api.openprovider.eu/v1';
+    private const SANDBOX_URL = 'https://api.sandbox.openprovider.nl/v1';
+    private const PRICE_SLICE = 25;
 
     public $config = [
         'username' => null,
@@ -217,26 +218,38 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
     /** The account's one-year price per action of the active TLDs (GET /tlds), in the reseller's currency ("reseller", not the TLD's "product" currency). */
     public function getTldPrices(array $tlds = []): array
     {
+        if ($tlds === []) {
+            $offset = 0;
+            do {
+                $page = $this->request('GET', '/tlds', ['status' => 'ACT', 'only_names' => 'true', 'limit' => 1000, 'offset' => $offset]);
+                $rows = (array) ($page['results'] ?? []);
+                foreach ($rows as $row) {
+                    $tlds[] = '.' . strtolower(ltrim($row['name'], '.'));
+                }
+                $offset += count($rows);
+            } while ($rows !== [] && $offset < (int) ($page['total'] ?? 0));
+        }
+
+        $now = array_slice($tlds, 0, self::PRICE_SLICE);
+        // ListTlds requires unindexed query keys for a batch.
+        $extensions = array_map(static fn (string $tld): string => 'extensions=' . rawurlencode(ltrim($tld, '.')), $now);
+        $reply = $now === [] ? [] : $this->request('GET', '/tlds?' . implode('&', $extensions), ['status' => 'ACT', 'with_price' => 'true', 'limit' => self::PRICE_SLICE]);
         $year = static fn (mixed $p): ?float => is_numeric($p['reseller']['price'] ?? null) ? (float) $p['reseller']['price'] : null;
         $currency = '';
         $prices = [];
-        $offset = 0;
-        do {
-            // 1000 is Openprovider's largest page.
-            $page = $this->request('GET', '/tlds', ['status' => 'ACT', 'with_price' => 'true', 'limit' => 1000, 'offset' => $offset]);
-            $rows = is_array($page['results'] ?? null) ? $page['results'] : [];
-            foreach ($rows as $row) {
-                $p = is_array($row['prices'] ?? null) ? $row['prices'] : [];
-                $prices['.' . strtolower(ltrim((string) ($row['name'] ?? ''), '.'))] =['register' => $year($p['create_price'] ?? null), 'renew' => $year($p['renew_price'] ?? null), 'transfer' => $year($p['transfer_price'] ?? null)];
-                $currency = $currency !== '' ? $currency : strtoupper((string) ($p['create_price']['reseller']['currency'] ?? ''));
+        foreach ((array) ($reply['results'] ?? []) as $row) {
+            $p = is_array($row['prices'] ?? null) ? $row['prices'] : [];
+            $costs = ['register' => $year($p['create_price'] ?? null), 'renew' => $year($p['renew_price'] ?? null), 'transfer' => $year($p['transfer_price'] ?? null)];
+            // A TLD without a price is not priced, and says nothing about the currency.
+            if (array_filter($costs, 'is_float') === []) {
+                continue;
             }
-            $offset += count($rows);
-        } while ($rows !== [] && $offset < (int) ($page['total'] ?? 0));
-        if ($tlds !== []) {
-            $prices = array_intersect_key($prices, array_flip($tlds));
+            $prices['.' . strtolower(ltrim($row['name'], '.'))] = $costs;
+            // A slice may have only renewal or transfer prices: any of them names the currency.
+            $currency = $currency !== '' ? $currency : strtoupper((string) ($p['create_price']['reseller']['currency'] ?? $p['renew_price']['reseller']['currency'] ?? $p['transfer_price']['reseller']['currency'] ?? ''));
         }
 
-        return ['currency' => $currency !== '' ? $currency : 'EUR', 'prices' => $prices, 'remaining' => []];
+        return ['currency' => $currency !== '' ? $currency : 'EUR', 'prices' => $prices, 'remaining' => array_slice($tlds, self::PRICE_SLICE)];
     }
 
     /** One API call; returns its data. A refusal (code other than 0) is a registrar error with Openprovider's reason. */

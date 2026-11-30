@@ -15,7 +15,7 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 class Registrar_Adapter_Enom extends Registrar_AdapterAbstract implements Registrar_TldPrices, Registrar_TransferStatus
 {
     /** TLDs priced per getTldPrices() call: Enom prices one TLD and action per request. */
-    private const PRICE_SLICE = 5;
+    private const PRICE_SLICE = 1;
     private const LIVE_URL = 'https://reseller.enom.com/interface.asp';
     private const TEST_URL = 'https://resellertest.enom.com/interface.asp';
 
@@ -260,7 +260,6 @@ class Registrar_Adapter_Enom extends Registrar_AdapterAbstract implements Regist
                 }
             }
         }
-        // shortcut: one request at a time (15 per slice); send a slice's requests together if Enom proves slow.
         $now = array_slice($tlds, 0, self::PRICE_SLICE);
         $prices = [];
         foreach ($now as $tld) {

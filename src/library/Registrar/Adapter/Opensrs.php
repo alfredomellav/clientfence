@@ -20,7 +20,7 @@ class Registrar_Adapter_Opensrs extends Registrar_AdapterAbstract implements Reg
     private const TEST_URL = 'https://horizon.opensrs.net:55443';
 
     /** TLDs priced per getTldPrices() call: OpenSRS prices one TLD and action per request. */
-    private const PRICE_SLICE = 5;
+    private const PRICE_SLICE = 1;
 
     private const UK_TLDS = ['.uk', '.co.uk', '.ltd.uk', '.me.uk', '.net.uk', '.org.uk', '.plc.uk'];
     // The .au registry requires eligibility data (au_registrant_info) the order form does not ask: refused and not priced.
@@ -367,7 +367,6 @@ class Registrar_Adapter_Opensrs extends Registrar_AdapterAbstract implements Reg
             $tlds = array_map(fn (string $tld) => '.' . $tld, explode(' ', trim(self::TLDS)));
         }
         $tlds = array_values(array_diff($tlds, self::UNASKED));
-        // shortcut: one request at a time (15 per slice); send a slice's requests together if OpenSRS proves slow.
         $now = array_slice($tlds, 0, self::PRICE_SLICE);
         $prices = [];
         foreach ($now as $tld) {

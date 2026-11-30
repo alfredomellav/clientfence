@@ -135,7 +135,7 @@ final class PriceSync
                 throw new InformationException('The registrar returned no prices. Nothing was changed; try again later.');
             }
             $currency = strtoupper(trim((string) ($result['currency'] ?? '')));
-            if (self::rate($db, $currency) === null) {
+            if ($prices !== [] && self::rate($db, $currency) === null) {
                 throw new InformationException('The registrar charges in :code, which is not one of your currencies. Add :code under Currencies first: its rate converts the costs.', [':code' => $currency !== '' ? $currency : '?']);
             }
             // A sync that sees a new registrar currency makes the page's list stale: it is fetched again.

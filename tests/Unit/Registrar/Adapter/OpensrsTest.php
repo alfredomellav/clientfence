@@ -232,13 +232,16 @@ test('the price list asks get_price for one year per action in USD, in slices, a
         'get_price:transfer' => ['', '0', '480', 'Transfers not supported'],
     ]);
 
-    expect($adapter->getTldPrices(['.com', '.net']))->toBe(['currency' => 'USD', 'prices' => ['.com' => ['register' => 8.5, 'renew' => 9.75, 'transfer' => null]], 'remaining' => []])
-        ->and($GLOBALS['opensrs_calls'][0][1])->toBe(['domain' => 'clientfencepricecheck.com', 'period' => '1', 'reg_type' => 'new']);
-
     $all = $adapter->getTldPrices();
-    expect(array_keys($all['prices']))->toBe(['.abogado', '.ac', '.ac.mu', '.academy', '.accountant'])
-        ->and($all['remaining'])->toContain('.com')->not->toContain('.ac')
-        ->and(count($all['remaining']))->toBeGreaterThan(700);
+    expect($all['currency'])->toBe('USD')
+        ->and($all['prices'])->toBe(['.abogado' => ['register' => 8.5, 'renew' => 9.75, 'transfer' => null]])
+        ->and($all['remaining'])->toContain('.ac', '.com')->not->toContain('.abogado')
+        ->and($GLOBALS['opensrs_calls'])->toHaveCount(3);
+
+    expect($adapter->getTldPrices(['.com', '.net']))->toBe(['currency' => 'USD', 'prices' => ['.com' => ['register' => 8.5, 'renew' => 9.75, 'transfer' => null]], 'remaining' => ['.net']])
+        ->and($GLOBALS['opensrs_calls'][3][1])->toBe(['domain' => 'clientfencepricecheck.com', 'period' => '1', 'reg_type' => 'new'])
+        ->and($GLOBALS['opensrs_calls'])->toHaveCount(6)
+        ->and($adapter->getTldPrices(['.net'])['prices'])->toBe([]);
 });
 
 test('the transfer status maps check_transfer\'s status', function (string $status, string $expected): void {

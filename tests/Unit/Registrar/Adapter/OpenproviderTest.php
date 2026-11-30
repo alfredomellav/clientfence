@@ -15,11 +15,12 @@ function openproviderAdapter(array $replies = []): Registrar_Adapter_Openprovide
         'GET /domains' => ['results' => [['id' => 42, 'domain' => ['name' => 'example', 'extension' => 'com']]]],
     ];
     $client = new MockHttpClient(function (string $method, string $url, array $options) use ($replies): MockResponse {
-        $path = (string) preg_replace('#^.*?/v1beta#', '', (string) parse_url($url, PHP_URL_PATH));
+        $path = (string) preg_replace('#^/v1/#', '/', (string) parse_url($url, PHP_URL_PATH));
         parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
         $body = json_decode((string) ($options['body'] ?? ''), true);
         $GLOBALS['openprovider_calls'][] = [$method . ' ' . $path, $method === 'GET' ? $query : $body, $url, $options['normalized_headers']['authorization'][0] ?? ''];
         $reply = $replies[$method . ' ' . $path] ?? [];
+        $reply = $reply instanceof Closure ? $reply($url) : $reply;
 
         return new MockResponse((string) json_encode(isset($reply['code']) ? $reply : ['code' => 0, 'desc' => '', 'data' => $reply]), ['http_code' => isset($reply['code']) ? 500 : 200]);
     });
@@ -158,7 +159,7 @@ test('test mode uses the sandbox; a cancel sends nothing', function (): void {
     $adapter = openproviderAdapter();
     $adapter->enableTestMode();
     $adapter->enablePrivacyProtection(openproviderDomain());
-    expect($GLOBALS['openprovider_calls'][0][2])->toStartWith('https://api.sandbox.openprovider.nl/v1beta/auth/login')
+    expect($GLOBALS['openprovider_calls'][0][2])->toStartWith('https://api.sandbox.openprovider.nl/v1/auth/login')
         ->and(openproviderCall('PUT /domains/42')[1])->toBe(['is_private_whois_enabled' => true]);
 
     $GLOBALS['openprovider_calls'] = [];
@@ -171,21 +172,32 @@ test('the order form asks the .us questions only, for registrations and transfer
         ->and(Registrar_Adapter_Openprovider::getDomainFields('.com'))->toBe([]);
 });
 
-test('the price list reads the reseller-currency prices of every page of active TLDs; a missing action is null', function (): void {
-    $price = fn (float $usd, float $eur): array => ['product' => ['currency' => 'USD', 'price' => $usd], 'reseller' => ['currency' => 'EUR', 'price' => $eur]];
-    // total 3 with 2 rows per reply: a second page is asked from offset 2.
-    $adapter = openproviderAdapter(['GET /tlds' => ['total' => 3, 'results' => [
-        ['name' => 'com', 'status' => 'ACT', 'prices' => ['create_price' => $price(10.5, 9.7), 'renew_price' => $price(11.0, 10.15), 'transfer_price' => $price(10.5, 9.7)]],
-        ['name' => 'ch', 'status' => 'ACT', 'prices' => ['create_price' => $price(8.0, 7.4), 'renew_price' => $price(8.0, 7.4)]],
-    ]]]);
+test('the price list discovers active names and fetches reseller prices one slice at a time', function (): void {
+    $names = array_merge(['com'], array_map(fn (int $i): string => 't' . $i, range(1, 24)), ['ch']);
+    $name = fn (string $tld): array => ['name' => $tld];
+    $price = fn (float $usd, float $gbp): array => ['product' => ['currency' => 'USD', 'price' => $usd], 'reseller' => ['currency' => 'GBP', 'price' => $gbp]];
+    $priced = fn (string $tld): array => ['name' => $tld, 'prices' => ['create_price' => $price(10.5, 9.7), 'renew_price' => $price(11.0, 10.15), 'transfer_price' => $price(10.5, 9.7)]];
+    $ch = $priced('ch');
+    // A slice with only a renewal price still reports the reseller currency.
+    unset($ch['prices']['create_price'], $ch['prices']['transfer_price']);
+    $first = array_slice($names, 0, 25);
+    $batch = 'extensions=' . implode('&extensions=', $first);
+    $adapter = openproviderAdapter(['GET /tlds' => fn (string $url): array => match (parse_url($url, PHP_URL_QUERY)) {
+        'status=ACT&only_names=true&limit=1000&offset=0' => ['total' => 26, 'results' => array_map($name, array_slice($names, 0, 10))],
+        'status=ACT&only_names=true&limit=1000&offset=10' => ['total' => 26, 'results' => array_map($name, array_slice($names, 10))],
+        $batch . '&status=ACT&with_price=true&limit=25' => ['results' => array_map($priced, $first)],
+        'extensions=ch&status=ACT&with_price=true&limit=25' => ['results' => [$ch, ['name' => 'xyz'], ['name' => 'abc', 'prices' => ['min_period' => 1, 'max_period' => 10]]]],
+    }]);
 
-    expect($adapter->getTldPrices())->toBe(['currency' => 'EUR', 'prices' => [
-        '.com' => ['register' => 9.7, 'renew' => 10.15, 'transfer' => 9.7],
-        '.ch' => ['register' => 7.4, 'renew' => 7.4, 'transfer' => null],
-    ], 'remaining' => []])
-        ->and(array_column(array_column(array_slice($GLOBALS['openprovider_calls'], 1), 1), 'offset'))->toBe(['0', '2'])
-        ->and(openproviderCall('GET /tlds')[1])->toMatchArray(['status' => 'ACT', 'with_price' => 'true', 'limit' => '1000'])
-        ->and(array_keys($adapter->getTldPrices(['.ch'])['prices']))->toBe(['.ch']);
+    $result = $adapter->getTldPrices();
+    expect($result['currency'])->toBe('GBP')
+        ->and(array_keys($result['prices']))->toBe(array_map(fn (string $tld): string => '.' . $tld, $first))
+        ->and($result['prices']['.com'])->toBe(['register' => 9.7, 'renew' => 10.15, 'transfer' => 9.7])
+        ->and($result['remaining'])->toBe(['.ch'])
+        ->and($GLOBALS['openprovider_calls'])->toHaveCount(4);
+
+    expect($adapter->getTldPrices($result['remaining']))->toBe(['currency' => 'GBP', 'prices' => ['.ch' => ['register' => null, 'renew' => 10.15, 'transfer' => null]], 'remaining' => []])
+        ->and($GLOBALS['openprovider_calls'])->toHaveCount(5);
 });
 
 test('the transfer status reads the domain\'s status: ACT completed, FAI failed, REQ, SCH, PEN or anything else pending', function (string $code, string $status): void {
