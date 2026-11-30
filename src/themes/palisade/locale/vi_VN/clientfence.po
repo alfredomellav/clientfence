@@ -35546,3 +35546,376 @@ msgstr "Hóa đơn cho kỳ tiếp theo của các dịch vụ %list% được p
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date and payment method share one invoice. Account credit is used first. A service that already has an unpaid invoice is skipped."
 msgstr "Hóa đơn cho kỳ tiếp theo của các dịch vụ %list% được phát hành ngay và gửi cho khách hàng qua email. Các dịch vụ có cùng ngày đến hạn kế tiếp và cùng phương thức thanh toán được gộp vào một hóa đơn. Tín dụng tài khoản được dùng trước. Dịch vụ đã có hóa đơn chưa thanh toán sẽ được bỏ qua."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%count% brands"
+msgstr "%count% thương hiệu"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%used% (no limit)"
+msgstr "%used% (không giới hạn)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%used% of %max%"
+msgstr "%used% trên %max%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "1 brand"
+msgstr "1 thương hiệu"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "AI reply drafts"
+msgstr "Bản nháp phản hồi do AI tạo"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Allowance"
+msgstr "Hạn mức của gói"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Annually"
+msgstr "Hàng năm"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Archive downloaded"
+msgstr "Đã tải xuống tệp lưu trữ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Backup taken and modules installed"
+msgstr "Đã sao lưu và cài đặt mô-đun"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Biennially"
+msgstr "Mỗi 2 năm"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Buy a licence"
+msgstr "Mua giấy phép"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change key"
+msgstr "Đổi khóa"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Check now"
+msgstr "Kiểm tra ngay"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "ClientFence Pro is installed. The page reloads in a moment."
+msgstr "Đã cài đặt ClientFence Pro. Trang sẽ sớm tải lại."
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "ClientFence Pro licence active again"
+msgstr "Giấy phép ClientFence Pro đã hoạt động trở lại"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "ClientFence Pro licence problem"
+msgstr "Sự cố giấy phép ClientFence Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Cloud VPS"
+msgstr "VPS đám mây"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Coming soon"
+msgstr "Sắp ra mắt"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Enter a licence key first."
+msgstr "Vui lòng nhập khóa giấy phép trước."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Enter the licence key as you received it."
+msgstr "Nhập khóa giấy phép đúng như quý vị đã nhận."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Grace period ends"
+msgstr "Kết thúc thời gian gia hạn"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Included"
+msgstr "Có trong gói"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Install modules"
+msgstr "Cài đặt mô-đun"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP sodium extension, then try again."
+msgstr "Cài đặt phần mở rộng sodium cho PHP rồi thử lại."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader for PHP :php, then try again."
+msgstr "Cài đặt ionCube Loader cho PHP :php rồi thử lại."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Installed"
+msgstr "Đã cài đặt"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Installing ClientFence Pro"
+msgstr "Đang cài đặt ClientFence Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "Invalid"
+msgstr "Không hợp lệ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Last good check"
+msgstr "Lần kiểm tra thành công gần nhất"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence"
+msgstr "Giấy phép"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence checked"
+msgstr "Đã kiểm tra giấy phép"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence checked."
+msgstr "Đã kiểm tra giấy phép."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence key"
+msgstr "Khóa giấy phép"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence key saved."
+msgstr "Đã lưu khóa giấy phép."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence problem"
+msgstr "Sự cố giấy phép"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Modules"
+msgstr "Mô-đun"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Modules switched on and database updated"
+msgstr "Đã bật các mô-đun và cập nhật cơ sở dữ liệu"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "More features are coming to the paid plans soon."
+msgstr "Các gói trả phí sẽ sớm có thêm tính năng."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Multi-Brand"
+msgstr "Multi-Brand"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "New licence key"
+msgstr "Khóa giấy phép mới"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Next due"
+msgstr "Hạn thanh toán tiếp theo"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No licence"
+msgstr "Không có giấy phép"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No modules yet: Check now asks the licence server which modules your plan includes."
+msgstr "Chưa có mô-đun. Chọn “Kiểm tra ngay” để hỏi máy chủ giấy phép xem gói của quý vị có những mô-đun nào."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Not included"
+msgstr "Không có trong gói"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Not installed"
+msgstr "Chưa cài đặt"
+
+#: src/modules/Clientfence/Api/Admin.php src/modules/Clientfence/Controller/Admin.php
+msgid "Only Super Administrators can manage ClientFence Pro."
+msgstr "Chỉ Quản trị viên cấp cao mới có thể quản lý ClientFence Pro."
+
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Open Pro"
+msgstr "Mở Pro"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "Open the Pro page"
+msgstr "Mở trang Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Owned"
+msgstr "Đang sở hữu"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing and AI reply drafts."
+msgstr "Các mô-đun trả phí cho ClientFence gồm VPS tại các nhà cung cấp đám mây và trên Proxmox, Multi-Brand, tính phí theo mức sử dụng và bản nháp phản hồi do AI tạo."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan"
+msgstr "Gói"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plans"
+msgstr "Các gói"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Pro features"
+msgstr "Tính năng Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Proxmox VPS"
+msgstr "VPS trên Proxmox"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Remove key and Pro"
+msgstr "Gỡ khóa và Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Remove the key and ClientFence Pro?"
+msgstr "Gỡ khóa và ClientFence Pro?"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Save and install"
+msgstr "Lưu và cài đặt"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Save key"
+msgstr "Lưu khóa"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Semi-Annually"
+msgstr "Mỗi 6 tháng"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Signature and checksum checked"
+msgstr "Đã xác minh chữ ký và tổng kiểm"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop in %days% days"
+msgstr "Ngừng sau %days% ngày"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop in 1 day"
+msgstr "Ngừng sau 1 ngày"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The ClientFence Pro features stay off until the licence is active."
+msgstr "Các tính năng của ClientFence Pro vẫn tắt cho đến khi giấy phép hoạt động."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive contains an unsafe file path: :entry"
+msgstr "Tệp lưu trữ chứa đường dẫn tệp không an toàn (:entry)."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive has no files for the :name module."
+msgstr "Tệp lưu trữ không có tệp nào cho mô-đun :name."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive names a module that cannot be installed this way: :name"
+msgstr "Tệp lưu trữ chỉ định một mô-đun không thể cài đặt theo cách này (:name)."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive names no modules."
+msgstr "Tệp lưu trữ không chỉ định mô-đun nào."
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The daily licence check of ClientFence Pro could not reach the licence server."
+msgstr "Không thể kết nối với máy chủ giấy phép khi kiểm tra giấy phép ClientFence Pro hằng ngày."
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The daily licence check of ClientFence Pro got this answer from the licence server: %status%."
+msgstr "Trong lần kiểm tra giấy phép ClientFence Pro hằng ngày, máy chủ giấy phép trả về trạng thái %status%."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The download server could not be reached: :error"
+msgstr "Không thể kết nối với máy chủ tải xuống (:error)."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The download server gave no valid release information."
+msgstr "Máy chủ tải xuống không cung cấp thông tin bản phát hành hợp lệ."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The download server refused the request: :error"
+msgstr "Máy chủ tải xuống đã từ chối yêu cầu (:error)."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The downloaded archive does not match its checksum, so nothing was changed. Try again."
+msgstr "Tổng kiểm của tệp lưu trữ đã tải xuống không khớp. Không có thay đổi nào. Hãy thử lại."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The installed modules show what they use of the plan here."
+msgstr "Các mô-đun đã cài đặt hiển thị mức sử dụng so với hạn mức của gói tại đây."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The key and the paid modules were removed."
+msgstr "Đã gỡ khóa và các mô-đun trả phí."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The key from your licence email. Saving it checks it with the licence server, then installs the paid modules: the site shows an \"updating\" page for a moment."
+msgstr "Dùng khóa trong email giấy phép. Khi lưu, hệ thống xác minh khóa với máy chủ giấy phép rồi cài đặt các mô-đun trả phí. Trang web hiển thị trang cập nhật trong giây lát."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The licence server answered that this key is :status."
+msgstr "Máy chủ giấy phép trả về trạng thái :status cho khóa này."
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The licence server answers that the ClientFence Pro licence of this site is active again."
+msgstr "Máy chủ giấy phép cho biết giấy phép ClientFence Pro của trang web này đã hoạt động trở lại."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The licence server could not be reached"
+msgstr "Không thể kết nối với máy chủ giấy phép"
+
+#: src/modules/Clientfence/Pro.php
+msgid "The licence server could not be reached. Try again in a few minutes."
+msgstr "Không thể kết nối với máy chủ giấy phép. Hãy thử lại sau vài phút."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The modules could not be installed (:error), and putting the previous state back failed too: restore the database and the modules from :dir."
+msgstr "Không thể cài đặt các mô-đun (:error) và cũng không thể khôi phục trạng thái trước đó. Hãy khôi phục cơ sở dữ liệu và các mô-đun từ :dir."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The modules could not be installed: :error The previous modules and database were put back."
+msgstr "Không thể cài đặt các mô-đun (:error). Đã khôi phục các mô-đun và cơ sở dữ liệu trước đó."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The paid modules are switched off and their files removed. Their data stays, so installing them again brings it back."
+msgstr "Các mô-đun trả phí bị tắt và các tệp của chúng bị gỡ. Dữ liệu được giữ lại và có thể dùng lại sau khi cài đặt lại."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The signature of the downloaded archive is not valid, so nothing was changed."
+msgstr "Chữ ký của tệp lưu trữ đã tải xuống không hợp lệ. Không có thay đổi nào."
+
+#: src/modules/Clientfence/Pro.php
+msgid "This ClientFence has no key to check the archive with, so nothing was changed."
+msgstr "Bản cài đặt ClientFence này không có khóa để xác minh tệp lưu trữ. Không có thay đổi nào."
+
+#: src/modules/Clientfence/Pro.php
+msgid "This release of the paid modules needs ClientFence :min or later; this site runs :version. Update ClientFence first."
+msgstr "Bản phát hành mô-đun trả phí này yêu cầu ClientFence :min trở lên. Trang web đang chạy phiên bản :version. Hãy cập nhật ClientFence trước."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Triennially"
+msgstr "Mỗi 3 năm"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "Unless this is fixed, the ClientFence Pro features stop on %date%."
+msgstr "Nếu sự cố chưa được khắc phục, các tính năng của ClientFence Pro sẽ ngừng vào ngày %date%."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Up to %count% VPS"
+msgstr "Tối đa %count% VPS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Update %version% available"
+msgstr "Có bản cập nhật %version%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Update modules"
+msgstr "Cập nhật mô-đun"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Usage billing"
+msgstr "Tính phí theo mức sử dụng"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "You get this email once a day while the problem lasts, and once more when the licence is active again."
+msgstr "Quý vị sẽ nhận được email này mỗi ngày một lần trong thời gian xảy ra sự cố và thêm một lần khi giấy phép hoạt động trở lại."

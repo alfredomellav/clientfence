@@ -1340,6 +1340,56 @@ a.bf-file-name:hover .icon { color: inherit; }
 .cf-hub-card:hover .bf-flip { translate: 3px 0; color: var(--bf-teal) !important; }
 [dir="rtl"] .cf-hub-card:hover .bf-flip { translate: -3px 0; }
 
+/* Pro: the Pro card first on the settings hub and the Pro page's top band, in their own colour (deep indigo to teal,
+   the same in light and dark) with white text, feature chips and a gold "Coming soon" badge; the Pro page's facts,
+   licence problem and live install steps. */
+.cf-pro-band {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 28px; padding: 20px 22px; border-radius: 16px;
+  background: radial-gradient(120% 140% at 100% 0%, rgba(45, 212, 191, .28), transparent 55%), linear-gradient(135deg, #1e1b4b 0%, #4c1d95 55%, #0f766e 100%);
+  color: #f5f3ff; box-shadow: 0 12px 32px -14px rgba(76, 29, 149, .55);
+}
+[data-bs-theme="dark"] .cf-pro-band { box-shadow: 0 0 0 1px rgba(167, 139, 250, .28); }
+.cf-pro-band .cf-pro-tile { width: 48px; height: 48px; border-radius: 14px; background: rgba(255, 255, 255, .14); color: #fde68a; }
+.cf-pro-band .cf-pro-tile .icon { width: 24px; height: 24px; }
+.cf-pro-title { margin: 0; font-family: var(--bf-font-h); font-size: 18px; font-weight: 800; color: inherit; }
+.cf-pro-hero .cf-pro-title { font-size: 22px; }
+.cf-pro-note { margin: 6px 0 0; font-size: 13px; color: rgba(245, 243, 255, .85); }
+.cf-pro-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.cf-pro-chips > li { padding: 3px 10px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 999px; background: rgba(255, 255, 255, .12); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.cf-pro-soon { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: #fbbf24; color: #3b2300; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.btn .cf-pro-soon { margin-inline-start: 6px; }
+.btn.cf-pro-open { border-color: #fff; background: #fff; color: #3b1d8f; font-weight: 700; }
+.btn.cf-pro-open:is(:hover, :focus-visible) { border-color: #ede9fe; background: #ede9fe; color: #2e1065; }
+.cf-pro-open .bf-flip { transition: translate .3s var(--bf-ease); }
+.cf-pro-open:hover .bf-flip { translate: 3px 0; }
+[dir="rtl"] .cf-pro-open:hover .bf-flip { translate: -3px 0; }
+.cf-pro-pill { padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .16); font-size: 13px; font-weight: 700; }
+.cf-pro-pill-ok { background: #bbf7d0; color: #14532d; }
+.cf-pro-pill-bad { background: #fecaca; color: #7f1d1d; }
+.cf-pro > .card { margin-bottom: 16px; }
+.cf-pro-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px 24px; margin: 0; }
+.cf-pro-facts dt { margin-bottom: 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--bf-muted); }
+.cf-pro-facts dd { margin: 0; font-weight: 600; }
+.cf-pro-problem { border-color: color-mix(in srgb, var(--bf-bad) 40%, var(--bf-line)); }
+.cf-pro-problem > .card-header { background: var(--bf-bad-soft); color: var(--bf-bad); }
+.cf-pro-key-input { flex: 1 1 240px; width: auto; }
+.cf-pro-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.cf-pro-steps > li { display: flex; align-items: center; gap: 10px; color: var(--bf-muted); }
+.cf-pro-steps > li:is(.is-run, .is-done) { color: var(--bf-ink); }
+.cf-pro-steps > li.is-bad { color: var(--bf-bad); font-weight: 600; }
+.cf-pro-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 2px solid var(--bf-line); border-radius: 999px; }
+.cf-pro-mark > * { display: none; }
+.cf-pro-mark .icon { width: 14px; height: 14px; }
+.cf-pro-mark > .cf-pro-mark-run { width: 20px; height: 20px; border-width: 2px; color: var(--bf-teal); }
+.is-run > .cf-pro-mark { border-color: transparent; }
+.is-done > .cf-pro-mark { border-color: var(--bf-ok); background: var(--bf-ok-soft); color: var(--bf-ok); }
+.is-bad > .cf-pro-mark { border-color: var(--bf-bad); background: var(--bf-bad-soft); color: var(--bf-bad); }
+.is-done > .cf-pro-mark > .cf-pro-mark-ok, .is-bad > .cf-pro-mark > .cf-pro-mark-bad, .is-run > .cf-pro-mark > .cf-pro-mark-run { display: inline-block; }
+@media (max-width: 575.98px) {
+  .cf-pro-band { padding: 16px; }
+  .btn.cf-pro-open { width: 100%; justify-content: center; }
+}
+
 /* Reports: the reports of a group as rows that tint and move in on hover. */
 .cf-rep-list > .bf-row:first-child { border-top: 0; }
 .cf-rep-list > .bf-row { transition: background-color .2s, padding .25s var(--bf-ease); }
@@ -1384,9 +1434,9 @@ a.bf-file-name:hover .icon { color: inherit; }
 .bf-body form .card-footer { background: linear-gradient(180deg, color-mix(in srgb, var(--bf-teal) 5%, transparent), transparent); }
 
 @media (prefers-reduced-motion: reduce) {
-  .cf-hub-card .bf-tile, .cf-hub-card .bf-flip, .cf-rep-list > .bf-row, .bf-body .nav-pills .nav-link { transition: none; }
+  .cf-hub-card .bf-tile, .cf-hub-card .bf-flip, .cf-rep-list > .bf-row, .bf-body .nav-pills .nav-link, .cf-pro-open .bf-flip { transition: none; }
   .cf-hub-card:hover .bf-tile { scale: none; }
-  .cf-hub-card:hover .bf-flip, [dir="rtl"] .cf-hub-card:hover .bf-flip { translate: none; }
+  .cf-hub-card:hover .bf-flip, [dir="rtl"] .cf-hub-card:hover .bf-flip, .cf-pro-open:hover .bf-flip, [dir="rtl"] .cf-pro-open:hover .bf-flip { translate: none; }
   .cf-rep-list > .bf-row:hover { padding-inline-start: 20px; }
 }
 

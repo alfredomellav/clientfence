@@ -35923,3 +35923,376 @@ msgstr "Palveluiden %list% seuraavasta kaudesta laaditaan nyt lasku, joka lähet
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date and payment method share one invoice. Account credit is used first. A service that already has an unpaid invoice is skipped."
 msgstr "Palveluiden %list% seuraavasta kaudesta laaditaan nyt lasku, joka lähetetään asiakkaalle sähköpostitse. Palvelut, joilla on sama seuraava eräpäivä ja sama maksutapa, yhdistetään samalle laskulle. Tilin hyvitys käytetään ensin. Palvelut, joista on jo maksamaton lasku, ohitetaan."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%count% brands"
+msgstr "Brändejä: %count%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%used% (no limit)"
+msgstr "%used% (ei rajaa)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%used% of %max%"
+msgstr "%used% / %max%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "1 brand"
+msgstr "1 brändi"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "AI reply drafts"
+msgstr "Tekoälyn laatimat vastausluonnokset"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Allowance"
+msgstr "Tilauksen rajat"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Annually"
+msgstr "Vuosittain"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Archive downloaded"
+msgstr "Arkisto ladattu"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Backup taken and modules installed"
+msgstr "Varmuuskopio luotu ja moduulit asennettu"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Biennially"
+msgstr "2 vuoden välein"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Buy a licence"
+msgstr "Osta lisenssi"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change key"
+msgstr "Vaihda avain"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Check now"
+msgstr "Tarkista nyt"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "ClientFence Pro is installed. The page reloads in a moment."
+msgstr "ClientFence Pro on asennettu. Sivu latautuu pian uudelleen."
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "ClientFence Pro licence active again"
+msgstr "ClientFence Pro -lisenssi on taas aktiivinen"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "ClientFence Pro licence problem"
+msgstr "Ongelma ClientFence Pro -lisenssissä"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Cloud VPS"
+msgstr "Pilvi-VPS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Coming soon"
+msgstr "Tulossa pian"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Enter a licence key first."
+msgstr "Syötä ensin lisenssiavain."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Enter the licence key as you received it."
+msgstr "Syötä lisenssiavain sellaisena kuin sait sen."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Grace period ends"
+msgstr "Jatkoajan päättyminen"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Included"
+msgstr "Sisältyy"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Install modules"
+msgstr "Asenna moduulit"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP sodium extension, then try again."
+msgstr "Asenna PHP:n sodium-laajennus ja yritä uudelleen."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader for PHP :php, then try again."
+msgstr "Asenna ionCube Loader versiolle PHP :php ja yritä uudelleen."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Installed"
+msgstr "Asennettu"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Installing ClientFence Pro"
+msgstr "Asennetaan ClientFence Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "Invalid"
+msgstr "Virheellinen"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Last good check"
+msgstr "Viimeisin onnistunut tarkistus"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence"
+msgstr "Lisenssi"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence checked"
+msgstr "Lisenssi tarkistettu"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence checked."
+msgstr "Lisenssi tarkistettu."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence key"
+msgstr "Lisenssiavain"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence key saved."
+msgstr "Lisenssiavain tallennettu."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence problem"
+msgstr "Lisenssiongelma"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Modules"
+msgstr "Moduulit"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Modules switched on and database updated"
+msgstr "Moduulit käytössä ja tietokanta päivitetty"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "More features are coming to the paid plans soon."
+msgstr "Maksullisiin tilauksiin tulee pian lisää ominaisuuksia."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Multi-Brand"
+msgstr "Multi-Brand"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "New licence key"
+msgstr "Uusi lisenssiavain"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Next due"
+msgstr "Seuraava eräpäivä"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No licence"
+msgstr "Ei lisenssiä"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No modules yet: Check now asks the licence server which modules your plan includes."
+msgstr "Ei vielä moduuleja. Napsauta ”Tarkista nyt”, niin lisenssipalvelimelta tarkistetaan, mitä moduuleja tilaukseen sisältyy."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Not included"
+msgstr "Ei sisälly"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Not installed"
+msgstr "Ei asennettu"
+
+#: src/modules/Clientfence/Api/Admin.php src/modules/Clientfence/Controller/Admin.php
+msgid "Only Super Administrators can manage ClientFence Pro."
+msgstr "Vain pääylläpitäjät voivat hallita ClientFence Pro -toimintoja."
+
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Open Pro"
+msgstr "Avaa Pro"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "Open the Pro page"
+msgstr "Avaa Pro-sivu"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Owned"
+msgstr "Omistuksessa"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing and AI reply drafts."
+msgstr "ClientFence-järjestelmän maksullisiin moduuleihin kuuluvat VPS pilvipalveluntarjoajilla ja Proxmox-alustalla, Multi-Brand, käyttöperusteinen laskutus ja tekoälyn laatimat vastausluonnokset."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan"
+msgstr "Tilaus"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plans"
+msgstr "Tilaukset"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Pro features"
+msgstr "Pro-ominaisuudet"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Proxmox VPS"
+msgstr "Proxmox-VPS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Remove key and Pro"
+msgstr "Poista avain ja Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Remove the key and ClientFence Pro?"
+msgstr "Poistetaanko avain ja ClientFence Pro?"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Save and install"
+msgstr "Tallenna ja asenna"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Save key"
+msgstr "Tallenna avain"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Semi-Annually"
+msgstr "6 kuukauden välein"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Signature and checksum checked"
+msgstr "Allekirjoitus ja tarkistussumma tarkistettu"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop in %days% days"
+msgstr "Poistuu käytöstä %days% päivän kuluttua"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop in 1 day"
+msgstr "Poistuu käytöstä 1 päivän kuluttua"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The ClientFence Pro features stay off until the licence is active."
+msgstr "ClientFence Pro -ominaisuudet pysyvät poissa käytöstä, kunnes lisenssi on aktiivinen."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive contains an unsafe file path: :entry"
+msgstr "Arkistossa on turvaton tiedostopolku (:entry)."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive has no files for the :name module."
+msgstr "Arkistossa ei ole tiedostoja moduulille :name."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive names a module that cannot be installed this way: :name"
+msgstr "Arkisto määrittää moduulin, jota ei voi asentaa näin (:name)."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive names no modules."
+msgstr "Arkisto ei määritä yhtään moduulia."
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The daily licence check of ClientFence Pro could not reach the licence server."
+msgstr "ClientFence Pro -lisenssin päivittäisessä tarkistuksessa ei saatu yhteyttä lisenssipalvelimeen."
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The daily licence check of ClientFence Pro got this answer from the licence server: %status%."
+msgstr "ClientFence Pro -lisenssin päivittäisessä tarkistuksessa lisenssipalvelin palautti tilan %status%."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The download server could not be reached: :error"
+msgstr "Latauspalvelimeen ei saatu yhteyttä (:error)."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The download server gave no valid release information."
+msgstr "Latauspalvelin ei antanut kelvollisia julkaisutietoja."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The download server refused the request: :error"
+msgstr "Latauspalvelin hylkäsi pyynnön (:error)."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The downloaded archive does not match its checksum, so nothing was changed. Try again."
+msgstr "Ladatun arkiston tarkistussumma ei täsmää. Mitään ei muutettu. Yritä uudelleen."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The installed modules show what they use of the plan here."
+msgstr "Asennetut moduulit näyttävät tässä, kuinka paljon ne käyttävät tilauksen kiintiöitä."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The key and the paid modules were removed."
+msgstr "Avain ja maksulliset moduulit poistettiin."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The key from your licence email. Saving it checks it with the licence server, then installs the paid modules: the site shows an \"updating\" page for a moment."
+msgstr "Käytä lisenssistä kertovan sähköpostin avainta. Tallennettaessa avain tarkistetaan lisenssipalvelimella ja maksulliset moduulit asennetaan. Sivusto näyttää hetken päivityssivun."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The licence server answered that this key is :status."
+msgstr "Lisenssipalvelin palautti tälle avaimelle tilan :status."
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The licence server answers that the ClientFence Pro licence of this site is active again."
+msgstr "Lisenssipalvelimen mukaan sivuston ClientFence Pro -lisenssi on taas aktiivinen."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The licence server could not be reached"
+msgstr "Lisenssipalvelimeen ei saatu yhteyttä"
+
+#: src/modules/Clientfence/Pro.php
+msgid "The licence server could not be reached. Try again in a few minutes."
+msgstr "Lisenssipalvelimeen ei saatu yhteyttä. Yritä muutaman minuutin kuluttua uudelleen."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The modules could not be installed (:error), and putting the previous state back failed too: restore the database and the modules from :dir."
+msgstr "Moduulien asennus epäonnistui (:error), samoin aiemman tilan palautus. Palauta tietokanta ja moduulit hakemistosta :dir."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The modules could not be installed: :error The previous modules and database were put back."
+msgstr "Moduulien asennus epäonnistui (:error). Aiemmat moduulit ja tietokanta palautettiin."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The paid modules are switched off and their files removed. Their data stays, so installing them again brings it back."
+msgstr "Maksulliset moduulit poistetaan käytöstä ja niiden tiedostot poistetaan. Tiedot säilyvät ja tulevat taas käyttöön uudelleenasennuksen jälkeen."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The signature of the downloaded archive is not valid, so nothing was changed."
+msgstr "Ladatun arkiston allekirjoitus ei kelpaa. Mitään ei muutettu."
+
+#: src/modules/Clientfence/Pro.php
+msgid "This ClientFence has no key to check the archive with, so nothing was changed."
+msgstr "Tällä ClientFence-asennuksella ei ole avainta arkiston tarkistamiseen. Mitään ei muutettu."
+
+#: src/modules/Clientfence/Pro.php
+msgid "This release of the paid modules needs ClientFence :min or later; this site runs :version. Update ClientFence first."
+msgstr "Tämä maksullisten moduulien julkaisu vaatii version ClientFence :min tai uudemman. Sivusto käyttää versiota :version. Päivitä ensin ClientFence."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Triennially"
+msgstr "3 vuoden välein"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "Unless this is fixed, the ClientFence Pro features stop on %date%."
+msgstr "Jos ongelma jatkuu, ClientFence Pro -ominaisuudet poistuvat käytöstä %date%."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Up to %count% VPS"
+msgstr "Enintään %count% VPS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Update %version% available"
+msgstr "Päivitys %version% saatavilla"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Update modules"
+msgstr "Päivitä moduulit"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Usage billing"
+msgstr "Käyttöperusteinen laskutus"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "You get this email once a day while the problem lasts, and once more when the licence is active again."
+msgstr "Saat tämän sähköpostin kerran päivässä ongelman jatkuessa ja vielä kerran, kun lisenssi on taas aktiivinen."

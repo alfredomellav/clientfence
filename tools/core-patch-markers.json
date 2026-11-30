@@ -1556,6 +1556,10 @@
         "done": "ClientFence core patch: setup wizard link"
     },
     {
+        "file": "modules/System/templates/admin/mod_system_index.html.twig",
+        "done": "ClientFence core patch: the Pro card first, in its own colour, for Super Administrators"
+    },
+    {
         "file": "locale/locales.php",
         "done": "ClientFence core patch: native names of the languages"
     },

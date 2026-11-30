@@ -20,6 +20,30 @@
             {% endif %}
         </div>
         <div class="card-body">
+            {# ClientFence core patch: the Pro card first, in its own colour, for Super Administrators (Clientfence Pro.php). #}
+            {% if admin.clientfence_setup_allowed %}
+                <section class="cf-pro-band cf-pro-card" aria-labelledby="cf-pro-card-title">
+                    <span class="bf-tile cf-pro-tile" aria-hidden="true"><svg class="icon"><use href="#key" /></svg></span>
+                    <div class="flex-fill min-w-0">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <h4 class="cf-pro-title" id="cf-pro-card-title">ClientFence Pro</h4>
+                            <span class="cf-pro-soon">{{ 'Coming soon'|trans }}</span>
+                        </div>
+                        <ul class="cf-pro-chips">
+                            <li>{{ 'Cloud VPS'|trans }}</li>
+                            <li>{{ 'Proxmox VPS'|trans }}</li>
+                            <li>{{ 'Multi-Brand'|trans }}</li>
+                            <li>{{ 'Usage billing'|trans }}</li>
+                            <li>{{ 'AI reply drafts'|trans }}</li>
+                        </ul>
+                        <p class="cf-pro-note">{{ 'More features are coming to the paid plans soon.'|trans }}</p>
+                    </div>
+                    <a class="btn cf-pro-open" href="{{ 'clientfence/pro'|url }}">
+                        {{ 'Open Pro'|trans }}
+                        <svg class="icon bf-flip" aria-hidden="true"><use href="#chevron-right" /></svg>
+                    </a>
+                </section>
+            {% endif %}
             {# ClientFence core patch: the settings cards in groups, each with an icon tile in its group's shade (CF-135 redesign). #}
             {% set hub_group = { 'invoice': 'billing', 'currency': 'billing', 'order': 'billing', 'formbuilder': 'billing', 'client': 'clients', 'support': 'clients', 'email': 'clients', 'security': 'security', 'antispam': 'security' } %}
             {% set hub_groups = { 'billing': { 'title': 'Billing'|trans, 'shade': 'teal' }, 'clients': { 'title': 'Clients'|trans, 'shade': 'blue' }, 'security': { 'title': 'Security'|trans, 'shade': 'amber' }, 'system': { 'title': 'System'|trans, 'shade': 'violet' } } %}

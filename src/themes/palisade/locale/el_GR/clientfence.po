@@ -35582,3 +35582,376 @@ msgstr "Εκδίδεται τώρα παραστατικό για την επό�
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date and payment method share one invoice. Account credit is used first. A service that already has an unpaid invoice is skipped."
 msgstr "Εκδίδεται τώρα παραστατικό για την επόμενη περίοδο των υπηρεσιών %list% και αποστέλλεται στον πελάτη με email. Οι υπηρεσίες με την ίδια επόμενη ημερομηνία λήξης και τον ίδιο τρόπο πληρωμής περιλαμβάνονται σε ένα παραστατικό. Χρησιμοποιείται πρώτα η πίστωση λογαριασμού. Οι υπηρεσίες για τις οποίες υπάρχει ήδη ανεξόφλητο παραστατικό παραλείπονται."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%count% brands"
+msgstr "Επωνυμίες: %count%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%used% (no limit)"
+msgstr "%used% (χωρίς όριο)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%used% of %max%"
+msgstr "%used% από %max%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "1 brand"
+msgstr "1 επωνυμία"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "AI reply drafts"
+msgstr "Προσχέδια απαντήσεων με τεχνητή νοημοσύνη"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Allowance"
+msgstr "Όρια προγράμματος"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Annually"
+msgstr "Ετήσια"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Archive downloaded"
+msgstr "Το αρχείο λήφθηκε"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Backup taken and modules installed"
+msgstr "Δημιουργήθηκε αντίγραφο ασφαλείας και εγκαταστάθηκαν οι ενότητες"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Biennially"
+msgstr "Κάθε 2 έτη"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Buy a licence"
+msgstr "Αγορά άδειας"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change key"
+msgstr "Αλλαγή κλειδιού"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Check now"
+msgstr "Έλεγχος τώρα"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "ClientFence Pro is installed. The page reloads in a moment."
+msgstr "Το ClientFence Pro εγκαταστάθηκε. Η σελίδα θα φορτωθεί ξανά σε λίγο."
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "ClientFence Pro licence active again"
+msgstr "Η άδεια του ClientFence Pro είναι ξανά ενεργή"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "ClientFence Pro licence problem"
+msgstr "Πρόβλημα με την άδεια του ClientFence Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Cloud VPS"
+msgstr "VPS στο cloud"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Coming soon"
+msgstr "Σύντομα"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Enter a licence key first."
+msgstr "Εισαγάγετε πρώτα ένα κλειδί άδειας."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Enter the licence key as you received it."
+msgstr "Εισαγάγετε το κλειδί άδειας όπως το λάβατε."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Grace period ends"
+msgstr "Λήξη περιόδου χάριτος"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Included"
+msgstr "Περιλαμβάνεται"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Install modules"
+msgstr "Εγκατάσταση ενοτήτων"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP sodium extension, then try again."
+msgstr "Εγκαταστήστε την επέκταση sodium για PHP και δοκιμάστε ξανά."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader for PHP :php, then try again."
+msgstr "Εγκαταστήστε το ionCube Loader για PHP :php και δοκιμάστε ξανά."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Installed"
+msgstr "Εγκατεστημένο"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Installing ClientFence Pro"
+msgstr "Εγκατάσταση του ClientFence Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "Invalid"
+msgstr "Μη έγκυρη"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Last good check"
+msgstr "Τελευταίος επιτυχής έλεγχος"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence"
+msgstr "Άδεια"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence checked"
+msgstr "Η άδεια ελέγχθηκε"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence checked."
+msgstr "Η άδεια ελέγχθηκε."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence key"
+msgstr "Κλειδί άδειας"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence key saved."
+msgstr "Το κλειδί άδειας αποθηκεύτηκε."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence problem"
+msgstr "Πρόβλημα άδειας"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Modules"
+msgstr "Ενότητες"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Modules switched on and database updated"
+msgstr "Οι ενότητες ενεργοποιήθηκαν και η βάση δεδομένων ενημερώθηκε"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "More features are coming to the paid plans soon."
+msgstr "Σύντομα θα προστεθούν περισσότερες λειτουργίες στα προγράμματα επί πληρωμή."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Multi-Brand"
+msgstr "Multi-Brand"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "New licence key"
+msgstr "Νέο κλειδί άδειας"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Next due"
+msgstr "Επόμενη ημερομηνία πληρωμής"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No licence"
+msgstr "Χωρίς άδεια"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No modules yet: Check now asks the licence server which modules your plan includes."
+msgstr "Δεν υπάρχουν ακόμη ενότητες. Επιλέξτε «Έλεγχος τώρα» για να μάθετε από τον διακομιστή αδειών ποιες ενότητες περιλαμβάνει το πρόγραμμά σας."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Not included"
+msgstr "Δεν περιλαμβάνεται"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Not installed"
+msgstr "Δεν έχει εγκατασταθεί"
+
+#: src/modules/Clientfence/Api/Admin.php src/modules/Clientfence/Controller/Admin.php
+msgid "Only Super Administrators can manage ClientFence Pro."
+msgstr "Μόνο οι υπερδιαχειριστές μπορούν να διαχειρίζονται το ClientFence Pro."
+
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Open Pro"
+msgstr "Άνοιγμα Pro"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "Open the Pro page"
+msgstr "Άνοιγμα σελίδας Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Owned"
+msgstr "Στην κατοχή σας"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing and AI reply drafts."
+msgstr "Ενότητες επί πληρωμή για το ClientFence: VPS σε παρόχους cloud και στο Proxmox, Multi-Brand, χρέωση βάσει χρήσης και προσχέδια απαντήσεων με τεχνητή νοημοσύνη."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan"
+msgstr "Πρόγραμμα"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plans"
+msgstr "Προγράμματα"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Pro features"
+msgstr "Λειτουργίες Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Proxmox VPS"
+msgstr "VPS στο Proxmox"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Remove key and Pro"
+msgstr "Αφαίρεση κλειδιού και Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Remove the key and ClientFence Pro?"
+msgstr "Να αφαιρεθούν το κλειδί και το ClientFence Pro;"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Save and install"
+msgstr "Αποθήκευση και εγκατάσταση"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Save key"
+msgstr "Αποθήκευση κλειδιού"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Semi-Annually"
+msgstr "Κάθε 6 μήνες"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Signature and checksum checked"
+msgstr "Η υπογραφή και το άθροισμα ελέγχου επαληθεύτηκαν"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop in %days% days"
+msgstr "Απενεργοποίηση σε %days% ημέρες"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop in 1 day"
+msgstr "Απενεργοποίηση σε 1 ημέρα"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The ClientFence Pro features stay off until the licence is active."
+msgstr "Οι λειτουργίες του ClientFence Pro παραμένουν απενεργοποιημένες μέχρι να ενεργοποιηθεί η άδεια."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive contains an unsafe file path: :entry"
+msgstr "Το συμπιεσμένο αρχείο περιέχει μη ασφαλή διαδρομή αρχείου (:entry)."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive has no files for the :name module."
+msgstr "Το συμπιεσμένο αρχείο δεν περιέχει αρχεία για την ενότητα :name."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive names a module that cannot be installed this way: :name"
+msgstr "Το συμπιεσμένο αρχείο αναφέρει μια ενότητα που δεν μπορεί να εγκατασταθεί με αυτόν τον τρόπο (:name)."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive names no modules."
+msgstr "Το συμπιεσμένο αρχείο δεν αναφέρει καμία ενότητα."
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The daily licence check of ClientFence Pro could not reach the licence server."
+msgstr "Κατά τον ημερήσιο έλεγχο άδειας του ClientFence Pro, δεν ήταν δυνατή η επικοινωνία με τον διακομιστή αδειών."
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The daily licence check of ClientFence Pro got this answer from the licence server: %status%."
+msgstr "Κατά τον ημερήσιο έλεγχο άδειας του ClientFence Pro, ο διακομιστής αδειών επέστρεψε την κατάσταση %status%."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The download server could not be reached: :error"
+msgstr "Δεν ήταν δυνατή η επικοινωνία με τον διακομιστή λήψεων (:error)."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The download server gave no valid release information."
+msgstr "Ο διακομιστής λήψεων δεν έδωσε έγκυρες πληροφορίες έκδοσης."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The download server refused the request: :error"
+msgstr "Ο διακομιστής λήψεων απέρριψε το αίτημα (:error)."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The downloaded archive does not match its checksum, so nothing was changed. Try again."
+msgstr "Το άθροισμα ελέγχου του ληφθέντος αρχείου δεν συμφωνεί. Δεν έγινε καμία αλλαγή. Δοκιμάστε ξανά."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The installed modules show what they use of the plan here."
+msgstr "Οι εγκατεστημένες ενότητες δείχνουν εδώ πόσο από τα όρια του προγράμματος χρησιμοποιούν."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The key and the paid modules were removed."
+msgstr "Το κλειδί και οι ενότητες επί πληρωμή αφαιρέθηκαν."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The key from your licence email. Saving it checks it with the licence server, then installs the paid modules: the site shows an \"updating\" page for a moment."
+msgstr "Χρησιμοποιήστε το κλειδί από το email της άδειας. Κατά την αποθήκευση, το κλειδί ελέγχεται στον διακομιστή αδειών και μετά εγκαθίστανται οι ενότητες επί πληρωμή. Ο ιστότοπος εμφανίζει για λίγο μια σελίδα ενημέρωσης."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The licence server answered that this key is :status."
+msgstr "Ο διακομιστής αδειών επέστρεψε την κατάσταση :status για αυτό το κλειδί."
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The licence server answers that the ClientFence Pro licence of this site is active again."
+msgstr "Ο διακομιστής αδειών αναφέρει ότι η άδεια του ClientFence Pro για αυτόν τον ιστότοπο είναι ξανά ενεργή."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The licence server could not be reached"
+msgstr "Δεν ήταν δυνατή η επικοινωνία με τον διακομιστή αδειών"
+
+#: src/modules/Clientfence/Pro.php
+msgid "The licence server could not be reached. Try again in a few minutes."
+msgstr "Δεν ήταν δυνατή η επικοινωνία με τον διακομιστή αδειών. Δοκιμάστε ξανά σε λίγα λεπτά."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The modules could not be installed (:error), and putting the previous state back failed too: restore the database and the modules from :dir."
+msgstr "Η εγκατάσταση των ενοτήτων απέτυχε (:error), όπως και η επαναφορά της προηγούμενης κατάστασης. Επαναφέρετε τη βάση δεδομένων και τις ενότητες από το :dir."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The modules could not be installed: :error The previous modules and database were put back."
+msgstr "Η εγκατάσταση των ενοτήτων απέτυχε (:error). Οι προηγούμενες ενότητες και η βάση δεδομένων επαναφέρθηκαν."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The paid modules are switched off and their files removed. Their data stays, so installing them again brings it back."
+msgstr "Οι ενότητες επί πληρωμή απενεργοποιούνται και τα αρχεία τους αφαιρούνται. Τα δεδομένα τους διατηρούνται και θα είναι ξανά διαθέσιμα μετά την επανεγκατάσταση."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The signature of the downloaded archive is not valid, so nothing was changed."
+msgstr "Η υπογραφή του ληφθέντος αρχείου δεν είναι έγκυρη. Δεν έγινε καμία αλλαγή."
+
+#: src/modules/Clientfence/Pro.php
+msgid "This ClientFence has no key to check the archive with, so nothing was changed."
+msgstr "Αυτή η εγκατάσταση ClientFence δεν διαθέτει κλειδί για την επαλήθευση του συμπιεσμένου αρχείου. Δεν έγινε καμία αλλαγή."
+
+#: src/modules/Clientfence/Pro.php
+msgid "This release of the paid modules needs ClientFence :min or later; this site runs :version. Update ClientFence first."
+msgstr "Αυτή η έκδοση των ενοτήτων επί πληρωμή απαιτεί ClientFence :min ή νεότερο. Ο ιστότοπος χρησιμοποιεί την έκδοση :version. Ενημερώστε πρώτα το ClientFence."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Triennially"
+msgstr "Κάθε 3 έτη"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "Unless this is fixed, the ClientFence Pro features stop on %date%."
+msgstr "Αν το πρόβλημα παραμείνει, οι λειτουργίες του ClientFence Pro θα απενεργοποιηθούν στις %date%."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Up to %count% VPS"
+msgstr "Έως %count% VPS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Update %version% available"
+msgstr "Διαθέσιμη ενημέρωση %version%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Update modules"
+msgstr "Ενημέρωση ενοτήτων"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Usage billing"
+msgstr "Χρέωση βάσει χρήσης"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "You get this email once a day while the problem lasts, and once more when the licence is active again."
+msgstr "Θα λαμβάνετε αυτό το email μία φορά την ημέρα όσο διαρκεί το πρόβλημα και άλλη μία φορά όταν η άδεια γίνει ξανά ενεργή."

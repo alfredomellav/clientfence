@@ -717,6 +717,12 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
             $di['logger']->error('ClientFence: the release check failed: %s', $e->getMessage());
         }
         try {
+            // Once a day, only with a licence key saved (Pro.php).
+            Pro::runIfDue($di);
+        } catch (\Throwable $e) {
+            $di['logger']->error('ClientFence: the licence check failed: %s', $e->getMessage());
+        }
+        try {
             \ClientFence\Mod\Order\Upgrades::sweep($di);
         } catch (\Throwable $e) {
             $di['logger']->error('ClientFence: paid upgrades could not be checked: %s', $e->getMessage());

@@ -39152,3 +39152,376 @@ msgstr "სერვისების %list% მომდევნო პერ
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date and payment method share one invoice. Account credit is used first. A service that already has an unpaid invoice is skipped."
 msgstr "სერვისების %list% მომდევნო პერიოდის ინვოისი ახლავე გამოიწერება და კლიენტს ელფოსტით გაეგზავნება. ერთი და იმავე შემდეგი გადახდის თარიღისა და გადახდის მეთოდის მქონე სერვისები ერთ ინვოისში გაერთიანდება. ჯერ ანგარიშის კრედიტი გამოიყენება. სერვისი, რომელსაც უკვე აქვს გადაუხდელი ინვოისი, გამოტოვებული იქნება."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%count% brands"
+msgstr "ბრენდების რაოდენობა: %count%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%used% (no limit)"
+msgstr "%used% (შეუზღუდავი)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%used% of %max%"
+msgstr "%used% / %max%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "1 brand"
+msgstr "1 ბრენდი"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "AI reply drafts"
+msgstr "ხელოვნური ინტელექტით შედგენილი პასუხების მონახაზები"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Allowance"
+msgstr "გეგმის ლიმიტები"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Annually"
+msgstr "ყოველწლიური"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Archive downloaded"
+msgstr "არქივი ჩამოიტვირთა"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Backup taken and modules installed"
+msgstr "სარეზერვო ასლი შეიქმნა და მოდულები დაინსტალირდა"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Biennially"
+msgstr "ყოველ 2 წელიწადში"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Buy a licence"
+msgstr "ლიცენზიის ყიდვა"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change key"
+msgstr "გასაღების შეცვლა"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Check now"
+msgstr "ახლავე შემოწმება"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "ClientFence Pro is installed. The page reloads in a moment."
+msgstr "ClientFence Pro დაინსტალირდა. გვერდი მალე ხელახლა ჩაიტვირთება."
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "ClientFence Pro licence active again"
+msgstr "ClientFence Pro-ის ლიცენზია კვლავ აქტიურია"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "ClientFence Pro licence problem"
+msgstr "ClientFence Pro-ის ლიცენზიის პრობლემა"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Cloud VPS"
+msgstr "ღრუბლოვანი VPS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Coming soon"
+msgstr "მალე"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Enter a licence key first."
+msgstr "ჯერ შეიყვანეთ ლიცენზიის გასაღები."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Enter the licence key as you received it."
+msgstr "შეიყვანეთ ლიცენზიის გასაღები ზუსტად ისე, როგორც მიიღეთ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Grace period ends"
+msgstr "საშეღავათო პერიოდის დასრულება"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Included"
+msgstr "შედის"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Install modules"
+msgstr "მოდულების ინსტალაცია"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP sodium extension, then try again."
+msgstr "დააინსტალირეთ PHP-ის გაფართოება sodium და სცადეთ ხელახლა."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader for PHP :php, then try again."
+msgstr "დააინსტალირეთ ionCube Loader PHP :php-ისთვის და სცადეთ ხელახლა."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Installed"
+msgstr "დაინსტალირებულია"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Installing ClientFence Pro"
+msgstr "ClientFence Pro-ის ინსტალაცია"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "Invalid"
+msgstr "არასწორია"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Last good check"
+msgstr "ბოლო წარმატებული შემოწმება"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence"
+msgstr "ლიცენზია"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence checked"
+msgstr "ლიცენზია შემოწმდა"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence checked."
+msgstr "ლიცენზია შემოწმდა."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence key"
+msgstr "ლიცენზიის გასაღები"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence key saved."
+msgstr "ლიცენზიის გასაღები შენახულია."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence problem"
+msgstr "ლიცენზიის პრობლემა"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Modules"
+msgstr "მოდულები"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Modules switched on and database updated"
+msgstr "მოდულები ჩაირთო და მონაცემთა ბაზა განახლდა"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "More features are coming to the paid plans soon."
+msgstr "ფასიან გეგმებს მალე ახალი ფუნქციები დაემატება."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Multi-Brand"
+msgstr "Multi-Brand"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "New licence key"
+msgstr "ლიცენზიის ახალი გასაღები"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Next due"
+msgstr "გადახდის შემდეგი ვადა"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No licence"
+msgstr "ლიცენზია არ არის"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No modules yet: Check now asks the licence server which modules your plan includes."
+msgstr "მოდულები ჯერ არ არის. დააჭირეთ „ახლავე შემოწმება“, რათა ლიცენზიის სერვერზე გაიგოთ, რომელი მოდულები შედის თქვენს გეგმაში."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Not included"
+msgstr "არ შედის"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Not installed"
+msgstr "არ არის დაინსტალირებული"
+
+#: src/modules/Clientfence/Api/Admin.php src/modules/Clientfence/Controller/Admin.php
+msgid "Only Super Administrators can manage ClientFence Pro."
+msgstr "ClientFence Pro-ის მართვა მხოლოდ სუპერადმინისტრატორებს შეუძლიათ."
+
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Open Pro"
+msgstr "Pro-ის გახსნა"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "Open the Pro page"
+msgstr "Pro-ის გვერდის გახსნა"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Owned"
+msgstr "მფლობელობაშია"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing and AI reply drafts."
+msgstr "ClientFence-ის ფასიანი მოდულები მოიცავს VPS-ს ღრუბლოვან მომწოდებლებთან და Proxmox-ზე, Multi-Brand-ს, მოხმარების მიხედვით დარიცხვასა და ხელოვნური ინტელექტით შედგენილ პასუხების მონახაზებს."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan"
+msgstr "გეგმა"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plans"
+msgstr "გეგმები"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Pro features"
+msgstr "Pro-ის ფუნქციები"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Proxmox VPS"
+msgstr "VPS Proxmox-ზე"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Remove key and Pro"
+msgstr "გასაღებისა და Pro-ის წაშლა"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Remove the key and ClientFence Pro?"
+msgstr "წაიშალოს გასაღები და ClientFence Pro?"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Save and install"
+msgstr "შენახვა და ინსტალაცია"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Save key"
+msgstr "გასაღების შენახვა"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Semi-Annually"
+msgstr "ყოველ 6 თვეში"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Signature and checksum checked"
+msgstr "ხელმოწერა და საკონტროლო ჯამი შემოწმდა"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop in %days% days"
+msgstr "გაითიშება %days% დღეში"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop in 1 day"
+msgstr "გაითიშება 1 დღეში"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The ClientFence Pro features stay off until the licence is active."
+msgstr "ClientFence Pro-ის ფუნქციები გამორთული დარჩება, სანამ ლიცენზია არ გააქტიურდება."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive contains an unsafe file path: :entry"
+msgstr "არქივში ფაილის არაუსაფრთხო ბილიკია (:entry)."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive has no files for the :name module."
+msgstr "არქივში :name მოდულისთვის ფაილები არ არის."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive names a module that cannot be installed this way: :name"
+msgstr "არქივში მითითებულია მოდული, რომლის ამ მეთოდით ინსტალაცია შეუძლებელია (:name)."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive names no modules."
+msgstr "არქივში არცერთი მოდული არ არის მითითებული."
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The daily licence check of ClientFence Pro could not reach the licence server."
+msgstr "ClientFence Pro-ის ლიცენზიის ყოველდღიური შემოწმებისას ლიცენზიის სერვერთან დაკავშირება ვერ მოხერხდა."
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The daily licence check of ClientFence Pro got this answer from the licence server: %status%."
+msgstr "ClientFence Pro-ის ლიცენზიის ყოველდღიური შემოწმებისას ლიცენზიის სერვერმა დააბრუნა სტატუსი %status%."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The download server could not be reached: :error"
+msgstr "ჩამოტვირთვის სერვერთან დაკავშირება ვერ მოხერხდა (:error)."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The download server gave no valid release information."
+msgstr "ჩამოტვირთვის სერვერმა ვერსიის შესახებ მართებული ინფორმაცია არ მოგვაწოდა."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The download server refused the request: :error"
+msgstr "ჩამოტვირთვის სერვერმა მოთხოვნა უარყო (:error)."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The downloaded archive does not match its checksum, so nothing was changed. Try again."
+msgstr "ჩამოტვირთული არქივის საკონტროლო ჯამი არ ემთხვევა. არაფერი შეცვლილა. სცადეთ ხელახლა."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The installed modules show what they use of the plan here."
+msgstr "დაინსტალირებული მოდულები აქ აჩვენებენ, გეგმის ლიმიტების რა ნაწილს იყენებენ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The key and the paid modules were removed."
+msgstr "გასაღები და ფასიანი მოდულები წაიშალა."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The key from your licence email. Saving it checks it with the licence server, then installs the paid modules: the site shows an \"updating\" page for a moment."
+msgstr "გამოიყენეთ ლიცენზიის წერილში მიღებული გასაღები. შენახვისას გასაღები ლიცენზიის სერვერზე მოწმდება, შემდეგ კი ფასიანი მოდულები ინსტალირდება. საიტი მცირე ხნით განახლების გვერდს აჩვენებს."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The licence server answered that this key is :status."
+msgstr "ლიცენზიის სერვერმა ამ გასაღებისთვის დააბრუნა სტატუსი :status."
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The licence server answers that the ClientFence Pro licence of this site is active again."
+msgstr "ლიცენზიის სერვერის ინფორმაციით, ამ საიტის ClientFence Pro-ის ლიცენზია კვლავ აქტიურია."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The licence server could not be reached"
+msgstr "ლიცენზიის სერვერთან დაკავშირება ვერ მოხერხდა"
+
+#: src/modules/Clientfence/Pro.php
+msgid "The licence server could not be reached. Try again in a few minutes."
+msgstr "ლიცენზიის სერვერთან დაკავშირება ვერ მოხერხდა. სცადეთ ხელახლა რამდენიმე წუთში."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The modules could not be installed (:error), and putting the previous state back failed too: restore the database and the modules from :dir."
+msgstr "მოდულების ინსტალაცია (:error) და წინა მდგომარეობის აღდგენა ვერ მოხერხდა. აღადგინეთ მონაცემთა ბაზა და მოდულები საქაღალდიდან :dir."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The modules could not be installed: :error The previous modules and database were put back."
+msgstr "მოდულების ინსტალაცია ვერ მოხერხდა (:error). ძველი მოდულები და მონაცემთა ბაზა აღდგა."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The paid modules are switched off and their files removed. Their data stays, so installing them again brings it back."
+msgstr "ფასიანი მოდულები გამოირთვება და მათი ფაილები წაიშლება. მონაცემები შეინახება და ხელახლა ინსტალაციის შემდეგ კვლავ ხელმისაწვდომი იქნება."
+
+#: src/modules/Clientfence/Pro.php
+msgid "The signature of the downloaded archive is not valid, so nothing was changed."
+msgstr "ჩამოტვირთული არქივის ხელმოწერა არასწორია. არაფერი შეცვლილა."
+
+#: src/modules/Clientfence/Pro.php
+msgid "This ClientFence has no key to check the archive with, so nothing was changed."
+msgstr "ClientFence-ის ამ ინსტალაციას არქივის შესამოწმებელი გასაღები არ აქვს. არაფერი შეცვლილა."
+
+#: src/modules/Clientfence/Pro.php
+msgid "This release of the paid modules needs ClientFence :min or later; this site runs :version. Update ClientFence first."
+msgstr "ფასიანი მოდულების ამ გამოშვებას სჭირდება ClientFence :min ან უფრო ახალი ვერსია. ამ საიტზე გაშვებულია :version. ჯერ განაახლეთ ClientFence."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Triennially"
+msgstr "ყოველ 3 წელიწადში"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "Unless this is fixed, the ClientFence Pro features stop on %date%."
+msgstr "თუ პრობლემა არ მოგვარდება, ClientFence Pro-ის ფუნქციები გამოირთვება %date%."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Up to %count% VPS"
+msgstr "არაუმეტეს %count% VPS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Update %version% available"
+msgstr "ხელმისაწვდომია განახლება %version%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Update modules"
+msgstr "მოდულების განახლება"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Usage billing"
+msgstr "მოხმარების მიხედვით დარიცხვა"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "You get this email once a day while the problem lasts, and once more when the licence is active again."
+msgstr "სანამ პრობლემა გრძელდება, ამ წერილს დღეში ერთხელ მიიღებთ, ლიცენზიის ხელახლა გააქტიურებისას კი კიდევ ერთხელ."

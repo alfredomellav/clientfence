@@ -1,0 +1,216 @@
+{# ClientFence: the Pro page (Controller/Admin.php get_pro, Pro.php; Super Administrators only), opened from the
+   Pro card on System > Settings. Without a key: the key field, Buy a licence (off while Pro::BUY_URL is null: no
+   address in the page) and the plans. With a key: the licence, its allowances and the paid modules; a licence
+   problem on top. Save and install and Update modules run clientfence/pro_install and show its steps live
+   (clientfence/clientfence-pro.js); the other buttons are API links and forms. #}
+{% extends 'layout_default.html.twig' %}
+
+{% block meta_title %}ClientFence Pro{% endblock %}
+{% set active_menu = 'system' %}
+
+{% block head %}
+    <script nonce="{{ csp_nonce }}" type="module" src="{{ 'clientfence/clientfence-pro.js'|asset_url }}?v={{ include('partial_clientfence_asset_version.html.twig')|trim }}"></script>
+{% endblock %}
+
+{% block breadcrumbs %}
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ '/'|url }}"><svg class="icon"><use href="#home" /></svg></a></li>
+        <li class="breadcrumb-item"><a href="{{ 'system'|url }}">{{ 'Settings'|trans }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">ClientFence Pro</li>
+    </ol>
+{% endblock %}
+
+{% block content %}
+{% set statuses = { 'Active': 'Active'|trans, 'Invalid': 'Invalid'|trans, 'Expired': 'Expired'|trans, 'Suspended': 'Suspended'|trans } %}
+{% set cycles = { 'Monthly': 'Monthly'|trans, 'Quarterly': 'Quarterly'|trans, 'Semi-Annually': 'Semi-Annually'|trans, 'Annually': 'Annually'|trans, 'Biennially': 'Biennially'|trans, 'Triennially': 'Triennially'|trans } %}
+{% set status_text = pro.reachable ? (statuses[pro.status] ?? pro.status) : 'The licence server could not be reached'|trans %}
+<div class="cf-pro" data-cf-pro>
+    <section class="cf-pro-band cf-pro-hero">
+        <span class="bf-tile cf-pro-tile" aria-hidden="true"><svg class="icon"><use href="#key" /></svg></span>
+        <div class="flex-fill min-w-0">
+            <h2 class="cf-pro-title">{{ pro.has_key and pro.plan ? pro.plan : 'ClientFence Pro' }}</h2>
+            <p class="cf-pro-note">{{ 'Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing and AI reply drafts.'|trans }}</p>
+        </div>
+        {% if not pro.has_key %}
+            <span class="cf-pro-pill">{{ 'No licence'|trans }}</span>
+        {% elseif pro.problem %}
+            <span class="cf-pro-pill cf-pro-pill-bad">{{ status_text }}</span>
+        {% else %}
+            <span class="cf-pro-pill cf-pro-pill-ok">{{ 'Active'|trans }}</span>
+        {% endif %}
+    </section>
+
+    {# The install's steps (clientfence-pro.js): hidden until Save and install or Update modules. #}
+    <div class="card cf-pro-steps-card" data-cf-pro-steps hidden>
+        <div class="card-header"><h3 class="card-title">{{ 'Installing ClientFence Pro'|trans }}</h3></div>
+        <div class="card-body">
+            <ol class="cf-pro-steps">
+                {% for step in [
+                    'Licence checked'|trans,
+                    'Archive downloaded'|trans,
+                    'Signature and checksum checked'|trans,
+                    'Backup taken and modules installed'|trans,
+                    'Modules switched on and database updated'|trans
+                ] %}
+                    <li data-cf-pro-step="{{ loop.index }}">
+                        <span class="cf-pro-mark" aria-hidden="true">
+                            <svg class="icon cf-pro-mark-ok"><use href="#check" /></svg>
+                            <svg class="icon cf-pro-mark-bad"><use href="#x" /></svg>
+                            <span class="spinner-border cf-pro-mark-run"></span>
+                        </span>
+                        <span>{{ step }}</span>
+                    </li>
+                {% endfor %}
+            </ol>
+            <div class="alert alert-danger mt-3 mb-0" role="alert" data-cf-pro-error hidden></div>
+            <div class="alert alert-success mt-3 mb-0" role="status" data-cf-pro-done hidden>{{ 'ClientFence Pro is installed. The page reloads in a moment.'|trans }}</div>
+        </div>
+    </div>
+
+    {% if not pro.has_key %}
+        <div class="row row-cards">
+            <div class="col-lg-5">
+                <form class="card h-100" data-cf-pro-key-form>
+                    <div class="card-header"><h3 class="card-title">{{ 'Licence key'|trans }}</h3></div>
+                    <div class="card-body">
+                        <label class="form-label" for="cf-pro-key">{{ 'Licence key'|trans }}</label>
+                        <input class="form-control" id="cf-pro-key" name="key" maxlength="255" autocomplete="off" spellcheck="false" required>
+                        <div class="form-hint">{{ 'The key from your licence email. Saving it checks it with the licence server, then installs the paid modules: the site shows an "updating" page for a moment.'|trans }}</div>
+                    </div>
+                    <div class="card-footer d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-primary">{{ 'Save and install'|trans }}</button>
+                        {% if pro.buy_url %}
+                            <a class="btn btn-outline-secondary" href="{{ pro.buy_url }}" target="_blank" rel="noopener">{{ 'Buy a licence'|trans }}</a>
+                        {% else %}
+                            <button type="button" class="btn btn-outline-secondary" disabled>{{ 'Buy a licence'|trans }} <span class="cf-pro-soon">{{ 'Coming soon'|trans }}</span></button>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+            <div class="col-lg-7">
+                <div class="card h-100">
+                    <div class="card-header"><h3 class="card-title">{{ 'Plans'|trans }}</h3></div>
+                    <div class="table-responsive">
+                        <table class="table table-vcenter card-table cf-pro-plans">
+                            <thead>
+                                <tr><th></th><th>ClientFence Pro</th><th>ClientFence Business</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><th scope="row">{{ 'Cloud VPS'|trans }}</th><td>{{ 'Up to %count% VPS'|trans({ '%count%': 10 }) }}</td><td>{{ 'No limit'|trans }}</td></tr>
+                                <tr><th scope="row">{{ 'Proxmox VPS'|trans }}</th><td><span class="text-secondary">{{ 'Not included'|trans }}</span></td><td>{{ 'No limit'|trans }}</td></tr>
+                                <tr><th scope="row">{{ 'Multi-Brand'|trans }}</th><td>{{ '1 brand'|trans }}</td><td>{{ '%count% brands'|trans({ '%count%': 5 }) }}</td></tr>
+                                <tr><th scope="row">{{ 'Usage billing'|trans }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
+                                <tr><th scope="row">{{ 'AI reply drafts'|trans }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer text-secondary">{{ 'More features are coming to the paid plans soon.'|trans }}</div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        {% if pro.problem %}
+            <div class="card cf-pro-problem">
+                <div class="card-header"><h3 class="card-title">{{ 'Licence problem'|trans }}</h3></div>
+                <div class="card-body">
+                    <dl class="cf-pro-facts">
+                        <div><dt>{{ 'Status'|trans }}</dt><dd>{{ status_text }}</dd></div>
+                        <div><dt>{{ 'Pro features'|trans }}</dt><dd>
+                            {% if not pro.stops_at or pro.days_left == 0 %}{{ 'Stopped'|trans }}
+                            {% elseif pro.days_left == 1 %}{{ 'Stop in 1 day'|trans }}
+                            {% else %}{{ 'Stop in %days% days'|trans({ '%days%': pro.days_left }) }}{% endif %}
+                        </dd></div>
+                        <div><dt>{{ 'Last good check'|trans }}</dt><dd>{{ pro.good_at ? pro.good_at|format_datetime : 'None'|trans }}</dd></div>
+                        <div><dt>{{ 'Grace period ends'|trans }}</dt><dd>{{ pro.stops_at ? pro.stops_at|format_datetime : '-' }}</dd></div>
+                    </dl>
+                </div>
+                <div class="card-footer d-flex flex-wrap gap-2">
+                    <a class="btn btn-primary" href="{{ 'clientfence/pro_check'|api_url }}" {{ fb_api_link({ message: 'Licence checked.'|trans, reload: true }) }}>{{ 'Check now'|trans }}</a>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#cf-pro-change" aria-expanded="false" aria-controls="cf-pro-change">{{ 'Change key'|trans }}</button>
+                </div>
+                <form class="collapse card-body border-top" id="cf-pro-change" method="post" action="{{ 'clientfence/pro_key_save'|api_url }}" {{ fb_api_form({ message: 'Licence key saved.'|trans, reload: true }) }}>
+                    <label class="form-label" for="cf-pro-new-key">{{ 'New licence key'|trans }}</label>
+                    <div class="d-flex flex-wrap gap-2">
+                        <input class="form-control cf-pro-key-input" id="cf-pro-new-key" name="key" maxlength="255" autocomplete="off" spellcheck="false" required>
+                        <button type="submit" class="btn btn-primary">{{ 'Save key'|trans }}</button>
+                    </div>
+                </form>
+            </div>
+        {% endif %}
+
+        <div class="row row-cards">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header"><h3 class="card-title">{{ 'Licence'|trans }}</h3></div>
+                    <div class="card-body">
+                        <dl class="cf-pro-facts">
+                            <div><dt>{{ 'Plan'|trans }}</dt><dd>{{ pro.plan ?: '-' }}</dd></div>
+                            {% if pro.owned %}
+                                <div><dt>{{ 'Billing cycle'|trans }}</dt><dd>{{ 'Owned'|trans }}</dd></div>
+                            {% else %}
+                                <div><dt>{{ 'Billing cycle'|trans }}</dt><dd>{{ cycles[pro.cycle] ?? pro.cycle }}</dd></div>
+                                <div><dt>{{ 'Next due'|trans }}</dt><dd>{{ pro.due|format_date }}</dd></div>
+                            {% endif %}
+                            <div><dt>{{ 'Last check'|trans }}</dt><dd>{{ pro.checked_at ? pro.checked_at|format_datetime : '-' }}</dd></div>
+                        </dl>
+                    </div>
+                    <div class="card-footer d-flex flex-wrap gap-2">
+                        {% if not pro.problem %}
+                            <a class="btn btn-outline-primary" href="{{ 'clientfence/pro_check'|api_url }}" {{ fb_api_link({ message: 'Licence checked.'|trans, reload: true }) }}>{{ 'Check now'|trans }}</a>
+                        {% endif %}
+                        <a class="btn btn-outline-danger ms-auto" href="{{ 'clientfence/pro_remove'|api_url }}"
+                           {{ fb_api_link({ modal: { type: 'confirm', title: 'Remove the key and ClientFence Pro?'|trans, content: 'The paid modules are switched off and their files removed. Their data stays, so installing them again brings it back.'|trans }, message: 'The key and the paid modules were removed.'|trans, reload: true }) }}>{{ 'Remove key and Pro'|trans }}</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header"><h3 class="card-title">{{ 'Allowance'|trans }}</h3></div>
+                    {% if pro.usage is empty %}
+                        <div class="card-body text-secondary">{{ 'The installed modules show what they use of the plan here.'|trans }}</div>
+                    {% else %}
+                        <ul class="list-group list-group-flush">
+                            {% for label, count in pro.usage %}
+                                <li class="list-group-item d-flex justify-content-between gap-3">
+                                    <span>{{ label }}</span>
+                                    <strong>{{ count[1] is null ? '%used% (no limit)'|trans({ '%used%': count[0] }) : '%used% of %max%'|trans({ '%used%': count[0], '%max%': count[1] }) }}</strong>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header flex-wrap gap-2">
+                        <h3 class="card-title">{{ 'Modules'|trans }}</h3>
+                        {% if pro.update and not pro.problem %}
+                            <div class="card-actions">
+                                <button type="button" class="btn btn-primary" data-cf-pro-install>{{ pro.installed ? 'Update modules'|trans : 'Install modules'|trans }}</button>
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% if pro.modules is empty %}
+                        <div class="card-body text-secondary">{{ 'No modules yet: Check now asks the licence server which modules your plan includes.'|trans }}</div>
+                    {% else %}
+                        <div class="table-responsive">
+                            <table class="table table-vcenter card-table">
+                                <thead><tr><th>{{ 'Module'|trans }}</th><th>{{ 'Installed'|trans }}</th><th></th></tr></thead>
+                                <tbody>
+                                    {% for m in pro.modules %}
+                                        <tr>
+                                            <td class="fw-semibold">{{ m.name|trans }}</td>
+                                            <td>{{ m.version ?: 'Not installed'|trans }}</td>
+                                            <td class="text-end">{% if m.available %}<span class="bf-chip bf-tone-warn">{{ 'Update %version% available'|trans({ '%version%': m.available }) }}</span>{% endif %}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

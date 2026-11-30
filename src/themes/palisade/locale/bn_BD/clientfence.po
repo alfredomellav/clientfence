@@ -39152,3 +39152,376 @@ msgstr "%list% সার্ভিসের পরবর্তী মেয়া
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "An invoice for the next period of services %list% is issued now and emailed to the client. Services with the same next due date and payment method share one invoice. Account credit is used first. A service that already has an unpaid invoice is skipped."
 msgstr "%list% সার্ভিসের পরবর্তী মেয়াদের জন্য এখন ইনভয়েস ইস্যু করে ক্লায়েন্টকে ইমেইলে পাঠানো হবে। যেসব সার্ভিসের পরবর্তী নির্ধারিত তারিখ ও পেমেন্ট পদ্ধতি একই, সেগুলো একটি ইনভয়েসে অন্তর্ভুক্ত হবে। প্রথমে অ্যাকাউন্ট ক্রেডিট ব্যবহার করা হবে। কোনো সার্ভিসের জন্য আগেই অপরিশোধিত ইনভয়েস থাকলে সেই সার্ভিসটি বাদ দেওয়া হবে।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%count% brands"
+msgstr "%count%টি ব্র্যান্ড"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%used% (no limit)"
+msgstr "%used% (সীমাহীন)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%used% of %max%"
+msgstr "%max%-এর মধ্যে %used%"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "1 brand"
+msgstr "1টি ব্র্যান্ড"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "AI reply drafts"
+msgstr "কৃত্রিম বুদ্ধিমত্তায় তৈরি উত্তরের খসড়া"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Allowance"
+msgstr "প্ল্যানের সীমা"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Annually"
+msgstr "বার্ষিক"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Archive downloaded"
+msgstr "আর্কাইভ ডাউনলোড হয়েছে"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Backup taken and modules installed"
+msgstr "ব্যাকআপ নেওয়া হয়েছে এবং মডিউল ইনস্টল হয়েছে"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Biennially"
+msgstr "প্রতি 2 বছরে"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Buy a licence"
+msgstr "লাইসেন্স কিনুন"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change key"
+msgstr "কী পরিবর্তন করুন"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Check now"
+msgstr "এখন যাচাই করুন"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "ClientFence Pro is installed. The page reloads in a moment."
+msgstr "ClientFence Pro ইনস্টল হয়েছে। পেজটি একটু পর আবার লোড হবে।"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "ClientFence Pro licence active again"
+msgstr "ClientFence Pro লাইসেন্স আবার সক্রিয়"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "ClientFence Pro licence problem"
+msgstr "ClientFence Pro লাইসেন্সে সমস্যা"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Cloud VPS"
+msgstr "ক্লাউড VPS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Coming soon"
+msgstr "শিগগিরই আসছে"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Enter a licence key first."
+msgstr "প্রথমে একটি লাইসেন্স কী দিন।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Enter the licence key as you received it."
+msgstr "লাইসেন্স কীটি যেভাবে পেয়েছেন সেভাবেই দিন।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Grace period ends"
+msgstr "অতিরিক্ত সময়ের শেষ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Included"
+msgstr "অন্তর্ভুক্ত"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Install modules"
+msgstr "মডিউল ইনস্টল করুন"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP sodium extension, then try again."
+msgstr "PHP-এর sodium এক্সটেনশন ইনস্টল করে আবার চেষ্টা করুন।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader for PHP :php, then try again."
+msgstr "PHP :php-এর জন্য ionCube Loader ইনস্টল করে আবার চেষ্টা করুন।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Installed"
+msgstr "ইনস্টল করা আছে"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Installing ClientFence Pro"
+msgstr "ClientFence Pro ইনস্টল হচ্ছে"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "Invalid"
+msgstr "অবৈধ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Last good check"
+msgstr "সর্বশেষ সফল যাচাই"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence"
+msgstr "লাইসেন্স"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence checked"
+msgstr "লাইসেন্স যাচাই হয়েছে"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence checked."
+msgstr "লাইসেন্স যাচাই হয়েছে।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence key"
+msgstr "লাইসেন্স কী"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence key saved."
+msgstr "লাইসেন্স কী সংরক্ষিত হয়েছে।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence problem"
+msgstr "লাইসেন্সে সমস্যা"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Modules"
+msgstr "মডিউল"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Modules switched on and database updated"
+msgstr "মডিউল চালু হয়েছে এবং ডেটাবেস আপডেট হয়েছে"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "More features are coming to the paid plans soon."
+msgstr "পেইড প্ল্যানে শিগগিরই আরও সুবিধা যোগ হবে।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Multi-Brand"
+msgstr "Multi-Brand"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "New licence key"
+msgstr "নতুন লাইসেন্স কী"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Next due"
+msgstr "পরবর্তী পরিশোধের তারিখ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No licence"
+msgstr "লাইসেন্স নেই"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No modules yet: Check now asks the licence server which modules your plan includes."
+msgstr "এখনও মডিউল নেই। আপনার প্ল্যানে কোন মডিউলগুলো আছে তা লাইসেন্স সার্ভার থেকে জানতে ‘এখন যাচাই করুন’ চাপুন।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Not included"
+msgstr "অন্তর্ভুক্ত নয়"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Not installed"
+msgstr "ইনস্টল করা নেই"
+
+#: src/modules/Clientfence/Api/Admin.php src/modules/Clientfence/Controller/Admin.php
+msgid "Only Super Administrators can manage ClientFence Pro."
+msgstr "শুধু সুপার অ্যাডমিনিস্ট্রেটররা ClientFence Pro পরিচালনা করতে পারেন।"
+
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Open Pro"
+msgstr "Pro খুলুন"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "Open the Pro page"
+msgstr "Pro পেজ খুলুন"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Owned"
+msgstr "মালিকানায় আছে"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing and AI reply drafts."
+msgstr "ClientFence-এর পেইড মডিউলের মধ্যে আছে ক্লাউড প্রদানকারীদের কাছে ও Proxmox-এ VPS, Multi-Brand, ব্যবহার অনুযায়ী বিলিং এবং কৃত্রিম বুদ্ধিমত্তায় তৈরি উত্তরের খসড়া।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan"
+msgstr "প্ল্যান"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plans"
+msgstr "প্ল্যানসমূহ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Pro features"
+msgstr "Pro-এর সুবিধা"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Proxmox VPS"
+msgstr "Proxmox-এ VPS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Remove key and Pro"
+msgstr "কী ও Pro সরান"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Remove the key and ClientFence Pro?"
+msgstr "কী ও ClientFence Pro সরাতে চান?"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Save and install"
+msgstr "সংরক্ষণ ও ইনস্টল করুন"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Save key"
+msgstr "কী সংরক্ষণ করুন"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Semi-Annually"
+msgstr "প্রতি 6 মাসে"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Signature and checksum checked"
+msgstr "স্বাক্ষর ও চেকসাম যাচাই হয়েছে"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop in %days% days"
+msgstr "%days% দিন পর বন্ধ হবে"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop in 1 day"
+msgstr "1 দিন পর বন্ধ হবে"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The ClientFence Pro features stay off until the licence is active."
+msgstr "লাইসেন্স সক্রিয় না হওয়া পর্যন্ত ClientFence Pro-এর সুবিধাগুলো বন্ধ থাকবে।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive contains an unsafe file path: :entry"
+msgstr "আর্কাইভে একটি অনিরাপদ ফাইল পাথ আছে (:entry)।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive has no files for the :name module."
+msgstr "আর্কাইভে :name মডিউলের কোনো ফাইল নেই।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive names a module that cannot be installed this way: :name"
+msgstr "আর্কাইভে এমন একটি মডিউলের নাম আছে যা এভাবে ইনস্টল করা যায় না (:name)।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive names no modules."
+msgstr "আর্কাইভে কোনো মডিউলের নাম নেই।"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The daily licence check of ClientFence Pro could not reach the licence server."
+msgstr "ClientFence Pro-এর দৈনিক লাইসেন্স যাচাইয়ের সময় লাইসেন্স সার্ভারের সঙ্গে যোগাযোগ করা যায়নি।"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The daily licence check of ClientFence Pro got this answer from the licence server: %status%."
+msgstr "ClientFence Pro-এর দৈনিক লাইসেন্স যাচাইয়ের সময় লাইসেন্স সার্ভার %status% অবস্থা জানিয়েছে।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "The download server could not be reached: :error"
+msgstr "ডাউনলোড সার্ভারের সঙ্গে যোগাযোগ করা যায়নি (:error)।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "The download server gave no valid release information."
+msgstr "ডাউনলোড সার্ভার সংস্করণের বৈধ তথ্য দেয়নি।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "The download server refused the request: :error"
+msgstr "ডাউনলোড সার্ভার অনুরোধ প্রত্যাখ্যান করেছে (:error)।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "The downloaded archive does not match its checksum, so nothing was changed. Try again."
+msgstr "ডাউনলোড করা আর্কাইভের চেকসাম মেলেনি। কোনো পরিবর্তন হয়নি। আবার চেষ্টা করুন।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The installed modules show what they use of the plan here."
+msgstr "ইনস্টল করা মডিউলগুলো প্ল্যানের সীমার কতটা ব্যবহার করছে তা এখানে দেখায়।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The key and the paid modules were removed."
+msgstr "কী এবং পেইড মডিউলগুলো সরানো হয়েছে।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The key from your licence email. Saving it checks it with the licence server, then installs the paid modules: the site shows an \"updating\" page for a moment."
+msgstr "লাইসেন্সের ইমেইলে পাওয়া কী ব্যবহার করুন। সংরক্ষণ করলে লাইসেন্স সার্ভারে কী যাচাই হয়, তারপর পেইড মডিউলগুলো ইনস্টল হয়। সাইটে কিছুক্ষণের জন্য আপডেটের পেজ দেখা যায়।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "The licence server answered that this key is :status."
+msgstr "লাইসেন্স সার্ভার এই কীটির জন্য :status অবস্থা জানিয়েছে।"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The licence server answers that the ClientFence Pro licence of this site is active again."
+msgstr "লাইসেন্স সার্ভার জানিয়েছে যে এই সাইটের ClientFence Pro লাইসেন্স আবার সক্রিয়।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The licence server could not be reached"
+msgstr "লাইসেন্স সার্ভারের সঙ্গে যোগাযোগ করা যায়নি"
+
+#: src/modules/Clientfence/Pro.php
+msgid "The licence server could not be reached. Try again in a few minutes."
+msgstr "লাইসেন্স সার্ভারের সঙ্গে যোগাযোগ করা যায়নি। কয়েক মিনিট পর আবার চেষ্টা করুন।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "The modules could not be installed (:error), and putting the previous state back failed too: restore the database and the modules from :dir."
+msgstr "মডিউল ইনস্টল করা যায়নি (:error) এবং আগের অবস্থাও ফেরানো যায়নি। :dir থেকে ডেটাবেস ও মডিউল পুনরুদ্ধার করুন।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "The modules could not be installed: :error The previous modules and database were put back."
+msgstr "মডিউল ইনস্টল করা যায়নি (:error)। আগের মডিউল ও ডেটাবেস পুনরুদ্ধার করা হয়েছে।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The paid modules are switched off and their files removed. Their data stays, so installing them again brings it back."
+msgstr "পেইড মডিউলগুলো বন্ধ করা হয় এবং তাদের ফাইল সরানো হয়। ডেটা রাখা হয় এবং আবার ইনস্টল করলে তা ব্যবহার করা যায়।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "The signature of the downloaded archive is not valid, so nothing was changed."
+msgstr "ডাউনলোড করা আর্কাইভের স্বাক্ষর বৈধ নয়। কোনো পরিবর্তন হয়নি।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "This ClientFence has no key to check the archive with, so nothing was changed."
+msgstr "এই ClientFence ইনস্টলেশনে আর্কাইভ যাচাইয়ের কোনো কী নেই। কোনো পরিবর্তন হয়নি।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "This release of the paid modules needs ClientFence :min or later; this site runs :version. Update ClientFence first."
+msgstr "পেইড মডিউলের এই সংস্করণের জন্য ClientFence :min বা পরের সংস্করণ প্রয়োজন। এই সাইটে :version চলছে। আগে ClientFence আপডেট করুন।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Triennially"
+msgstr "প্রতি 3 বছরে"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "Unless this is fixed, the ClientFence Pro features stop on %date%."
+msgstr "সমস্যার সমাধান না হলে %date% তারিখে ClientFence Pro-এর সুবিধাগুলো বন্ধ হবে।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Up to %count% VPS"
+msgstr "সর্বোচ্চ %count%টি VPS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Update %version% available"
+msgstr "%version% আপডেট পাওয়া যাচ্ছে"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Update modules"
+msgstr "মডিউল আপডেট করুন"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Usage billing"
+msgstr "ব্যবহার অনুযায়ী বিলিং"
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "You get this email once a day while the problem lasts, and once more when the licence is active again."
+msgstr "সমস্যাটি থাকা পর্যন্ত প্রতিদিন একবার এবং লাইসেন্স আবার সক্রিয় হলে আরও একবার এই ইমেইল পাবেন।"

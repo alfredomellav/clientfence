@@ -78,6 +78,10 @@ msgstr ""
 msgid "%company% declined quote %quote%. It is now lost."
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%count% brands"
+msgstr ""
+
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "%count% files of ClientFence %version% were changed on this site."
 msgstr ""
@@ -184,6 +188,14 @@ msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_move_services.html.twig
 msgid "%total% services match. This page lists %count% of them: %movable% can move. Nothing has changed yet."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%used% (no limit)"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%used% of %max%"
 msgstr ""
 
 #: src/modules/Staff/templates/admin/mod_staff_group.html.twig
@@ -300,6 +312,10 @@ msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "1 Year From Now"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "1 brand"
 msgstr ""
 
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
@@ -1648,6 +1664,10 @@ msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings.html.twig
 msgid "A4"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "AI reply drafts"
 msgstr ""
 
 #: src/modules/Api/manifest.json
@@ -3198,6 +3218,10 @@ msgstr ""
 msgid "Allow transfer:"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Allowance"
+msgstr ""
+
 #: src/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Allowed (off)"
 msgstr ""
@@ -3902,6 +3926,10 @@ msgstr ""
 msgid "Announcements for staff, in their bell and on the dashboard"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Annually"
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig
 msgid "Anonymize"
 msgstr ""
@@ -3926,7 +3954,7 @@ msgstr ""
 msgid "Another request is being processed. Please try again."
 msgstr ""
 
-#: src/library/ClientFence/Update.php
+#: src/library/ClientFence/Update.php src/modules/Clientfence/Pro.php
 msgid "Another update appears to already be in progress. Please wait for it to finish before trying again."
 msgstr ""
 
@@ -4136,6 +4164,10 @@ msgstr ""
 
 #: src/modules/Client/templates/admin/widgets/mod_client_id_documents_pane.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig src/modules/Invoice/templates/admin/mod_invoice_transactions.html.twig …
 msgid "Approved"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Archive downloaded"
 msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Csv.php
@@ -4610,6 +4642,10 @@ msgstr ""
 msgid "Backup restores are not enabled for this product."
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Backup taken and modules installed"
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/modules/System/templates/admin/mod_system_settings.html.twig
 msgid "Backups"
 msgstr ""
@@ -4750,6 +4786,10 @@ msgstr ""
 msgid "Beta releases come out before stable ones, for testing. Not recommended for production sites. When you turn this off, a beta you installed stays until a newer stable release is out."
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Biennially"
+msgstr ""
+
 #: src/modules/Invoice/StatementPdf.php src/themes/palisade/html/mod_invoice_statement.html.twig
 msgid "Billed"
 msgstr ""
@@ -4798,7 +4838,7 @@ msgstr ""
 msgid "Billing Settings"
 msgstr ""
 
-#: src/modules/Order/templates/admin/mod_order_new.html.twig src/themes/palisade/html/mod_order_index.html.twig src/themes/palisade/html/mod_order_product.html.twig …
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Order/templates/admin/mod_order_new.html.twig src/themes/palisade/html/mod_order_index.html.twig …
 msgid "Billing cycle"
 msgstr ""
 
@@ -5028,6 +5068,10 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Button text contrast: :ratio to 1 (4.5 or more reads well)."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Buy a licence"
 msgstr ""
 
 #: src/themes/palisade/html/mod_cart_index.html.twig src/themes/palisade/html/mod_order_product.html.twig
@@ -5622,6 +5666,10 @@ msgstr ""
 msgid "Change an option to see the new price."
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change key"
+msgstr ""
+
 #: src/themes/palisade/html/mod_order_manage.html.twig
 msgid "Change options"
 msgstr ""
@@ -5780,6 +5828,10 @@ msgstr ""
 
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Check for new ClientFence releases every day"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Check now"
 msgstr ""
 
 #: src/modules/Security/templates/admin/mod_security_settings.html.twig
@@ -6734,6 +6786,18 @@ msgstr ""
 msgid "ClientFence ID"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "ClientFence Pro is installed. The page reloads in a moment."
+msgstr ""
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "ClientFence Pro licence active again"
+msgstr ""
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "ClientFence Pro licence problem"
+msgstr ""
+
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "ClientFence Updates"
 msgstr ""
@@ -7118,6 +7182,10 @@ msgstr ""
 msgid "ClouDNS does not support this TTL."
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Cloud VPS"
+msgstr ""
+
 #: src/modules/Clientfence/Health.php
 msgid "Cloud backups"
 msgstr ""
@@ -7204,6 +7272,10 @@ msgstr ""
 
 #: src/themes/palisade/config/settings.html.twig
 msgid "Colour Mode"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Coming soon"
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings.html.twig
@@ -10870,6 +10942,10 @@ msgstr ""
 msgid "Enter a label and a value for the secret."
 msgstr ""
 
+#: src/modules/Clientfence/Pro.php
+msgid "Enter a licence key first."
+msgstr ""
+
 #: src/modules/Cookieconsent/Service.php
 msgid "Enter a message of up to 1000 characters."
 msgstr ""
@@ -11228,6 +11304,10 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig
 msgid "Enter the hostname as the storage endpoint, the zone name and the password; a folder is optional."
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "Enter the licence key as you received it."
 msgstr ""
 
 #: src/modules/Order/FraudCheck.php
@@ -11682,7 +11762,7 @@ msgstr ""
 msgid "Expand menu"
 msgstr ""
 
-#: src/modules/News/templates/admin/mod_news_index.html.twig src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig …
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig src/modules/News/templates/admin/mod_news_index.html.twig …
 msgid "Expired"
 msgstr ""
 
@@ -13082,6 +13162,10 @@ msgstr ""
 msgid "Government school"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Grace period ends"
+msgstr ""
+
 #: src/modules/Staff/templates/admin/mod_staff_group.html.twig
 msgid "Grant All Permissions"
 msgstr ""
@@ -14382,6 +14466,10 @@ msgstr ""
 msgid "Inactive"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Included"
+msgstr ""
+
 #: src/themes/palisade/html/partials/pay_methods.html.twig
 msgid "Includes a payment fee of :fee."
 msgstr ""
@@ -14498,8 +14586,24 @@ msgstr ""
 msgid "Install latest preview build?"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Install modules"
+msgstr ""
+
 #: src/modules/Clientfence/Whmcs/Preflight.php
 msgid "Install or enable PHP's zlib extension."
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP sodium extension, then try again."
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader for PHP :php, then try again."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Installed"
 msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Preflight.php
@@ -14512,6 +14616,10 @@ msgstr ""
 
 #: src/modules/System/Service.php
 msgid "Installer (\":path\") still exists. Please remove it for security reasons."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Installing ClientFence Pro"
 msgstr ""
 
 #: src/modules/Clientfence/Service.php
@@ -14552,6 +14660,10 @@ msgstr ""
 
 #: src/library/Registrar/Adapter/Internetbs.php
 msgid "Internetbs API Password"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "Invalid"
 msgstr ""
 
 #: src/modules/Theme/Api/Admin.php
@@ -15506,7 +15618,7 @@ msgstr ""
 msgid "Last change"
 msgstr ""
 
-#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig src/themes/palisade/html/partials/ip_seats.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Order/templates/admin/mod_order_ip_seats.html.twig src/themes/palisade/html/partials/ip_seats.html.twig
 msgid "Last check"
 msgstr ""
 
@@ -15524,6 +15636,10 @@ msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig
 msgid "Last failed"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Last good check"
 msgstr ""
 
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
@@ -15782,6 +15898,10 @@ msgstr ""
 msgid "Libraries, translations, manifests and the client domain-change call are refused."
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence"
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "Licence bans"
 msgstr ""
@@ -15790,8 +15910,28 @@ msgstr ""
 msgid "Licence check log"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence checked"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence checked."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence key"
+msgstr ""
+
 #: src/modules/Order/templates/admin/mod_order_settings_fraud_check.html.twig
 msgid "Licence key or API key"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence key saved."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Licence problem"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
@@ -17310,7 +17450,7 @@ msgstr ""
 msgid "Mode :mode: the group can write it. Use 600."
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig src/modules/Email/templates/admin/mod_email_settings.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig src/modules/Email/templates/admin/mod_email_settings.html.twig
 msgid "Module"
 msgstr ""
 
@@ -17342,8 +17482,16 @@ msgstr ""
 msgid "Module:"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Modules"
+msgstr ""
+
 #: src/modules/Widgets/templates/admin/mod_widgets_index.html.twig
 msgid "Modules register widgets by implementing a <code>getWidgets()</code> method in their Service class."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Modules switched on and database updated"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
@@ -17406,7 +17554,7 @@ msgstr ""
 msgid "Month"
 msgstr ""
 
-#: src/modules/Product/templates/admin/mod_product_option.html.twig src/themes/palisade/html/partials/store_macros.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Product/templates/admin/mod_product_option.html.twig src/themes/palisade/html/partials/store_macros.html.twig
 msgid "Monthly"
 msgstr ""
 
@@ -17444,6 +17592,10 @@ msgstr ""
 
 #: src/modules/Embed/templates/client/mod_embed_domainchecker.html.twig src/modules/Servicedomain/templates/client/mod_servicedomain_order_form.html.twig
 msgid "More extensions"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "More features are coming to the paid plans soon."
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings_mail.html.twig
@@ -17544,6 +17696,10 @@ msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_move_services.html.twig
 msgid "Moves without a server account"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Multi-Brand"
 msgstr ""
 
 #: src/modules/Order/templates/client/mod_order_list.html.twig
@@ -17982,6 +18138,10 @@ msgstr ""
 msgid "New invoices"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "New licence key"
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_settings_store.html.twig
 msgid "New link"
 msgstr ""
@@ -18152,6 +18312,10 @@ msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Next date is counted from renewal (payment) date"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Next due"
 msgstr ""
 
 #: src/modules/Serviceapikey/templates/email/mod_serviceapikey_activated.html.twig src/modules/Serviceapikey/templates/email/mod_serviceapikey_renewed.html.twig src/modules/Serviceapikey/templates/email/mod_serviceapikey_unsuspended.html.twig …
@@ -18518,7 +18682,11 @@ msgstr ""
 msgid "No knowledge base categories are available yet."
 msgstr ""
 
-#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No licence"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "No limit"
 msgstr ""
 
@@ -18528,6 +18696,10 @@ msgstr ""
 
 #: src/modules/Massmailer/templates/admin/mod_massmailer_index.html.twig
 msgid "No messages yet."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "No modules yet: Check now asks the licence server which modules your plan includes."
 msgstr ""
 
 #: src/modules/News/templates/admin/mod_news_index.html.twig src/modules/News/templates/client/mod_news_index.html.twig
@@ -18834,7 +19006,7 @@ msgstr ""
 msgid "Non-profit organisation"
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_settings_store.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig …
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_settings_store.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig …
 msgid "None"
 msgstr ""
 
@@ -18944,6 +19116,14 @@ msgstr ""
 
 #: src/modules/Order/ProductMove.php
 msgid "Not in the account list of this server."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Not included"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Not installed"
 msgstr ""
 
 #: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig
@@ -19534,6 +19714,10 @@ msgstr ""
 msgid "Only Super Administrators can import from WHMCS."
 msgstr ""
 
+#: src/modules/Clientfence/Api/Admin.php src/modules/Clientfence/Controller/Admin.php
+msgid "Only Super Administrators can manage ClientFence Pro."
+msgstr ""
+
 #: src/modules/Clientfence/Controller/Admin.php
 msgid "Only Super Administrators can manage database backups."
 msgstr ""
@@ -19806,6 +19990,10 @@ msgstr ""
 msgid "Open New Ticket"
 msgstr ""
 
+#: src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Open Pro"
+msgstr ""
+
 #: src/modules/Staff/templates/admin/mod_staff_settings.html.twig
 msgid "Open Security settings"
 msgstr ""
@@ -19848,6 +20036,10 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_kb_index.html.twig
 msgid "Open the Articles tab to load data"
+msgstr ""
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "Open the Pro page"
 msgstr ""
 
 #: src/modules/Support/templates/email/mod_support_mail_rejected.html.twig
@@ -20514,6 +20706,10 @@ msgstr ""
 msgid "Own domain"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Owned"
+msgstr ""
+
 #: src/library/Registrar/Adapter/Centralnicreseller.php
 msgid "Owner of a trademark registered in Canada"
 msgstr ""
@@ -20720,6 +20916,10 @@ msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig
 msgid "Paid invoices: :count"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing and AI reply drafts."
 msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_affiliates_list.html.twig src/modules/Client/templates/admin/widgets/mod_client_affiliate_pane.html.twig src/modules/Client/templates/email/mod_client_affiliate_report.html.twig
@@ -21902,6 +22102,10 @@ msgstr ""
 msgid "Plain text; line breaks are kept."
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan"
+msgstr ""
+
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_hp.html.twig src/modules/Servicehosting/templates/admin/mod_servicehosting_index.html.twig
 msgid "Plan Details"
 msgstr ""
@@ -21912,6 +22116,10 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "Plan made."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plans"
 msgstr ""
 
 #: src/modules/Client/templates/email/mod_client_signup_admin.html.twig
@@ -22498,6 +22706,10 @@ msgstr ""
 msgid "Private paths blocked"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Pro features"
+msgstr ""
+
 #: src/modules/System/templates/admin/mod_system_update_finalize.html.twig
 msgid "Proceeding will restore the maintenance mode setting to its previous state and return you to the dashboard."
 msgstr ""
@@ -22854,6 +23066,10 @@ msgstr ""
 msgid "Proxies"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Proxmox VPS"
+msgstr ""
+
 #: src/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Proxy addresses and ranges, one per line"
 msgstr ""
@@ -22914,7 +23130,7 @@ msgstr ""
 msgid "Quantity must be a valid number."
 msgstr ""
 
-#: src/modules/Product/templates/admin/mod_product_option.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Product/templates/admin/mod_product_option.html.twig
 msgid "Quarterly"
 msgstr ""
 
@@ -23930,6 +24146,10 @@ msgstr ""
 msgid "Remove from group"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Remove key and Pro"
+msgstr ""
+
 #: src/modules/Invoice/templates/admin/mod_invoice_quote.html.twig
 msgid "Remove line"
 msgstr ""
@@ -23956,6 +24176,10 @@ msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "Remove the credit applied to this invoice?"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Remove the key and ClientFence Pro?"
 msgstr ""
 
 #: src/themes/palisade/html/mod_order_product.html.twig
@@ -24934,6 +25158,10 @@ msgstr ""
 msgid "Save and continue"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Save and install"
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Save and send a test email"
 msgstr ""
@@ -24968,6 +25196,10 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_network_issue.html.twig
 msgid "Save issue"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Save key"
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_helpdesk_mail.html.twig
@@ -25520,6 +25752,10 @@ msgstr ""
 
 #: src/library/Registrar/Adapter/Webhosting4u.php
 msgid "Sells .gr, .ελ and the other WebHosting|4U extensions through your WebHosting|4U domain reseller account. You need a reseller account and its API key: no registry accreditation and no EPP details are required, because WebHosting|4U talks to the registry for you. Ask WebHosting|4U to confirm which extensions your account may sell before you put them on sale. The Greek registry sells .gr and .ελ for two years at a time: give those TLDs a minimum of 2 years and the allowed periods 2,4,6,8."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Semi-Annually"
 msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig src/modules/Client/templates/admin/mod_client_summary_cards.html.twig src/modules/Embed/templates/client/mod_embed_contact.html.twig …
@@ -26718,6 +26954,10 @@ msgstr ""
 msgid "Signature"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Signature and checksum checked"
+msgstr ""
+
 #: src/modules/Custompages/templates/admin/mod_custompages_index.html.twig src/modules/Custompages/templates/admin/mod_custompages_page.html.twig
 msgid "Signed-in clients"
 msgstr ""
@@ -27206,11 +27446,19 @@ msgstr ""
 msgid "Stop getting marketing email from us? Emails about your services, invoices and tickets will still reach you."
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop in %days% days"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop in 1 day"
+msgstr ""
+
 #: src/modules/Order/templates/admin/mod_order_cancel_request_notice.html.twig src/modules/Order/templates/admin/mod_order_index.html.twig
 msgid "Stop the cancellation request?"
 msgstr ""
 
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_accounting.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Invoice/templates/admin/mod_invoice_settings_accounting.html.twig
 msgid "Stopped"
 msgstr ""
 
@@ -28366,6 +28614,10 @@ msgstr ""
 msgid "The CWP server returned an invalid JSON response. Check the server address, port and API configuration."
 msgstr ""
 
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The ClientFence Pro features stay off until the licence is active."
+msgstr ""
+
 #: src/modules/Clientfence/Updates.php
 msgid "The ClientFence release feed answered HTTP :code."
 msgstr ""
@@ -28638,6 +28890,10 @@ msgstr ""
 msgid "The answer follows the order: Active while it is active, Suspended or Expired once suspended or canceled. IP addresses follow the rules on this page; the domain and folder are checked only when the software sends them."
 msgstr ""
 
+#: src/modules/Clientfence/Pro.php
+msgid "The archive contains an unsafe file path: :entry"
+msgstr ""
+
 #: src/modules/Clientfence/Whmcs/Archive.php
 msgid "The archive file :file could not be cut back after a stop."
 msgstr ""
@@ -28656,6 +28912,18 @@ msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Archive.php
 msgid "The archive file's size at this point was not recorded; start the import again on a fresh install."
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive has no files for the :name module."
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive names a module that cannot be installed this way: :name"
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "The archive names no modules."
 msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Import.php
@@ -29018,6 +29286,14 @@ msgstr ""
 msgid "The currently selected network interface does not appear to be able to reach the internet!"
 msgstr ""
 
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The daily licence check of ClientFence Pro could not reach the licence server."
+msgstr ""
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The daily licence check of ClientFence Pro got this answer from the licence server: %status%."
+msgstr ""
+
 #: src/modules/Staff/templates/email/mod_staff_tld_price_changes.html.twig
 msgid "The daily price sync with %registrar% found these changes. Nothing was changed in your store: apply them from the price list if they are right."
 msgstr ""
@@ -29106,6 +29382,22 @@ msgstr ""
 msgid "The download URL for this release was not specified as a trusted one. Update canceled for security reasons."
 msgstr ""
 
+#: src/modules/Clientfence/Pro.php
+msgid "The download server could not be reached: :error"
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "The download server gave no valid release information."
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "The download server refused the request: :error"
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "The downloaded archive does not match its checksum, so nothing was changed. Try again."
+msgstr ""
+
 #: src/library/ClientFence/Update.php
 msgid "The downloaded update archive failed integrity verification. Update canceled for security reasons."
 msgstr ""
@@ -29190,7 +29482,7 @@ msgstr ""
 msgid "The folder :dir could not be created: check that the site can write to public/."
 msgstr ""
 
-#: src/modules/Clientfence/Backups.php
+#: src/modules/Clientfence/Backups.php src/modules/Clientfence/Pro.php
 msgid "The folder :dir could not be made."
 msgstr ""
 
@@ -29367,6 +29659,10 @@ msgstr ""
 msgid "The individual clients, orders, and invoices where this promotion has been applied."
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The installed modules show what they use of the plan here."
+msgstr ""
+
 #: src/modules/Client/templates/client/mod_client_users_page.html.twig
 msgid "The invitation was cancelled."
 msgstr ""
@@ -29411,6 +29707,14 @@ msgstr ""
 msgid "The issue and payment dates of a paid invoice cannot be changed."
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The key and the paid modules were removed."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The key from your licence email. Saving it checks it with the licence server, then installs the paid modules: the site shows an \"updating\" page for a moment."
+msgstr ""
+
 #: src/library/Registrar/Adapter/Porkbun.php
 msgid "The key's secret (it starts with sk1_)."
 msgstr ""
@@ -29441,6 +29745,22 @@ msgstr ""
 
 #: src/modules/Order/FraudCheck.php
 msgid "The licence key or API key is not valid."
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "The licence server answered that this key is :status."
+msgstr ""
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "The licence server answers that the ClientFence Pro licence of this site is active again."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The licence server could not be reached"
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "The licence server could not be reached. Try again in a few minutes."
 msgstr ""
 
 #: src/modules/Invoice/Api/Admin.php src/modules/Invoice/Service.php
@@ -29557,6 +29877,14 @@ msgstr ""
 
 #: src/modules/Clientfence/ModuleMigrations.php
 msgid "The module :module names migrations it does not ship."
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "The modules could not be installed (:error), and putting the previous state back failed too: restore the database and the modules from :dir."
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "The modules could not be installed: :error The previous modules and database were put back."
 msgstr ""
 
 #: src/library/ClientFence/UpdatePatcher.php
@@ -29693,6 +30021,10 @@ msgstr ""
 
 #: src/library/Server/Manager/Whm.php
 msgid "The package \":package\" was not found on the cPanel WHM server."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "The paid modules are switched off and their files removed. Their data stays, so installing them again brings it back."
 msgstr ""
 
 #: src/modules/Order/Service.php
@@ -30091,6 +30423,10 @@ msgstr ""
 msgid "The sign-in choice reads the sign-in history: keep the activity log at least 90 days (Activity settings)."
 msgstr ""
 
+#: src/modules/Clientfence/Pro.php
+msgid "The signature of the downloaded archive is not valid, so nothing was changed."
+msgstr ""
+
 #: src/modules/Email/SiteMail.php
 msgid "The site %s returned invalid mail headers."
 msgstr ""
@@ -30457,6 +30793,10 @@ msgstr ""
 
 #: src/modules/Email/templates/admin/mod_email_template.html.twig
 msgid "These values will change when real email is sent. You can pass them to admin or guest API calls to fetch additional information."
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "This ClientFence has no key to check the archive with, so nothing was changed."
 msgstr ""
 
 #: src/modules/System/templates/admin/mod_system_update_finalize.html.twig
@@ -31141,6 +31481,10 @@ msgstr ""
 
 #: src/library/Registrar/Adapter/Email.php
 msgid "This registrar opens a support ticket for each domain request (registration, transfer, renewal, nameservers, contacts, lock, privacy, transfer code). You make the change at your real registrar, then mark the request done on the ticket or the domain page: the domain is updated and the client is told."
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "This release of the paid modules needs ClientFence :min or later; this site runs :version. Update ClientFence first."
 msgstr ""
 
 #: src/modules/Support/TicketFeedback.php
@@ -32067,6 +32411,10 @@ msgstr ""
 msgid "Transport and Logging"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Triennially"
+msgstr ""
+
 #: src/modules/Email/templates/admin/mod_email_settings.html.twig src/modules/Invoice/templates/admin/mod_invoice_settings_accounting.html.twig
 msgid "Tries"
 msgstr ""
@@ -32619,6 +32967,10 @@ msgstr ""
 msgid "Unknown uppercase option ':case:'. API generator only accepts 'lower', 'upper', or 'mixed'."
 msgstr ""
 
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "Unless this is fixed, the ClientFence Pro features stop on %date%."
+msgstr ""
+
 #: src/modules/Clientfence/Whmcs/Preflight.php src/modules/Invoice/templates/admin/mod_invoice_settings.html.twig src/modules/Product/templates/admin/mod_product_promo.html.twig …
 msgid "Unlimited"
 msgstr ""
@@ -32731,6 +33083,10 @@ msgstr ""
 msgid "Unverified sender"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Up to %count% VPS"
+msgstr ""
+
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
 msgid "Up to :count TLDs that clients can register, separated by spaces. They are ticked first in the domain search of the order form and of the embedded domain checker."
 msgstr ""
@@ -32753,6 +33109,10 @@ msgstr ""
 
 #: src/modules/Activity/templates/admin/mod_activity_settings.html.twig src/modules/Antispam/templates/admin/mod_antispam_settings.html.twig src/modules/Client/templates/admin/mod_client_group.html.twig …
 msgid "Update"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Update %version% available"
 msgstr ""
 
 #: src/modules/System/Service.php
@@ -32901,6 +33261,10 @@ msgstr ""
 
 #: src/library/ClientFence/UpdateFinalization.php
 msgid "Update finalization must be run before it can be completed."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Update modules"
 msgstr ""
 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_settings_plans.html.twig
@@ -33157,6 +33521,10 @@ msgstr ""
 
 #: src/modules/Support/templates/client/mod_support_contact_us.html.twig src/themes/palisade/html/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_tickets.html.twig
 msgid "Urgency"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Usage billing"
 msgstr ""
 
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account_usage.html.twig
@@ -34825,6 +35193,10 @@ msgstr ""
 
 #: src/modules/Client/Privacy.php
 msgid "You get this email because you are our client. Do not want these emails?"
+msgstr ""
+
+#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+msgid "You get this email once a day while the problem lasts, and once more when the licence is active again."
 msgstr ""
 
 #: src/modules/Clientfence/templates/email/mod_clientfence_health_alert.html.twig

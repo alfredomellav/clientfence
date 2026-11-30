@@ -13,6 +13,7 @@ use ClientFence\Mod\Clientfence\DatabaseMaintenance;
 use ClientFence\Mod\Clientfence\Customized;
 use ClientFence\Mod\Clientfence\Health;
 use ClientFence\Mod\Clientfence\Notifications;
+use ClientFence\Mod\Clientfence\Pro;
 use ClientFence\Mod\Clientfence\SecuritySettings;
 use ClientFence\Mod\Clientfence\Service;
 use ClientFence\Mod\Clientfence\SettingsIndex;
@@ -1322,6 +1323,69 @@ class Admin extends \ClientFence\Api\AbstractApi
         Setup::finish($this->getDi());
 
         return true;
+    }
+
+    // ----- paid plans (Pro.php; Super Administrators only) ------------------------------------
+
+    /** What the Pro page shows: the licence, its last check, the modules and their allowances. */
+    public function pro_get(): array
+    {
+        $this->proAllowed();
+
+        return (new Pro($this->getDi()))->view();
+    }
+
+    /** Saves a licence `key` once the licensing server answers Active for it (Save and install, Change key). */
+    public function pro_key_save($data): array
+    {
+        $this->proAllowed();
+        $state = (new Pro($this->getDi()))->saveKey((string) ($data['key'] ?? ''));
+        $this->getDi()['logger']->info('ClientFence: a licence key for the paid plans was saved');
+
+        return $state;
+    }
+
+    /** Check now: asks the licensing server about the saved key. */
+    public function pro_check(): array
+    {
+        $this->proAllowed();
+
+        return (new Pro($this->getDi()))->check();
+    }
+
+    /** Installs or updates the paid modules (the page follows it with pro_install_progress). */
+    public function pro_install(): array
+    {
+        $this->proAllowed();
+        $installed = (new Pro($this->getDi()))->install();
+        $this->getDi()['logger']->info('ClientFence: paid modules %s installed', $installed['version']);
+
+        return $installed;
+    }
+
+    /** The running install's step (1 to 5; 6 is done) and its error. */
+    public function pro_install_progress(): array
+    {
+        $this->proAllowed();
+
+        return (new Pro($this->getDi()))->progress();
+    }
+
+    /** Remove key and Pro: the paid modules are switched off and their files removed; their data stays. */
+    public function pro_remove(): bool
+    {
+        $this->proAllowed();
+        (new Pro($this->getDi()))->remove();
+        $this->getDi()['logger']->info('ClientFence: the licence key and the paid modules were removed');
+
+        return true;
+    }
+
+    private function proAllowed(): void
+    {
+        if (!$this->canArrangeDashboard()) {
+            throw new InformationException('Only Super Administrators can manage ClientFence Pro.');
+        }
     }
 
     private function setupAllowed(): void
