@@ -2,10 +2,12 @@
 
 ## 1.0.64 (2026-11-27)
 
-Server groups as in WHMCS: one hosting product on several servers. Guide: [Server groups](https://clientfence.com/docs/hosting-and-domains/server-groups/).
+Server groups as in WHMCS: one hosting product on several servers, an import from HostFact, and orders from new clients held for review. Guide: [Server groups](https://clientfence.com/docs/hosting-and-domains/server-groups/).
 
 ### Added
 
+- **HostFact import:** staff can bring clients, products, hosting services, domains and invoices across from HostFact through its API, on the same import page as WHMCS. HostFact has no currencies, so amounts come in the default currency, and clients set their own password with Forgot password ([#86](https://github.com/cPFence/clientfence/issues/86)).
+- **Hold orders from new clients:** a switch in the Orders settings holds every client-area order from a client without an active order under Orders > Waiting for review; its invoice stays a draft until staff approve or refuse it.
 - **Server groups:** a hosting product can use a group of servers. New accounts go to the least full server, or fill the servers in the group's order, and skip inactive and full ones. Servers get a maximum number of accounts. The WHMCS import brings its server groups across.
 - **Server and username of a hosting service:** staff can set which server and username an existing account uses, saved in ClientFence only (for imported or moved accounts).
 - **Orders > Move services by account list:** for panels that cannot look accounts up, paste the server's account list (one "domain username" per line; cPanel's /etc/trueuserdomains as it is). Each listed service is linked to that server and username; nothing is created on the server.
@@ -13,11 +15,18 @@ Server groups as in WHMCS: one hosting product on several servers. Guide: [Serve
 
 ### Changed
 
+- **Nominet:** ready for the new .uk platform. From 9 February 2027 it switches by itself: a new address, transfer codes for transfers and for Get EPP Code, and a .uk transfer adds one paid year, so check your .uk transfer prices. Until then it keeps the current platform; its settings now also take a client certificate.
+- The staff ticket list follows WHMCS's column order and shows each ticket's last reply time.
+- A new hosting server starts with a maximum of 200 accounts, and the maximum counts only when a server group picks the server, as in WHMCS.
+- Send Email from a client's page sends from the Email settings sender (it used the company email).
 - NameSilo, OpenSRS and CentralNic Reseller: the domain page says the transfer code was emailed to the domain contact, instead of showing that sentence as the code.
 - Upgrades and downgrades keep a yes/no or quantity option the client chose when the new product has its own option with the same code, at the new product's price.
 
 ### Fixed
 
+- Client pages whose address starts with the staff area's address (for example /staff-news with the staff area at /staff) open in the client area.
+- WHMCS import: credit notes with offset lines come in with the right amounts, and a rounding line keeps the WHMCS total when needed.
+- Quotes no longer link to an invoice that was deleted.
 - Products of a service module switched off in Extensions no longer show in the store, cart, checkout or add-on offers, and their product page opens again (it showed an error).
 - Extensions no longer uninstalls a service module while orders of it exist (after a new install, an old order could open another client's service).
 
