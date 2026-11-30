@@ -12,6 +12,7 @@ Server groups as in WHMCS: one hosting product on several servers, an import fro
 - **Server and username of a hosting service:** staff can set which server and username an existing account uses, saved in ClientFence only (for imported or moved accounts).
 - **Orders > Move services by account list:** for panels that cannot look accounts up, paste the server's account list (one "domain username" per line; cPanel's /etc/trueuserdomains as it is). Each listed service is linked to that server and username; nothing is created on the server.
 - **Subreg:** WHOIS privacy on and off (Subreg does not offer it for .cz and .eu), and Get EPP Code shows the code or has Subreg email it to the domain contact ([#82](https://github.com/cPFence/clientfence/issues/82)).
+- **ClientFence Pro (coming soon):** a card on System > Settings and a Pro page for the paid plans: Cloud and Proxmox VPS, Multi-Brand, usage billing and AI reply drafts. Licences are not on sale yet.
 
 ### Changed
 
@@ -33,6 +34,7 @@ Server groups as in WHMCS: one hosting product on several servers, an import fro
 - WHMCS import: credit notes with offset lines come in with the right amounts, and a rounding line keeps the WHMCS total when needed.
 - Imports from Upmind, Blesta, ClientExec, FOSSBilling and Paymenter name their source in what they save, such as the client's credit history and order history (they said WHMCS).
 - Quotes no longer link to an invoice that was deleted.
+- On a client's page, actions such as Close Client Account no longer open a page that was not found after a Profile sub-tab was used ([#95](https://github.com/cPFence/clientfence/issues/95)).
 - Products of a service module switched off in Extensions no longer show in the store, cart, checkout or add-on offers, and their product page opens again (it showed an error).
 - Extensions no longer uninstalls a service module while orders of it exist (after a new install, an old order could open another client's service).
 
