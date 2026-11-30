@@ -4844,6 +4844,10 @@
         "done": "ClientFence core patch: Add New Order as WHMCS: products and domains for one client in one order with one invoice,"
     },
     {
+        "file": "modules/Order/templates/admin/mod_order_new.html.twig",
+        "done": "ClientFence core patch: a DNS hosting service is one domain's zone, so its order asks for that domain (and is never \"Already set up\": the module creates the zone)."
+    },
+    {
         "file": "modules/Cart/Service.php",
         "done": "ClientFence core patch: a client's saved cart may predate a product or service module switch-off."
     },

@@ -245,7 +245,10 @@
                 <div class="col-md-6"><label class="form-label" for="u${it.key}">${esc(text.username)}</label>
                     <input class="form-control" type="text" id="u${it.key}" data-f="username" value="${esc(it.username)}" placeholder="${esc(text.generate)}" autocomplete="off"></div>
                 <div class="col-md-6"><label class="form-label" for="w${it.key}">${esc(text.password)}</label>
-                    <input class="form-control" type="text" id="w${it.key}" data-f="password" value="${esc(it.password)}" placeholder="${esc(text.generate)}" autocomplete="off"></div>` : '';
+                    <input class="form-control" type="text" id="w${it.key}" data-f="password" value="${esc(it.password)}" placeholder="${esc(text.generate)}" autocomplete="off"></div>`
+                // ClientFence core patch: a DNS hosting service is one domain's zone, so its order asks for that domain (and is never "Already set up": the module creates the zone).
+                : p.type === 'dnshosting' ? `<div class="col-md-6"><label class="form-label" for="d${it.key}">${esc(text.domain)}</label>
+                    <input class="form-control" type="text" id="d${it.key}" data-f="domain" value="${esc(it.domain)}" placeholder="example.com" autocomplete="off"></div>` : '';
             return `<div class="cf-order-item" data-key="${it.key}">
                 <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom">
                     <span class="badge bg-blue-lt">${esc(text.product)} ${i + 1}</span><strong class="flex-fill text-truncate">${esc(p.title)}</strong>
@@ -263,8 +266,8 @@
                         <input class="form-control" type="text" inputmode="decimal" id="o${it.key}" data-f="price" value="${esc(it.price)}">
                         <small class="form-hint">${esc(text.priceHint)}</small></div>
                     ${startHtml(it)}
-                    <div class="col-12"><label class="form-check mb-0"><input class="form-check-input" type="checkbox" id="i${it.key}" data-f="import"${it.import ? ' checked' : ''}>
-                        <span class="form-check-label">${esc(p.type === 'hosting' ? text.import : (p.imports ? text.link : text.setUp))}</span></label></div>
+                    ${p.type === 'dnshosting' ? '' : `<div class="col-12"><label class="form-check mb-0"><input class="form-check-input" type="checkbox" id="i${it.key}" data-f="import"${it.import ? ' checked' : ''}>
+                        <span class="form-check-label">${esc(p.type === 'hosting' ? text.import : (p.imports ? text.link : text.setUp))}</span></label></div>`}
                     ${it.import ? p.import_fields.map((f) => `<div class="col-md-6"><label class="form-label" for="x${it.key}-${esc(f.key)}">${esc(f.label)}</label>
                         <input class="form-control" type="text" id="x${it.key}-${esc(f.key)}" data-field="${esc(f.key)}" value="${esc(Object.hasOwn(it.fields, f.key) ? it.fields[f.key] : '')}" autocomplete="off">
                         ${f.hint ? `<small class="form-hint">${esc(f.hint)}</small>` : ''}</div>`).join('') : ''}
@@ -332,6 +335,7 @@
                 if (linked) item.domain_price = linked.price.trim();
                 Object.assign(item.config, { username: it.username.trim(), password: it.password });
             }
+            if (p.type === 'dnshosting') item.config.domain_name = it.domain.trim();
             return item;
         });
         state.domains.filter((d) => !state.products.some((p) => p.key === d.linkedTo))
