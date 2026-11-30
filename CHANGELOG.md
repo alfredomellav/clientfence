@@ -15,6 +15,8 @@ Server groups as in WHMCS: one hosting product on several servers, an import fro
 
 ### Changed
 
+- On a client's page, Invoice Selected Items asks first, and services with the same next due date go on one invoice, as WHMCS (unless the client has Separate Invoices on).
+- On Invoices, Mark Unpaid and Send Reminder ask first.
 - **Nominet:** ready for the new .uk platform. From 9 February 2027 it switches by itself: a new address, transfer codes for transfers and for Get EPP Code, and a .uk transfer adds one paid year, so check your .uk transfer prices. Until then it keeps the current platform; its settings now also take a client certificate.
 - The staff ticket list follows WHMCS's column order and shows each ticket's last reply time.
 - A new hosting server starts with a maximum of 200 accounts, and the maximum counts only when a server group picks the server, as in WHMCS.
@@ -24,6 +26,7 @@ Server groups as in WHMCS: one hosting product on several servers, an import fro
 
 ### Fixed
 
+- The DNS hosting email templates pass Email Templates > Validate ([#91](https://github.com/cPFence/clientfence/issues/91)).
 - Client pages whose address starts with the staff area's address (for example /staff-news with the staff area at /staff) open in the client area.
 - WHMCS import: credit notes with offset lines come in with the right amounts, and a rounding line keeps the WHMCS total when needed.
 - Quotes no longer link to an invoice that was deleted.
