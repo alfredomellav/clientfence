@@ -31,6 +31,7 @@ Server groups as in WHMCS: one hosting product on several servers, an import fro
 - With the staff area at /staff, the staff sign-in opens (it showed Page not found).
 - Client pages whose address starts with the staff area's address (for example /staff-news with the staff area at /staff) open in the client area.
 - WHMCS import: credit notes with offset lines come in with the right amounts, and a rounding line keeps the WHMCS total when needed.
+- Imports from Upmind, Blesta, ClientExec, FOSSBilling and Paymenter name their source in what they save, such as the client's credit history and order history (they said WHMCS).
 - Quotes no longer link to an invoice that was deleted.
 - Products of a service module switched off in Extensions no longer show in the store, cart, checkout or add-on offers, and their product page opens again (it showed an error).
 - Extensions no longer uninstalls a service module while orders of it exist (after a new install, an old order could open another client's service).
