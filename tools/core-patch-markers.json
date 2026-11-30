@@ -11666,5 +11666,13 @@
     {
         "file": "library/ClientFence/Site.php",
         "done": "ClientFence core patch: lists use the same effective record site as direct access;"
+    },
+    {
+        "file": "modules/System/templates/admin/mod_system_index.html.twig",
+        "done": "ClientFence core patch: a module without its own icon gets the cog of the icon set"
+    },
+    {
+        "file": "modules/Extension/templates/admin/mod_extension_index.html.twig",
+        "done": "ClientFence core patch: a module without its own icon gets the cog of the icon set"
     }
 ]

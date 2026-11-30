@@ -78,6 +78,9 @@
                                             <span class="bf-tile cf-tile-{{ group.shade }}" aria-hidden="true">
                                                 {% if (icon_filename != 'cog.svg') and (icon_filename|split('.')|last == 'svg' and ext.icon_path) %}
                                                     {{ source(ext.icon_path, ignore_missing = true) }}
+                                                {# ClientFence core patch: a module without its own icon gets the cog of the icon set (there is no cog.svg file). #}
+                                                {% elseif ext.icon_url|default('') in ['', 'assets/icons/cog.svg'] %}
+                                                    <svg class="icon"><use href="#settings" /></svg>
                                                 {% else %}
                                                     <img src="{{ ext.icon_url }}" alt="">
                                                 {% endif %}
