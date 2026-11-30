@@ -24,11 +24,15 @@ Server groups as in WHMCS: one hosting product on several servers, an import fro
 - Send Email from a client's page sends from the Email settings sender (it used the company email).
 - NameSilo, OpenSRS and CentralNic Reseller: the domain page says the transfer code was emailed to the domain contact, instead of showing that sentence as the code.
 - Upgrades and downgrades keep a yes/no or quantity option the client chose when the new product has its own option with the same code, at the new product's price.
+- With Disable New Signups on, new clients can still create their account to place an order: the sign-up page opens once a product is in their cart, and stays closed without one.
+- Client area and store pages show a small "Powered by ClientFence" link at the bottom (no version number). It has no setting; ClientFence Pro plans remove it.
+- Quotes, the quotes list and the account statement show amounts in the format of the page language, like the rest of the client area ([#93](https://github.com/cPFence/clientfence/issues/93)).
 
 ### Fixed
 
 - The DNS hosting email templates pass Email Templates > Bulk Actions > Validate All ([#91](https://github.com/cPFence/clientfence/issues/91)).
-- Orders > Add New Order asks for the domain of a DNS hosting product (staff could not order DNS hosting there).
+- Orders > Add New Order asks for the domain of a DNS hosting product, and a blank domain gets a clear message instead of an error (staff could not order DNS hosting there).
+- System > Settings and Extensions show a cog for a module without its own icon (the icon was broken).
 - With the staff area at /staff, the staff sign-in opens (it showed Page not found).
 - Client pages whose address starts with the staff area's address (for example /staff-news with the staff area at /staff) open in the client area.
 - WHMCS import: credit notes with offset lines come in with the right amounts, and a rounding line keeps the WHMCS total when needed.
