@@ -27,6 +27,8 @@ Server groups as in WHMCS: one hosting product on several servers, an import fro
 ### Fixed
 
 - The DNS hosting email templates pass Email Templates > Bulk Actions > Validate All ([#91](https://github.com/cPFence/clientfence/issues/91)).
+- Orders > Add New Order asks for the domain of a DNS hosting product (staff could not order DNS hosting there).
+- With the staff area at /staff, the staff sign-in opens (it showed Page not found).
 - Client pages whose address starts with the staff area's address (for example /staff-news with the staff area at /staff) open in the client area.
 - WHMCS import: credit notes with offset lines come in with the right amounts, and a rounding line keeps the WHMCS total when needed.
 - Quotes no longer link to an invoice that was deleted.
