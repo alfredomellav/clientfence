@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.64 (2026-11-27)
+## 1.0.64 (2026-12-01)
 
 Server groups as in WHMCS: one hosting product on several servers, an import from HostFact, and orders from new clients held for review. Guide: [Server groups](https://clientfence.com/docs/hosting-and-domains/server-groups/).
 
