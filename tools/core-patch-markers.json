@@ -11706,5 +11706,9 @@
     {
         "file": "load.php",
         "done": "ClientFence core patch: no log line for a library's deprecation notice (PHP 8.6 logs one per RedBean query); the owner cannot act on it."
+    },
+    {
+        "file": "modules/Servicedomain/Service.php",
+        "done": "ClientFence core patch: blank fields do not count (registrars drop them): at least two nameservers, in any of the five fields;"
     }
 ]

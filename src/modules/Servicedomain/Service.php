@@ -687,6 +687,11 @@ class Service implements \ClientFence\InjectionAwareInterface
         if (!isset($data['ns2'])) {
             throw new \ClientFence\InformationException('Nameserver 2 is required');
         }
+        // ClientFence core patch: blank fields do not count (registrars drop them): at least two nameservers, in any of the five fields;
+        // a host's ASCII form (an IDN one converted) has a letter or digit, so blank-looking characters do not count either.
+        if (count(array_filter([$data['ns1'], $data['ns2'], $data['ns3'] ?? null, $data['ns4'] ?? null, $data['ns5'] ?? null], fn ($ns): bool => ($ns = trim((string) $ns)) !== '' && preg_match('/[a-z0-9]/i', (string) idn_to_ascii($ns, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46)) === 1)) < 2) {
+            throw new \ClientFence\InformationException('At least two name servers are required.');
+        }
 
         $ns1 = $data['ns1'];
         $ns2 = $data['ns2'];

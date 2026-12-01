@@ -1179,7 +1179,10 @@ test('updates nameservers', function (): void {
     $result = $serviceMock->updateNameservers($serviceDomainModel, $data);
 
     expect($result)->toBeTrue()
-        ->and([$serviceDomainModel->ns5, $domain->getNs5()])->toBe(['ns5.example.com', 'ns5.example.com']);
+        ->and([$serviceDomainModel->ns5, $domain->getNs5()])->toBe(['ns5.example.com', 'ns5.example.com'])
+        // Staff may clear Nameserver 1 and keep two others (a registrar drops the blank slot).
+        ->and($serviceMock->updateNameservers($serviceDomainModel, ['ns1' => '', 'ns2' => 'ns2.example.com', 'ns3' => 'ns3.example.com']))->toBeTrue()
+        ->and($serviceMock->updateNameservers($serviceDomainModel, ['ns1' => 'первичный.домен.рф', 'ns2' => 'резервный.домен.рф']))->toBeTrue();
 });
 
 test('throws exception when updating nameservers with missing ns1 or ns2', function (array $data): void {
@@ -1192,6 +1195,9 @@ test('throws exception when updating nameservers with missing ns1 or ns2', funct
 })->with([
     [['ns2' => 'ns2.example.com']],
     [['ns1' => 'ns1.example.com']],
+    [['ns1' => '', 'ns2' => 'ns2.example.com']],
+    [['ns1' => 'ns1.example.com', 'ns2' => ' ', 'ns3' => '']],
+    [['ns1' => "\u{00A0}\u{202F}\u{3164}", 'ns2' => 'ns2.example.com']],
 ]);
 
 test('updates contacts', function (): void {
