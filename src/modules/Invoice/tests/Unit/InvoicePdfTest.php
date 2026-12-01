@@ -174,14 +174,20 @@ test('the invoice PDF labels the company number and escapes the custom client fi
         ->not->toContain('<script>');
 });
 
-test('in a right-to-left PDF a Latin line title keeps its word order and its right-to-left dates go on a line of their own', function (): void {
+test('in a right-to-left PDF a line title keeps its right-to-left dates on a line of their own', function (string $title, string $dates): void {
     [$di, $data] = invoicePdfFixture('ar_SA');
-    $title = 'QA BB Premium Managed Mail Service for Teams';
-    $dates = '٢٨ ديسمبر ٢٠٢٦ م - ٢٧ يناير ٢٠٢٧ م';
     $data['invoice']['lines'] = [['title' => $title . ' (' . $dates . ')', 'quantity' => 1, 'price' => 10, 'total' => 10]];
     $text = ClientFence\Mod\Invoice\RtlPdf::text(true);
     $html = (new ReflectionMethod(InvoicePdf::class, 'html'))->invoke(null, $di, $data, static fn (mixed $amount): string => (string) $amount, 'ar_SA');
 
     expect($html)->toContain($text($title) . '<br>' . $text($dates));
-});
+})->with(['Latin name' => ['QA BB Premium Managed Mail Service for Teams'], 'mixed name with an option' => ['QA BB Managed بريد إلكتروني Mail Plus (Priority Mail Archive)'], 'two-line name' => ["example.com\nPremium Hosting"], 'number name' => ['24-7'], 'symbol name' => ['+∞']])->with(['ICU 74 dates' => ['٢٨ ديسمبر ٢٠٢٦ م - ٢٧ يناير ٢٠٢٧ م'], 'ICU 76 dates' => ["٢٨\u{200F}/١٢\u{200F}/٢٠٢٦ - ٢٧\u{200F}/٠١\u{200F}/٢٠٢٧"]]);
+
+test('in a right-to-left PDF a title with an option in brackets stays whole', function (string $locale, string $title): void {
+    [$di, $data] = invoicePdfFixture($locale);
+    $data['invoice']['lines'] = [['title' => $title, 'quantity' => 1, 'price' => 10, 'total' => 10]];
+    $html = (new ReflectionMethod(InvoicePdf::class, 'html'))->invoke(null, $di, $data, static fn (mixed $amount): string => (string) $amount, $locale);
+
+    expect($html)->toContain(ClientFence\Mod\Invoice\RtlPdf::text(true)($title));
+})->with(['Arabic' => ['ar_SA', 'بريد - أعمال (أرشيف ٢٤ ساعة)'], 'Persian' => ['fa_IR', "میزبانی وب نیمه\u{200C}اختصاصی (بایگانی ۲۴ ساعته)"], 'Arabic number range' => ['ar_SA', 'رصيد الرسائل (١٠ - ٢٠)'], 'Persian number range' => ['fa_IR', 'بسته پیامک (۱۰۰ - ۲۰۰)']]);
 
