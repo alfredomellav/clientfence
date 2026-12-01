@@ -432,9 +432,22 @@ class ServiceInvoiceItem implements InjectionAwareInterface
         $pi->rel_id = $order->id;
         $pi->task = $task;
         $pi->status = \Model_InvoiceItem::STATUS_PENDING_PAYMENT;
+        // ClientFence core patch: show what each renewal pays for when invoiced before its due date.
+        $range = '';
+        if ($task === \Model_InvoiceItem::TASK_RENEW && $period !== null && $order->expires_at) {
+            $from = (int) strtotime($order->expires_at);
+            $nextExpiry = $corderService->periodEnd($period, $from, $corderService->orderActivatedAt($order), 1, $corderService->prorataDay($order));
+            $to = strtotime('-1 day', $nextExpiry);
+            $formatter = new \IntlDateFormatter(\ClientFence\Mod\Product\Translations::locale($client->lang ?: null), \IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE);
+            $range = ' (' . $formatter->format($from) . ' - ' . $formatter->format($to) . ')';
+        }
         // ClientFence core patch: configurable options (Product/Options.php) are listed on the line.
         $orderConfig = json_decode((string) ($order->config ?? ''), true);
-        $pi->title = \ClientFence\Mod\Product\Options::titleWith((string) $order->title, is_array($orderConfig['option_lines'] ?? null) ? $orderConfig['option_lines'] : []);
+        $pi->title = \ClientFence\Mod\Product\Options::titleWith(
+            (string) $order->title,
+            is_array($orderConfig['option_lines'] ?? null) ? $orderConfig['option_lines'] : [],
+            255 - mb_strlen($range),
+        ) . $range;
         $pi->period = $period;
         $pi->quantity = $quantity;
         $pi->unit = $unit;

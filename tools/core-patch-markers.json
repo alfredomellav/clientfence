@@ -11766,5 +11766,9 @@
     {
         "file": "modules/Servicedomain/Service.php",
         "done": "ClientFence core patch: blank fields do not count (registrars drop them): at least two nameservers, in any of the five fields;"
+    },
+    {
+        "file": "modules/Invoice/ServiceInvoiceItem.php",
+        "done": "ClientFence core patch: show what each renewal pays for when invoiced before its due date."
     }
 ]
