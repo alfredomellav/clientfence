@@ -37,6 +37,37 @@ class ProductCategory implements TimestampInterface
     #[ORM\Column(name: 'icon_url', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $iconUrl = null;
 
+    // ClientFence core patch: category links and storefront content.
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 255, unique: true, nullable: true)]
+    private ?string $slug = null;
+
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::BOOLEAN, options: ['default' => false])]
+    private bool $hidden = false;
+
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
+    private ?string $headline = null;
+
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
+    private ?string $tagline = null;
+
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true, columnDefinition: 'MEDIUMTEXT DEFAULT NULL')]
+    private ?string $features = null;
+
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true, columnDefinition: 'MEDIUMTEXT DEFAULT NULL')]
+    private ?string $gateways = null;
+
+    public function getGateways(): array
+    {
+        return array_map(intval(...), json_decode($this->gateways ?? '[]', true, flags: JSON_THROW_ON_ERROR));
+    }
+
+    public function setGateways(array $gateways): self
+    {
+        $this->gateways = $gateways === [] ? null : json_encode($gateways, JSON_THROW_ON_ERROR);
+
+        return $this;
+    }
+
     public function getId(): ?int
     {
         return $this->id;
@@ -74,6 +105,66 @@ class ProductCategory implements TimestampInterface
     public function setIconUrl(?string $iconUrl): self
     {
         $this->iconUrl = $iconUrl;
+
+        return $this;
+    }
+
+    public function getSlug(): ?string
+    {
+        return $this->slug;
+    }
+
+    public function setSlug(?string $slug): self
+    {
+        $this->slug = $slug;
+
+        return $this;
+    }
+
+    public function isHidden(): bool
+    {
+        return $this->hidden;
+    }
+
+    public function setHidden(bool $hidden): self
+    {
+        $this->hidden = $hidden;
+
+        return $this;
+    }
+
+    public function getHeadline(): ?string
+    {
+        return $this->headline;
+    }
+
+    public function setHeadline(?string $headline): self
+    {
+        $this->headline = $headline;
+
+        return $this;
+    }
+
+    public function getTagline(): ?string
+    {
+        return $this->tagline;
+    }
+
+    public function setTagline(?string $tagline): self
+    {
+        $this->tagline = $tagline;
+
+        return $this;
+    }
+
+    public function getFeatures(): array
+    {
+        return json_decode($this->features ?? '[]', true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public function setFeatures(array $features): self
+    {
+        $this->features = $features === [] ? null : json_encode($features, JSON_THROW_ON_ERROR);
 
         return $this;
     }

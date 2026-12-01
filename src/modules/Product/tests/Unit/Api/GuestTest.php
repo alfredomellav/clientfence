@@ -98,7 +98,7 @@ test('gets category list', function (): void {
     $serviceMock->shouldReceive('inCurrency')->andReturnSelf();
     $serviceMock->shouldReceive('getPaginatedProductCategories')
         ->once()
-        ->with(['status' => 'enabled', 'visible_ids' => null, 'visible_category_ids' => null])
+        ->with(['status' => 'enabled', 'visible_ids' => null, 'visible_category_ids' => null], null, true)
         ->andReturn(['list' => []]);
 
     $api->setService($serviceMock);

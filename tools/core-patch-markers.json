@@ -10873,7 +10873,7 @@
     },
     {
         "file": "modules/Invoice/Controller/Client.php",
-        "done": "ClientFence core patch: whether the invoice's site offers this gateway for a new payment (ClientFence\\Site::visible())."
+        "done": "ClientFence core patch: hosted payments follow the invoice's site and product categories."
     },
     {
         "file": "modules/Invoice/Service.php",
@@ -11802,5 +11802,201 @@
     {
         "file": "library/ClientFence/Api/Dispatcher.php",
         "done": "so every check below gets the name in lower case."
+    },
+    {
+        "file": "modules/Product/Entity/ProductCategory.php",
+        "done": "ClientFence core patch: category links and storefront content."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: category links use the same slug allocation during migration and creation."
+    },
+    {
+        "file": "modules/Product/Repository/ProductCategoryRepository.php",
+        "done": "ClientFence core patch: hidden categories stay reachable by their direct links."
+    },
+    {
+        "file": "modules/Product/Api/Admin.php",
+        "done": "ClientFence core patch: category storefront fields and translations can be saved on update."
+    },
+    {
+        "file": "modules/Product/Api/Admin.php",
+        "done": "ClientFence core patch: category storefront fields and translations can be saved on creation."
+    },
+    {
+        "file": "modules/Product/Api/Guest.php",
+        "done": "ClientFence core patch: a category's direct link remains available when hidden."
+    },
+    {
+        "file": "modules/Order/Controller/Client.php",
+        "done": "ClientFence core patch: direct store links for product categories."
+    },
+    {
+        "file": "install/sql/structure.sql",
+        "done": "UNIQUE KEY `slug` (`slug`)"
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_manage.html.twig",
+        "done": "ClientFence core patch: every category, hidden ones too (the store's list leaves them out and saving would clear the category)."
+    },
+    {
+        "file": "install/sql/content.sql",
+        "done": "(33,'clientfence_patch','32'"
+    },
+    {
+        "file": "install/sql/structure.sql",
+        "done": "gateways` mediumtext DEFAULT NULL"
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "public function cartCategoryGateways"
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "$creditOnly = $allowed !== null && $offered === []"
+    },
+    {
+        "file": "modules/Clientfence/Migrations.php",
+        "done": "32 => 'm32CategoryGateways'"
+    },
+    {
+        "file": "modules/Clientfence/Migrations.php",
+        "done": "private static function m32CategoryGateways"
+    },
+    {
+        "file": "modules/Invoice/Api/Client.php",
+        "done": "ServicePayGateway::assertInvoiceGateway($di, $invoice"
+    },
+    {
+        "file": "modules/Invoice/Api/Guest.php",
+        "done": "$gatewayService->getActive($data,"
+    },
+    {
+        "file": "modules/Invoice/Api/Guest.php",
+        "done": "ServicePayGateway::assertInvoiceGateway($di, $invoice"
+    },
+    {
+        "file": "modules/Invoice/Api/Guest.php",
+        "done": "$cart->cartCategoryGateways($cart->getSessionCart())"
+    },
+    {
+        "file": "modules/Invoice/Receipts.php",
+        "done": "$categoryGateways = $invoice === null ?"
+    },
+    {
+        "file": "modules/Invoice/SavedCards.php",
+        "done": "->info(sprintf('Invoice #%s: skipped saved payment method"
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ServicePayGateway::assertInvoiceGateway($this->di, $invoice"
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ServicePayGateway::orderCategoryGateways($this->di, [(int) $order->id])"
+    },
+    {
+        "file": "modules/Invoice/ServicePayGateway.php",
+        "done": "public static function categoryGateways"
+    },
+    {
+        "file": "modules/Invoice/ServicePayGateway.php",
+        "done": "public static function orderCategoryGateways"
+    },
+    {
+        "file": "modules/Invoice/ServicePayGateway.php",
+        "done": "public static function invoiceCategoryGateways"
+    },
+    {
+        "file": "modules/Invoice/ServicePayGateway.php",
+        "done": "public static function assertInvoiceGateway"
+    },
+    {
+        "file": "modules/Invoice/ServicePayGateway.php",
+        "done": "if ($categoryGateways !== null && !in_array"
+    },
+    {
+        "file": "modules/Product/Entity/ProductCategory.php",
+        "done": "private ?string $gateways = null;"
+    },
+    {
+        "file": "modules/Product/Entity/ProductCategory.php",
+        "done": "public function getGateways"
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "private function categoryGatewayIds"
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "'gateways' => $model->getGateways()"
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "$category->setGateways($this->categoryGatewayIds((array) ($data['gateways'] ?? [])));"
+    },
+    {
+        "file": "modules/Product/Translations.php",
+        "done": "ClientFence core patch: partial category translations leave the fields absent from a submitted language intact."
+    },
+    {
+        "file": "modules/Order/Controller/Client.php",
+        "done": "->product_category_get(['slug' => $slug])"
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "in_array((int) $item['parent_id'], $products, true)"
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ServicePayGateway::orderCategoryGateways($this->di, [$id])"
+    },
+    {
+        "file": "modules/Invoice/ServicePayGateway.php",
+        "done": "ClientFence core patch: the upgrade's hook line links it before the upgrade record receives its invoice ID."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ServicePayGateway::assertInvoiceGateway($this->di, $model, (int) $data['gateway_id'])"
+    },
+    {
+        "file": "modules/Invoice/Api/Guest.php",
+        "done": "ClientFence core patch: the one-page checkout offers only the methods its product's category allows."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_category.html.twig",
+        "done": "ClientFence core patch: the category's features list editor (mod_product_translations.html.twig)."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_category.html.twig",
+        "done": "ClientFence core patch: the category's store link, Hidden, store texts and allowed payment methods."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_category.html.twig",
+        "done": "ClientFence core patch: staff who cannot see payment methods send none, so the saved ones stay."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_category.html.twig",
+        "done": "ClientFence core patch: the link shown follows the Link field; features are added, removed and moved in place"
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_index.html.twig",
+        "done": "ClientFence core patch: a new category's store link (blank: made from the title) and Hidden."
+    },
+    {
+        "file": "themes/palisade/html/mod_order_index.html.twig",
+        "done": "ClientFence core patch: a category's link opens its tab; a hidden category (left out of the list) gets its own."
+    },
+    {
+        "file": "themes/palisade/html/mod_order_index.html.twig",
+        "done": "ClientFence core patch: the chosen category's headline, tagline and features (Products → Categories)."
+    },
+    {
+        "file": "themes/palisade/html/mod_cart_index.html.twig",
+        "done": "ClientFence core patch: only the methods every product category in the cart allows (cart), as checkout accepts; none in common is said, as checkout says it."
+    },
+    {
+        "file": "themes/palisade/html/mod_order_product.html.twig",
+        "done": "ClientFence core patch: only the methods the product's category allows (product_id), as checkout accepts."
     }
 ]

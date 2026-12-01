@@ -28,6 +28,9 @@
 {% block content %}
 {% set cart_currency = guest.cart_get_currency %}
 {% set categories = guest.product_category_get_list({ per_page: 100 }).list|filter(c => c.products|length > 0) %}
+{# ClientFence core patch: a category's link opens its tab; a hidden category (left out of the list) gets its own. #}
+{% set opened = category_slug|default('') is not same as('') ? guest.product_category_get({ slug: category_slug }) : null %}
+{% if opened and opened.products|length > 0 and opened.id not in categories|map(c => c.id) %}{% set categories = categories|merge([opened]) %}{% endif %}
 {% set order = ['1W', '1M', '3M', '6M', '1Y', '2Y', '3Y'] %}
 {% set used = [] %}
 {% for category in categories %}
@@ -44,7 +47,8 @@
 
 <div class="bf-store" data-bf-store
      data-currency="{{ cart_currency.code }}" data-rate="{{ cart_currency.conversion_rate }}"
-     data-cycle="{{ first_cycle }}">
+     data-cycle="{{ first_cycle }}" data-open-category="{{ opened.id ?? '' }}"
+     data-store-url="{{ 'order'|url }}" data-category-url="{{ 'order/category'|url ~ '/' }}">
     <script nonce="{{ csp_nonce }}" type="application/json" data-bf-store-texts>{{ {
         cycles: sm.cycle_texts()|trim,
         billedMonthly: 'Billed monthly'|trans,
@@ -87,7 +91,7 @@
             <div class="bf-tabs" role="group" aria-label="{{ 'Categories'|trans }}">
                 <button type="button" class="bf-tab is-on" aria-pressed="true" data-category="">{{ 'All products'|trans }}</button>
                 {% for category in categories %}
-                    <button type="button" class="bf-tab" aria-pressed="false" data-category="{{ category.id }}">{{ category.title }}</button>
+                    <button type="button" class="bf-tab" aria-pressed="false" data-category="{{ category.id }}" data-slug="{{ category.slug }}">{{ category.title }}</button>
                 {% endfor %}
             </div>
             {% if used|length > 1 %}
@@ -110,6 +114,21 @@
                 </select>
             {% endif %}
         </div>
+
+        {# ClientFence core patch: the chosen category's headline, tagline and features (Products → Categories). #}
+        {% for category in categories|filter(c => c.headline|default('') or c.tagline|default('') or c.features|default([]) is not empty) %}
+            <section class="bf-category-head" data-category-head="{{ category.id }}" hidden>
+                {% if category.headline %}<h2>{{ category.headline }}</h2>{% endif %}
+                {% if category.tagline %}<p>{{ category.tagline }}</p>{% endif %}
+                {% if category.features|default([]) is not empty %}
+                    <ul class="bf-points">
+                        {% for feature in category.features %}
+                            <li><svg class="icon" aria-hidden="true"><use href="#check"/></svg><span>{{ feature }}</span></li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+        {% endfor %}
 
         {# The chosen category's description (Products → Categories), for example a tip with a link. #}
         {% for category in categories|filter(c => c.description|default('')|trim) %}

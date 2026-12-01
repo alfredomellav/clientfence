@@ -175,7 +175,7 @@ test('a closed store lists its TLDs on admin pages to signed-in staff only', fun
     'public page, staff' => ['/order', true, ['result' => []]],
 ]);
 
-test('a closed store answers a product page with 404', function (): void {
+test('a closed store answers direct store links with 404', function (string $method, array $data, string $message): void {
     $di = container();
     $di['mod_config'] = $di->protect(fn (string $name): array => $name === 'order' ? ['store_mode' => 'closed'] : []);
     $di['session'] = new class {
@@ -186,9 +186,12 @@ test('a closed store answers a product page with 404', function (): void {
     };
     $di['request'] = Request::create('/order');
 
-    expect(fn () => Service::storeGate($di, 'guest', 'product', 'get', new stdClass(), ['id' => 1]))
-        ->toThrow(fn (ClientFence\InformationException $e) => expect([$e->getMessage(), $e->getCode()])->toBe(['Product not found', 404]));
-});
+    expect(fn () => Service::storeGate($di, 'guest', 'product', $method, new stdClass(), $data))
+        ->toThrow(fn (ClientFence\InformationException $e) => expect([$e->getMessage(), $e->getCode()])->toBe([$message, 404]));
+})->with([
+    'product' => ['get', ['id' => 1], 'Product not found'],
+    'category' => ['category_get', ['slug' => 'hosting'], 'Category not found'],
+]);
 
 // ClientFence: the store open to one client group (Client/Groups.php).
 test('a store open to one client group lets in an active or inactive client in it, whichever of their groups it is', function (): void {

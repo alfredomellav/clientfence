@@ -303,6 +303,12 @@ final class SavedCards
             if (!$byStaff && $row['gateway_id'] !== null && (int) $row['gateway_id'] !== $adapter->gatewayId()) {
                 return ['paid' => false, 'error' => null];
             }
+            $allowed = ServicePayGateway::invoiceCategoryGateways($di, $invoice);
+            if ($allowed !== null && !in_array($adapter->gatewayId(), $allowed, true)) {
+                $di['logger']->info(sprintf('Invoice #%s: skipped saved payment method #%s excluded by product categories.', $invoice->id, $adapter->gatewayId()));
+
+                return ['paid' => false, 'error' => __trans('Payment method not found')];
+            }
             $attempt = (int) $db->fetchOne('SELECT attempts FROM invoice_card_charge WHERE invoice_id = ?', [(int) $invoice->id]);
             // Held after runDue read it (a staff charge PayPal holds): a cron try would charge twice.
             if (!$byStaff && $attempt >= self::HELD) {

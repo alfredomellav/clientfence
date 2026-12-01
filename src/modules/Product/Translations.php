@@ -53,6 +53,41 @@ final class Translations
         return (string) self::text($di, 'product', (int) $product->getId(), 'title', $product->getTitle(), $locale);
     }
 
+    public static function categoryStoreFields(array $data): array
+    {
+        $fields = [];
+        foreach (['headline', 'tagline'] as $field) {
+            if (array_key_exists($field, $data)) {
+                $value = $data[$field];
+                if ($value !== null && (!is_string($value) || mb_strlen(trim($value)) > 255)) {
+                    throw new InformationException(__trans('The category headline and tagline must each be at most 255 characters.'));
+                }
+                $fields[$field] = trim($value ?? '') === '' ? null : trim($value);
+            }
+        }
+        if (array_key_exists('features', $data)) {
+            $features = $data['features'] ?? [];
+            if (!is_array($features) || !array_is_list($features)) {
+                throw new InformationException(__trans('Category features must be a list of labels.'));
+            }
+            $labels = [];
+            foreach ($features as $label) {
+                if (!is_string($label) || mb_strlen(trim($label)) > 255) {
+                    throw new InformationException(__trans('Each category feature must be a text label of at most 255 characters.'));
+                }
+                if (trim($label) !== '') {
+                    $labels[] = trim($label);
+                }
+            }
+            if (count($labels) > 50) {
+                throw new InformationException(__trans('A category can have at most 50 features.'));
+            }
+            $fields['features'] = $labels;
+        }
+
+        return $fields;
+    }
+
     /**
      * An API array (with `id`, `title`, `description`) with the page language's texts.
      *
@@ -66,32 +101,48 @@ final class Translations
             $row[$field] = self::text($di, $kind, (int) $row['id'], $field, $row[$field]);
         }
 
+        if ($kind === 'category') {
+            foreach (['headline', 'tagline'] as $field) {
+                $row[$field] = self::text($di, $kind, (int) $row['id'], $field, $row[$field] ?? null);
+            }
+            $features = self::text($di, $kind, (int) $row['id'], 'features', null);
+            if ($features !== null) {
+                $row['features'] = json_decode($features, true, flags: JSON_THROW_ON_ERROR);
+            }
+        }
+
         return $row;
     }
 
     /**
      * Staff view of an item's texts by language.
      *
-     * @return array<string, array{title: ?string, description: ?string}>
+     * @return array<string, array{title: ?string, description: ?string, headline?: ?string, tagline?: ?string, features?: ?array}>
      */
     public static function forItem(\Pimple\Container $di, string $kind, int $refId): array
     {
         try {
-            $rows = $di['em']->getConnection()->fetchAllAssociative('SELECT lang, title, description FROM ' . self::TABLE . ' WHERE kind = ? AND ref_id = ? ORDER BY lang', [$kind, $refId]);
+            $rows = $di['em']->getConnection()->fetchAllAssociative('SELECT * FROM ' . self::TABLE . ' WHERE kind = ? AND ref_id = ? ORDER BY lang', [$kind, $refId]);
         } catch (\Throwable) {
             return [];
         }
         $out = [];
         foreach ($rows as $row) {
-            $out[(string) $row['lang']] = ['title' => $row['title'], 'description' => $row['description']];
+            $texts = ['title' => $row['title'], 'description' => $row['description']];
+            if ($kind === 'category') {
+                $texts += array_intersect_key($row, array_flip(['headline', 'tagline', 'features']));
+                if (isset($texts['features'])) {
+                    $texts['features'] = json_decode($texts['features'], true, flags: JSON_THROW_ON_ERROR);
+                }
+            }
+            $out[(string) $row['lang']] = $texts;
         }
 
         return $out;
     }
 
     /**
-     * Replaces an item's texts with $translations[lang] = {title, description}; a blank field uses
-     * the default text and a language left out (or left blank) loses its texts.
+     * ClientFence core patch: partial category translations leave the fields absent from a submitted language intact.
      *
      * @param array<mixed> $translations
      */
@@ -106,18 +157,33 @@ final class Translations
             }
             $row = [];
             foreach (['title', 'description'] as $field) {
+                if ($kind === 'category' && is_array($texts) && !array_key_exists($field, $texts)) {
+                    continue;
+                }
                 $value = is_array($texts) && is_string($texts[$field] ?? null) ? trim($texts[$field]) : '';
                 $row[$field] = $value === '' ? null : $value;
             }
-            if ($row['title'] !== null || $row['description'] !== null) {
-                $rows[$lang] = $row;
+            if ($kind === 'category' && is_array($texts)) {
+                $extra = self::categoryStoreFields($texts);
+                if (isset($extra['features'])) {
+                    $extra['features'] = $extra['features'] === [] ? null : json_encode($extra['features'], JSON_THROW_ON_ERROR);
+                }
+                $row += $extra;
             }
+            $rows[$lang] = $row;
         }
 
         $now = date('Y-m-d H:i:s');
         $di['em']->getConnection()->transactional(function ($db) use ($kind, $refId, $rows, $now): void {
+            $saved = $kind === 'category' && $rows !== []
+                ? $db->fetchAllAssociativeIndexed('SELECT lang, title, description, headline, tagline, features FROM ' . self::TABLE . ' WHERE kind = ? AND ref_id = ?', [$kind, $refId])
+                : [];
             $db->delete(self::TABLE, ['kind' => $kind, 'ref_id' => $refId]);
             foreach ($rows as $lang => $row) {
+                $row += $saved[$lang] ?? [];
+                if (array_filter($row, static fn (?string $value): bool => $value !== null) === []) {
+                    continue;
+                }
                 $db->insert(self::TABLE, ['kind' => $kind, 'ref_id' => $refId, 'lang' => $lang] + $row + ['created_at' => $now, 'updated_at' => $now]);
             }
         });
@@ -143,13 +209,17 @@ final class Translations
     {
         return RequestCache::remember($di, 'product_translation.' . $locale, static function () use ($di, $locale): array {
             try {
-                $rows = $di['em']->getConnection()->fetchAllAssociative('SELECT kind, ref_id, title, description FROM ' . self::TABLE . ' WHERE lang = ?', [$locale]);
+                $rows = $di['em']->getConnection()->fetchAllAssociative('SELECT * FROM ' . self::TABLE . ' WHERE lang = ?', [$locale]);
             } catch (\Throwable) {
                 return [];
             }
             $out = [];
             foreach ($rows as $row) {
-                $out[(string) $row['kind']][(int) $row['ref_id']] = ['title' => $row['title'], 'description' => $row['description']];
+                $fields = ['title', 'description'];
+                if ($row['kind'] === 'category') {
+                    array_push($fields, 'headline', 'tagline', 'features');
+                }
+                $out[(string) $row['kind']][(int) $row['ref_id']] = array_intersect_key($row, array_flip($fields));
             }
 
             return $out;

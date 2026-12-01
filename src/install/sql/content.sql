@@ -236,9 +236,9 @@ UNLOCK TABLES;
 LOCK TABLES `product_category` WRITE;
 /*!40000 ALTER TABLE `product_category` DISABLE KEYS */;
 
-INSERT INTO `product_category` (`id`, `title`, `description`, `icon_url`, `created_at`, `updated_at`)
+INSERT INTO `product_category` (`id`, `title`, `slug`, `description`, `icon_url`, `created_at`, `updated_at`)
 VALUES
-	(1,'Default category',NULL,NULL,NOW(),NOW());
+	(1,'Default category','default-category',NULL,NULL,NOW(),NOW());
 
 /*!40000 ALTER TABLE `product_category` ENABLE KEYS */;
 UNLOCK TABLES;
@@ -344,7 +344,7 @@ VALUES
 	-- ClientFence core patch: fresh installs include the number series migration.
 	-- ClientFence core patch: fresh installs include the notice and email log site migration.
 	-- ClientFence core patch: fresh installs include the separate accounts email migration.
-	(33,'clientfence_patch','30',0,NULL,NULL,NOW(),NOW()),
+	(33,'clientfence_patch','32',0,NULL,NULL,NOW(),NOW()),
 	(34,'clientfence_setup','pending',0,NULL,NULL,NOW(),NOW()),
 	(35,'invoice_series_paid','CF',0,NULL,NULL,NOW(),NOW()),
 	(36,'migrations_servicednshosting','1',0,NULL,NULL,NOW(),NOW());

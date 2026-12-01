@@ -930,15 +930,35 @@ class Service implements InjectionAwareInterface
         return $this->findCartProducts($model);
     }
 
+    public function cartCategoryGateways(Cart|\Model_Cart $cart, ?array $items = null): ?array
+    {
+        $items ??= array_map(fn ($line): array => ['product_id' => $this->cartProductProductId($line)] + $this->getItemConfig($line), $this->getCartProducts($cart));
+        $families = [];
+        $products = [];
+        foreach ($items as $item) {
+            $id = (int) ($item['product_id'] ?? 0);
+            if ($id === 0) {
+                continue;
+            }
+            $family = $item[self::CART_FAMILY_KEY] ?? null;
+            if (isset($item[self::CART_ADDON_FOR_KEY])) {
+                $id = (int) ($this->addonParent($item, $id)?->product_id ?? $id);
+            } elseif (($family !== null ? isset($families[$family]) : isset($item['parent_id']) && in_array((int) $item['parent_id'], $products, true))
+                && $this->getProductService()->findProductById($id)->isAddon()) {
+                // ClientFence core patch: the bundled add-on's main product is already a cart line.
+                continue;
+            }
+            if ($family !== null) {
+                $families[$family] = true;
+            }
+            $products[] = $id;
+        }
+
+        return \ClientFence\Mod\Invoice\ServicePayGateway::categoryGateways($this->di, $products);
+    }
+
     public function checkoutCart(Cart|\Model_Cart $cart, Client|\Model_Client $client, $gateway_id = null): array
     {
-        // ClientFence core patch (CF-172): only a payment method the checkout offers, as invoice/choose_gateway checks.
-        if ($gateway_id !== null && $gateway_id !== '') {
-            $currency = (string) $this->toApiArray($cart, false, $client)['currency']['code'];
-            if (!in_array((int) $gateway_id, array_column(\ClientFence\Mod\Invoice\Receipts::paymentMethods($this->di, 0, $currency, true), 'id'), true)) {
-                throw new \ClientFence\InformationException('Payment method not found', null, 813);
-            }
-        }
         $promoId = $this->cartPromoId($cart);
         if ($promoId) {
             $promo = $this->getProductService()->findPromoById($promoId);
@@ -1006,7 +1026,7 @@ class Service implements InjectionAwareInterface
         }
 
         $result = [
-            'gateway_id' => $gateway_id,
+            'gateway_id' => $invoice instanceof \Model_Invoice && $invoice->gateway_id === null ? null : $gateway_id,
             'invoice_hash' => null,
             'order_id' => $order->getId(),
             'orders' => $orders,
@@ -1134,6 +1154,16 @@ class Service implements InjectionAwareInterface
             }
         }
         $currencyCode = $currency->getCode();
+        $allowed = $staff === null && $ca['total'] > 0 ? $this->cartCategoryGateways($cart, $ca['items']) : null;
+        $hasGateway = $staff === null && $gateway_id !== null && $gateway_id !== '';
+        $offered = [];
+        if ($hasGateway || $allowed !== null) {
+            $subscribable = array_filter($ca['items'], static fn (array $item): bool => !empty($item['period'])) !== [];
+            $offered = array_column(\ClientFence\Mod\Invoice\Receipts::paymentMethods($this->di, 0, $currencyCode, $subscribable, categoryGateways: $allowed), 'id');
+        }
+        $creditOnly = $allowed !== null && $offered === [];
+        // ClientFence core patch (CF-172): only a payment method the checkout offers, as invoice/choose_gateway checks.
+        $gatewayOffered = !$hasGateway || in_array((int) $gateway_id, $offered, true);
         // ClientFence core patch: a cart in a currency the site does not offer orders only in the client's own (ClientFence\Site::visible()).
         if ($staff === null && !\ClientFence\Site::shows($this->di, 'currency', $currencyCode) && $this->clientCurrency($client) !== $currencyCode) {
             throw new \ClientFence\InformationException('Currency not found');
@@ -1170,7 +1200,7 @@ class Service implements InjectionAwareInterface
         $this->autoPromo = $autoPromo;
 
         try {
-            return $this->di['em']->wrapInTransaction(function () use ($ca, $cart, $client, $legacyClient, $currency, $currencyCode, $gateway_id, $taxed, $promo, $promoProductService, $staff, $hold, &$reservedOrderIds, &$reservedCount) {
+            return $this->di['em']->wrapInTransaction(function () use ($ca, $cart, $client, $legacyClient, $currency, $currencyCode, $gateway_id, $hasGateway, $gatewayOffered, $creditOnly, $taxed, $promo, $promoProductService, $staff, $hold, &$reservedOrderIds, &$reservedCount) {
                 if ($promo instanceof Promo) {
                     $this->assertClientAbleToUsePromoForUpdate($client, $promo);
                 }
@@ -1182,7 +1212,7 @@ class Service implements InjectionAwareInterface
                 $orders = [];
                 $invoice_items = [];
                 $firstPeriodOnly = [];
-                $invoiceModel = null;
+                $invoiceModel = $invoiceService = null;
                 $master_order = null;
                 $requestedProductQuantities = [];
                 $dnsZones = [];
@@ -1383,7 +1413,22 @@ class Service implements InjectionAwareInterface
                 if ($ca['total'] > 0 && ($staff === null || !empty($staff['invoice']))) { // crete invoice if order total > 0
                     $invoiceService = $this->di['mod_service']('Invoice');
                     // ClientFence core patch: catalog prices may include tax (Invoice\Service::applyInclusiveTax()).
-                    $invoiceModel = $invoiceService->prepareInvoice($legacyClient, ['client_id' => $this->clientId($client), 'items' => $invoice_items, 'gateway_id' => $gateway_id, 'prices_include_tax' => true]);
+                    $invoiceModel = $invoiceService->prepareInvoice($legacyClient, ['client_id' => $this->clientId($client), 'items' => $invoice_items, 'gateway_id' => $staff === null ? null : $gateway_id, 'prices_include_tax' => true]);
+                }
+                if (($creditOnly || $hasGateway)
+                    && ($invoiceModel === null || $invoiceService->getBalanceDue($invoiceModel) > max(0.0, $invoiceService->getFreeCredit($this->clientId($client))))) {
+                    if ($creditOnly) {
+                        throw new \ClientFence\InformationException(__trans('These products cannot be paid with the same payment method. Please order them separately.'));
+                    }
+                    if (!$gatewayOffered) {
+                        throw new \ClientFence\InformationException(__trans('Payment method not found'), null, 813);
+                    }
+                    if ($invoiceModel !== null) {
+                        $invoiceModel->gateway_id = $gateway_id;
+                        $this->di['db']->store($invoiceModel);
+                    }
+                }
+                if ($invoiceModel !== null) {
                     if (!empty($staff['quote'])) {
                         return [$master_order, $invoiceModel, []];
                     }

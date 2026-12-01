@@ -164,6 +164,7 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
                 // A product's configurable options (Product/Options.php) with their prices.
                 'options' => 'list',
                 'category_get_list' => 'page',
+                'category_get' => 'not_found',
                 // Not category_get_pairs: category names only, and the admin product page loads
                 // its Category list through it (an empty list cleared the category on save).
             ],
@@ -529,7 +530,7 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
             'page' => ['result' => ['pages' => 0, 'page' => 1, 'per_page' => max(1, (int) ($data['per_page'] ?? 100)), 'total' => 0, 'list' => []]],
             'list' => ['result' => []],
             // 404: a product page of a closed store is "not found", not a server error.
-            'not_found' => throw new InformationException('Product not found', null, 404),
+            'not_found' => throw new InformationException($method === 'category_get' ? __trans('Category not found') : 'Product not found', null, 404),
             default => throw new InformationException('The store is not available.'),
         };
     }

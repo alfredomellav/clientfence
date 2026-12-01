@@ -6,7 +6,9 @@ namespace ClientFence\Mod\Clientfence\Whmcs;
 
 use ClientFence\Config;
 use ClientFence\Mod\Product\CurrencyPrices;
+use ClientFence\Mod\Product\Service as ProductService;
 use ClientFence\Mod\Product\Translations;
+use ClientFence\Tools;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -178,12 +180,18 @@ final class Catalogue
             return 0;
         }
         $description = trim(implode("\n\n", array_filter([trim((string) ($row['headline'] ?? '')), trim((string) ($row['tagline'] ?? ''))])));
+        $title = self::cut($row['name'] ?? '', 100) ?: 'Group ' . $row['id'];
+        $base = (new Tools())->slug($title);
         $this->db->insert('product_category', [
-            'title' => self::cut($row['name'] ?? '', 100) ?: 'Group ' . $row['id'],
+            'title' => $title,
+            'slug' => $base === '' ? null : ProductService::availableCategorySlug($this->db, $base),
             'description' => $description === '' ? null : $description,
             'created_at' => $this->now, 'updated_at' => $this->now,
         ]);
         $categoryId = (int) $this->db->lastInsertId();
+        if ($base === '') {
+            $this->db->update('product_category', ['slug' => ProductService::availableCategorySlug($this->db, 'category-' . $categoryId)], ['id' => $categoryId]);
+        }
         $this->map->put('category', (int) $row['id'], $categoryId);
         self::translate($this->source, $this->db, $this->now, 'product_group', $row, 'category', $categoryId);
 

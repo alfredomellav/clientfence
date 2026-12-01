@@ -3094,6 +3094,40 @@ a.list-group-item {
   }
 }
 
+// The open category's headline, tagline and features above its products (mod_order_index.html.twig).
+.bf-category-head {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  overflow-wrap: anywhere;
+
+  &[hidden] {
+    display: none;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: var(--bf-muted);
+  }
+
+  .bf-points {
+    flex-flow: row wrap;
+    column-gap: 1.5rem;
+
+    span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
 .bf-show-all {
   min-height: 32px;
   font-size: .875rem;

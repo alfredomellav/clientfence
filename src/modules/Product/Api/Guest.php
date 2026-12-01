@@ -103,7 +103,24 @@ class Guest extends \ClientFence\Api\AbstractApi
         $data['visible_ids'] = \ClientFence\Site::visible($this->getDi(), 'product');
         $data['visible_category_ids'] = \ClientFence\Site::visible($this->getDi(), 'product_category');
 
-        return $this->pricedService()->getPaginatedProductCategories($data);
+        return $this->pricedService()->getPaginatedProductCategories($data, excludeHidden: true);
+    }
+
+    /**
+     * ClientFence core patch: a category's direct link remains available when hidden.
+     *
+     * @required string $slug - category link name
+     */
+    public function category_get($data): array
+    {
+        $service = $this->pricedService();
+        $slug = $data['slug'] ?? null;
+        $category = is_string($slug) ? $service->findProductCategoryBySlug($slug) : null;
+        if ($category === null || !\ClientFence\Site::shows($this->getDi(), 'product_category', $category->getId())) {
+            throw new \ClientFence\InformationException(__trans('Category not found'), null, 404);
+        }
+
+        return $service->toProductCategoryApiArray($category);
     }
 
     /**
@@ -113,7 +130,7 @@ class Guest extends \ClientFence\Api\AbstractApi
      */
     public function category_get_pairs($data)
     {
-        $pairs = $this->getService()->getProductCategoryPairs($data);
+        $pairs = $this->getService()->getProductCategoryPairs($data, excludeHidden: true);
         $visible = \ClientFence\Site::visible($this->getDi(), 'product_category');
 
         return $visible === null ? $pairs : array_intersect_key($pairs, array_flip($visible));

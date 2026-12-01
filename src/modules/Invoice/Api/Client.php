@@ -260,6 +260,7 @@ class Client extends \ClientFence\Api\AbstractApi
         try {
             $invoice = Receipts::clientUnpaidInvoice($di, (int) $this->getIdentity()->id, (string) ($data['hash'] ?? ''));
             // ClientFence core patch: a method the invoice's site offers only (ClientFence\Site::visible()).
+            \ClientFence\Mod\Invoice\ServicePayGateway::assertInvoiceGateway($di, $invoice, (int) ($data['gateway_id'] ?? 0));
             $gateway = Receipts::manualGateway($di, (int) ($data['gateway_id'] ?? 0), $invoice);
         } catch (\ClientFence\InformationException) {
             // Not this client's unpaid invoice, or not a manual method: nothing to show.

@@ -346,6 +346,14 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @optional string $icon_url - icon url
      * @optional string $description - description
      *
+     * ClientFence core patch: category storefront fields and translations can be saved on update.
+     * @optional string $slug - unique category link; generated from the title on create if omitted
+     * @optional bool $hidden - omit the category from the public lists
+     * @optional string $headline - plain-text headline, up to 255 characters
+     * @optional string $tagline - plain-text tagline, up to 255 characters
+     * @optional array $features - ordered list of up to 50 non-empty labels, each up to 255 characters
+     * @optional array $translations - per locale title, description, headline, tagline and features
+     *
      * @return bool
      *
      * @throws \ClientFence\Exception
@@ -361,13 +369,17 @@ class Admin extends \ClientFence\Api\AbstractApi
         $description = $data['description'] ?? null;
         $icon_url = $data['icon_url'] ?? null;
 
-        $service = $this->getService();
+        $save = fn (): bool => $this->getService()->updateCategory($model, $title, $description, $icon_url, $data);
         // ClientFence core patch: the category's names and descriptions per language (Product/Translations.php).
         if (is_array($data['translations'] ?? null)) {
-            \ClientFence\Mod\Product\Translations::save($this->getDi(), 'category', (int) $model->getId(), $data['translations']);
+            return $this->getDi()['em']->getConnection()->transactional(function () use ($model, $data, $save): bool {
+                \ClientFence\Mod\Product\Translations::save($this->getDi(), 'category', (int) $model->getId(), $data['translations']);
+
+                return $save();
+            });
         }
 
-        return $service->updateCategory($model, $title, $description, $icon_url);
+        return $save();
     }
 
     /**
@@ -394,6 +406,14 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @optional string $icon_url - icon url
      * @optional string $description - description
      *
+     * ClientFence core patch: category storefront fields and translations can be saved on creation.
+     * @optional string $slug - unique category link; generated from the title on create if omitted
+     * @optional bool $hidden - omit the category from the public lists
+     * @optional string $headline - plain-text headline, up to 255 characters
+     * @optional string $tagline - plain-text tagline, up to 255 characters
+     * @optional array $features - ordered list of up to 50 non-empty labels, each up to 255 characters
+     * @optional array $translations - per locale title, description, headline, tagline and features
+     *
      * @return int - new category id
      *
      * @throws \ClientFence\Exception
@@ -409,7 +429,17 @@ class Admin extends \ClientFence\Api\AbstractApi
         $description = $data['description'] ?? null;
         $icon_url = $data['icon_url'] ?? null;
 
-        return (int) $service->createCategory($title, $description, $icon_url);
+        $create = fn (): int => (int) $service->createCategory($title, $description, $icon_url, $data);
+        if (is_array($data['translations'] ?? null)) {
+            return $this->getDi()['em']->getConnection()->transactional(function () use ($data, $create): int {
+                $id = $create();
+                \ClientFence\Mod\Product\Translations::save($this->getDi(), 'category', $id, $data['translations']);
+
+                return $id;
+            });
+        }
+
+        return $create();
     }
 
     /**

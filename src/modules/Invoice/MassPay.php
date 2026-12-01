@@ -83,6 +83,7 @@ final class MassPay
             $ids = $db->fetchFirstColumn("SELECT id FROM invoice WHERE client_id = ? AND status = 'unpaid' AND approved = 1 ORDER BY id", [(int) $client->id]);
         }
         $lines = [];
+        $allowed = null;
         foreach (array_unique(array_map('intval', $ids)) as $id) {
             $row = $db->fetchAssociative('SELECT id, serie, nr, status, approved, currency, ' . \ClientFence\Site::keySql($di, 'site', '(SELECT c.site FROM client c WHERE c.id = invoice.client_id)') . ' AS site FROM invoice WHERE id = ? AND client_id = ?', [$id, (int) $client->id]);
             // On a site that keeps its records apart, that site's invoices only (ClientFence\Site::recordScope()).
@@ -106,10 +107,20 @@ final class MassPay
                 && $db->fetchOne("SELECT 1 FROM invoice_item WHERE invoice_id = ? AND type = 'deposit'", [$id]) === false
                 && PendingPayments::forInvoice($di, $id) === null;
             // What it owes now: part payments and applied credit taken off, without its own gateway fee.
-            $due = $groupable ? GatewayFees::base($di, $di['db']->getExistingModelById('Invoice', $id, 'Invoice not found')) : 0.0;
-            if ($due > 0) {
-                $lines[$id] = ['amount' => $due, 'number' => Statement::number($db, $row), 'site' => $site];
-            } elseif (!$all) {
+            if ($groupable) {
+                $invoice = $di['db']->getExistingModelById('Invoice', $id, 'Invoice not found');
+                $due = GatewayFees::base($di, $invoice);
+                if ($due > 0) {
+                    $lines[$id] = ['amount' => $due, 'number' => Statement::number($db, $row), 'site' => $site];
+                    $gateways = ServicePayGateway::invoiceCategoryGateways($di, $invoice);
+                    if ($gateways !== null) {
+                        $allowed = $allowed === null ? $gateways : array_intersect($allowed, $gateways);
+                    }
+
+                    continue;
+                }
+            }
+            if (!$all) {
                 throw new InformationException('Invoice :number cannot be paid together with other invoices.', [':number' => Statement::number($db, $row)]);
             }
         }
@@ -119,6 +130,9 @@ final class MassPay
         // One payment is for one site: its invoice is on the site of the invoices it pays (ClientFence\Site::on()).
         if (count(array_unique(array_map(static fn (array $line): string => (string) $line['site'], $lines))) > 1) {
             throw new InformationException('These invoices are from different sites: pay the invoices of one site together.');
+        }
+        if ($allowed === []) {
+            throw new InformationException(__trans('These invoices have no payment method in common. Please pay them separately.'));
         }
         ksort($lines);
         $amounts = array_map(static fn (array $line): float => $line['amount'], $lines);

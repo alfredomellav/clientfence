@@ -63,3 +63,110 @@ test('the store categories are those with a product the site offers', function (
     'site B offers only the mailbox' => [[3], ['Mail']],
     'a site that offers none' => [[], []],
 ]);
+
+test('category links are generated from the title, including the empty-slug fallback', function (): void {
+    $di = Tests\Helpers\container();
+    $di['logger'] = new ClientFence\Log();
+    $di['em'] = siteProductsStore();
+    $service = new ClientFence\Mod\Product\Service();
+    $service->setDi($di);
+
+    $first = $service->createCategory('Web - Hosting!');
+    $second = $service->createCategory('!!!');
+
+    expect($service->findProductCategoryById($first)->getSlug())->toBe('web-hosting')
+        ->and($service->findProductCategoryById($second)->getSlug())->toBe('category-' . $second);
+});
+
+test('duplicate generated category links get a numeric suffix', function (): void {
+    $di = Tests\Helpers\container();
+    $di['logger'] = new ClientFence\Log();
+    $di['em'] = siteProductsStore();
+    $service = new ClientFence\Mod\Product\Service();
+    $service->setDi($di);
+    $service->createCategory('Web Hosting');
+    $id = $service->createCategory('Web Hosting');
+
+    expect($service->findProductCategoryById($id)->getSlug())->toBe('web-hosting-2');
+});
+
+test('changing a category title keeps its link until staff edits the link', function (): void {
+    $di = Tests\Helpers\container();
+    $di['logger'] = new ClientFence\Log();
+    $di['em'] = siteProductsStore();
+    $service = new ClientFence\Mod\Product\Service();
+    $service->setDi($di);
+    $category = $service->findProductCategoryById($service->createCategory('Hosting'));
+    $service->updateCategory($category, 'New title');
+    expect($category->getSlug())->toBe('hosting');
+    $service->updateCategory($category, store: ['slug' => 'new-link']);
+    expect($service->findProductCategoryBySlug('hosting'))->toBeNull()
+        ->and($service->findProductCategoryBySlug('new-link'))->toBe($category);
+});
+
+test('an invalid category link is refused', function (string $slug, string $message): void {
+    $di = Tests\Helpers\container();
+    $di['logger'] = new ClientFence\Log();
+    $di['em'] = siteProductsStore();
+    $service = new ClientFence\Mod\Product\Service();
+    $service->setDi($di);
+    $service->createCategory('Hosting');
+
+    expect(fn () => $service->createCategory('Other', store: ['slug' => $slug]))
+        ->toThrow(ClientFence\InformationException::class, $message);
+})->with([
+    'malformed' => ['a--b', 'Use up to 255 lowercase letters or digits separated by single hyphens for the category link.'],
+    'taken' => ['hosting', 'This category link is already in use.'],
+]);
+
+test('hidden categories are absent from both guest lists and open by link', function (): void {
+    $di = Tests\Helpers\container();
+    $di['logger'] = new ClientFence\Log();
+    $di['em'] = siteProductsStore();
+    $di['pager'] = new class {
+        public function paginateMappedQuery($query, $options, $map): array
+        {
+            return ['list' => array_map($map, $query->getQuery()->getResult())];
+        }
+    };
+    $service = Mockery::mock(ClientFence\Mod\Product\Service::class)->makePartial();
+    $service->allows('toApiArray')->andReturnUsing(static fn (Product $product): array => ['id' => $product->getId()]);
+    $di['em']->find(Product::class, 1)->setHidden(true);
+    $service->setDi($di);
+    $service->updateCategory($service->findProductCategoryById(1), store: ['slug' => 'hosting', 'hidden' => true]);
+    $api = new ClientFence\Mod\Product\Api\Guest();
+    $api->setDi($di);
+    $api->setService($service);
+
+    $category = $api->category_get(['slug' => 'hosting']);
+    expect(array_column($api->category_get_list([])['list'], 'title'))->toBe(['Mail'])
+        ->and($api->category_get_pairs([]))->toBe([2 => 'Mail'])
+        ->and($category['hidden'])->toBeTrue()
+        ->and(array_column($category['products'], 'id'))->toBe([2]);
+});
+
+test('category storefront text is saved and translated with ordered features and field fallback', function (): void {
+    $di = Tests\Helpers\container();
+    $di['logger'] = new ClientFence\Log();
+    $em = siteProductsStore();
+    $di['em'] = $em;
+    $em->getConnection()->executeStatement('CREATE TABLE product_translation (kind TEXT, ref_id INTEGER, lang TEXT, title TEXT, description TEXT, headline TEXT, tagline TEXT, features TEXT, created_at TEXT, updated_at TEXT)');
+    $service = new ClientFence\Mod\Product\Service();
+    $service->setDi($di);
+    $id = $service->createCategory('Hosting plans', store: [
+        'headline' => 'Hosting',
+        'tagline' => 'Ready to go',
+        'features' => [' Backups ', '', 'Support'],
+    ]);
+    $em->clear();
+    $category = $service->findProductCategoryById($id);
+    ClientFence\Mod\Product\Translations::save($di, 'category', $id, [
+        'de_DE' => ['headline' => 'Webhosting', 'tagline' => '', 'features' => ['Hilfe', ' ', 'Sicherung']],
+    ]);
+    $keys = array_flip(['headline', 'tagline', 'features']);
+    $read = fn () => array_intersect_key($service->toProductCategoryApiArray($category), $keys);
+
+    expect(ClientFence\Translate::with('fr_FR', $read))->toBe(['headline' => 'Hosting', 'tagline' => 'Ready to go', 'features' => ['Backups', 'Support']])
+        ->and(ClientFence\Translate::with('de_DE', $read))->toBe(['headline' => 'Webhosting', 'tagline' => 'Ready to go', 'features' => ['Hilfe', 'Sicherung']])
+        ->and(ClientFence\Mod\Product\Translations::forItem($di, 'category', $id)['de_DE']['features'])->toBe(['Hilfe', 'Sicherung']);
+});

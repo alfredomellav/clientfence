@@ -55,6 +55,8 @@ final class Migrations
         28 => 'm28NoticeSite',
         29 => 'm29ClientEmailScope',
         30 => 'm30NameserverFive',
+        31 => 'm31CategoryStore',
+        32 => 'm32CategoryGateways',
     ];
 
     public static function latest(): int
@@ -511,6 +513,38 @@ final class Migrations
         if ($db->fetchOne('SELECT 1 FROM setting WHERE param = ?', ['nameserver_5']) === false) {
             $now = date('Y-m-d H:i:s');
             $db->insert('setting', ['param' => 'nameserver_5', 'value' => null, 'public' => 0, 'created_at' => $now, 'updated_at' => $now]);
+        }
+    }
+
+    private static function m31CategoryStore(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        $schema = $db->createSchemaManager();
+        $fields = ['headline' => 'varchar(255) DEFAULT NULL', 'tagline' => 'varchar(255) DEFAULT NULL', 'features' => 'mediumtext DEFAULT NULL'];
+        foreach (['product_category' => ['slug' => 'varchar(255) DEFAULT NULL', 'hidden' => 'tinyint(1) NOT NULL DEFAULT 0'] + $fields, 'product_translation' => $fields] as $table => $definitions) {
+            $columns = $schema->listTableColumns($table);
+            foreach ($definitions as $name => $definition) {
+                if (!isset($columns[$name])) {
+                    $db->executeStatement("ALTER TABLE `{$table}` ADD COLUMN `{$name}` {$definition}");
+                }
+            }
+        }
+        if (!isset($schema->listTableIndexes('product_category')['slug'])) {
+            $db->executeStatement('CREATE UNIQUE INDEX `slug` ON `product_category` (`slug`)');
+        }
+        foreach ($db->fetchAllAssociative('SELECT id, title FROM product_category WHERE slug IS NULL ORDER BY id') as $row) {
+            $base = $di['tools']->slug($row['title']);
+            $slug = \ClientFence\Mod\Product\Service::availableCategorySlug($db, $base === '' ? 'category-' . $row['id'] : $base);
+            $db->update('product_category', ['slug' => $slug], ['id' => $row['id']]);
+        }
+    }
+
+    private static function m32CategoryGateways(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        $columns = $db->createSchemaManager()->listTableColumns('product_category');
+        if (!isset($columns['gateways'])) {
+            $db->executeStatement('ALTER TABLE product_category ADD COLUMN gateways mediumtext DEFAULT NULL');
         }
     }
 }

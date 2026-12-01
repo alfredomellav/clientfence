@@ -1201,7 +1201,7 @@ test('create category', function (): void {
 
     $service->setDi($di);
 
-    $result = $service->createCategory('title');
+    $result = $service->createCategory('title', store: ['slug' => 'title']);
 
     expect($result)->toBeInt();
     expect($result)->toEqual($newCategoryId);

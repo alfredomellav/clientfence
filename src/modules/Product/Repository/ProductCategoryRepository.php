@@ -21,10 +21,13 @@ class ProductCategoryRepository extends EntityRepository
     /**
      * @return array<int, string|null>
      */
-    public function getPairs(): array
+    public function getPairs(bool $excludeHidden = false): array
     {
-        $rows = $this->createQueryBuilder('c')
-            ->select('c.id, c.title')
+        $query = $this->createQueryBuilder('c')->select('c.id, c.title');
+        if ($excludeHidden) {
+            $query->andWhere('c.hidden = false');
+        }
+        $rows = $query
             ->orderBy('c.id', 'ASC')
             ->getQuery()
             ->getArrayResult();
@@ -40,7 +43,7 @@ class ProductCategoryRepository extends EntityRepository
     /**
      * @param list<int>|null $visibleIds ClientFence core patch: only categories with one of these products (ClientFence\Site::visible())
      */
-    public function getEnabledVisibleSearchQueryBuilder(?array $visibleIds = null, ?array $categoryIds = null): QueryBuilder
+    public function getEnabledVisibleSearchQueryBuilder(?array $visibleIds = null, ?array $categoryIds = null, bool $excludeHidden = false): QueryBuilder
     {
         // Arbitrary joins are treated as additional roots by Doctrine's paginator, which adds
         // their identifiers to the SELECT and breaks this aggregate under ONLY_FULL_GROUP_BY.
@@ -61,6 +64,10 @@ class ProductCategoryRepository extends EntityRepository
         );
 
         $queryBuilder = $this->createQueryBuilder('c');
+        // ClientFence core patch: hidden categories stay reachable by their direct links.
+        if ($excludeHidden) {
+            $queryBuilder->andWhere('c.hidden = false');
+        }
         // ClientFence core patch: visibility(product_category) limits category pagination.
         if ($categoryIds !== null) {
             $queryBuilder->andWhere('c.id IN (:categoryIds)')->setParameter('categoryIds', $categoryIds ?: [0]);

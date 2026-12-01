@@ -55,9 +55,10 @@ class Receipts
      * to before tax (the cart page): a taxed fee adds its tax at the client's rate. fee_terms: the method's
      * {percent, fixed, taxable} for this client.
      */
-    public static function paymentMethods(\Pimple\Container $di, float $amount, string $currency, bool $subscribable = false, ?\Model_Invoice $invoice = null, ?float $taxed = null): array
+    public static function paymentMethods(\Pimple\Container $di, float $amount, string $currency, bool $subscribable = false, ?\Model_Invoice $invoice = null, ?float $taxed = null, ?array $categoryGateways = null): array
     {
         $gatewayService = $di['mod_service']('Invoice', 'PayGateway');
+        $categoryGateways = $invoice === null ? $categoryGateways : ServicePayGateway::invoiceCategoryGateways($di, $invoice);
         $methods = [];
         $clientId = $invoice !== null ? (int) $invoice->client_id : ((int) ($di['session']->get('client_id') ?? 0) ?: null);
         $amount = $invoice !== null ? GatewayFees::base($di, $invoice) : $amount;
@@ -69,7 +70,8 @@ class Receipts
         $site = $invoice !== null ? \ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id) : ($clientId !== null ? \ClientFence\Site::forNew($di, $clientId) : null);
         // ClientFence (GitHub #43): in the order set on Payment Gateways; the first one is picked by default.
         foreach ($di['db']->find('PayGateway', 'enabled = 1 ORDER BY position, id') as $gateway) {
-            if (!in_array($currency, $gatewayService->getAcceptedCurrencies($gateway), true)
+            if (($categoryGateways !== null && !in_array((int) $gateway->id, $categoryGateways, true))
+                || !in_array($currency, $gatewayService->getAcceptedCurrencies($gateway), true)
                 || !($gateway->allow_single || ($subscribable && $gateway->allow_recurrent)) || !\ClientFence\Site::shows($di, 'gateway', (int) $gateway->id, $site)) {
                 continue;
             }

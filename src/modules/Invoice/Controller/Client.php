@@ -521,10 +521,15 @@ class Client implements \ClientFence\InjectionAwareInterface
         return $this->movesOn('invoice/thank-you/' . $invoice->hash);
     }
 
-    /** ClientFence core patch: whether the invoice's site offers this gateway for a new payment (ClientFence\Site::visible()). */
+    /** ClientFence core patch: hosted payments follow the invoice's site and product categories. */
     private function offered(\Model_Invoice $invoice, int $gatewayId): bool
     {
-        return \ClientFence\Site::shows($this->di, 'gateway', $gatewayId, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id));
+        if (!\ClientFence\Site::shows($this->di, 'gateway', $gatewayId, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id))) {
+            return false;
+        }
+        $allowed = \ClientFence\Mod\Invoice\ServicePayGateway::invoiceCategoryGateways($this->di, $invoice);
+
+        return $allowed === null || in_array($gatewayId, $allowed, true);
     }
 
     /** The signed-in client's ID when the account owner (not an authorized user) is signed in. */

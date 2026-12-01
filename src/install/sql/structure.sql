@@ -979,7 +979,14 @@ CREATE TABLE `product_category` (
   `icon_url` varchar(255) DEFAULT NULL,
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL,
-  PRIMARY KEY (`id`)
+  `slug` varchar(255) DEFAULT NULL,
+  `hidden` tinyint(1) NOT NULL DEFAULT 0,
+  `headline` varchar(255) DEFAULT NULL,
+  `tagline` varchar(255) DEFAULT NULL,
+  `features` mediumtext DEFAULT NULL,
+  `gateways` mediumtext DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `slug` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1915,7 +1922,7 @@ CREATE TABLE `email_template_translation` (`id` bigint(20) unsigned NOT NULL AUT
 -- Table structure for table `product_translation` (ClientFence)
 --
 
-CREATE TABLE `product_translation` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `kind` varchar(20) NOT NULL, `ref_id` bigint(20) NOT NULL, `lang` varchar(10) NOT NULL, `title` varchar(255) DEFAULT NULL, `description` mediumtext DEFAULT NULL, `created_at` datetime NOT NULL, `updated_at` datetime NOT NULL, PRIMARY KEY (`id`), UNIQUE KEY `item_lang` (`kind`, `ref_id`, `lang`), KEY `lang` (`lang`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `product_translation` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `kind` varchar(20) NOT NULL, `ref_id` bigint(20) NOT NULL, `lang` varchar(10) NOT NULL, `title` varchar(255) DEFAULT NULL, `description` mediumtext DEFAULT NULL, `headline` varchar(255) DEFAULT NULL, `tagline` varchar(255) DEFAULT NULL, `features` mediumtext DEFAULT NULL, `created_at` datetime NOT NULL, `updated_at` datetime NOT NULL, PRIMARY KEY (`id`), UNIQUE KEY `item_lang` (`kind`, `ref_id`, `lang`), KEY `lang` (`lang`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 

@@ -3,7 +3,9 @@
    times in the form: `part` 'bar' above the Title field, 'title' after it and 'description' after the Description
    field; the page wraps its own Title and Description fields in data-cf-text-pane="". Gets `kind` (product,
    category, field, helpdesk or tax), `item` (with `id`, `title`, `description`) and optionally `title_label`. Shown only
-   when more than one language is turned on; a page may hold several (one per order form field). #}
+   when more than one language is turned on; a page may hold several (one per order form field). A category also has
+   the parts 'headline', 'tagline' and 'features' (translations[lang][headline|tagline|features]); its page imports the
+   features() macro below for its own list. #}
 {% set language_names = {} %}
 {% for l in guest.extension_languages(true) %}
     {% set language_names = language_names|merge({(l.locale): l.title}) %}
@@ -121,12 +123,51 @@
                     </div>
                     <input class="form-control" type="text" name="translations[{{ lang }}][title]" id="cf-title-{{ kind }}{{ item.id }}-{{ lang }}" value="{{ own.title ?? '' }}" placeholder="{{ item.title }}" data-cf-field lang="{{ lang[:2] }}"{% if rtl %} dir="rtl"{% endif %}>
                     <div class="form-hint">{{ 'Leave blank to use the default'|trans }}</div>
-                {% else %}
+                {% elseif part == 'description' %}
                     <label class="form-label" for="cf-description-{{ kind }}{{ item.id }}-{{ lang }}">{{ 'Description'|trans }} <span class="badge bg-blue-lt ms-1">{{ language_names[lang] ?? lang }}</span></label>
                     <textarea class="form-control" name="translations[{{ lang }}][description]" id="cf-description-{{ kind }}{{ item.id }}-{{ lang }}" rows="5" placeholder="{{ item.description }}" data-cf-field{% if kind in ['product', 'category'] %} data-cf-editor{% endif %} lang="{{ lang[:2] }}"{% if rtl %} dir="rtl"{% endif %}>{{ own.description ?? '' }}</textarea>
+                    <div class="form-hint">{{ 'Leave blank to use the default'|trans }}</div>
+                {% elseif part in ['headline', 'tagline'] %}
+                    {# ClientFence: a category's store headline and tagline. #}
+                    <label class="form-label" for="cf-{{ part }}-{{ kind }}{{ item.id }}-{{ lang }}">{{ part == 'headline' ? 'Headline'|trans : 'Tagline'|trans }} <span class="badge bg-blue-lt ms-1">{{ language_names[lang] ?? lang }}</span></label>
+                    <input class="form-control" type="text" name="translations[{{ lang }}][{{ part }}]" id="cf-{{ part }}-{{ kind }}{{ item.id }}-{{ lang }}" value="{{ own[part] ?? '' }}" placeholder="{{ item[part] }}" maxlength="255" data-cf-field lang="{{ lang[:2] }}"{% if rtl %} dir="rtl"{% endif %}>
+                    <div class="form-hint">{{ 'Leave blank to use the default'|trans }}</div>
+                {% elseif part == 'features' %}
+                    {# ClientFence: a category's store features; all blank shows the default list. #}
+                    <label class="form-label">{{ 'Features'|trans }} <span class="badge bg-blue-lt ms-1">{{ language_names[lang] ?? lang }}</span></label>
+                    {{ _self.features('translations[' ~ lang ~ '][features]', own.features ?? [], item.features|default([]), lang) }}
                     <div class="form-hint">{{ 'Leave blank to use the default'|trans }}</div>
                 {% endif %}
             </div>
         {% endfor %}
     {% endif %}
 {% endif %}
+
+{# ClientFence: a category's features as rows to add, remove and move (the category page's script). `name` is the
+   field name without its [], `values` the saved labels, `placeholders` the default ones (a language's list; adding the
+   language copies them), `lang` the language (empty for the default list). The empty field first always sends the
+   list, so an emptied one is saved empty. #}
+{% macro features(name, values, placeholders, lang) %}
+    <div data-cf-features>
+        <input type="hidden" name="{{ name }}[]" value="">
+        <div data-cf-feature-rows>
+            {% set count = max(values|length, placeholders|length) %}
+            {% if count > 0 %}
+                {% for i in 0..(count - 1) %}{{ _self.feature_row(name, values[i] ?? '', placeholders[i] ?? '', lang) }}{% endfor %}
+            {% endif %}
+        </div>
+        <template>{{ _self.feature_row(name, '', '', lang) }}</template>
+        <button class="btn btn-sm" type="button" data-cf-feature-add>
+            <svg class="icon"><use href="#plus" /></svg>{{ 'Add feature'|trans }}
+        </button>
+    </div>
+{% endmacro %}
+
+{% macro feature_row(name, value, placeholder, lang) %}
+    <div class="input-group mb-2" data-cf-feature>
+        <input class="form-control" type="text" name="{{ name }}[]" value="{{ value }}" maxlength="255" aria-label="{{ 'Feature'|trans }}"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if lang %} data-cf-field lang="{{ lang[:2] }}"{% if lang is rtl %} dir="rtl"{% endif %}{% endif %}>
+        <button class="btn btn-icon" type="button" data-cf-feature-move="up" title="{{ 'Move up'|trans }}" aria-label="{{ 'Move up'|trans }}"><svg class="icon"><use href="#bf-chevron-up" /></svg></button>
+        <button class="btn btn-icon" type="button" data-cf-feature-move="down" title="{{ 'Move down'|trans }}" aria-label="{{ 'Move down'|trans }}"><svg class="icon"><use href="#chevron-down" /></svg></button>
+        <button class="btn btn-icon" type="button" data-cf-feature-remove title="{{ 'Remove'|trans }}" aria-label="{{ 'Remove'|trans }}"><svg class="icon"><use href="#trash" /></svg></button>
+    </div>
+{% endmacro %}

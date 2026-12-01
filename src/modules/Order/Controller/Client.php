@@ -30,6 +30,8 @@ class Client implements \ClientFence\InjectionAwareInterface
         $app->get('/order', 'get_products', [], static::class);
         $app->get('/order/service', 'get_orders', [], static::class);
         $app->get('/order/:id', 'get_configure_product', ['id' => '[0-9]+'], static::class);
+        // ClientFence core patch: direct store links for product categories.
+        $app->get('/order/category/:slug', 'get_category', ['slug' => '[a-z0-9-]+'], static::class);
         $app->get('/order/:slug', 'get_configure_product_by_slug', ['slug' => '[a-z0-9-]+'], static::class);
         $app->get('/order/service/manage/:id', 'get_order', ['id' => '[0-9]+'], static::class);
     }
@@ -37,6 +39,13 @@ class Client implements \ClientFence\InjectionAwareInterface
     public function get_products(\ClientFence\App $app): string
     {
         return $app->render('mod_order_index');
+    }
+
+    public function get_category(\ClientFence\App $app, string $slug): string
+    {
+        $this->di['api_guest']->product_category_get(['slug' => $slug]);
+
+        return $app->render('mod_order_index', ['category_slug' => $slug]);
     }
 
     public function get_configure_product_by_slug(\ClientFence\App $app, $slug): string

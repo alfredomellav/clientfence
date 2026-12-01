@@ -2616,6 +2616,7 @@ class Service implements InjectionAwareInterface
 
         $this->di['events_manager']->fire(['event' => 'onBeforeAdminInvoiceUpdate', 'params' => $data]);
 
+        $model->status = $markPaid ? $previousStatus : ($data['status'] ?? (empty($model->status) ? null : $model->status));
         $previousGateway = $model->gateway_id;
         if (!empty($data['gateway_id'])) {
             $gateway = $this->di['db']->load('PayGateway', $data['gateway_id']);
@@ -2624,6 +2625,10 @@ class Service implements InjectionAwareInterface
             }
             if (!$gateway->enabled) {
                 throw new InformationException('Payment gateway is not enabled');
+            }
+            // ClientFence core patch: only a newly chosen method must be one the invoice's categories allow.
+            if (!$markPaid && (int) $data['gateway_id'] !== (int) $previousGateway) {
+                ServicePayGateway::assertInvoiceGateway($this->di, $model, (int) $data['gateway_id']);
             }
             $model->gateway_id = intval($data['gateway_id']);
         } elseif (array_key_exists('gateway_id', $data) && $data['gateway_id'] === null) {
@@ -2666,7 +2671,6 @@ class Service implements InjectionAwareInterface
 
         $model->serie = $data['serie'] ?? (empty($model->serie) ? null : $model->serie);
         $model->nr = $data['nr'] ?? (empty($model->nr) ? null : $model->nr);
-        $model->status = $markPaid ? $previousStatus : ($data['status'] ?? (empty($model->status) ? null : $model->status));
         // ClientFence core patch (QA r10 C-6): a payment recorded here is booked when it is recorded, as Mark as paid does (a
         // date before it put a renewal paid after a downgrade before that credit, so a refund counted it as funding it).
         if ($markPaid) {
@@ -3356,7 +3360,12 @@ class Service implements InjectionAwareInterface
     {
         $id = $order->gateway_id ? $this->di['mod_service']('Invoice', 'PayGateway')->enabledFor((int) $order->gateway_id, (string) $order->currency) : null;
 
-        return $id !== null && !$this->di['mod_service']('Invoice', 'Subscription')->hasGatewaySubscriptionForOrder($order) ? $id : null;
+        if ($id === null || $this->di['mod_service']('Invoice', 'Subscription')->hasGatewaySubscriptionForOrder($order)) {
+            return null;
+        }
+        $allowed = ServicePayGateway::orderCategoryGateways($this->di, [(int) $order->id]);
+
+        return $allowed === null || in_array($id, $allowed, true) ? $id : null;
     }
 
     protected function finishRenewalInvoice(\Model_Invoice $proforma, \Model_ClientOrder $order, $due_days = null): void
@@ -3391,10 +3400,10 @@ class Service implements InjectionAwareInterface
     {
         $subscriptions = $this->di['mod_service']('Invoice', 'Subscription');
         $alone = [];
-        $invoice = $first = null;
+        $invoice = $first = $allowed = null;
         foreach ($ids as $id) {
             try {
-                Tools::withLock($this->di, 'fb:renewal:order:' . $id, function () use ($id, $orderService, $dueOnly, $subscriptions, &$alone, &$invoice, &$first): void {
+                Tools::withLock($this->di, 'fb:renewal:order:' . $id, function () use ($id, $orderService, $dueOnly, $subscriptions, &$alone, &$invoice, &$first, &$allowed): void {
                     if ($dueOnly && $orderService->getSoonExpiringActiveOrders(['id' => $id]) === []) {
                         return;
                     }
@@ -3408,8 +3417,16 @@ class Service implements InjectionAwareInterface
 
                         return;
                     }
+                    $gateways = ServicePayGateway::orderCategoryGateways($this->di, [$id]);
+                    $common = $allowed === null ? $gateways : ($gateways === null ? $allowed : array_intersect($allowed, $gateways));
+                    if ($common === []) {
+                        $alone[] = $id;
+
+                        return;
+                    }
                     $invoice = $this->generateForOrderLocked($order, null, $invoice, false);
                     $first ??= $order;
+                    $allowed = $common;
                 });
             } catch (\Exception $e) {
                 $this->di['logger']->warning($e->getMessage());
@@ -3863,6 +3880,7 @@ class Service implements InjectionAwareInterface
             throw new InformationException('Payment method not found', null, 813);
         }
 
+        ServicePayGateway::assertInvoiceGateway($this->di, $invoice, (int) $gtw->id);
         $subscribeService = $this->di['mod_service']('Invoice', 'Subscription');
         $payGatewayService = $this->di['mod_service']('Invoice', 'PayGateway');
         if ($subscribeService->isSubscribable($invoice->id) && $payGatewayService->canPerformRecurrentPayment($gtw) && $allowSubscribe) {

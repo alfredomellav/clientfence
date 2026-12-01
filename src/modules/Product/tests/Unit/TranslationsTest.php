@@ -12,7 +12,7 @@ use function Tests\Helpers\createEntity;
 function productTranslationsDi(): Pimple\Container
 {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-    $db->executeStatement('CREATE TABLE product_translation (id INTEGER PRIMARY KEY, kind TEXT, ref_id INTEGER, lang TEXT, title TEXT, description TEXT, created_at TEXT, updated_at TEXT)');
+    $db->executeStatement('CREATE TABLE product_translation (id INTEGER PRIMARY KEY, kind TEXT, ref_id INTEGER, lang TEXT, title TEXT, description TEXT, headline TEXT, tagline TEXT, features TEXT, created_at TEXT, updated_at TEXT)');
     $db->insert('product_translation', ['kind' => 'product', 'ref_id' => 1, 'lang' => 'de_DE', 'title' => 'Webhosting', 'description' => null]);
     $db->insert('product_translation', ['kind' => 'category', 'ref_id' => 1, 'lang' => 'de_DE', 'title' => 'Pakete', 'description' => 'Alle Pakete']);
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
@@ -67,5 +67,29 @@ test('save keeps the filled texts, drops blank languages and refuses unknown one
 
     Translations::forget($di, 'product', 1);
     expect($rows())->toBe([])
-        ->and(Translations::forItem($di, 'category', 1))->toBe(['de_DE' => ['title' => 'Pakete', 'description' => 'Alle Pakete']]);
+        ->and(Translations::forItem($di, 'category', 1))->toBe(['de_DE' => ['title' => 'Pakete', 'description' => 'Alle Pakete', 'headline' => null, 'tagline' => null, 'features' => null]]);
+});
+
+test('a partial category translation preserves omitted fields and clears fields sent empty', function (): void {
+    $di = productTranslationsDi();
+    Translations::save($di, 'category', 1, ['de_DE' => ['headline' => 'Hosting', 'tagline' => 'Schnell', 'features' => ['Support']]]);
+    Translations::save($di, 'category', 1, ['de_DE' => ['title' => 'Webpakete', 'description' => '']]);
+
+    expect(Translations::forItem($di, 'category', 1)['de_DE'])->toBe([
+        'title' => 'Webpakete', 'description' => null, 'headline' => 'Hosting', 'tagline' => 'Schnell', 'features' => ['Support'],
+    ]);
+    Translations::save($di, 'category', 1, ['de_DE' => ['tagline' => '', 'features' => []]]);
+
+    expect(Translations::forItem($di, 'category', 1)['de_DE'])->toBe([
+        'title' => 'Webpakete', 'description' => null, 'headline' => 'Hosting', 'tagline' => null, 'features' => null,
+    ]);
+});
+
+test('category translations with inherited features can be saved as read', function (): void {
+    $di = productTranslationsDi();
+    $translations = Translations::forItem($di, 'category', 1);
+    Translations::save($di, 'category', 1, $translations);
+
+    expect($translations['de_DE']['features'])->toBeNull()
+        ->and(Translations::forItem($di, 'category', 1))->toBe($translations);
 });

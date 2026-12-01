@@ -118,7 +118,7 @@ function whmcsCatalogueTarget(): Connection
     $payment = implode(', ', array_map(fn (string $k): string => "{$k}_price REAL DEFAULT 0, {$k}_setup_price REAL DEFAULT 0, {$k}_enabled INTEGER DEFAULT 1", ['w', 'm', 'q', 'b', 'a', 'bia', 'tria']));
     foreach ([
         'CREATE TABLE currency (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, is_default INTEGER DEFAULT 0, conversion_rate REAL DEFAULT 1)',
-        'CREATE TABLE product_category (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, description TEXT, icon_url TEXT, created_at TEXT, updated_at TEXT)',
+        'CREATE TABLE product_category (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, slug TEXT UNIQUE, description TEXT, icon_url TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE product (id INTEGER PRIMARY KEY AUTOINCREMENT, product_category_id INTEGER, product_payment_id INTEGER, form_id INTEGER, title TEXT, slug TEXT UNIQUE, description TEXT, unit TEXT, active INTEGER, status TEXT, hidden INTEGER, is_addon INTEGER, setup TEXT, addons TEXT, icon_url TEXT, allow_quantity_select INTEGER, stock_control INTEGER, quantity_in_stock INTEGER, plugin TEXT, plugin_config TEXT, upgrades TEXT, priority INTEGER, config TEXT, created_at TEXT, updated_at TEXT, type TEXT)',
         "CREATE TABLE product_payment (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT, once_price REAL DEFAULT 0, once_setup_price REAL DEFAULT 0, {$payment})",
         'CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, ip TEXT, hostname TEXT, assigned_ips TEXT, status_url TEXT, active INTEGER, max_accounts INTEGER, ns1 TEXT, ns2 TEXT, ns3 TEXT, ns4 TEXT, ns5 TEXT, manager TEXT, username TEXT, password TEXT, accesshash TEXT, password_length INTEGER, port TEXT, config TEXT, secure INTEGER, created_at TEXT, updated_at TEXT)',
@@ -192,6 +192,17 @@ test('long import map keys fit the source id column and can be read back', funct
         ->and((new Map($target))->get('customaddon', $key))->toBe(42)
         ->and($map->has('customaddon', $key))->toBeTrue()
         ->and(strlen((string) $target->fetchOne('SELECT source_id FROM ' . Map::TABLE . ' WHERE entity = ?', ['customaddon'])))->toBeLessThanOrEqual(64);
+});
+
+test('imported categories get unique store links, with an ID for titles without a slug', function (): void {
+    $source = whmcsCatalogueSource();
+    $source->insert('tblproductgroups', ['id' => 3, 'name' => '!!!']);
+    $target = whmcsCatalogueTarget();
+    $target->update('product_category', ['slug' => 'hosting'], ['id' => 1]);
+    $catalogue = new Catalogue(new Source($source), $target, new Map($target), null, static fn (string $v): string => $v, static fn (string $m): array => [], [], '2026-10-19 00:00:00');
+    $catalogue->batch('categories', 0, 3);
+
+    expect($target->fetchFirstColumn('SELECT slug FROM product_category WHERE id > 1 ORDER BY id'))->toBe(['hosting-2', 'secret-deals', 'category-4']);
 });
 
 test('groups, servers (switched off, keys kept encrypted) and hosting products', function (): void {

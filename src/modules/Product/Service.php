@@ -827,14 +827,15 @@ class Service implements InjectionAwareInterface
     /**
      * @return mixed[]
      */
-    public function getProductCategoryPairs(array $data = []): array
+    public function getProductCategoryPairs(array $data = [], bool $excludeHidden = false): array
     {
-        return $this->getProductCategoryRepository()->getPairs();
+        return $this->getProductCategoryRepository()->getPairs($excludeHidden);
     }
 
-    public function updateCategory(ProductCategory $productCategory, $title = null, $description = null, $icon_url = null): bool
+    public function updateCategory(ProductCategory $productCategory, $title = null, $description = null, $icon_url = null, array $store = []): bool
     {
         $this->validateIconUrl($icon_url);
+        $this->applyCategoryStoreFields($productCategory, $store);
 
         // ClientFence core patch (0.8.9 port): omitted category fields retain their saved values.
         if ($title !== null) {
@@ -847,14 +848,14 @@ class Service implements InjectionAwareInterface
             $productCategory->setDescription($description);
         }
         $productCategory->setUpdatedAt(new \DateTime());
-        $this->di['em']->flush();
+        $this->flushCategory();
 
         $this->di['logger']->info('Updated product category #%s', $productCategory->getId());
 
         return true;
     }
 
-    public function createCategory($title, $description = null, $icon_url = null): ?int
+    public function createCategory($title, $description = null, $icon_url = null, array $store = []): ?int
     {
         $this->validateIconUrl($icon_url);
 
@@ -862,13 +863,78 @@ class Service implements InjectionAwareInterface
             ->setTitle($title)
             ->setDescription($description)
             ->setIconUrl($icon_url);
+        $this->applyCategoryStoreFields($model, $store);
+        if ($model->getSlug() === null) {
+            $base = $this->di['tools']->slug($title);
+            if ($base !== '') {
+                $model->setSlug(self::availableCategorySlug($this->di['em']->getConnection(), $base));
+            }
+        }
         $this->di['em']->persist($model);
-        $this->di['em']->flush();
+        $this->flushCategory();
         $id = $model->getId();
+
+        if ($model->getSlug() === null) {
+            $model->setSlug(self::availableCategorySlug($this->di['em']->getConnection(), 'category-' . $id));
+            $this->flushCategory();
+        }
 
         $this->di['logger']->info('Created new product category #%s', $id);
 
         return $id;
+    }
+
+    // ClientFence core patch: category links use the same slug allocation during migration and creation.
+    public static function availableCategorySlug(\Doctrine\DBAL\Connection $db, string $base): string
+    {
+        $slug = $base;
+        for ($suffix = 2; $db->fetchOne('SELECT 1 FROM product_category WHERE slug = ?', [$slug]) !== false; ++$suffix) {
+            $slug = $base . '-' . $suffix;
+        }
+
+        return $slug;
+    }
+
+    private function applyCategoryStoreFields(ProductCategory $category, array $data): void
+    {
+        if (array_key_exists('slug', $data) && ($category->getId() !== null || !in_array($data['slug'], [null, ''], true))) {
+            $slug = $data['slug'];
+            if (!is_string($slug) || strlen($slug) > 255 || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*\z/', $slug)) {
+                throw new \ClientFence\InformationException(__trans('Use up to 255 lowercase letters or digits separated by single hyphens for the category link.'));
+            }
+            $category->setSlug($slug);
+        }
+        if (array_key_exists('hidden', $data)) {
+            $category->setHidden((bool) $data['hidden']);
+        }
+        if (array_key_exists('gateways', $data)) {
+            $category->setGateways($this->categoryGatewayIds((array) ($data['gateways'] ?? [])));
+        }
+        foreach (Translations::categoryStoreFields($data) as $field => $value) {
+            match ($field) {
+                'headline' => $category->setHeadline($value),
+                'tagline' => $category->setTagline($value),
+                'features' => $category->setFeatures($value),
+            };
+        }
+    }
+
+    private function flushCategory(): void
+    {
+        try {
+            $this->di['em']->flush();
+        } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException) {
+            throw new \ClientFence\InformationException(__trans('This category link is already in use.'));
+        }
+    }
+
+    private function categoryGatewayIds(array $gateways): array
+    {
+        $ids = array_values(array_filter($gateways, static fn (mixed $id): bool => (is_int($id) || is_string($id)) && filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false));
+
+        return $ids === [] ? [] : array_map(intval(...), $this->di['dbal']->fetchFirstColumn(
+            'SELECT id FROM pay_gateway WHERE id IN (?) ORDER BY id', [$ids], [\Doctrine\DBAL\ArrayParameterType::INTEGER],
+        ));
     }
 
     public function removeProductCategory(ProductCategory $category): bool
@@ -924,6 +990,11 @@ class Service implements InjectionAwareInterface
             'id' => $model->getId(),
             'title' => $model->getTitle(),
             'description' => $model->getDescription(),
+            'slug' => $model->getSlug(),
+            'hidden' => $model->isHidden(),
+            'headline' => $model->getHeadline(),
+            'tagline' => $model->getTagline(),
+            'features' => $model->getFeatures(),
             'icon_url' => $model->getIconUrl(),
             'created_at' => $this->formatDateTimeValue($model->getCreatedAt()),
             'updated_at' => $this->formatDateTimeValue($model->getUpdatedAt()),
@@ -933,7 +1004,7 @@ class Service implements InjectionAwareInterface
         ];
 
         // ClientFence core patch: clients and guests read the category's texts in the page language (Product/Translations.php).
-        return $isStaff ? $result : Translations::overlay($this->di, 'category', $result);
+        return $isStaff ? $result + ['gateways' => $model->getGateways()] : Translations::overlay($this->di, 'category', $result);
     }
 
     /**
@@ -960,10 +1031,10 @@ class Service implements InjectionAwareInterface
         return $product !== null && (\ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) || !\ClientFence\Site::shows($this->di, 'product', $product->getId()) || !\ClientFence\Site::shows($this->di, 'product_category', $product->getProductCategoryId())) ? null : $product;
     }
 
-    public function getPaginatedProductCategories(array $data, $identity = null): array
+    public function getPaginatedProductCategories(array $data, $identity = null, bool $excludeHidden = false): array
     {
         return $this->di['pager']->paginateMappedQuery(
-            $this->getProductCategorySearchQueryBuilder($data),
+            $this->getProductCategorySearchQueryBuilder($data, $excludeHidden),
             PaginationOptions::fromArray($data),
             fn (ProductCategory $category): array => $this->toProductCategoryApiArray($category, true, $identity),
         );
@@ -1076,10 +1147,15 @@ class Service implements InjectionAwareInterface
         return $this->getProductRepository()->findEnabledVisibleByCategoryId((int) $model->getId());
     }
 
-    public function getProductCategorySearchQueryBuilder(array $data): QueryBuilder
+    public function getProductCategorySearchQueryBuilder(array $data, bool $excludeHidden = false): QueryBuilder
     {
         // ClientFence core patch: the site's products (visible_ids, ClientFence\Site::visible()).
-        return $this->getProductCategoryRepository()->getEnabledVisibleSearchQueryBuilder(isset($data['visible_ids']) && is_array($data['visible_ids']) ? array_map(intval(...), $data['visible_ids']) : null, $data['visible_category_ids'] ?? null);
+        return $this->getProductCategoryRepository()->getEnabledVisibleSearchQueryBuilder(isset($data['visible_ids']) && is_array($data['visible_ids']) ? array_map(intval(...), $data['visible_ids']) : null, $data['visible_category_ids'] ?? null, $excludeHidden);
+    }
+
+    public function findProductCategoryBySlug(string $slug): ?ProductCategory
+    {
+        return $this->getProductCategoryRepository()->findOneBy(['slug' => $slug]);
     }
 
     public function findProductCategoryById(int $id): ProductCategory

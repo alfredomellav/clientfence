@@ -59,6 +59,17 @@ class Guest extends \ClientFence\Api\AbstractApi
     {
         $gatewayService = $this->getDi()['mod_service']('Invoice', 'PayGateway');
 
+        if (isset($data['hash'])) {
+            $invoice = $this->getDi()['db']->findOne('Invoice', 'hash = ?', [(string) $data['hash']]);
+            if (!$invoice instanceof \Model_Invoice) {
+                throw new \ClientFence\InformationException('Invoice not found', null, 812);
+            }
+            $this->getService()->checkInvoiceAuth($invoice, InvoiceOperation::READ);
+
+            return $gatewayService->getActive($data, \ClientFence\Mod\Invoice\ServicePayGateway::invoiceCategoryGateways($this->getDi(), $invoice),
+                Site::forRecord($this->getDi(), 'invoice', (int) $invoice->id));
+        }
+
         return $gatewayService->getActive($data);
     }
 
@@ -135,6 +146,7 @@ class Guest extends \ClientFence\Api\AbstractApi
         $this->getService()->checkInvoiceAuth($invoice, InvoiceOperation::PAYMENT);
         try {
             // ClientFence core patch: only a method the invoice's site offers (ClientFence\Site::visible()).
+            \ClientFence\Mod\Invoice\ServicePayGateway::assertInvoiceGateway($di, $invoice, (int) $data['gateway_id']);
             $gateway = \ClientFence\Mod\Invoice\Receipts::manualGateway($di, (int) $data['gateway_id'], $invoice);
         } catch (\ClientFence\InformationException) {
             return '';
@@ -189,8 +201,17 @@ class Guest extends \ClientFence\Api\AbstractApi
         // ClientFence: taxed: the taxed lines of an order before tax (the cart page), for the tax of a taxed fee.
         $taxed = filter_var($data['taxed'] ?? null, FILTER_VALIDATE_FLOAT);
 
+        $allowed = null;
+        if (!isset($data['hash']) && (!empty($data['cart']) || isset($data['taxed']))) {
+            $cart = $this->getDi()['mod_service']('Cart');
+            $allowed = $cart->cartCategoryGateways($cart->getSessionCart());
+        } elseif (!isset($data['hash']) && !empty($data['product_id'])) {
+            // ClientFence core patch: the one-page checkout offers only the methods its product's category allows.
+            $allowed = \ClientFence\Mod\Invoice\ServicePayGateway::categoryGateways($this->getDi(), [(int) $data['product_id']]);
+        }
+
         // ClientFence core patch: another site's invoice is not read on a site that keeps its records apart (ClientFence\Site::recordScope()).
-        return \ClientFence\Mod\Invoice\Receipts::paymentMethods($this->getDi(), (float) $amount, $currency, (bool) ($data['subscribable'] ?? false), $invoice instanceof \Model_Invoice && strtoupper((string) $invoice->currency) === $currency && \ClientFence\Site::recordInScope($this->getDi(), 'invoice', (int) $invoice->id) ? $invoice : null, $taxed === false ? null : max(0.0, $taxed));
+        return \ClientFence\Mod\Invoice\Receipts::paymentMethods($this->getDi(), (float) $amount, $currency, (bool) ($data['subscribable'] ?? false), $invoice instanceof \Model_Invoice && strtoupper((string) $invoice->currency) === $currency && \ClientFence\Site::recordInScope($this->getDi(), 'invoice', (int) $invoice->id) ? $invoice : null, $taxed === false ? null : max(0.0, $taxed), $allowed);
     }
 
     /**

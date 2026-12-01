@@ -61,7 +61,7 @@ function renderPalisadeStore(array $products, array $info = [], array $category 
             'clientfence_store_open' => true,
             'clientfence_store_info' => $info + ['title' => 'Store', 'subtitle' => ''],
             'cart_get_currency' => ['code' => 'USD', 'conversion_rate' => 1],
-            'product_category_get_list' => ['list' => [$category + ['id' => 1, 'title' => 'All', 'products' => $products]]],
+            'product_category_get_list' => ['list' => [$category + ['id' => 1, 'title' => 'All', 'slug' => 'all', 'hidden' => false, 'headline' => null, 'tagline' => null, 'features' => [], 'products' => $products]]],
         ]),
     ]);
 }

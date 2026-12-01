@@ -25,7 +25,10 @@ function massPayWorld(?callable $setup = null): object
     foreach ([
         'CREATE TABLE invoice (id INTEGER PRIMARY KEY AUTOINCREMENT, client_id INTEGER, serie TEXT, nr TEXT, hash TEXT, status TEXT, approved INTEGER, currency TEXT, gateway_id INTEGER, taxrate REAL DEFAULT 0, tax_adjust REAL DEFAULT 0, base_income REAL, notes TEXT, created_at TEXT, updated_at TEXT, site TEXT)',
         'CREATE TABLE client (id INTEGER PRIMARY KEY, site TEXT)',
-        'CREATE TABLE invoice_item (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_id INTEGER, type TEXT, task TEXT, status TEXT, title TEXT, price REAL, quantity INTEGER, charged INTEGER DEFAULT 0, taxed INTEGER DEFAULT 0, created_at TEXT, updated_at TEXT)',
+        'CREATE TABLE invoice_item (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_id INTEGER, type TEXT, task TEXT, status TEXT, title TEXT, price REAL, quantity INTEGER, charged INTEGER DEFAULT 0, taxed INTEGER DEFAULT 0, created_at TEXT, updated_at TEXT, rel_id TEXT, unit TEXT)',
+        'CREATE TABLE product_category (id INTEGER PRIMARY KEY, gateways TEXT)',
+        'CREATE TABLE product (id INTEGER PRIMARY KEY, product_category_id INTEGER, is_addon INTEGER DEFAULT 0)',
+        'CREATE TABLE client_order (id INTEGER PRIMARY KEY, product_id INTEGER, config TEXT, group_id TEXT, client_id INTEGER)',
         'CREATE TABLE invoice_credit (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_id INTEGER, client_id INTEGER, amount REAL, created_at TEXT)',
         'CREATE TABLE client_balance (id INTEGER PRIMARY KEY AUTOINCREMENT, client_id INTEGER, amount REAL, description TEXT)',
         'CREATE TABLE extension_meta (id INTEGER PRIMARY KEY AUTOINCREMENT, client_id INTEGER, extension TEXT, rel_type TEXT, rel_id TEXT, meta_key TEXT, meta_value TEXT, created_at TEXT, updated_at TEXT)',
@@ -176,6 +179,14 @@ test('grouping refuses invoices that cannot be paid together, and fewer than two
     'other currency' => [fn ($db) => $db->update('invoice', ['currency' => 'EUR'], ['id' => 2]), [1, 2], 'cannot be paid together'],
     'Add funds' => [fn ($db) => $db->update('invoice_item', ['type' => 'deposit'], ['invoice_id' => 2]), [1, 2], 'cannot be paid together'],
     'bank debit clearing' => [fn ($db) => $db->insert('"transaction"', ['invoice_id' => 2, 'amount' => 50, 'status' => 'received', 'txn_status' => 'processing', 'created_at' => date('Y-m-d H:i:s')]), [1, 2], 'cannot be paid together'],
+    'disjoint category payment methods' => [function ($db): void {
+        foreach ([1 => '[7]', 2 => '[8]'] as $id => $gateways) {
+            $db->insert('product_category', ['id' => $id, 'gateways' => $gateways]);
+            $db->insert('product', ['id' => $id, 'product_category_id' => $id]);
+            $db->insert('client_order', ['id' => $id, 'product_id' => $id]);
+            $db->update('invoice_item', ['type' => 'order', 'rel_id' => $id], ['invoice_id' => $id]);
+        }
+    }, [1, 2], 'These invoices have no payment method in common. Please pay them separately.'],
 ]);
 
 test('the grouped invoice lists what each invoice owes now, untaxed, without its fee; a second click gets it again', function (): void {
