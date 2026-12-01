@@ -46,6 +46,9 @@ Server groups as in WHMCS: one hosting product on several servers, an import fro
 - Products of a service module switched off in Extensions no longer show in the store, cart, checkout or add-on offers, and their product page opens again (it showed an error).
 - Extensions no longer uninstalls a service module while orders of it exist (after a new install, an old order could open another client's service).
 - TLDs and prices > Get it again no longer fetches Openprovider's whole price list in one long request (it could fail with "MySQL server has gone away"): Openprovider, Enom and OpenSRS prices are fetched in short steps ([#96](https://github.com/cPFence/clientfence/issues/96)).
+- Recording payments is safer against a database error in the middle: staff Mark as Paid saves the receipt, the account credit and the paid status together, a part payment saves its receipt and credit together (retried with the same reference, it is not credited twice), and Apply Credit that covers the invoice sets the credit aside and pays it together ([#97](https://github.com/cPFence/clientfence/issues/97)).
+- TLDs and prices > Get it again with a wrong OpenSRS username or API key stops at once with OpenSRS's message (it went through every TLD for about an hour).
+- Updating a domain's nameservers at the registrar needs at least two filled-in nameservers: a blank Nameserver 1 or 2 sent through the API was saved.
 
 ## 1.0.63 (2026-11-25)
 
