@@ -407,6 +407,15 @@
                                         {{ queuedEmail.updated_at|format_date }}
                                     </td>
                                     <td>
+                                        {# ClientFence core patch: an email waiting for a site that cannot serve now can be moved to the main site (Site::moveToPrimary()). #}
+                                        {% if queuedEmail.site_waiting|default(false) and can_send_emails %}
+                                        <a class="btn btn-icon" title="{{ 'Move to the main site'|trans }}" aria-label="{{ 'Move to the main site'|trans }}"
+                                            {{ fb_api_link({href: 'email/queue_move_to_main_site'|api_url(query: {id: queuedEmail.id}), modal: {type: 'confirm', title: 'This email waits for a site that is not available now. Send it through the main site instead?'|trans}, message: 'The email was moved to the main site. The next cron runs build and send it.'|trans, reload: true}) }}>
+                                            <svg class="icon">
+                                                <use href="#arrow-right" />
+                                            </svg>
+                                        </a>
+                                        {% endif %}
                                         <button class="btn btn-icon email-preview-btn"
                                             data-email-subject="{{ queuedEmail.subject }}"
                                             data-email-content="{{ queuedEmail.content|e('html_attr') }}"

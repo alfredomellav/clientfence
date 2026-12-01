@@ -100,3 +100,84 @@ test('a sign-in email asked for on the main site for an account whose brand is d
     expect(fn () => $this->email->sendTemplate($data))->toThrow(ClientFence\SiteUnavailableException::class)
         ->and($sites)->toBe([null]);
 });
+
+function siteQueueStaff(): Model_Admin
+{
+    $staff = new Model_Admin();
+    $staff->loadBean(new Tests\Helpers\DummyBean());
+    $staff->id = 3;
+    $staff->name = 'Ann';
+
+    return $staff;
+}
+
+test('a built email waiting for a down site keeps its site (it carries that site\'s sender), as one of an available site or the main site', function (): void {
+    foreach (['closed' => 'shop/closed', 'open' => 'shop/open', 'main' => null] as $subject => $key) {
+        $this->email->sendMail('recipient@example.test', 'sender@example.test', $subject, 'Message');
+        $this->db->update('email_queue', ['site' => $key], ['subject' => $subject]);
+    }
+    $this->db->update('email_queue', ['status' => QueuedEmail::STATUS_SITE_WAIT, 'updated_at' => date('Y-m-d H:i:s')], ['subject' => 'closed']);
+    $id = fn (string $subject): int => (int) $this->db->fetchOne('SELECT id FROM email_queue WHERE subject = ?', [$subject]);
+    $sites = fn (): array => $this->db->fetchAllKeyValue('SELECT subject, site FROM email_queue ORDER BY id');
+
+    expect(fn () => ClientFence\Mod\Email\SiteMail::deliverySite($this->di, $id('closed')))->toThrow(ClientFence\SiteUnavailableException::class)
+        ->and(fn () => $this->email->moveQueuedToPrimary($id('open'), siteQueueStaff()))->toThrow(ClientFence\InformationException::class)
+        ->and(fn () => $this->email->moveQueuedToPrimary($id('main'), siteQueueStaff()))->toThrow(ClientFence\InformationException::class)
+        ->and(fn () => $this->email->moveQueuedToPrimary($id('closed'), siteQueueStaff()))->toThrow(ClientFence\InformationException::class, 'still waiting to be built')
+        ->and($sites())->toBe(['closed' => 'shop/closed', 'open' => 'shop/open', 'main' => null])
+        ->and($this->db->fetchOne("SELECT status FROM email_queue WHERE subject = 'closed'"))->toBe(QueuedEmail::STATUS_SITE_WAIT);
+});
+
+test('an email waiting to be built for a down site is built on the main site on the next cron run once staff move it; its invoice stays where it is', function (): void {
+    $this->db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, site TEXT)');
+    $this->db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, site TEXT)');
+    $this->db->insert('client', ['id' => 9, 'site' => 'shop/closed']);
+    $this->db->insert('invoice', ['id' => 7, 'client_id' => 9, 'site' => 'shop/closed']);
+    $data = ['code' => 'mod_invoice_paid', 'to_client' => 9, 'invoice' => ['id' => 7]];
+    $crypt = Mockery::mock(ClientFence\Crypt::class);
+    $crypt->allows('encrypt')->andReturn('encrypted inputs');
+    $crypt->allows('decrypt')->with('encrypted inputs')->andReturn(json_encode($data, JSON_THROW_ON_ERROR));
+    $this->di['crypt'] = $crypt;
+    $built = [];
+    $templates = Mockery::mock(ClientFence\Mod\Email\Repository\EmailTemplateRepository::class);
+    $templates->allows('findOneByActionCode')->andReturnUsing(function () use (&$built): never {
+        $built[] = Site::current($this->di)->key;
+
+        throw new LogicException('built');
+    });
+    (new ReflectionProperty(Service::class, 'templateRepository'))->setValue($this->email, $templates);
+    $this->email->sendTemplate($data);
+    $id = (int) $this->db->fetchOne('SELECT id FROM email_queue');
+
+    // Just queued: the cron run leaves it waiting.
+    $this->email->batchSend();
+    expect($built)->toBe([]);
+
+    $this->email->moveQueuedToPrimary($id, siteQueueStaff());
+    $this->em->clear();
+    $this->email->batchSend();
+
+    expect($built)->toBe([null])
+        ->and($this->db->fetchOne('SELECT site FROM email_queue WHERE id = ?', [$id]))->toBeNull()
+        ->and($this->db->fetchOne('SELECT site FROM invoice WHERE id = 7'))->toBe('shop/closed')
+        ->and($this->db->fetchOne('SELECT site FROM client WHERE id = 9'))->toBe('shop/closed')
+        ->and($this->di['logger']->calls)->toContain(['method' => 'info', 'params' => ['%s #%d moved from site %s to the main site by staff member %s (#%d)', 'Queued email', $id, 'shop/closed', 'Ann', 3]])
+        // Moved once: its site serves now, so a second move is refused.
+        ->and(fn () => $this->email->moveQueuedToPrimary($id, siteQueueStaff()))->toThrow(ClientFence\InformationException::class);
+});
+
+test('moving a queued email to the main site needs the right to send emails', function (): void {
+    $staff = Mockery::mock(ClientFence\Mod\Staff\Service::class);
+    $staff->allows('checkPermissionsAndThrowException')->with('email', 'send_emails', null, Mockery::any())->andThrow(new ClientFence\InformationException('You need the "email.send_emails" permission to perform this action', null, 403));
+    $services = $this->di['mod_service'];
+    $this->di['mod_service'] = $this->di->protect(fn (string $name = '', string $sub = ''): object => strtolower($name) === 'staff' ? $staff : $services($name, $sub));
+    $this->email->sendMail('recipient@example.test', 'sender@example.test', 'closed', 'Message');
+    $this->db->update('email_queue', ['site' => 'shop/closed'], ['subject' => 'closed']);
+    $api = new ClientFence\Mod\Email\Api\Admin();
+    $api->setDi($this->di);
+    $api->setService($this->email);
+    $api->setIdentity(siteQueueStaff());
+
+    expect(fn () => $api->queue_move_to_main_site(['id' => 1]))->toThrow(ClientFence\InformationException::class)
+        ->and($this->db->fetchOne('SELECT site FROM email_queue'))->toBe('shop/closed');
+});

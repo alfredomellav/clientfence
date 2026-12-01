@@ -83,6 +83,8 @@ class Admin extends \ClientFence\Api\AbstractApi
         $invoice['not_sent'] = $model->approved && $model->status === \Model_Invoice::STATUS_UNPAID && $this->getService()->isInvoiceNotSent($model);
         // ClientFence core patch (CF-177): the staff-recorded payments of an unpaid invoice that Reverse can take back.
         $invoice['reversible_payments'] = $model->status === \Model_Invoice::STATUS_UNPAID ? array_keys(PaymentReversal::partPayments($this->getDi(), (int) $model->id)) : [];
+        // ClientFence core patch: its site cannot serve now, so its PDF, emails and charges wait (move_to_main_site()).
+        $invoice['site_waiting'] = \ClientFence\Site::waits($this->getDi(), 'invoice', (int) $model->id);
 
         return $invoice;
     }
@@ -594,6 +596,22 @@ class Admin extends \ClientFence\Api\AbstractApi
         $this->checkPermissions('invoice', 'manage_invoices');
 
         return $this->getService()->sendInvoice($this->_getInvoice($data));
+    }
+
+    /**
+     * ClientFence core patch: move one invoice whose site is not available now to the main site, on purpose
+     * (ClientFence\Site::moveToPrimary()). Only the invoice moves (its lines, payments and subscription follow it by
+     * its id); its client, orders, credit notes and other invoices keep their sites. From then on its PDF, emails and
+     * charges use the main site's settings. Refused while its site is available.
+     */
+    #[RequiredParams(['id' => 'Invoice ID is missing'])]
+    public function move_to_main_site($data): bool
+    {
+        $this->checkPermissions('invoice', 'manage_invoices');
+
+        \ClientFence\Site::moveToPrimary($this->getDi(), 'invoice', (int) $this->_getInvoice($data)->id, $this->getIdentity());
+
+        return true;
     }
 
     /**

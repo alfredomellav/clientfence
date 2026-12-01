@@ -46,7 +46,8 @@ final class Dispatcher implements InjectionAwareInterface
         $parts = explode('_', $method);
         $mod = strtolower($parts[0]);
         unset($parts[0]);
-        $methodName = implode('_', $parts);
+        // ClientFence core patch: PHP method names ignore case, so every check below gets the name in lower case.
+        $methodName = strtolower(implode('_', $parts));
 
         if (empty($mod)) {
             throw new Exception('Invalid module name', null, 714);

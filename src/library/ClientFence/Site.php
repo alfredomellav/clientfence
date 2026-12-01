@@ -47,9 +47,10 @@ use Symfony\Component\HttpFoundation\Response;
  * the primary site's, so the client can open and pay it there. Staff may choose a new client's site (onKey(), the
  * `site` of Client\Api\Admin::create()). Staff can also choose the site of a new invoice or quote.
  * The import
- * (Clientfence\Whmcs) writes none. The core changes a stored site in one place only: staff moving a service to another
+ * (Clientfence\Whmcs) writes none. The core changes a stored site in two places only: staff moving a service to another
  * client (Order\ClientMove) give the service and its add-ons the new client's site; its invoices, tickets and quotes
- * stay the old client's, with their sites.
+ * stay the old client's, with their sites. And staff may move one invoice or queued email whose site cannot serve now
+ * to the primary site (moveToPrimary()).
  * - forRecord($di, $type, $id): the site of a record ('client', 'order', 'invoice', 'quote', 'ticket'): its own key,
  *   else its client's, through byKey(). A row without a key of its own (made before sites, or for a client on the
  *   primary site) follows its client's site as it is when asked: a module that moves a client to another site moves
@@ -1145,6 +1146,48 @@ final readonly class Site
         } catch (\Throwable $e) {
             $di['logger']->warning(sprintf('The site of %s #%d was not saved: %s', $table, $id, $e->getMessage()));
         }
+    }
+
+    /**
+     * Whether the work of record `$id` of `$type` (a RECORDS type, or 'email_queue') waits: its site is a site module's
+     * that cannot serve it now (forRecordStrict(), as the waiting code checks it), with that stored key in `$key`.
+     */
+    public static function waits(\Pimple\Container $di, string $type, int $id, ?string &$key = null): bool
+    {
+        $key = null;
+        if (!self::active($di)) {
+            return false;
+        }
+        try {
+            self::forRecordStrict($di, $type, $id, $key);
+
+            return false;
+        } catch (SiteUnavailableException) {
+            // A key that could not be read is no waiting site.
+            return $key !== null && $key !== '';
+        }
+    }
+
+    /**
+     * Staff move one waiting record (waits()) to the primary site on purpose (owner 2026-12-01): its work then runs there
+     * on its next normal run, with the primary site's settings. Only that row changes: its client and other records
+     * keep their sites. A record of a RECORDS type takes the empty key (the primary site even while its client is on
+     * another), a queued email no key. Logged with the site it left and the staff member.
+     *
+     * @return string the stored key of the site it left
+     *
+     * @throws InformationException when the record's work does not wait (its site can serve, or no site module)
+     */
+    public static function moveToPrimary(\Pimple\Container $di, string $type, int $id, \Model_Admin $staff): string
+    {
+        if ($type === 'client' || !self::waits($di, $type, $id, $key)) {
+            throw new InformationException('Only a record whose site is not available now can be moved to the main site.');
+        }
+        $key = (string) $key;
+        $di['dbal']->update($type === 'email_queue' ? $type : self::RECORDS[$type], ['site' => $type === 'email_queue' ? null : ''], ['id' => $id]);
+        $di['logger']->info('%s #%d moved from site %s to the main site by staff member %s (#%d)', $type === 'email_queue' ? 'Queued email' : ucfirst($type), $id, self::names($di)[$key] ?? $key, $staff->name, $staff->id);
+
+        return $key;
     }
 
     /**

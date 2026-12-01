@@ -618,9 +618,28 @@ class Admin extends \ClientFence\Api\AbstractApi
 
         $repo = $this->getService()->getQueuedEmailRepository();
 
-        return $this->getDi()['pager']->paginateDoctrineQuery(
+        $pager = $this->getDi()['pager']->paginateDoctrineQuery(
             $repo->getSearchQueryBuilder($data),
             PaginationOptions::fromArray($data),
         );
+        // ClientFence core patch: whether each email waits for a site that cannot serve now (ClientFence\Site::waits()), so staff can move it.
+        foreach ($pager['list'] as $i => $row) {
+            $pager['list'][$i]['site_waiting'] = ($row['status'] ?? null) === \ClientFence\Mod\Email\Entity\QueuedEmail::STATUS_TEMPLATE_WAIT && \ClientFence\Site::waits($this->getDi(), 'email_queue', (int) $row['id']);
+        }
+
+        return $pager;
+    }
+
+    /**
+     * ClientFence core patch: move one queued email whose site is not available now to the main site, on purpose. Only
+     * that email moves, and only while it waits to be built: cron then builds and sends it with the main site's
+     * settings. Refused while its site is available.
+     */
+    #[RequiredParams(['id' => 'Email ID was not passed'])]
+    public function queue_move_to_main_site($data): bool
+    {
+        $this->checkPermissions('email', 'send_emails');
+
+        return $this->getService()->moveQueuedToPrimary((int) $data['id'], $this->getIdentity());
     }
 }

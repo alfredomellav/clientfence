@@ -1505,6 +1505,23 @@ class Service implements \ClientFence\InjectionAwareInterface
     }
 
     /**
+     * ClientFence core patch: staff move one queued email whose site cannot serve now to the main site
+     * (ClientFence\Site::moveToPrimary()). Only an email still to be built moves (owner 2026-12-01): it is built there
+     * with the main site's sender; a built one would keep its own site's sender.
+     */
+    public function moveQueuedToPrimary(int $id, \Model_Admin $staff): bool
+    {
+        if ($this->di['dbal']->fetchOne('SELECT status FROM email_queue WHERE id = ?', [$id]) !== QueuedEmail::STATUS_TEMPLATE_WAIT) {
+            throw new \ClientFence\InformationException('Only an email that is still waiting to be built can be moved to the main site.');
+        }
+        \ClientFence\Site::moveToPrimary($this->di, 'email_queue', $id, $staff);
+        // Due at the next cron run: findDueBatch() takes a waiting email only after the stale time.
+        $this->di['dbal']->update('email_queue', ['updated_at' => date('Y-m-d H:i:s', time() - (QueuedEmailRepository::SENDING_STALE_MINUTES + 1) * 60)], ['id' => $id]);
+
+        return true;
+    }
+
+    /**
      * Sends emails from queue, respecting the configured time limit and emails per cron limit.
      * If an email fails to be sent, it will be skipped and retried on the next cron run until the retry limit is reached.
      */
