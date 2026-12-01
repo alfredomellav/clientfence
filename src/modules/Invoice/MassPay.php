@@ -188,7 +188,7 @@ final class MassPay
 
     /**
      * Once the grouped invoice is paid and its payment is on the client's balance (Service::markAsPaid() for gateways and
-     * creditDepositBalanceIfNeeded() for Mark as paid call this): applies each line to its invoice while that one is still unpaid,
+     * markAsPaidByAdminLocked() for Mark as paid call this): applies each line to its invoice while that one is still unpaid,
      * at most what it owes without its fee, and pays it from the credit. What is left stays account credit. Runs once.
      */
     public static function settle(\Pimple\Container $di, \Model_Invoice $invoice): void

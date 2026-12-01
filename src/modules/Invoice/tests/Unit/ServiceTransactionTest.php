@@ -620,3 +620,19 @@ test('a staff transaction is not deduplicated by notice hash', function (): void
     expect($service->create(['invoice_id' => 10, 'gateway_id' => 6, 'source' => 'admin', 'status' => 'received', 'post' => ['invoice_id' => 10, 'txn_id' => ''], 'txn_id' => '']))->toBe(8)
         ->and($new->ipn_hash)->not->toBeNull();
 });
+
+// CF-291: only an empty reference is no reference: "0" is looked up as any other, so a retry does not record it twice.
+test('create returns the processed transaction that already has the reference "0" on the method', function (): void {
+    $existing = new Model_Transaction();
+    $existing->loadBean(new Tests\Helpers\DummyBean());
+    $existing->id = 3;
+    $existing->status = Model_Transaction::STATUS_PROCESSED;
+    $di = container();
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['db']->shouldReceive('findOne')->once()->with('Transaction', 'txn_id = ? AND gateway_id = ?', ['0', 6])->andReturn($existing);
+    $di['db']->shouldNotReceive('dispense');
+    $service = new ServiceTransaction();
+    $service->setDi($di);
+
+    expect($service->create(['invoice_id' => 10, 'gateway_id' => 6, 'source' => 'admin', 'txn_id' => '0']))->toBe(3);
+});

@@ -1006,6 +1006,24 @@ class Service implements InjectionAwareInterface
      * The task execution markAsPaid() performs with $execute, for callers that must run it after
      * their own lock has been released.
      */
+    /**
+     * ClientFence core patch (CF-291): a payment's writes in one transaction. A rollback also takes back what they set on the
+     * caller's $invoice: a later save of that object (a note on Add New Order) wrote the paid status back without its payment.
+     */
+    private function inPaymentTransaction(\Model_Invoice $invoice, \Closure $work): mixed
+    {
+        $before = $invoice->unbox()->getProperties();
+        try {
+            return $this->di['dbal']->transactional($work);
+        } catch (\Throwable $e) {
+            foreach ($before as $column => $value) {
+                $invoice->{$column} = $value;
+            }
+
+            throw $e;
+        }
+    }
+
     private function executeInvoiceItemTasks(\Model_Invoice $invoice): void
     {
         $invoiceItemService = $this->di['mod_service']('Invoice', 'InvoiceItem');
@@ -1080,24 +1098,26 @@ class Service implements InjectionAwareInterface
             throw new InformationException('An Add funds invoice is paid in full only.');
         }
         $transactionService = $this->di['mod_service']('Invoice', 'Transaction');
-        $id = (int) $transactionService->create([
-            'invoice_id' => $invoice->id,
-            'gateway_id' => (int) $payGateway->id,
-            'currency' => $invoice->currency,
-            'amount' => $amount,
-            'txn_id' => $transactionId,
-            'source' => 'admin',
-        ]);
-        $transaction = $this->di['db']->getExistingModelById('Transaction', $id, 'Transaction not found');
-        // create() returns the processed transaction that already has this ID on the method.
-        if ($transaction->status === \Model_Transaction::STATUS_PROCESSED) {
-            throw new InformationException('This transaction ID is already recorded.');
-        }
-        // Claimed at once, so cron never hands it to the gateway's adapter; a failure leaves it an error, which cron skips.
-        if (!$transactionService->claimForProcessing($id)) {
-            throw new InformationException('Another request is being processed. Please try again.');
-        }
-        try {
+        // ClientFence core patch (CF-291): the receipt and its credit are written together. A failure between them kept the
+        // credit with the receipt unprocessed, and a retry made a new receipt and credited it again.
+        $id = $this->di['dbal']->transactional(function () use ($transactionService, $invoice, $payGateway, $amount, $transactionId): int {
+            $id = (int) $transactionService->create([
+                'invoice_id' => $invoice->id,
+                'gateway_id' => (int) $payGateway->id,
+                'currency' => $invoice->currency,
+                'amount' => $amount,
+                'txn_id' => $transactionId,
+                'source' => 'admin',
+            ]);
+            $transaction = $this->di['db']->getExistingModelById('Transaction', $id, 'Transaction not found');
+            // create() returns the processed transaction that already has this ID on the method.
+            if ($transaction->status === \Model_Transaction::STATUS_PROCESSED) {
+                throw new InformationException('This transaction ID is already recorded.');
+            }
+            // Claimed at once, so cron never hands it to the gateway's adapter.
+            if (!$transactionService->claimForProcessing($id)) {
+                throw new InformationException('Another request is being processed. Please try again.');
+            }
             $transaction->amount = $amount;
             $transaction->currency = $invoice->currency;
             $transactionService->debitTransaction($transaction);
@@ -1105,14 +1125,9 @@ class Service implements InjectionAwareInterface
             $transaction->note = sprintf('%s transaction No: %s', $payGateway->name ?: $payGateway->gateway, $transactionId);
             $transaction->updated_at = date('Y-m-d H:i:s');
             $this->di['db']->store($transaction);
-        } catch (\Throwable $e) {
-            $transaction->status = \Model_Transaction::STATUS_ERROR;
-            $transaction->error = $e->getMessage();
-            $transaction->updated_at = date('Y-m-d H:i:s');
-            $this->di['db']->store($transaction);
 
-            throw $e;
-        }
+            return $id;
+        });
         // As after a gateway part payment (CF-171): the fee is on what is left.
         if ($invoice->gateway_id && PendingPayments::forInvoice($this->di, (int) $invoice->id) === null) {
             GatewayFees::apply($this->di, $invoice, (int) $invoice->gateway_id);
@@ -1151,49 +1166,65 @@ class Service implements InjectionAwareInterface
         $gatewayCode = (string) ($payGateway->gateway ?? '');
         $manual = $gatewayCode === 'Custom' || (preg_match('/^[A-Za-z0-9_]+$/', $gatewayCode) === 1 && is_subclass_of($this->di['mod_service']('Invoice', 'PayGateway')->getAdapterClassName($payGateway), \Payment_Adapter_Custom::class));
         if (!$isDeposit || $invoiceTotal > 0) {
-            $transactionService = $this->di['mod_service']('Invoice', 'Transaction');
-            $newtx = $transactionService->create([
-                'invoice_id' => $invoice->id,
-                'gateway_id' => $invoice->gateway_id,
-                'currency' => $invoice->currency,
-                'status' => 'received',
-                'source' => 'admin',
-                'post' => [
+            // ClientFence core patch (CF-291): the receipt, the balance entries and the paid status are written together, as
+            // tryPayWithCredits() does; a failure left the invoice paid with the receipt unprocessed or an Add funds without its
+            // credit. The paid event and tasks run after the commit.
+            $result = $this->inPaymentTransaction($invoice, function () use ($invoice, $payGateway, $transactionId, $invoiceTotal, $isDeposit, $credited, $manual): bool {
+                $transactionService = $this->di['mod_service']('Invoice', 'Transaction');
+                $newtx = $transactionService->create([
                     'invoice_id' => $invoice->id,
+                    'gateway_id' => $invoice->gateway_id,
+                    'currency' => $invoice->currency,
+                    'status' => 'received',
+                    'source' => 'admin',
+                    'post' => [
+                        'invoice_id' => $invoice->id,
+                        'txn_id' => $transactionId,
+                    ],
                     'txn_id' => $transactionId,
-                ],
-                'txn_id' => $transactionId,
-            ]);
-            $transaction = $this->di['db']->getExistingModelById('Transaction', $newtx, 'Transaction not found');
-            if ((int) $transaction->invoice_id !== (int) $invoice->id) {
-                throw new InformationException('Transaction ID is already associated with another invoice.');
-            }
-            // ClientFence core patch (CF-177): create() returns a part payment that already has this ID; storing the rest on it
-            // would overwrite that payment's amount.
-            if ($transaction->status === \Model_Transaction::STATUS_PROCESSED) {
-                throw new InformationException('This transaction ID is already recorded.');
-            }
-            // Cron hands a received transaction to its gateway's adapter: claimed at once, so the card gateway is never called.
-            if (!$manual && !$this->di['mod_service']('Invoice', 'Transaction')->claimForProcessing((int) $transaction->id)) {
-                throw new InformationException('Another request is being processed. Please try again.');
-            }
-
-            if (!$isDeposit) {
-                $this->useRecordedPayments($invoice, $credited);
-            }
-            $result = $this->markAsPaid($invoice, false);
-            if ($result) {
-                if ($isDeposit) {
-                    $this->creditDepositBalanceIfNeeded($invoice, $payGateway, $transactionId, $invoiceTotal);
+                ]);
+                $transaction = $this->di['db']->getExistingModelById('Transaction', $newtx, 'Transaction not found');
+                if ((int) $transaction->invoice_id !== (int) $invoice->id) {
+                    throw new InformationException('Transaction ID is already associated with another invoice.');
                 }
-                $transaction->amount = $invoiceTotal;
-                $transaction->currency = $invoice->currency;
-                $transaction->status = \Model_Transaction::STATUS_PROCESSED;
-                // ClientFence core patch: pay_gateway has no title column; name is the method's label.
-                $gatewayTitle = $payGateway->name ?: $payGateway->gateway;
-                $transaction->note = (string) $transactionId !== '' ? sprintf('%s transaction No: %s', $gatewayTitle, $transactionId) : sprintf('%s manual payment', $gatewayTitle);
-                $transaction->updated_at = date('Y-m-d H:i:s');
-                $this->di['db']->store($transaction);
+                // ClientFence core patch (CF-177): create() returns a part payment that already has this ID; storing the rest on it
+                // would overwrite that payment's amount.
+                if ($transaction->status === \Model_Transaction::STATUS_PROCESSED) {
+                    throw new InformationException('This transaction ID is already recorded.');
+                }
+                // Cron hands a received transaction to its gateway's adapter: claimed at once, so the card gateway is never called.
+                if (!$manual && !$this->di['mod_service']('Invoice', 'Transaction')->claimForProcessing((int) $transaction->id)) {
+                    throw new InformationException('Another request is being processed. Please try again.');
+                }
+
+                if (!$isDeposit) {
+                    $this->useRecordedPayments($invoice, $credited);
+                }
+                $result = $this->markAsPaid($invoice, false, false, true);
+                if ($result) {
+                    if ($isDeposit) {
+                        $this->creditDepositBalanceIfNeeded($invoice, $payGateway, $transactionId, $invoiceTotal);
+                    }
+                    $transaction->amount = $invoiceTotal;
+                    $transaction->currency = $invoice->currency;
+                    $transaction->status = \Model_Transaction::STATUS_PROCESSED;
+                    // ClientFence core patch: pay_gateway has no title column; name is the method's label.
+                    $gatewayTitle = $payGateway->name ?: $payGateway->gateway;
+                    $transaction->note = (string) $transactionId !== '' ? sprintf('%s transaction No: %s', $gatewayTitle, $transactionId) : sprintf('%s manual payment', $gatewayTitle);
+                    $transaction->updated_at = date('Y-m-d H:i:s');
+                    $this->di['db']->store($transaction);
+                }
+
+                return $result;
+            });
+            if ($result) {
+                $this->firePaymentReceivedEvent($invoice);
+                $this->executeInvoiceItemTasks($invoice);
+                // ClientFence core patch (CF-182): a Mass Pay invoice's payment is on the balance now: it pays the invoices it
+                // lists. After the commit (they fire their own paid events) and after this invoice's own paid event and tasks.
+                if ($isDeposit) {
+                    MassPay::settle($this->di, $invoice);
+                }
             }
 
             return $result;
@@ -1276,10 +1307,6 @@ class Service implements InjectionAwareInterface
             'type' => 'invoice',
             'rel_id' => (string) $invoice->id,
         ]);
-        // ClientFence core patch (CF-182): a Mass Pay invoice's payment is on the balance now: it pays the invoices it lists.
-        if (MassPay::inItems($items)) {
-            MassPay::settle($this->di, $invoice);
-        }
     }
 
     public function validateAdminMarkAsPaidRequest(array $data, ?\Model_Invoice $invoice = null, bool $needsReference = true): \Model_PayGateway
@@ -1625,8 +1652,11 @@ class Service implements InjectionAwareInterface
         }
     }
 
-    /** ClientFence core patch: $withoutFee when only account credit pays (not after a gateway payment): no gateway fee (GatewayFees.php). */
-    public function tryPayWithCredits(\Model_Invoice $invoice, bool $withoutFee = false): bool
+    /**
+     * ClientFence core patch: $withoutFee when only account credit pays (not after a gateway payment): no gateway fee (GatewayFees.php).
+     * $deferEvents: the caller fires the paid event and runs the tasks after its own transaction commits (applyCredit()).
+     */
+    public function tryPayWithCredits(\Model_Invoice $invoice, bool $withoutFee = false, bool $deferEvents = false): bool
     {
         if (!$invoice->approved) {
             return false;
@@ -1737,8 +1767,10 @@ class Service implements InjectionAwareInterface
             $this->di['dbal']->fetchOne('SELECT RELEASE_LOCK(:lock_name)', ['lock_name' => $lockName]);
         }
 
-        $this->firePaymentReceivedEvent($invoice);
-        $this->executeInvoiceItemTasks($invoice);
+        if (!$deferEvents) {
+            $this->firePaymentReceivedEvent($invoice);
+            $this->executeInvoiceItemTasks($invoice);
+        }
 
         return true;
     }
@@ -1785,46 +1817,53 @@ class Service implements InjectionAwareInterface
         if ($amount <= 0) {
             throw new InformationException('Enter an amount greater than zero.');
         }
-        // ClientFence core patch: credit pays without the gateway fee; what it leaves due gets it again (GatewayFees.php).
-        $fee = GatewayFees::remove($this->di, $invoice);
         $covered = false;
 
         try {
-            $covered = Tools::withLock($this->di, 'fb:credit_payment:client:' . (int) $invoice->client_id, function () use ($invoice, $amount, $fee): bool {
-                $current = $this->di['dbal']->fetchAssociative('SELECT * FROM invoice WHERE id = ?', [$invoice->id]);
-                if ($current === false || $current['status'] !== \Model_Invoice::STATUS_UNPAID) {
-                    throw new InformationException('Credit can only be applied to an unpaid invoice.');
-                }
-                foreach ($current as $column => $value) {
-                    $invoice->{$column} = $value;
-                }
-                if ($this->isInvoiceTypeDeposit($invoice)) {
-                    throw new InformationException('You may not pay a deposit invoice with this payment gateway.');
-                }
-                $client = $this->di['db']->getExistingModelById('Client', (int) $invoice->client_id, 'Client not found');
-                if (strtoupper((string) $client->currency) !== strtoupper((string) $invoice->currency)) {
-                    throw new InformationException('The credit is in :currency and cannot pay an invoice in another currency.', [':currency' => $client->currency]);
-                }
-                $due = $this->getBalanceDue($invoice);
-                $max = min($due, $this->getFreeCredit((int) $client->id));
-                // ClientFence core patch: an amount asked with the fee still on the invoice pays what is due without it.
-                if ($amount <= round($due + $fee, 2)) {
-                    $amount = min($amount, $due);
-                }
-                if ($amount > $max) {
-                    throw new InformationException('You can apply at most :amount.', [':amount' => number_format(max(0.0, $max), 2) . ' ' . $invoice->currency]);
-                }
-                $this->di['dbal']->insert('invoice_credit', ['invoice_id' => $invoice->id, 'client_id' => $client->id, 'amount' => $amount, 'created_at' => date('Y-m-d H:i:s')]);
+            // ClientFence core patch (CF-291): the fee removal, the credit set aside and the payment it covers are written
+            // together; a failure left the fee removed and the credit set aside on an unpaid invoice. The paid event and tasks
+            // run after the commit.
+            $paid = Tools::withLock($this->di, 'fb:credit_payment:client:' . (int) $invoice->client_id, function () use ($invoice, $amount, &$covered): bool {
+                return $this->inPaymentTransaction($invoice, function () use ($invoice, $amount, &$covered): bool {
+                    // ClientFence core patch: credit pays without the gateway fee; what it leaves due gets it again (GatewayFees.php).
+                    $fee = GatewayFees::remove($this->di, $invoice);
+                    $current = $this->di['dbal']->fetchAssociative('SELECT * FROM invoice WHERE id = ?', [$invoice->id]);
+                    if ($current === false || $current['status'] !== \Model_Invoice::STATUS_UNPAID) {
+                        throw new InformationException('Credit can only be applied to an unpaid invoice.');
+                    }
+                    foreach ($current as $column => $value) {
+                        $invoice->{$column} = $value;
+                    }
+                    if ($this->isInvoiceTypeDeposit($invoice)) {
+                        throw new InformationException('You may not pay a deposit invoice with this payment gateway.');
+                    }
+                    $client = $this->di['db']->getExistingModelById('Client', (int) $invoice->client_id, 'Client not found');
+                    if (strtoupper((string) $client->currency) !== strtoupper((string) $invoice->currency)) {
+                        throw new InformationException('The credit is in :currency and cannot pay an invoice in another currency.', [':currency' => $client->currency]);
+                    }
+                    $due = $this->getBalanceDue($invoice);
+                    $max = min($due, $this->getFreeCredit((int) $client->id));
+                    // ClientFence core patch: an amount asked with the fee still on the invoice pays what is due without it.
+                    if ($amount <= round($due + $fee, 2)) {
+                        $amount = min($amount, $due);
+                    }
+                    if ($amount > $max) {
+                        throw new InformationException('You can apply at most :amount.', [':amount' => number_format(max(0.0, $max), 2) . ' ' . $invoice->currency]);
+                    }
+                    $this->di['dbal']->insert('invoice_credit', ['invoice_id' => $invoice->id, 'client_id' => $client->id, 'amount' => $amount, 'created_at' => date('Y-m-d H:i:s')]);
+                    $covered = $amount >= $due;
 
-                return $amount >= $due;
+                    return $covered && $this->tryPayWithCredits($invoice, false, true);
+                });
             });
         } finally {
             if (!$covered && $invoice->gateway_id) {
                 GatewayFees::apply($this->di, $invoice, (int) $invoice->gateway_id);
             }
         }
-        if ($covered) {
-            $this->tryPayWithCredits($invoice);
+        if ($paid) {
+            $this->firePaymentReceivedEvent($invoice);
+            $this->executeInvoiceItemTasks($invoice);
         }
 
         return true;

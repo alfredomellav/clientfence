@@ -20,7 +20,8 @@ class ServiceTransaction implements InjectionAwareInterface
     // ClientFence core patch (0.8.9 port): callback input must be bounded before unauthenticated allocation.
     public const int MAX_CALLBACK_BODY_SIZE = 1048576;
 
-    private const int PROCESSING_RECOVERY_TIMEOUT = 300;
+    // ClientFence core patch (CF-291): public, so a gateway's duplicate check lets a claim this old be taken again too.
+    public const int PROCESSING_RECOVERY_TIMEOUT = 300;
 
     protected ?\Pimple\Container $di = null;
     private ?bool $transactionIpnHashColumnExists = null;
@@ -149,7 +150,8 @@ class ServiceTransaction implements InjectionAwareInterface
             ?? ($data['get']['txn_id'] ?? null)
             ?? ($data['post']['payment_intent'] ?? null)
             ?? ($data['get']['payment_intent'] ?? null);
-        if ($txnIdCandidate && !empty($data['gateway_id'])) {
+        // ClientFence core patch (CF-291): only an empty reference is no reference; a "0" one skipped this check.
+        if (is_scalar($txnIdCandidate) && (string) $txnIdCandidate !== '' && !empty($data['gateway_id'])) {
             $existing = $this->di['db']->findOne('Transaction', 'txn_id = ? AND gateway_id = ?', [$txnIdCandidate, $data['gateway_id']]);
             if ($existing instanceof \Model_Transaction && $existing->status == \Model_Transaction::STATUS_PROCESSED) {
                 $this->di['logger']->info('Duplicate transaction ignored, returning existing processed transaction #%s', $existing->id);

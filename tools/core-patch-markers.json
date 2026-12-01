@@ -497,7 +497,7 @@
     },
     {
         "file": "modules/Invoice/Service.php",
-        "done": "ClientFence core patch: pay_gateway has no title column; name is the method's label.\n                $gatewayTitle"
+        "done": "ClientFence core patch: pay_gateway has no title column; name is the method's label.\n                    $gatewayTitle"
     },
     {
         "file": "modules/Invoice/Service.php",
@@ -11706,6 +11706,62 @@
     {
         "file": "load.php",
         "done": "ClientFence core patch: no log line for a library's deprecation notice (PHP 8.6 logs one per RedBean query); the owner cannot act on it."
+    },
+    {
+        "file": "modules/Invoice/ServiceTransaction.php",
+        "done": "ClientFence core patch (CF-291): only an empty reference is no reference; a \"0\" one skipped this check."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-291): the receipt and its credit are written together."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-291): the receipt, the balance entries and the paid status are written together, as"
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-291): the fee removal, the credit set aside and the payment it covers are written"
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "$deferEvents: the caller fires the paid event and runs the tasks after its own transaction commits (applyCredit())."
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "ClientFence core patch (CF-291): processed before the lock is released, so a second event for this Stripe"
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "ClientFence core patch (CF-291): the bean keeps the claim and its time; stored with its old status, it undid it."
+    },
+    {
+        "file": "modules/Invoice/ServiceTransaction.php",
+        "done": "ClientFence core patch (CF-291): public, so a gateway's duplicate check lets a claim this old be taken again too."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-291): a payment's writes in one transaction. A rollback also takes back what they set on the"
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "lists. After the commit (they fire their own paid events) and after this invoice's own paid event and tasks."
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "ClientFence core patch (CF-291): a claim older than claimForProcessing() allows is a stopped worker's: it does not"
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "ClientFence core patch (CF-291): the claim's time, which the invoice webhook's duplicate check reads."
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "ClientFence core patch (CF-291): a row run again keeps the renewal invoice it was linked to (checked below)."
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "ClientFence core patch (CF-291): a run of this payment that stopped after paying its renewal invoice (its row is"
     },
     {
         "file": "modules/Servicedomain/Service.php",

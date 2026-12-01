@@ -667,6 +667,8 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
             // ClientFence core patch: the redirect and invoice webhook must claim the same first charge.
             $tx->txn_id = $latestInvoice->id;
             $tx->status = Model_Transaction::STATUS_PROCESSING;
+            // ClientFence core patch (CF-291): the claim's time, which the invoice webhook's duplicate check reads.
+            $tx->updated_at = date('Y-m-d H:i:s');
             // ClientFence core patch: the transaction records the first charge, so an unpaid first charge records
             // nothing (the invoice counts processed transactions as payments).
             $tx->amount = $this->getAmountFromMinorUnits((int) ($latestInvoice->amount_paid ?? 0), (string) ($latestInvoice->currency ?? ''));
@@ -999,7 +1001,18 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
         return $this->withStripeObjectLock(
             $stripeInvoice->id,
             $gateway_id,
-            fn (): bool => $this->handleInvoicePaymentSucceededUnderLock($api_admin, $tx, $stripeInvoice, $subscriptionId)
+            function () use ($api_admin, $tx, $stripeInvoice, $subscriptionId): bool {
+                if (!$this->handleInvoicePaymentSucceededUnderLock($api_admin, $tx, $stripeInvoice, $subscriptionId)) {
+                    return false;
+                }
+                // ClientFence core patch (CF-291): processed before the lock is released, so a second event for this Stripe
+                // invoice finds the payment done (it was written after, by processWebhookEvent()).
+                $tx->status = Model_Transaction::STATUS_PROCESSED;
+                $tx->updated_at = date('Y-m-d H:i:s');
+                $this->di['db']->store($tx);
+
+                return true;
+            }
         );
     }
 
@@ -1009,10 +1022,12 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
         // the same payment. Use the Stripe invoice ID as the shared natural key so
         // whichever event arrives second sees the first is already processing/done.
         $tx->txn_id = $stripeInvoice->id;
+        // ClientFence core patch (CF-291): a claim older than claimForProcessing() allows is a stopped worker's: it does not
+        // block a fresh delivery, which then records the payment (credited() finds a credit that row already added).
         $existing = $this->di['db']->findOne(
             'Transaction',
-            'txn_id = :txn_id AND status IN (:s1, :s2) AND id != :id',
-            [':txn_id' => $stripeInvoice->id, ':s1' => Model_Transaction::STATUS_PROCESSING, ':s2' => Model_Transaction::STATUS_PROCESSED, ':id' => $tx->id]
+            'txn_id = :txn_id AND id != :id AND (status = :s2 OR (status = :s1 AND updated_at > :stale))',
+            [':txn_id' => $stripeInvoice->id, ':s1' => Model_Transaction::STATUS_PROCESSING, ':s2' => Model_Transaction::STATUS_PROCESSED, ':id' => $tx->id, ':stale' => date('Y-m-d H:i:s', time() - ClientFence\Mod\Invoice\ServiceTransaction::PROCESSING_RECOVERY_TIMEOUT)]
         );
         if ($existing instanceof Model_Transaction) {
             return false;
@@ -1028,7 +1043,8 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
 
         // Link the transaction to the invoice as early as possible so the
         // association survives any early return or failure further below.
-        if ($invoiceId) {
+        // ClientFence core patch (CF-291): a row run again keeps the renewal invoice it was linked to (checked below).
+        if ($invoiceId && !$tx->invoice_id) {
             $tx->invoice_id = (int) $invoiceId;
             $this->di['db']->store($tx);
         }
@@ -1072,6 +1088,9 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
             return false;
         }
 
+        // ClientFence core patch (CF-291): the bean keeps the claim and its time; stored with its old status, it undid it.
+        $tx->status = Model_Transaction::STATUS_PROCESSING;
+        $tx->updated_at = date('Y-m-d H:i:s');
         $tx->type = Payment_Transaction::TXTYPE_PAYMENT;
         $tx->amount = $bd['amount'];
         $tx->currency = strtoupper((string) ($stripeInvoice->currency ?? ''));
@@ -1093,6 +1112,14 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
                 $invoiceService->payInvoiceWithCredits($invoiceModel);
             }
         } else {
+            // ClientFence core patch (CF-291): a run of this payment that stopped after paying its renewal invoice (its row is
+            // linked to it before the payment) is finished here; a second run made and paid the next period's invoice too.
+            $renewed = $this->di['dbal']->fetchOne('SELECT t.invoice_id FROM `transaction` t JOIN invoice i ON i.id = t.invoice_id WHERE t.txn_id = ? AND t.invoice_id <> ? AND i.status = ? LIMIT 1', [$stripeInvoice->id, (int) $invoiceId, Model_Invoice::STATUS_PAID]);
+            if ($renewed) {
+                $tx->invoice_id = (int) $renewed;
+
+                return true;
+            }
             try {
                 $renewalInvoice = $invoiceService->generateRenewalInvoiceForSubscriptionPayment(
                     $stripeSubscription->id,
@@ -1107,6 +1134,7 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
 
             if ($renewalInvoice instanceof Model_Invoice) {
                 $tx->invoice_id = $renewalInvoice->id;
+                $this->di['db']->store($tx);
                 if (!$invoiceService->isInvoiceTypeDeposit($renewalInvoice)) {
                     $invoiceService->payInvoiceWithCredits($renewalInvoice);
                 }

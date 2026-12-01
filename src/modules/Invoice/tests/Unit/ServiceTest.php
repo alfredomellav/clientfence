@@ -160,6 +160,7 @@ test('Mark as Paid records and credits only the unpaid deposit remainder', funct
     $dbal->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT)');
     $dbal->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, amount REAL, status TEXT, txn_status TEXT)');
     $dbal->executeStatement('CREATE TABLE invoice_credit (id INTEGER PRIMARY KEY, invoice_id INTEGER, client_id INTEGER, amount REAL, created_at TEXT)');
+    $dbal->executeStatement('CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, task TEXT)');
     $dbal->insert('invoice', ['id' => 10, 'status' => 'unpaid']);
     $dbal->insert('"transaction"', ['id' => 1, 'invoice_id' => 10, 'amount' => $before, 'status' => 'processed']);
     $dbal->insert('"transaction"', ['id' => 2, 'invoice_id' => 10, 'amount' => 80, 'status' => 'received']);
@@ -209,7 +210,8 @@ test('Mark as Paid records and credits only the unpaid deposit remainder', funct
     $di['mod_service'] = $di->protect(moduleService(['invoice:transaction' => $transactions, 'client' => $clientService]));
     $service = Mockery::mock(Service::class)->makePartial();
     $service->shouldReceive('getTotalWithTax')->once()->with($invoice)->andReturn(100.0);
-    $service->shouldReceive('markAsPaid')->once()->with($invoice, false)->andReturnUsing(function (Model_Invoice $model): bool {
+    // A payment recorded now defers the paid event and tasks to after its commit.
+    $service->shouldReceive('markAsPaid')->once()->with(...($remaining > 0 ? [$invoice, false, false, true] : [$invoice, false]))->andReturnUsing(function (Model_Invoice $model): bool {
         $model->status = Model_Invoice::STATUS_PAID;
 
         return true;
@@ -286,7 +288,7 @@ test('Mark as Paid with an amount records a part payment, then the rest pays the
     $service = Mockery::mock(Service::class)->makePartial();
     $service->shouldReceive('getTotalWithTax')->with($invoice)->andReturn(100.0);
     $service->shouldReceive('isInvoiceTypeDeposit')->andReturnFalse();
-    $service->shouldReceive('markAsPaid')->once()->with($invoice, false)->andReturnUsing(function (Model_Invoice $model): bool {
+    $service->shouldReceive('markAsPaid')->once()->with($invoice, false, false, true)->andReturnUsing(function (Model_Invoice $model): bool {
         $model->status = Model_Invoice::STATUS_PAID;
 
         return true;
@@ -433,6 +435,161 @@ test('Mark as Paid refuses an amount above the balance due', function (): void {
 
     expect(fn () => $service->markAsPaidByAdmin($invoice, ['gateway_id' => 5, 'transactionId' => 'bank-1'], true, 60.01))
         ->toThrow(ClientFence\InformationException::class, 'more than the balance due (60.00)');
+});
+
+// CF-291: the receipt, the use of the recorded payments and the paid status are written together: a failure keeps none of
+// them and fires no paid event, and the retry records the payment once.
+test('Mark as Paid keeps nothing of a payment whose receipt fails to save, and the retry records it once', function (): void {
+    $dbal = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $dbal->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT)');
+    $dbal->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, amount REAL, status TEXT, txn_status TEXT)');
+    $dbal->executeStatement('CREATE TABLE invoice_credit (id INTEGER PRIMARY KEY, invoice_id INTEGER, client_id INTEGER, amount REAL, created_at TEXT)');
+    $dbal->executeStatement('CREATE TABLE client_balance (id INTEGER PRIMARY KEY, client_id INTEGER, type TEXT, rel_id TEXT, description TEXT, amount REAL, created_at TEXT, updated_at TEXT)');
+    $dbal->insert('invoice', ['id' => 10, 'status' => 'unpaid']);
+    // 40.00 recorded earlier waits on the client's balance.
+    $dbal->insert('"transaction"', ['id' => 4, 'invoice_id' => 10, 'amount' => 40, 'status' => 'processed']);
+    $dbal->insert('client_balance', ['client_id' => 7, 'type' => 'transaction', 'rel_id' => '4', 'amount' => 40]);
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new Tests\Helpers\DummyBean());
+    foreach (['id' => 10, 'client_id' => 7, 'gateway_id' => 5, 'currency' => 'USD', 'status' => 'unpaid'] as $key => $value) {
+        $invoice->{$key} = $value;
+    }
+    $gateway = new Model_PayGateway();
+    $gateway->loadBean(new Tests\Helpers\DummyBean());
+    foreach (['id' => 5, 'enabled' => 1, 'gateway' => 'Custom', 'name' => 'Bank transfer'] as $key => $value) {
+        $gateway->{$key} = $value;
+    }
+    $receipt = new Model_Transaction();
+    $receipt->loadBean(new Tests\Helpers\DummyBean());
+    $receipt->id = 5;
+    $receipt->invoice_id = 10;
+    $di = container();
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['dbal'] = $dbal;
+    $di['db']->shouldReceive('getExistingModelById')->with('PayGateway', 5, Mockery::any())->andReturn($gateway);
+    $di['db']->shouldReceive('getExistingModelById')->with('Transaction', 5, Mockery::any())->andReturn($receipt);
+    $saves = 0;
+    $di['db']->shouldReceive('store')->twice()->with($receipt)->andReturnUsing(function (Model_Transaction $tx) use ($dbal, &$saves): int {
+        if (++$saves === 1) {
+            throw new RuntimeException('Lost connection to the database');
+        }
+        $dbal->update('"transaction"', ['amount' => $tx->amount, 'status' => $tx->status], ['id' => 5]);
+
+        return 5;
+    });
+    $transactions = Mockery::mock(ClientFence\Mod\Invoice\ServiceTransaction::class);
+    $transactions->shouldReceive('create')->twice()->andReturnUsing(function () use ($dbal, $receipt): int {
+        $dbal->insert('"transaction"', ['id' => 5, 'invoice_id' => 10, 'status' => 'received']);
+        $receipt->status = Model_Transaction::STATUS_RECEIVED;
+
+        return 5;
+    });
+    $di['mod_service'] = $di->protect(moduleService(['invoice:transaction' => $transactions]));
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('getTotalWithTax')->with($invoice)->andReturn(100.0);
+    $service->shouldReceive('isInvoiceTypeDeposit')->andReturnFalse();
+    $service->shouldReceive('markAsPaid')->twice()->with($invoice, false, false, true)->andReturnUsing(function (Model_Invoice $model) use ($dbal): bool {
+        $dbal->update('invoice', ['status' => 'paid'], ['id' => 10]);
+        $model->status = Model_Invoice::STATUS_PAID;
+
+        return true;
+    });
+    $service->setDi($di);
+    $paidEvents = fn (): int => count(array_filter($di['events_manager']->events, fn ($event): bool => ($event['event'] ?? null) === 'onAfterAdminInvoicePaymentReceived'));
+
+    expect(fn () => $service->markAsPaidByAdmin($invoice, ['transactionId' => 'bank-2']))->toThrow(RuntimeException::class, 'Lost connection');
+    // The caller's object is unpaid again too: Add New Order saves it with a note after a failure (Order\Service::approveStaffInvoice()).
+    expect($invoice->status)->toBe(Model_Invoice::STATUS_UNPAID)
+        ->and($dbal->isTransactionActive())->toBeFalse()
+        ->and($dbal->fetchOne('SELECT status FROM invoice WHERE id = 10'))->toBe('unpaid')
+        ->and((int) $dbal->fetchOne('SELECT COUNT(*) FROM "transaction" WHERE id = 5'))->toBe(0)
+        ->and((float) $dbal->fetchOne('SELECT SUM(amount) FROM client_balance WHERE client_id = 7'))->toBe(40.0)
+        ->and($paidEvents())->toBe(0);
+
+    expect($service->markAsPaidByAdmin($invoice, ['transactionId' => 'bank-2']))->toBeTrue()
+        ->and($dbal->fetchOne('SELECT status FROM "transaction" WHERE id = 5'))->toBe(Model_Transaction::STATUS_PROCESSED)
+        ->and((float) $dbal->fetchOne('SELECT amount FROM "transaction" WHERE id = 5'))->toBe(60.0)
+        ->and((float) $dbal->fetchOne('SELECT SUM(amount) FROM client_balance WHERE client_id = 7'))->toBe(0.0)
+        ->and($paidEvents())->toBe(1);
+});
+
+// CF-291: a staff part payment's receipt and its credit are written together: a failed save keeps neither, the retry
+// credits it once, and the same reference again is refused.
+test('a part payment whose receipt fails to save keeps no credit; the retry credits it once and the same reference is then refused', function (): void {
+    $dbal = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $dbal->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT)');
+    $dbal->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, gateway_id INTEGER, txn_id TEXT, amount REAL, status TEXT, txn_status TEXT)');
+    $dbal->executeStatement('CREATE TABLE invoice_credit (id INTEGER PRIMARY KEY, invoice_id INTEGER, client_id INTEGER, amount REAL, created_at TEXT)');
+    $dbal->executeStatement('CREATE TABLE client_balance (id INTEGER PRIMARY KEY, client_id INTEGER, type TEXT, rel_id TEXT, description TEXT, amount REAL, created_at TEXT, updated_at TEXT)');
+    $dbal->insert('invoice', ['id' => 10, 'status' => 'unpaid']);
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new Tests\Helpers\DummyBean());
+    foreach (['id' => 10, 'client_id' => 7, 'gateway_id' => null, 'currency' => 'USD', 'status' => 'unpaid'] as $key => $value) {
+        $invoice->{$key} = $value;
+    }
+    $gateway = new Model_PayGateway();
+    $gateway->loadBean(new Tests\Helpers\DummyBean());
+    foreach (['id' => 5, 'enabled' => 1, 'gateway' => 'Custom', 'name' => 'Bank transfer'] as $key => $value) {
+        $gateway->{$key} = $value;
+    }
+    $di = container();
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['dbal'] = $dbal;
+    $di['db']->shouldReceive('getExistingModelById')->with('PayGateway', 5, Mockery::any())->andReturn($gateway);
+    $di['db']->shouldReceive('getExistingModelById')->with('Transaction', Mockery::type('int'), Mockery::any())->andReturnUsing(function (string $type, int $id) use ($dbal): Model_Transaction {
+        $tx = new Model_Transaction();
+        $tx->loadBean(new Tests\Helpers\DummyBean());
+        foreach ($dbal->fetchAssociative('SELECT * FROM "transaction" WHERE id = ?', [$id]) as $column => $value) {
+            $tx->{$column} = $value;
+        }
+
+        return $tx;
+    });
+    $saves = 0;
+    $di['db']->shouldReceive('store')->andReturnUsing(function (Model_Transaction $tx) use ($dbal, &$saves): int {
+        if (++$saves === 1) {
+            throw new RuntimeException('Lost connection to the database');
+        }
+        $dbal->update('"transaction"', ['amount' => $tx->amount, 'status' => $tx->status], ['id' => $tx->id]);
+
+        return (int) $tx->id;
+    });
+    $transactions = Mockery::mock(ClientFence\Mod\Invoice\ServiceTransaction::class);
+    // As create(): the processed transaction that already has this reference on the method is returned.
+    $transactions->shouldReceive('create')->times(3)->andReturnUsing(function (array $data) use ($dbal): int {
+        $existing = $dbal->fetchOne('SELECT id FROM "transaction" WHERE txn_id = ? AND gateway_id = ? AND status = ?', [$data['txn_id'], $data['gateway_id'], 'processed']);
+        if ($existing !== false) {
+            return (int) $existing;
+        }
+        $dbal->insert('"transaction"', ['invoice_id' => $data['invoice_id'], 'gateway_id' => $data['gateway_id'], 'txn_id' => $data['txn_id'], 'amount' => $data['amount'], 'status' => 'received']);
+
+        return (int) $dbal->lastInsertId();
+    });
+    $transactions->shouldReceive('claimForProcessing')->andReturnTrue();
+    $transactions->shouldReceive('debitTransaction')->andReturnUsing(function (Model_Transaction $tx) use ($dbal): void {
+        $dbal->insert('client_balance', ['client_id' => 7, 'type' => 'transaction', 'rel_id' => (string) $tx->id, 'amount' => $tx->amount]);
+    });
+    $di['mod_service'] = $di->protect(moduleService(['invoice:transaction' => $transactions]));
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('getTotalWithTax')->with($invoice)->andReturn(100.0);
+    $service->shouldReceive('isInvoiceTypeDeposit')->andReturnFalse();
+    $service->shouldNotReceive('markAsPaid');
+    $service->shouldNotReceive('tryPayWithCredits');
+    $service->setDi($di);
+    $data = ['gateway_id' => 5, 'transactionId' => 'bank-1'];
+
+    expect(fn () => $service->markAsPaidByAdmin($invoice, $data, true, 40.0))->toThrow(RuntimeException::class, 'Lost connection');
+    expect($dbal->isTransactionActive())->toBeFalse()
+        ->and((int) $dbal->fetchOne('SELECT COUNT(*) FROM "transaction"'))->toBe(0)
+        ->and((int) $dbal->fetchOne('SELECT COUNT(*) FROM client_balance'))->toBe(0);
+
+    expect($service->markAsPaidByAdmin($invoice, $data, true, 40.0))->toBeTrue()
+        ->and((float) $dbal->fetchOne('SELECT SUM(amount) FROM client_balance WHERE client_id = 7'))->toBe(40.0)
+        ->and($service->getBalanceDue($invoice))->toBe(60.0);
+
+    expect(fn () => $service->markAsPaidByAdmin($invoice, $data, true, 40.0))->toThrow(ClientFence\InformationException::class, 'This transaction ID is already recorded.');
+    expect((float) $dbal->fetchOne('SELECT SUM(amount) FROM client_balance WHERE client_id = 7'))->toBe(40.0)
+        ->and((int) $dbal->fetchOne('SELECT COUNT(*) FROM "transaction"'))->toBe(1);
 });
 
 test('Manage marks a partly paid invoice paid with its recorded payments', function (float $totalAfterSave, float $debit): void {
@@ -1904,7 +2061,7 @@ test('admin mark as paid uses the recorded payments and records only the rest', 
     $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
     $serviceMock->shouldReceive('markAsPaid')
         ->times($calls)
-        ->with(Mockery::type(Model_Invoice::class), false)
+        ->with(Mockery::type(Model_Invoice::class), false, false, true)
         ->andReturn(true);
     $serviceMock->shouldReceive('getTotalWithTax')
         ->once()
@@ -1958,6 +2115,7 @@ test('admin mark as paid uses the recorded payments and records only the rest', 
         ->times($calls)
         ->with($transactionModel)
         ->andReturn(20);
+    $dbMock->shouldReceive('find')->with('InvoiceItem', 'invoice_id = ?', [10])->andReturn([]);
 
     $di = container();
     $di['db'] = $dbMock;
@@ -1992,7 +2150,7 @@ test('admin mark as paid credits client balance for a deposit invoice', function
     $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
     $serviceMock->shouldReceive('markAsPaid')
         ->once()
-        ->with(Mockery::type(Model_Invoice::class), false)
+        ->with(Mockery::type(Model_Invoice::class), false, false, true)
         ->andReturn(true);
     $serviceMock->shouldReceive('getTotalWithTax')
         ->once()
@@ -2050,8 +2208,9 @@ test('admin mark as paid credits client balance for a deposit invoice', function
         ->once()
         ->with('Transaction', 21, 'Transaction not found')
         ->andReturn($transactionModel);
+    // The deposit credit, then the item tasks after the commit.
     $dbMock->shouldReceive('find')
-        ->once()
+        ->twice()
         ->with('InvoiceItem', 'invoice_id = ?', [11])
         ->andReturn([$depositItem]);
     $dbMock->shouldReceive('getExistingModelById')
@@ -2063,10 +2222,29 @@ test('admin mark as paid credits client balance for a deposit invoice', function
         ->with($transactionModel)
         ->andReturn(21);
 
+    // CF-291: after the commit, the invoice's own paid event and tasks first, then the Mass Pay settlement (MassPay::is() is
+    // its first query): a settlement that fails leaves them done.
+    $steps = [];
+    $events = Mockery::mock('ClientFence\EventManager');
+    $events->shouldReceive('fire')->once()->with(['event' => 'onAfterAdminInvoicePaymentReceived', 'params' => ['id' => 11]])->andReturnUsing(function () use (&$steps): void {
+        $steps[] = 'paid event';
+    });
+    $items = Mockery::mock(ServiceInvoiceItem::class);
+    $items->shouldReceive('executeTask')->once()->with($depositItem)->andReturnUsing(function () use (&$steps): void {
+        $steps[] = 'tasks';
+    });
+
     $di = container();
     $di['db'] = $dbMock;
+    $di['events_manager'] = $events;
+    $di['dbal']->shouldReceive('fetchOne')->once()->with(Mockery::pattern('/mass_pay/'), [11])->andReturnUsing(function () use (&$steps): bool {
+        $steps[] = 'settle';
+
+        return false;
+    });
     $di['mod_service'] = $di->protect(moduleService([
         'invoice:transaction' => $transactionServiceMock,
+        'invoice:invoiceitem' => $items,
         'client' => $clientServiceMock,
     ]));
 
@@ -2077,7 +2255,8 @@ test('admin mark as paid credits client balance for a deposit invoice', function
         'transactionId' => 'ref-9',
     ]);
 
-    expect($result)->toBeTrue();
+    expect($result)->toBeTrue()
+        ->and($steps)->toBe(['paid event', 'tasks', 'settle']);
 });
 
 test('admin mark as paid with custom gateway rejects transaction linked to another invoice', function (): void {
@@ -6709,6 +6888,88 @@ test('apply credit takes up to the free credit and the balance due, and pays a c
     'more than the balance due' => [5.0, 4.0, 'You can apply at most', false],
     'the whole balance due' => [4.0, 4.0, null, true],
 ]);
+
+// CF-291: credit that covers the invoice is set aside and pays it in one transaction, the account-credit payment's own one
+// nested in it: a failed payment keeps nothing, puts no fee back and leaves the caller's invoice unpaid; the paid event
+// fires once, with no transaction open.
+test('apply credit that covers the invoice keeps nothing when paying it fails, and fires the paid event after the commit', function (): void {
+    $dbal = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $dbal->getNativeConnection()->sqliteCreateFunction('GET_LOCK', fn (): int => 1, 2);
+    $dbal->getNativeConnection()->sqliteCreateFunction('RELEASE_LOCK', fn (): int => 1, 1);
+    $dbal->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, currency TEXT, gateway_id INTEGER, approved INTEGER, nr TEXT)');
+    $dbal->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, amount REAL, currency TEXT, status TEXT, txn_status TEXT, created_at TEXT)');
+    $dbal->executeStatement('CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, task TEXT)');
+    $dbal->executeStatement('CREATE TABLE invoice_credit (id INTEGER PRIMARY KEY, invoice_id INTEGER, client_id INTEGER, amount REAL, created_at TEXT)');
+    $dbal->executeStatement('CREATE TABLE client_balance (id INTEGER PRIMARY KEY, client_id INTEGER, type TEXT, rel_id TEXT, amount REAL)');
+    $dbal->insert('invoice', ['id' => 10, 'client_id' => 20, 'status' => 'unpaid', 'currency' => 'USD', 'gateway_id' => 5, 'approved' => 1]);
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new Tests\Helpers\DummyBean());
+    foreach (['id' => 10, 'client_id' => 20, 'gateway_id' => 5, 'status' => 'unpaid'] as $key => $value) {
+        $invoice->{$key} = $value;
+    }
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $client->id = 20;
+    $client->currency = 'USD';
+    $balance = Mockery::mock(ClientFence\Mod\Client\ServiceBalance::class);
+    $balance->shouldReceive('getClientBalance')->with($client)->andReturn(5.0);
+    $di = container();
+    $di['dbal'] = $dbal;
+    $di['db']->shouldReceive('getExistingModelById')->with('Client', 20, Mockery::any())->andReturn($client);
+    $di['db']->shouldReceive('load')->with('Client', 20)->andReturn($client);
+    // Only a fee put back after the failure would read the payment method.
+    $di['db']->shouldReceive('load')->with('PayGateway', Mockery::any())->never();
+    $di['db']->shouldReceive('dispense')->with('ClientBalance')->andReturnUsing(function (): Model_ClientBalance {
+        $debit = new Model_ClientBalance();
+        $debit->loadBean(new Tests\Helpers\DummyBean());
+
+        return $debit;
+    });
+    $di['db']->shouldReceive('store')->andReturnUsing(function (Model_ClientBalance $debit) use ($dbal): int {
+        $dbal->insert('client_balance', ['client_id' => $debit->client_id, 'type' => $debit->type, 'rel_id' => (string) $debit->rel_id, 'amount' => $debit->amount]);
+
+        return (int) $dbal->lastInsertId();
+    });
+    $levels = [];
+    $events = Mockery::mock('ClientFence\EventManager');
+    $events->shouldReceive('fire')->andReturnUsing(function () use ($dbal, &$levels): void {
+        $levels[] = $dbal->getTransactionNestingLevel();
+    });
+    $di['events_manager'] = $events;
+    $di['mod_service'] = $di->protect(moduleService(['client:balance' => $balance]));
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('isInvoiceTypeDeposit')->andReturn(false);
+    $service->shouldReceive('getBalanceDue')->andReturn(4.0);
+    $service->shouldReceive('getFreeCredit')->with(20)->andReturn(5.0);
+    $service->shouldReceive('getTotalWithTax')->andReturn(4.0);
+    $service->shouldReceive('getReservedCredit')->andReturn(0.0);
+    // The real account-credit payment runs; the paid status is written as markAsPaid() does, and fails the first time.
+    $tries = 0;
+    $service->shouldReceive('markAsPaid')->twice()->with($invoice, false, false, true)->andReturnUsing(function (Model_Invoice $model) use ($dbal, &$tries): bool {
+        $dbal->update('invoice', ['status' => 'paid'], ['id' => 10]);
+        $model->status = Model_Invoice::STATUS_PAID;
+        if (++$tries === 1) {
+            throw new RuntimeException('Deadlock found when trying to get lock');
+        }
+
+        return true;
+    });
+    $service->setDi($di);
+
+    expect(fn () => $service->applyCredit($invoice, 4.0))->toThrow(RuntimeException::class, 'Deadlock');
+    expect($dbal->isTransactionActive())->toBeFalse()
+        ->and($invoice->status)->toBe(Model_Invoice::STATUS_UNPAID)
+        ->and($dbal->fetchOne('SELECT status FROM invoice WHERE id = 10'))->toBe('unpaid')
+        ->and((int) $dbal->fetchOne('SELECT COUNT(*) FROM invoice_credit'))->toBe(0)
+        ->and((int) $dbal->fetchOne('SELECT COUNT(*) FROM client_balance'))->toBe(0)
+        ->and($levels)->toBe([]);
+
+    expect($service->applyCredit($invoice, 4.0))->toBeTrue()
+        ->and($dbal->fetchOne('SELECT status FROM invoice WHERE id = 10'))->toBe('paid')
+        ->and((float) $dbal->fetchOne('SELECT SUM(amount) FROM invoice_credit WHERE invoice_id = 10'))->toBe(4.0)
+        ->and((float) $dbal->fetchOne('SELECT SUM(amount) FROM client_balance WHERE client_id = 20'))->toBe(-4.0)
+        ->and($levels)->toBe([0]);
+});
 
 test('a part refund keeps the invoice paid, can go to credit, the last part marks it refunded, and the client gets a refund email', function (float $refunded, ?float $amount, bool $toCredit, ?string $error, string $status): void {
     $invoice = new Model_Invoice();
