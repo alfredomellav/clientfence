@@ -363,8 +363,11 @@ class Registrar_Adapter_Opensrs extends Registrar_AdapterAbstract implements Reg
      */
     public function getTldPrices(array $tlds = []): array
     {
-        if ($tlds === []) {
-            $tlds = array_map(fn (string $tld) => '.' . $tld, explode(' ', trim(self::TLDS)));
+        $first = $tlds === [];
+        if ($first) {
+            // .com first: its register price is asked outside price()'s catch, as Enom's first step asks its TLD list, so a
+            // refused login ends the run with OpenSRS's text instead of a list priced at nothing.
+            $tlds = array_values(array_unique(['.com', ...array_map(fn (string $tld) => '.' . $tld, explode(' ', trim(self::TLDS)))]));
         }
         $tlds = array_values(array_diff($tlds, self::UNASKED));
         $now = array_slice($tlds, 0, self::PRICE_SLICE);
@@ -372,7 +375,7 @@ class Registrar_Adapter_Opensrs extends Registrar_AdapterAbstract implements Reg
         foreach ($now as $tld) {
             $row = [];
             foreach (['register' => 'new', 'renew' => 'renewal', 'transfer' => 'transfer'] as $action => $type) {
-                $row[$action] = $this->price($tld, $type);
+                $row[$action] = $this->price($tld, $type, $first && $type === 'new');
             }
             if ($row['register'] !== null || $row['renew'] !== null) {
                 $prices[$tld] = $row;
@@ -382,11 +385,15 @@ class Registrar_Adapter_Opensrs extends Registrar_AdapterAbstract implements Reg
         return ['currency' => 'USD', 'prices' => $prices, 'remaining' => array_slice($tlds, count($now))];
     }
 
-    private function price(string $tld, string $type): ?float
+    private function price(string $tld, string $type, bool $stop = false): ?float
     {
         try {
             $price = $this->request('get_price', ['domain' => 'clientfencepricecheck' . $tld, 'period' => 1, 'reg_type' => $type])['price'] ?? null;
-        } catch (Registrar_Exception) {
+        } catch (Registrar_Exception $e) {
+            if ($stop) {
+                throw $e;
+            }
+
             return null;
         }
 
