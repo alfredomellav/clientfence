@@ -1,0 +1,101 @@
+{#
+ # The built-in quote PDF as a template. Copy this file to 'custom-quote.twig' (and default-quote.css to
+ # 'custom-quote.css') to change the layout; the quote PDF then comes from your copy (Dompdf).
+ # Variables: quote, company (the seller, in the client's language), link (to accept it, empty once closed),
+ # logo_source (the site's PDF logo, or empty), locale, css.
+ #}
+{% set seller = [
+	company.name|default(''),
+	(company.address_1|default('') ~ ' ' ~ company.address_2|default('') ~ ' ' ~ company.address_3|default(''))|trim,
+	company.email|default(''),
+	company.tel|default(''),
+]|filter(line => line|trim is not empty) %}
+{% set buyer = [quote.recipient.company, quote.recipient.name, quote.recipient.email]|filter(line => line|trim is not empty) %}
+{% set has_discount = quote.items|filter(item => item.discount > 0)|length > 0 %}
+{% set span = has_discount ? 4 : 3 %}
+<!DOCTYPE html>
+<html lang="{{ locale|replace({'_': '-'}) }}">
+	<head>
+		<meta http-equiv='Content-Type' content='text/html; charset=utf-8'/>
+		<title>{{ 'Quote #:id'|trans({':id': quote.number}) }}</title>
+		<style>
+			{{ css|raw }}
+		</style>
+	</head>
+	<body>
+		{% if logo_source is not empty %}
+			<img src='{{ logo_source }}' class='CompanyLogo'>
+		{% endif %}
+		<h1>{{ 'Quote #:id'|trans({':id': quote.number}) }}</h1>
+		<p class='Subject'><b>{{ quote.subject }}</b></p>
+
+		<table class='Parties'>
+			<tr>
+				<td>
+					<b>{{ 'From'|trans }}</b><br>
+					{% for line in seller %}{{ line }}<br>{% endfor %}
+				</td>
+				<td>
+					<b>{{ 'To'|trans }}</b><br>
+					{% for line in buyer %}{{ line }}<br>{% endfor %}
+					{% if quote.client_id is not null %}{{ 'Client number'|trans }}: {{ quote.client_id }}{% endif %}
+				</td>
+			</tr>
+		</table>
+
+		<table class='Details'>
+			<tr>
+				<td style='width: 34%'>{{ 'Date'|trans }}: {{ quote.created_at|slice(0, 10) }}</td>
+				<td style='width: 33%'>{% if quote.valid_until != '' %}{{ 'Valid until'|trans }}: {{ quote.valid_until }}{% endif %}</td>
+				<td style='width: 33%'>{{ 'Currency'|trans }}: {{ quote.currency }}</td>
+			</tr>
+		</table>
+
+		{% if quote.proposal != '' %}
+			<p>{{ quote.proposal|nl2br }}</p>
+		{% endif %}
+
+		<table class='Items'>
+			<tr class='Head'>
+				<td style='width: {{ has_discount ? 43 : 55 }}%'>{{ 'Description'|trans }}</td>
+				<td class='end' style='width: 9%'>{{ 'Qty'|trans }}</td>
+				<td class='end' style='width: 18%'>{{ 'Unit price'|trans }}</td>
+				{% if has_discount %}<td class='end' style='width: 12%'>{{ 'Discount'|trans }}</td>{% endif %}
+				<td class='end' style='width: 18%'>{{ 'Amount'|trans }}</td>
+			</tr>
+			{% for item in quote.items %}
+				<tr>
+					<td>{{ item.description }}{{ item.taxed and quote.tax > 0 ? ' *' }}</td>
+					<td class='end'>{{ item.quantity }}</td>
+					<td class='end'>{{ item.price|format_currency(quote.currency, [], 'en_US') }}</td>
+					{% if has_discount %}<td class='end'>{% if item.discount > 0 %}{{ item.discount|number_format(2, '.', '')|trim('0', 'right')|trim('.', 'right') }}%{% endif %}</td>{% endif %}
+					<td class='end'>{{ item.amount|format_currency(quote.currency, [], 'en_US') }}</td>
+				</tr>
+			{% endfor %}
+			{% if quote.tax > 0 %}
+				<tr>
+					<td colspan='{{ span }}' class='end'>{{ 'Subtotal'|trans }}</td>
+					<td class='end'>{{ quote.subtotal|format_currency(quote.currency, [], 'en_US') }}</td>
+				</tr>
+				<tr>
+					<td colspan='{{ span }}' class='end'>{{ quote.taxname != '' ? quote.taxname : 'Tax'|trans }} ({{ quote.taxrate|number_format(2, '.', '')|trim('0', 'right')|trim('.', 'right') }}%)</td>
+					<td class='end'>{{ quote.tax|format_currency(quote.currency, [], 'en_US') }}</td>
+				</tr>
+			{% endif %}
+			<tr class='Total'>
+				<td colspan='{{ span }}' class='end'>{{ 'Total'|trans }}</td>
+				<td class='end'>{{ quote.total|format_currency(quote.currency, [], 'en_US') }}</td>
+			</tr>
+		</table>
+		{% if quote.tax > 0 %}
+			<p class='muted-text'>{{ '* Taxed line.'|trans }}</p>
+		{% endif %}
+
+		{% if quote.customer_notes != '' %}
+			<p><b>{{ 'Notes'|trans }}</b><br>{{ quote.customer_notes|nl2br }}</p>
+		{% endif %}
+		{% if link != '' %}
+			<p>{{ 'To accept this quote, open:'|trans }}<br>{{ link }}</p>
+		{% endif %}
+	</body>
+</html>

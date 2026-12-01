@@ -9,7 +9,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * ClientFence: the account statement (Statement.php) as a PDF, in the language of the request
- * (RtlPdf: TCPDF, right to left for Arabic and Hebrew).
+ * (RtlPdf: TCPDF, right to left for Arabic and Hebrew). An installed custom-statement.twig replaces
+ * this layout (CustomPdf).
  */
 final class StatementPdf
 {
@@ -33,13 +34,19 @@ final class StatementPdf
         return \ClientFence\Site::within($di, \ClientFence\Site::forDocument($di, 'client', (int) $statement['client']['id']), static fn (): string => \ClientFence\Translate::with(RtlPdf::labels($locale), static function () use ($di, $statement, $locale): string {
             // ClientFence core patch: PDF presentation uses the statement's owning site.
             $presentation = PdfPresentation::resolve($di, 'statement', $locale);
+            // The seller name and address in the statement client's language (GitHub #51).
+            $company = $di['mod_service']('system')->getCompany($statement['client']['lang'] ?: null);
+            if (CustomPdf::wanted('statement', $presentation)) {
+                // Dompdf has the fonts for every language: labels in $locale, as custom invoices.
+                return \ClientFence\Translate::with($locale, static fn (): string => CustomPdf::render($di, 'statement', [
+                    'statement' => $statement, 'company' => $company, 'logo_source' => $presentation['logo'] ?? '', 'locale' => $locale, 'today' => date('Y-m-d'),
+                ]));
+            }
             $pdf = RtlPdf::document($di, $locale, __trans('Account statement'));
             if (isset($presentation['logo'])) {
                 $pdf->Image($presentation['logo'], null, null, 0, 15, 'PNG', '', 'N');
                 $pdf->Ln(3);
             }
-            // The seller name and address in the statement client's language (GitHub #51).
-            $company = $di['mod_service']('system')->getCompany($statement['client']['lang'] ?: null);
             $money = static fn (float $amount): string => RtlPdf::money($di, $amount, $statement['currency']);
             $pdf->writeHTML(self::html($statement, $company, $money, RtlPdf::isRtl($locale)), true, false, true, false, '');
 

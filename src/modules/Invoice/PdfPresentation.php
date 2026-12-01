@@ -11,8 +11,8 @@ use ClientFence\Site;
  * A site module may offer pdfPresentation(Site $site, string $document, string $locale): ?array.
  * The renderers ask on the document's site, with invoice, credit_note, quote or statement.
  * Omitted keys or a null answer keep the renderer's normal layout and logo. Template IDs are
- * default, or custom for invoices and credit notes when the existing custom invoice layout is installed.
- * Quotes and statements have one native layout. A logo ID names a PNG uploaded for this site.
+ * default, or custom when the document's custom layout is installed: custom-invoice.twig for invoices
+ * and credit notes, custom-quote.twig, custom-statement.twig (CustomPdf). A logo ID names a PNG uploaded for this site.
  * An invalid answer or unavailable asset fails PDF generation.
  */
 final class PdfPresentation
@@ -42,9 +42,10 @@ final class PdfPresentation
 
     public static function allowsTemplate(string $document, mixed $template): bool
     {
+        $layout = ['invoice' => 'invoice', 'credit_note' => 'invoice', 'quote' => 'quote', 'statement' => 'statement'][$document] ?? null;
+
         return $template === 'default'
-            || ($template === 'custom' && in_array($document, ['invoice', 'credit_note'], true)
-                && is_file(__DIR__ . '/templates/pdf/custom-invoice.twig'));
+            || ($template === 'custom' && $layout !== null && is_file(__DIR__ . "/templates/pdf/custom-{$layout}.twig"));
     }
 
     public static function assetPrefix(string $siteKey): string

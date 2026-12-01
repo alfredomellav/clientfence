@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * ClientFence: a quote (Quotes.php) as a PDF in the reader's language (RtlPdf: TCPDF, right to left
  * for Arabic and Hebrew): the proposal, the lines with their discounts, the totals, the notes and,
- * while it is open, the link to accept it.
+ * while it is open, the link to accept it. An installed custom-quote.twig replaces this layout (CustomPdf).
  */
 final class QuotePdf
 {
@@ -46,17 +46,23 @@ final class QuotePdf
         try {
             // ClientFence core patch: PDF presentation uses the quote's owning site.
             $presentation = PdfPresentation::resolve($di, 'quote', $locale);
+            // The seller name and address in the quote client's language (GitHub #51).
+            $company = $di['mod_service']('system')->getCompany(Quotes::recipientLocale($di, $quote));
+            $link = $quote['open'] ? Quotes::link($di, $quote) : '';
+            $quote['taxname'] = Quotes::taxName($di, $quote, $locale);
+            if (CustomPdf::wanted('quote', $presentation)) {
+                // Dompdf has the fonts for every language: labels in $locale, as custom invoices.
+                (new \ClientFence\Translate())->setLocale($locale)->setup();
+
+                return CustomPdf::render($di, 'quote', ['quote' => Quotes::forViewer($quote), 'company' => $company, 'link' => $link, 'logo_source' => $presentation['logo'] ?? '', 'locale' => $locale]);
+            }
             $title = __trans('Quote #:id', [':id' => $quote['number']]);
             $pdf = RtlPdf::document($di, $locale, $title);
             if (isset($presentation['logo'])) {
                 $pdf->Image($presentation['logo'], null, null, 0, 15, 'PNG', '', 'N');
                 $pdf->Ln(3);
             }
-            // The seller name and address in the quote client's language (GitHub #51).
-            $company = $di['mod_service']('system')->getCompany(Quotes::recipientLocale($di, $quote));
             $money = static fn (float $amount): string => RtlPdf::money($di, $amount, $quote['currency']);
-            $link = $quote['open'] ? Quotes::link($di, $quote) : '';
-            $quote['taxname'] = Quotes::taxName($di, $quote, $locale);
             $pdf->writeHTML(self::html($quote, $company, $money, RtlPdf::isRtl($locale), $title, $link), true, false, true, false, '');
 
             return $pdf->Output(self::fileName($quote), 'S');
