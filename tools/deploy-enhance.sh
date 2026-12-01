@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 
 echo "== PHP y extensiones"
 php -v | head -1
-for ext in curl intl mbstring pdo_mysql zip gd; do
+for ext in curl intl mbstring pdo_mysql zip gd; do  # bz2 no se usa en el código
   php -m | grep -qi "^${ext}$" || echo "AVISO: falta la extensión PHP ${ext}"
 done
 

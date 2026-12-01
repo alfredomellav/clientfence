@@ -16,8 +16,10 @@ prefieras) y repetir igual en producción. **Nunca pongas credenciales en el rep
    Ejecutar comprobaciones**, la fila «Private paths blocked» confirma que las reglas están activas.
    Sube `upload_max_filesize` y `post_max_size` de PHP a 64M para que coincidan con
    `client_max_body_size`.
-3. **PHP 8.3 o superior** con las extensiones `curl`, `intl`, `mbstring`, `pdo_mysql`, `zip`, `gd` y
-   `bz2`. En Enhance se eligen en la configuración de PHP del sitio. `memory_limit` 256M y
+3. **PHP 8.3 o superior** con las extensiones `curl`, `intl`, `mbstring`, `pdo_mysql`, `zip` y `gd`.
+   En Enhance se eligen en la configuración de PHP del sitio. (`bz2` no hace falta: el código no la
+   usa; el Dockerfile la instala por costumbre. `oauth` tampoco: el inicio de sesión con Google va
+   por HTTP normal.) `memory_limit` 256M y
    `upload_max_filesize` 32M son suficientes.
 4. Crea una **base de datos MySQL/MariaDB** y su usuario desde el panel. Guarda nombre, usuario y
    contraseña para el instalador.
