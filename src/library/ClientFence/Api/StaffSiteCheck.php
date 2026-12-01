@@ -89,7 +89,7 @@ final class StaffSiteCheck
         'order_failed_action_get_list', 'client_balance_get_list',
         'client_affiliate_payout_get_list', 'client_affiliate_get_pairs', 'support_mail_log_get_list',
         'support_mail_log_import', 'product_promo_redemption_get_list', 'servicehosting_account_get_list', 'invoice_get_failed_items',
-        'email_get_queue', 'activity_api_log_get_list', 'cart_get_list', 'cart_get', 'cart_batch_expire'];
+        'email_get_queue', 'email_queue_move_to_main_site', 'invoice_move_to_main_site', 'activity_api_log_get_list', 'cart_get_list', 'cart_get', 'cart_batch_expire'];
 
     /** Only these otherwise global calls constrain their operation to the named record. */
     private const array SCOPED = [

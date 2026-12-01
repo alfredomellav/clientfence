@@ -17,3 +17,11 @@ test('a method starting with an underscore is never an API call', function (stri
         expect($e->getCode())->toBe(740);
     }
 })->with(['servicehosting__getService', 'servicelicense__getService']);
+
+test('every check sees the method name in lower case, as PHP finds the method in any case', function (): void {
+    $dispatcher = new Dispatcher();
+    $dispatcher->setDi(new Pimple\Container());
+
+    expect(fn () => $dispatcher->dispatch(new Guest(), 'servicehosting__GetService'))
+        ->toThrow(ClientFence\Exception::class, 'API call _getservice does not exist');
+});

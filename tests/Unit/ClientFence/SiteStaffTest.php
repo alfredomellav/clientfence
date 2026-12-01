@@ -778,6 +778,8 @@ test('calls on a row of another table are checked as its record; whole-account a
     $world->db->executeStatement('INSERT INTO "transaction" (id, invoice_id) VALUES (1, 1)');
     // Payment 2 is matched to no invoice: the primary site's.
     $world->db->executeStatement('INSERT INTO "transaction" (id, invoice_id) VALUES (2, NULL)');
+    // Invoice 2 of client 6: the primary site's.
+    $world->db->insert('invoice', ['id' => 2, 'client_id' => 6]);
     $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
     staffSignedIn($world);
     $check = fn (string $mod, string $method, array $data): bool => (function () use ($world, $mod, $method, $data): bool {
@@ -812,7 +814,11 @@ test('calls on a row of another table are checked as its record; whole-account a
         ->and($check('invoice', 'subscription_get', ['id' => 3]))->toBeTrue()
         // A subscription without an invoice is changed by those who may act on its client's site.
         ->and($check('invoice', 'subscription_update', ['id' => 2]))->toBeFalse()
-        ->and($check('invoice', 'subscription_update', ['id' => 3]))->toBeTrue();
+        ->and($check('invoice', 'subscription_update', ['id' => 3]))->toBeTrue()
+        // Moving a waiting record to the main site takes it off the staff member's sites: open to all-site staff only.
+        ->and($check('invoice', 'move_to_main_site', ['id' => 1]))->toBeFalse()
+        ->and($check('invoice', 'move_to_main_site', ['id' => 2]))->toBeFalse()
+        ->and($check('email', 'queue_move_to_main_site', ['id' => 1]))->toBeFalse();
 
     // Staff open to the primary site only may open and process the payment matched to no invoice.
     $world->di['request_cache'] = new ArrayObject();
