@@ -9017,7 +9017,7 @@
     },
     {
         "file": "modules/Invoice/Service.php",
-        "done": "ClientFence core patch: PayU and CCAvenue payments still pending are read back from the gateway until they settle."
+        "done": "ClientFence core patch: PayU, CCAvenue and Mercado Pago payments still pending are read back from the gateway until they settle."
     },
     {
         "file": "modules/Email/Service.php",
