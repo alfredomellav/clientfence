@@ -31,6 +31,7 @@ Server groups as in WHMCS: one hosting product on several servers, an import fro
 - The Ctrl+K settings search also finds the Domain Registration, Hosting Plans and Servers, Tax Rules, Payment Gateways and Update pages and their tabs (for example "nameserver"), and knows more common words, such as registrar, panel and gateway names.
 - Invoice Settings > Tax Number Label has language versions, like Document Title.
 - **Openprovider:** uses API v1 (Openprovider switches v1beta off on 30 June 2027).
+- Renewal invoice lines show the renewal period counted from the service's due date, for example "example.com (Dec 1, 2026 - Nov 30, 2027)", also when the invoice is made before the due date. The dates are in the client's language. A service without a due date gets no dates, and invoices made before the update keep their text.
 
 ### Fixed
 
