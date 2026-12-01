@@ -7,9 +7,15 @@ prefieras) y repetir igual en producción. **Nunca pongas credenciales en el rep
 ## 1. El sitio en Enhance
 
 1. Crea el sitio (website) con el dominio, en el mismo plan o servidor que uses para PHP.
-2. **Servidor web: Apache u OpenLiteSpeed.** ClientFence depende de `.htaccess` (reescrituras,
-   bloqueo de `vendor/`, `library/`, `locale/` y de los manifiestos). Con nginx habría que portar esas
-   reglas al bloque del servidor (hay una guía en clientfence.com/docs, «nginx»).
+2. **Servidor web:** con Apache u OpenLiteSpeed basta el `.htaccess` del repositorio. **Con nginx**
+   (el caso de Datandes) ClientFence también está soportado oficialmente: hay que pegar las reglas de
+   `docs-datandes/nginx-clientes.conf` en la configuración nginx personalizada del sitio en Enhance
+   (ajustes avanzados del sitio). Sin esas reglas el sitio funciona, pero quedan expuestas carpetas
+   que deben estar bloqueadas (`vendor/`, `library/`, `data/`…). Deja igual el `.htaccess`: el
+   instalador lo comprueba. Después de instalar, en **Sistema → Ajustes → Salud del sistema →
+   Ejecutar comprobaciones**, la fila «Private paths blocked» confirma que las reglas están activas.
+   Sube `upload_max_filesize` y `post_max_size` de PHP a 64M para que coincidan con
+   `client_max_body_size`.
 3. **PHP 8.3 o superior** con las extensiones `curl`, `intl`, `mbstring`, `pdo_mysql`, `zip`, `gd` y
    `bz2`. En Enhance se eligen en la configuración de PHP del sitio. `memory_limit` 256M y
    `upload_max_filesize` 32M son suficientes.
