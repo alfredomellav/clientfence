@@ -942,7 +942,7 @@ class Service implements InjectionAwareInterface
             }
             $family = $item[self::CART_FAMILY_KEY] ?? null;
             if (isset($item[self::CART_ADDON_FOR_KEY])) {
-                $id = (int) ($this->addonParent($item, $id)?->product_id ?? $id);
+                $id = (int) ($this->addonParent($item, $id)->product_id ?? $id);
             } elseif (($family !== null ? isset($families[$family]) : isset($item['parent_id']) && in_array((int) $item['parent_id'], $products, true))
                 && $this->getProductService()->findProductById($id)->isAddon()) {
                 // ClientFence core patch: the bundled add-on's main product is already a cart line.

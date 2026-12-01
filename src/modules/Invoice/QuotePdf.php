@@ -51,7 +51,7 @@ final class QuotePdf
             $link = $quote['open'] ? Quotes::link($di, $quote) : '';
             $quote['taxname'] = Quotes::taxName($di, $quote, $locale);
             if (CustomPdf::wanted('quote', $presentation)) {
-                // Dompdf has the fonts for every language: labels in $locale, as custom invoices.
+                // Labels in $locale, as custom invoices.
                 (new \ClientFence\Translate())->setLocale($locale)->setup();
 
                 return CustomPdf::render($di, 'quote', ['quote' => Quotes::forViewer($quote), 'company' => $company, 'link' => $link, 'logo_source' => $presentation['logo'] ?? '', 'locale' => $locale]);

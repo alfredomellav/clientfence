@@ -53,6 +53,7 @@ final class Translations
         return (string) self::text($di, 'product', (int) $product->getId(), 'title', $product->getTitle(), $locale);
     }
 
+    /** @return array{headline?: ?string, tagline?: ?string, features?: list<string>} */
     public static function categoryStoreFields(array $data): array
     {
         $fields = [];
