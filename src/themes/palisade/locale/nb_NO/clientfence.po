@@ -39566,3 +39566,32 @@ msgstr "Navneserver 5"
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
 msgstr "Administrerer .uk-domener med Nominet-taggen din via Nominets EPP-tjeneste. Aktiver EPP for taggen i Nominet Online Services, angi EPP-passordet (minst 14 tegn) og tillat IP-adressen til denne serveren. Testmodus bruker Nominets OT&E-server med opplysningene fra EPP-testmiljøet (Online Services > Tag Settings > EPP Testbed). Ved innkommende overføringer frem til 11. mai 2027 flytter nåværende registrar domenet til taggen din. Fra den datoen brukes Nominets nye .uk-plattform. Overføringen krever domenets overføringskode og forlenger registreringen med ett år."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Move to the main site"
+msgstr "Flytt til hovednettstedet"
+
+#: src/library/ClientFence/Site.php
+msgid "Only a record whose site is not available now can be moved to the main site."
+msgstr "Bare en oppføring som er knyttet til et nettsted som ikke er tilgjengelig nå, kan flyttes til hovednettstedet."
+
+#: src/modules/Email/Service.php
+msgid "Only an email that is still waiting to be built can be moved to the main site."
+msgstr "Bare en e-post som fortsatt venter på å bli opprettet fra malen, kan flyttes til hovednettstedet."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "The email was moved to the main site. The next cron runs build and send it."
+msgstr "E-posten er flyttet til hovednettstedet. Ved de neste cron-kjøringene opprettes den fra malen og sendes."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "The invoice was moved to the main site."
+msgstr "Fakturaen er flyttet til hovednettstedet."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "This email waits for a site that is not available now. Send it through the main site instead?"
+msgstr "Denne e-posten venter i e-postkøen fordi nettstedet ikke er tilgjengelig nå. Vil du sende den via hovednettstedet i stedet?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
+msgstr "Nettstedet til denne fakturaen er ikke tilgjengelig nå, så oppretting av PDF, utsending av e-poster og behandling av betalinger venter. Vil du flytte bare denne fakturaen til hovednettstedet? Disse oppgavene bruker da innstillingene til hovednettstedet."

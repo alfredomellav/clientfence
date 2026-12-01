@@ -36337,3 +36337,32 @@ msgstr "Nimipalvelin 5"
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
 msgstr "Hallinnoi Nominet-tunnisteesi .uk-verkkotunnuksia Nominetin EPP-palvelun kautta. Ota EPP käyttöön tunnisteelle Nominet Online Services -palvelussa, aseta EPP-salasana (vähintään 14 merkkiä) ja salli tämän palvelimen IP-osoite. Testitila käyttää Nominetin OT&E-palvelinta ja EPP-testiympäristön tietoja (Online Services > Tag Settings > EPP Testbed). Saapuvissa siirroissa nykyinen rekisterinpitäjä siirtää verkkotunnuksen tunnisteellesi 11. toukokuuta 2027 asti. Siitä alkaen käytetään Nominetin uutta .uk-alustaa. Siirtoon tarvitaan verkkotunnuksen siirtokoodi, ja siirto pidentää rekisteröintiä vuodella."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Move to the main site"
+msgstr "Siirrä pääsivustolle"
+
+#: src/library/ClientFence/Site.php
+msgid "Only a record whose site is not available now can be moved to the main site."
+msgstr "Pääsivustolle voi siirtää vain tietueen, jonka sivusto ei ole juuri nyt käytettävissä."
+
+#: src/modules/Email/Service.php
+msgid "Only an email that is still waiting to be built can be moved to the main site."
+msgstr "Pääsivustolle voi siirtää vain sähköpostin, jota ei ole vielä koostettu pohjasta."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "The email was moved to the main site. The next cron runs build and send it."
+msgstr "Sähköposti siirrettiin pääsivustolle. Se koostetaan pohjasta ja lähetetään seuraavien cron-ajojen yhteydessä."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "The invoice was moved to the main site."
+msgstr "Lasku siirrettiin pääsivustolle."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "This email waits for a site that is not available now. Send it through the main site instead?"
+msgstr "Tämä sähköposti odottaa jonossa, koska sen sivusto ei ole juuri nyt käytettävissä. Lähetetäänkö se pääsivuston kautta?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
+msgstr "Tämän laskun sivusto ei ole juuri nyt käytettävissä, joten PDF-tiedoston luonti, sähköpostien lähetys ja maksujen käsittely odottavat. Siirretäänkö vain tämä lasku pääsivustolle? Sen jälkeen näissä toimissa käytetään pääsivuston asetuksia."

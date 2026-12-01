@@ -33922,3 +33922,32 @@ msgstr "Nomlar serveri 5"
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
 msgstr "Nominet EPP xizmati orqali Nominet belgingizga biriktirilgan .uk domenlarini boshqaradi. Nominet Online Services xizmatida belgi uchun EPP ni yoqing, EPP parolini o'rnating (kamida 14 ta belgi) va ushbu serverning IP manziliga ruxsat bering. Sinov rejimi EPP sinov muhiti ma'lumotlari (Online Services > Tag Settings > EPP Testbed) bilan Nominet OT&E serveridan foydalanadi. Domenni qabul qilishda 2027-yil 11-maygacha joriy registrator domenni belgingizga o'tkazadi. Shu sanadan boshlab Nominet’ning yangi .uk platformasi ishlatiladi. O'tkazish uchun domenning o'tkazish kodi kerak va ro'yxatdan o'tish muddati bir yilga uzayadi."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Move to the main site"
+msgstr "Asosiy saytga ko'chirish"
+
+#: src/library/ClientFence/Site.php
+msgid "Only a record whose site is not available now can be moved to the main site."
+msgstr "Faqat saytidan hozir foydalanib bo'lmaydigan yozuvni asosiy saytga ko'chirish mumkin."
+
+#: src/modules/Email/Service.php
+msgid "Only an email that is still waiting to be built can be moved to the main site."
+msgstr "Faqat hali shablon asosida tayyorlanishini kutayotgan xatni asosiy saytga ko'chirish mumkin."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "The email was moved to the main site. The next cron runs build and send it."
+msgstr "Xat asosiy saytga ko'chirildi. cron keyingi safarlarda ishga tushganda xat shablon asosida tayyorlanadi va yuboriladi."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "The invoice was moved to the main site."
+msgstr "Hisob-faktura asosiy saytga ko'chirildi."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "This email waits for a site that is not available now. Send it through the main site instead?"
+msgstr "Bu xat elektron pochta navbatida kutmoqda, chunki hozir uning saytidan foydalanib bo'lmaydi. Xatni asosiy sayt orqali yubormoqchimisiz?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
+msgstr "Bu hisob-fakturaning saytidan hozir foydalanib bo'lmaydi, shuning uchun PDF yaratish, xatlarni yuborish va to'lovlarni qayta ishlash vaqtincha to'xtatildi. Faqat shu hisob-fakturani asosiy saytga ko'chirmoqchimisiz? Shundan keyin bu amallar uchun asosiy sayt sozlamalari ishlatiladi."

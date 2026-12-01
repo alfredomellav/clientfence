@@ -33613,3 +33613,32 @@ msgstr "เนมเซิร์ฟเวอร์ 5"
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
 msgstr "จัดการโดเมน .uk ภายใต้แท็ก Nominet ของคุณผ่านบริการ EPP ของ Nominet ใน Nominet Online Services ให้เปิดใช้ EPP สำหรับแท็ก ตั้งรหัสผ่าน EPP (อย่างน้อย 14 อักขระ) และอนุญาตที่อยู่ IP ของเซิร์ฟเวอร์นี้ โหมดทดสอบใช้เซิร์ฟเวอร์ OT&E ของ Nominet พร้อมข้อมูลสภาพแวดล้อมทดสอบ EPP (Online Services > Tag Settings > EPP Testbed) สำหรับการโอนเข้า ก่อนวันที่ 11 พฤษภาคม 2027 ผู้รับจดทะเบียนปัจจุบันจะย้ายโดเมนมาอยู่ใต้แท็กของคุณ ตั้งแต่วันดังกล่าวจะใช้แพลตฟอร์ม .uk ใหม่ของ Nominet การโอนต้องใช้รหัสโอนของโดเมนและจะต่ออายุการจดทะเบียนอีกหนึ่งปี"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Move to the main site"
+msgstr "ย้ายไปยังไซต์หลัก"
+
+#: src/library/ClientFence/Site.php
+msgid "Only a record whose site is not available now can be moved to the main site."
+msgstr "ย้ายไปยังไซต์หลักได้เฉพาะรายการที่ไซต์ของรายการนั้นไม่พร้อมใช้งานในขณะนี้"
+
+#: src/modules/Email/Service.php
+msgid "Only an email that is still waiting to be built can be moved to the main site."
+msgstr "ย้ายไปยังไซต์หลักได้เฉพาะอีเมลที่ยังรอสร้างจากเทมเพลต"
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "The email was moved to the main site. The next cron runs build and send it."
+msgstr "ย้ายอีเมลไปยังไซต์หลักแล้ว ในการทำงานรอบถัด ๆ ไปของ cron ระบบจะสร้างอีเมลจากเทมเพลตและส่งออก"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "The invoice was moved to the main site."
+msgstr "ย้ายใบแจ้งหนี้ไปยังไซต์หลักแล้ว"
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "This email waits for a site that is not available now. Send it through the main site instead?"
+msgstr "อีเมลนี้รออยู่ในคิวอีเมลเนื่องจากไซต์ของอีเมลไม่พร้อมใช้งานในขณะนี้ ต้องการส่งผ่านไซต์หลักแทนหรือไม่?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
+msgstr "ไซต์ของใบแจ้งหนี้นี้ไม่พร้อมใช้งานในขณะนี้ การสร้าง PDF การส่งอีเมล และการประมวลผลการชำระเงินจึงต้องรอ ต้องการย้ายเฉพาะใบแจ้งหนี้นี้ไปยังไซต์หลักหรือไม่? จากนั้นงานเหล่านี้จะใช้การตั้งค่าของไซต์หลัก"

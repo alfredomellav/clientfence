@@ -36073,3 +36073,32 @@ msgstr "Serwer nazw 5"
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
 msgstr "Zarządza domenami .uk przypisanymi do tagu Nominet przypisanego do konta za pośrednictwem usługi EPP firmy Nominet. W Nominet Online Services należy włączyć EPP dla tagu, ustawić hasło EPP (co najmniej 14 znaków) i zezwolić na dostęp z adresu IP tego serwera. Tryb testowy używa serwera OT&E firmy Nominet z danymi środowiska testowego EPP (Online Services > Tag Settings > EPP Testbed). W przypadku transferów przychodzących do 11 maja 2027 r. obecny rejestrator przenosi domenę na wskazany tag. Od tej daty transfery odbywają się na nowej platformie .uk firmy Nominet. Transfer wymaga kodu transferu domeny i przedłuża rejestrację o rok."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Move to the main site"
+msgstr "Przenieś do witryny głównej"
+
+#: src/library/ClientFence/Site.php
+msgid "Only a record whose site is not available now can be moved to the main site."
+msgstr "Do witryny głównej można przenieść tylko rekord, którego witryna jest obecnie niedostępna."
+
+#: src/modules/Email/Service.php
+msgid "Only an email that is still waiting to be built can be moved to the main site."
+msgstr "Do witryny głównej można przenieść tylko e-mail, który wciąż czeka na wygenerowanie z szablonu."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "The email was moved to the main site. The next cron runs build and send it."
+msgstr "E-mail został przeniesiony do witryny głównej. Podczas kolejnych uruchomień zadania cron zostanie wygenerowany z szablonu i wysłany."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "The invoice was moved to the main site."
+msgstr "Faktura została przeniesiona do witryny głównej."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "This email waits for a site that is not available now. Send it through the main site instead?"
+msgstr "Ten e-mail czeka w kolejce, ponieważ jego witryna jest obecnie niedostępna. Czy wysłać go przez witrynę główną?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
+msgstr "Witryna tej faktury jest obecnie niedostępna, więc generowanie pliku PDF, wysyłka e-maili i obsługa płatności są wstrzymane. Czy przenieść tylko tę fakturę do witryny głównej? Te operacje będą wtedy korzystać z ustawień witryny głównej."

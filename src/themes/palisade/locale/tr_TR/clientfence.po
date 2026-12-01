@@ -33549,3 +33549,32 @@ msgstr "İsim Sunucusu #5"
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
 msgstr "Nominet etiketinize bağlı .uk alan adlarını Nominet'in EPP hizmeti üzerinden yönetir. Nominet Online Services üzerinden etiket için EPP'yi etkinleştirin, EPP parolasını belirleyin (en az 14 karakter) ve bu sunucunun IP adresine izin verin. Test modu, EPP test ortamı bilgileriyle (Online Services > Tag Settings > EPP Testbed) Nominet'in OT&E sunucusunu kullanır. Gelen transferlerde 11 Mayıs 2027'ye kadar mevcut kayıt kuruluşu alan adını etiketinize taşır. Bu tarihten itibaren Nominet'in yeni .uk platformu kullanılır. Transfer için alan adının transfer kodu gerekir ve kayıt süresi bir yıl uzar."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Move to the main site"
+msgstr "Ana siteye taşı"
+
+#: src/library/ClientFence/Site.php
+msgid "Only a record whose site is not available now can be moved to the main site."
+msgstr "Yalnızca sitesi şu anda kullanılamayan kayıtlar ana siteye taşınabilir."
+
+#: src/modules/Email/Service.php
+msgid "Only an email that is still waiting to be built can be moved to the main site."
+msgstr "Yalnızca henüz şablondan oluşturulmayı bekleyen e-postalar ana siteye taşınabilir."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "The email was moved to the main site. The next cron runs build and send it."
+msgstr "E-posta ana siteye taşındı. Sonraki cron çalıştırmalarında şablondan oluşturulup gönderilecek."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "The invoice was moved to the main site."
+msgstr "Fatura ana siteye taşındı."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "This email waits for a site that is not available now. Send it through the main site instead?"
+msgstr "Bu e-posta, sitesi şu anda kullanılamadığı için e-posta kuyruğunda bekliyor. Bunun yerine ana site üzerinden göndermek ister misiniz?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
+msgstr "Bu faturanın sitesi şu anda kullanılamıyor. Bu nedenle PDF oluşturma, e-posta gönderme ve ödemeleri işleme alma beklemede. Yalnızca bu faturayı ana siteye taşımak ister misiniz? Ardından bu işlemlerde ana sitenin ayarları kullanılır."

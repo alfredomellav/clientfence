@@ -35671,3 +35671,32 @@ msgstr "Jmenný server 5"
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
 msgstr "Spravuje domény .uk pod vaší značkou Nominet prostřednictvím služby EPP od Nominet. V Nominet Online Services povolte pro značku EPP, nastavte heslo EPP (alespoň 14 znaků) a povolte IP adresu tohoto serveru. Testovací režim používá server OT&E společnosti Nominet s údaji z testovacího prostředí EPP (Online Services > Tag Settings > EPP Testbed). Při příchozím převodu do 11. května 2027 přesouvá doménu pod vaši značku stávající registrátor. Od tohoto data se používá nová platforma Nominet pro .uk. Převod vyžaduje kód převodu domény a prodlužuje registraci o jeden rok."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Move to the main site"
+msgstr "Přesunout na hlavní web"
+
+#: src/library/ClientFence/Site.php
+msgid "Only a record whose site is not available now can be moved to the main site."
+msgstr "Na hlavní web lze přesunout jen záznam, jehož web teď není dostupný."
+
+#: src/modules/Email/Service.php
+msgid "Only an email that is still waiting to be built can be moved to the main site."
+msgstr "Na hlavní web lze přesunout jen e-mail, který se teprve má vytvořit ze šablony."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "The email was moved to the main site. The next cron runs build and send it."
+msgstr "E-mail byl přesunut na hlavní web. Při dalších spuštěních úlohy cron se vytvoří ze šablony a odešle."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "The invoice was moved to the main site."
+msgstr "Faktura byla přesunuta na hlavní web."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "This email waits for a site that is not available now. Send it through the main site instead?"
+msgstr "Tento e-mail čeká ve frontě, protože jeho web teď není dostupný. Chcete ho odeslat přes hlavní web?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
+msgstr "Web této faktury teď není dostupný, takže vytvoření PDF, odeslání e-mailů a zpracování plateb čekají. Chcete přesunout jen tuto fakturu na hlavní web? Pro tyto operace se pak použije nastavení hlavního webu."

@@ -35931,3 +35931,32 @@ msgstr "Сервер імен 5"
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
 msgstr "Керує доменами .uk із вашим тегом Nominet через службу EPP компанії Nominet. У Nominet Online Services увімкніть EPP для тегу, установіть пароль EPP (щонайменше 14 символів) і дозвольте IP-адресу цього сервера. Тестовий режим використовує сервер OT&E компанії Nominet і дані тестового середовища EPP (Online Services > Tag Settings > EPP Testbed). Для вхідних перенесень до 11 травня 2027 року поточний реєстратор переміщує домен на ваш тег. Із цієї дати використовується нова платформа Nominet для .uk. Для перенесення потрібен код перенесення домену, а строк реєстрації подовжується на рік."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Move to the main site"
+msgstr "Перенести на основний сайт"
+
+#: src/library/ClientFence/Site.php
+msgid "Only a record whose site is not available now can be moved to the main site."
+msgstr "На основний сайт можна перенести лише запис, сайт якого зараз недоступний."
+
+#: src/modules/Email/Service.php
+msgid "Only an email that is still waiting to be built can be moved to the main site."
+msgstr "На основний сайт можна перенести лише лист, який ще очікує на створення за шаблоном."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "The email was moved to the main site. The next cron runs build and send it."
+msgstr "Лист перенесено на основний сайт. Під час наступних запусків cron його буде створено за шаблоном і надіслано."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "The invoice was moved to the main site."
+msgstr "Рахунок перенесено на основний сайт."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "This email waits for a site that is not available now. Send it through the main site instead?"
+msgstr "Цей лист очікує в черзі, оскільки його сайт зараз недоступний. Надіслати його через основний сайт?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
+msgstr "Сайт цього рахунку зараз недоступний, тому створення PDF, надсилання листів і обробку платежів відкладено. Перенести лише цей рахунок на основний сайт? Тоді для цих операцій використовуватимуться налаштування основного сайту."

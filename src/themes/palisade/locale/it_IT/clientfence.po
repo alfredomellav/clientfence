@@ -34936,3 +34936,32 @@ msgstr "Nameserver 5"
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
 msgstr "Gestisce i domini .uk associati al suo tag Nominet tramite il servizio EPP di Nominet. In Nominet Online Services, attivi EPP per il tag, imposti la password EPP (almeno 14 caratteri) e autorizzi l’indirizzo IP di questo server. La modalità di test usa il server OT&E di Nominet con i dati dell’ambiente di test EPP (Online Services > Tag Settings > EPP Testbed). Per i trasferimenti in entrata, fino al 11 maggio 2027 il registrar attuale sposta il dominio sul suo tag. Da quella data si usa la nuova piattaforma .uk di Nominet. Il trasferimento richiede il codice di trasferimento del dominio e prolunga la registrazione di un anno."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Move to the main site"
+msgstr "Sposta sul sito principale"
+
+#: src/library/ClientFence/Site.php
+msgid "Only a record whose site is not available now can be moved to the main site."
+msgstr "Solo un record il cui sito non è al momento disponibile può essere spostato sul sito principale."
+
+#: src/modules/Email/Service.php
+msgid "Only an email that is still waiting to be built can be moved to the main site."
+msgstr "Solo un’email ancora in attesa di essere generata dal modello può essere spostata sul sito principale."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "The email was moved to the main site. The next cron runs build and send it."
+msgstr "L’email è stata spostata sul sito principale. Verrà generata dal modello e inviata durante le prossime esecuzioni del cron."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "The invoice was moved to the main site."
+msgstr "La fattura è stata spostata sul sito principale."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "This email waits for a site that is not available now. Send it through the main site instead?"
+msgstr "Questa email resta in coda perché il suo sito al momento non è disponibile. Desidera inviarla tramite il sito principale?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
+msgstr "Il sito di questa fattura al momento non è disponibile, quindi la generazione del PDF, l’invio delle email e l’elaborazione dei pagamenti sono in attesa. Desidera spostare solo questa fattura sul sito principale? Queste operazioni useranno quindi le impostazioni del sito principale."

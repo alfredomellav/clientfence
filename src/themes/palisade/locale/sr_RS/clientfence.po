@@ -35876,3 +35876,32 @@ msgstr "Nameserver 5"
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
 msgstr "Upravlja .uk domenima na vašoj Nominet oznaci preko EPP usluge koju pruža Nominet. U Nominet Online Services uključite EPP za oznaku, postavite EPP lozinku (najmanje 14 znakova) i dozvolite IP adresu ovog servera. Probni režim koristi Nominet OT&E server sa podacima EPP probnog okruženja (Online Services > Tag Settings > EPP Testbed). Za dolazne prenose do 11. maja 2027. trenutni registrar premešta domen na vašu oznaku. Od tog datuma koristi se nova platforma Nominet za .uk. Za prenos je potreban kod za prenos domena, a registracija se produžava za godinu dana."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Move to the main site"
+msgstr "Premesti na glavni sajt"
+
+#: src/library/ClientFence/Site.php
+msgid "Only a record whose site is not available now can be moved to the main site."
+msgstr "Na glavni sajt može da se premesti samo zapis čiji sajt trenutno nije dostupan."
+
+#: src/modules/Email/Service.php
+msgid "Only an email that is still waiting to be built can be moved to the main site."
+msgstr "Na glavni sajt može da se premesti samo e-poruka koja još čeka da se pripremi iz šablona."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "The email was moved to the main site. The next cron runs build and send it."
+msgstr "E-poruka je premeštena na glavni sajt. Pri narednim pokretanjima zadatka cron biće pripremljena iz šablona i poslata."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "The invoice was moved to the main site."
+msgstr "Račun je premešten na glavni sajt."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "This email waits for a site that is not available now. Send it through the main site instead?"
+msgstr "Ova e-poruka čeka u redu jer njen sajt trenutno nije dostupan. Želite li da je pošaljete preko glavnog sajta?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
+msgstr "Sajt ovog računa trenutno nije dostupan, pa su izrada PDF datoteke, slanje e-poruka i obrada plaćanja na čekanju. Želite li da premestite samo ovaj račun na glavni sajt? Za te radnje će se zatim koristiti podešavanja glavnog sajta."

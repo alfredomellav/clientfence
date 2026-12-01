@@ -39566,3 +39566,32 @@ msgstr "სახელების სერვერი 5"
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
 msgstr "მართავს თქვენს Nominet ტეგზე მიბმულ .uk დომენებს Nominet-ის EPP სერვისით. Nominet Online Services-ში ჩართეთ EPP ტეგისთვის, დააყენეთ EPP პაროლი (მინიმუმ 14 სიმბოლო) და დაუშვით ამ სერვერის IP მისამართი. სატესტო რეჟიმი იყენებს Nominet-ის OT&E სერვერს და EPP-ის სატესტო გარემოს მონაცემებს (Online Services > Tag Settings > EPP Testbed). შემომავალი ტრანსფერისას 2027 წლის 11 მაისამდე მიმდინარე რეგისტრატორი დომენს თქვენს ტეგზე გადაიტანს. ამ თარიღიდან გამოიყენება Nominet-ის ახალი .uk პლატფორმა. ტრანსფერისთვის საჭიროა დომენის ტრანსფერის კოდი და რეგისტრაციის ვადა ერთი წლით გახანგრძლივდება."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Move to the main site"
+msgstr "მთავარ საიტზე გადატანა"
+
+#: src/library/ClientFence/Site.php
+msgid "Only a record whose site is not available now can be moved to the main site."
+msgstr "მთავარ საიტზე მხოლოდ იმ ჩანაწერის გადატანა შეიძლება, რომლის საიტიც ამჟამად მიუწვდომელია."
+
+#: src/modules/Email/Service.php
+msgid "Only an email that is still waiting to be built can be moved to the main site."
+msgstr "მთავარ საიტზე მხოლოდ იმ ელფოსტის გადატანა შეიძლება, რომელიც ჯერ კიდევ შაბლონიდან მომზადებას ელოდება."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "The email was moved to the main site. The next cron runs build and send it."
+msgstr "ელფოსტა მთავარ საიტზე გადავიდა. cron-ის მომდევნო გაშვებებისას ელფოსტა შაბლონიდან მომზადდება და გაიგზავნება."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "The invoice was moved to the main site."
+msgstr "ინვოისი მთავარ საიტზე გადავიდა."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "This email waits for a site that is not available now. Send it through the main site instead?"
+msgstr "ეს ელფოსტა რიგშია, რადგან მისი საიტი ამჟამად მიუწვდომელია. გსურთ მისი მთავარი საიტიდან გაგზავნა?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
+msgstr "ამ ინვოისის საიტი ამჟამად მიუწვდომელია, ამიტომ PDF-ის შექმნა, ელფოსტის გაგზავნა და გადახდების დამუშავება შეჩერებულია. გსურთ მხოლოდ ამ ინვოისის მთავარ საიტზე გადატანა? ამის შემდეგ ამ მოქმედებებისთვის მთავარი საიტის პარამეტრები გამოიყენება."

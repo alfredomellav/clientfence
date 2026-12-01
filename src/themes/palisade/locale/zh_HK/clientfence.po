@@ -39558,3 +39558,32 @@ msgstr "名稱伺服器 5"
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
 msgstr "透過 Nominet 的 EPP 服務管理您在 Nominet 標籤下的 .uk 域名。請在 Nominet Online Services 為標籤啟用 EPP、設定 EPP 密碼（最少 14 個字元），並允許此伺服器的 IP 地址。測試模式使用 EPP 測試環境資料（Online Services > Tag Settings > EPP Testbed）連接 Nominet 的 OT&E 伺服器。2027 年 5 月 11 日前，轉入域名時由現有註冊商將域名移至您的標籤。由該日起，轉入將使用 Nominet 的新 .uk 平台，需要域名的轉移碼，註冊有效期會延長一年。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Move to the main site"
+msgstr "移至主要網站"
+
+#: src/library/ClientFence/Site.php
+msgid "Only a record whose site is not available now can be moved to the main site."
+msgstr "只有所屬網站目前無法使用的記錄，才可移至主要網站。"
+
+#: src/modules/Email/Service.php
+msgid "Only an email that is still waiting to be built can be moved to the main site."
+msgstr "只有仍在等待按範本產生的電郵，才可移至主要網站。"
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "The email was moved to the main site. The next cron runs build and send it."
+msgstr "電郵已移至主要網站。在接下來數次 cron 運行期間，系統會按範本產生這封電郵並發送。"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "The invoice was moved to the main site."
+msgstr "發票已移至主要網站。"
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "This email waits for a site that is not available now. Send it through the main site instead?"
+msgstr "這封電郵所屬的網站目前無法使用，因此電郵仍在隊列中等待。要改用主要網站發送嗎？"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
+msgstr "這張發票所屬的網站目前無法使用，因此產生 PDF、發送電郵及處理付款的工作都要等候。要只將這張發票移至主要網站嗎？之後，這些工作會使用主要網站的設定。"

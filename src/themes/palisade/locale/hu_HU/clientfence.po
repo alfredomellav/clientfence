@@ -35891,3 +35891,32 @@ msgstr "Névszerver 5"
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
 msgstr "A Nominet EPP-szolgáltatásán keresztül kezeli az Ön Nominet-címkéjéhez tartozó .uk domaineket. A Nominet Online Services felületén engedélyezze az EPP-t a címkéhez, állítsa be az EPP-jelszót (legalább 14 karakter), és engedélyezze a kiszolgáló IP-címét. A tesztmód a Nominet OT&E-kiszolgálóját használja az EPP tesztkörnyezet adataival (Online Services > Tag Settings > EPP Testbed). Bejövő átvitel esetén 2027. május 11-ig a jelenlegi regisztrátor helyezi át a domaint az Ön címkéjére. Ettől a naptól a Nominet új .uk platformja használatos. Az átvitelhez a domain átviteli kódja szükséges, és a regisztráció egy évvel meghosszabbodik."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Move to the main site"
+msgstr "Áthelyezés az elsődleges webhelyre"
+
+#: src/library/ClientFence/Site.php
+msgid "Only a record whose site is not available now can be moved to the main site."
+msgstr "Csak olyan rekord helyezhető át az elsődleges webhelyre, amelynek a webhelye jelenleg nem érhető el."
+
+#: src/modules/Email/Service.php
+msgid "Only an email that is still waiting to be built can be moved to the main site."
+msgstr "Csak olyan e-mail helyezhető át az elsődleges webhelyre, amely még arra vár, hogy a sablonból elkészüljön."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "The email was moved to the main site. The next cron runs build and send it."
+msgstr "Az e-mail átkerült az elsődleges webhelyre. A következő cron-futtatások során elkészül a sablonból, és a rendszer elküldi."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "The invoice was moved to the main site."
+msgstr "A számla átkerült az elsődleges webhelyre."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "This email waits for a site that is not available now. Send it through the main site instead?"
+msgstr "Ez az e-mail a sorban várakozik, mert a webhelye jelenleg nem érhető el. Szeretné inkább az elsődleges webhelyen keresztül elküldeni?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
+msgstr "A számla webhelye jelenleg nem érhető el, ezért a PDF elkészítése, az e-mailek küldése és a fizetések feldolgozása várakozik. Csak ezt a számlát szeretné áthelyezni az elsődleges webhelyre? Ezekhez a műveletekhez ezután az elsődleges webhely beállításait használja a rendszer."

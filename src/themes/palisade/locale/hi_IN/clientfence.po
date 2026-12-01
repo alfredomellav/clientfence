@@ -39566,3 +39566,32 @@ msgstr "नेमसर्वर 5"
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
 msgstr "Nominet की EPP सेवा से आपके Nominet टैग के .uk डोमेन प्रबंधित करता है। Nominet Online Services में टैग के लिए EPP चालू करें, उसका EPP पासवर्ड सेट करें (कम से कम 14 वर्ण) और इस सर्वर के IP पते को अनुमति दें। टेस्ट मोड में EPP परीक्षण परिवेश की जानकारी (Online Services > Tag Settings > EPP Testbed) के साथ Nominet का OT&E सर्वर इस्तेमाल होता है। आने वाले ट्रांसफ़र के लिए 11 मई 2027 तक मौजूदा रजिस्ट्रार डोमेन को आपके टैग पर ले जाता है। उस तारीख से Nominet का नया .uk प्लैटफ़ॉर्म इस्तेमाल होता है। ट्रांसफ़र के लिए डोमेन का ट्रांसफ़र कोड चाहिए और पंजीकरण की अवधि एक साल बढ़ती है।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Move to the main site"
+msgstr "मुख्य साइट पर ले जाएँ"
+
+#: src/library/ClientFence/Site.php
+msgid "Only a record whose site is not available now can be moved to the main site."
+msgstr "केवल वही रिकॉर्ड मुख्य साइट पर ले जाया जा सकता है जिसकी साइट अभी उपलब्ध नहीं है।"
+
+#: src/modules/Email/Service.php
+msgid "Only an email that is still waiting to be built can be moved to the main site."
+msgstr "केवल वही ईमेल मुख्य साइट पर ले जाया जा सकता है जिसे टेम्पलेट से तैयार करना अभी बाकी है।"
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "The email was moved to the main site. The next cron runs build and send it."
+msgstr "ईमेल को मुख्य साइट पर ले जाया गया है। cron के अगले रनों में इसे टेम्पलेट से तैयार करके भेजा जाएगा।"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "The invoice was moved to the main site."
+msgstr "इनवॉइस को मुख्य साइट पर ले जाया गया है।"
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "This email waits for a site that is not available now. Send it through the main site instead?"
+msgstr "यह ईमेल कतार में है क्योंकि इसकी साइट अभी उपलब्ध नहीं है। क्या आप इसे मुख्य साइट से भेजना चाहते हैं?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
+msgstr "इस इनवॉइस की साइट अभी उपलब्ध नहीं है, इसलिए PDF बनाना, ईमेल भेजना और भुगतान की प्रक्रिया रुकी हुई है। क्या आप केवल इस इनवॉइस को मुख्य साइट पर ले जाना चाहते हैं? इसके बाद इन कामों के लिए मुख्य साइट की सेटिंग्स इस्तेमाल होंगी।"

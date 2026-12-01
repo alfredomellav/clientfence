@@ -39558,3 +39558,32 @@ msgstr "네임서버 5"
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
 msgstr "Nominet의 EPP 서비스로 Nominet 태그에 연결된 .uk 도메인을 관리합니다. Nominet Online Services에서 태그의 EPP를 활성화하고 EPP 비밀번호(14자 이상)를 설정한 다음 이 서버의 IP 주소를 허용하세요. 테스트 모드는 EPP 테스트 환경 정보(Online Services > Tag Settings > EPP Testbed)를 사용해 Nominet의 OT&E 서버에 연결합니다. 도메인을 이전해 오는 경우 2027년 5월 11일까지는 현재 등록 대행업체가 도메인을 해당 태그로 옮깁니다. 해당 날짜부터는 Nominet의 새 .uk 플랫폼을 사용합니다. 이전하려면 도메인의 이전 코드가 필요하며 등록 기간이 1년 연장됩니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Move to the main site"
+msgstr "기본 사이트로 이동"
+
+#: src/library/ClientFence/Site.php
+msgid "Only a record whose site is not available now can be moved to the main site."
+msgstr "현재 이용할 수 없는 사이트의 기록만 기본 사이트로 이동할 수 있습니다."
+
+#: src/modules/Email/Service.php
+msgid "Only an email that is still waiting to be built can be moved to the main site."
+msgstr "템플릿에서 아직 생성되지 않은 대기 중인 이메일만 기본 사이트로 이동할 수 있습니다."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "The email was moved to the main site. The next cron runs build and send it."
+msgstr "이메일을 기본 사이트로 이동했습니다. 이후 cron 실행에서 템플릿으로 이메일을 생성해 발송합니다."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "The invoice was moved to the main site."
+msgstr "청구서를 기본 사이트로 이동했습니다."
+
+#: src/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "This email waits for a site that is not available now. Send it through the main site instead?"
+msgstr "이 이메일의 사이트를 지금 이용할 수 없어 이메일이 대기열에 있습니다. 기본 사이트를 통해 발송하시겠습니까?"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
+msgstr "이 청구서의 사이트를 지금 이용할 수 없어 PDF 생성, 이메일 발송 및 결제 처리가 대기 중입니다. 이 청구서만 기본 사이트로 이동하시겠습니까? 이동하면 해당 작업에 기본 사이트의 설정이 적용됩니다."
