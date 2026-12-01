@@ -33,24 +33,52 @@ class TwigLoader extends FilesystemLoader
         $this->filesystem = new Filesystem();
 
         // Load path in priority order: custom theme files, default theme, module templates.
+        // ClientFence: a theme that extends another (manifest "extends") comes first, its parent after it, so the
+        // child keeps only the templates it changes (Mod\Theme\Model\Theme::parentOf()).
         $paths = [];
-        $customPath = Path::join($themePath, 'html_custom');
-        if ($this->filesystem->exists($customPath)) {
-            $paths[] = $customPath;
-        }
-        $defaultPath = Path::join($themePath, 'html');
-        if ($this->filesystem->exists($defaultPath)) {
-            $paths[] = $defaultPath;
+        foreach (self::themeChain($themePath) as $path) {
+            $customPath = Path::join($path, 'html_custom');
+            if ($this->filesystem->exists($customPath)) {
+                $paths[] = $customPath;
+            }
+            $defaultPath = Path::join($path, 'html');
+            if ($this->filesystem->exists($defaultPath)) {
+                $paths[] = $defaultPath;
+            }
         }
         $paths = array_merge($paths, $this->getModuleTemplatePaths($appArea));
 
         $this->setPaths($paths);
 
-        // Add additional path to load symbols if they exist.
-        $symbolPath = Path::join($themePath, 'assets', 'build', 'symbol');
-        if ($this->filesystem->exists($symbolPath)) {
-            $this->prependPath($symbolPath, 'symbol');
+        // Add additional path to load symbols if they exist (the parent theme's when the child has none).
+        foreach (self::themeChain($themePath) as $path) {
+            $symbolPath = Path::join($path, 'assets', 'build', 'symbol');
+            if ($this->filesystem->exists($symbolPath)) {
+                $this->prependPath($symbolPath, 'symbol');
+
+                break;
+            }
         }
+    }
+
+    /**
+     * ClientFence: the theme folder and the folders of the themes it extends, child first.
+     *
+     * @return list<string>
+     */
+    public static function themeChain(string $themePath): array
+    {
+        $chain = [$themePath];
+        // At most a few steps: a manifest cycle (a extends b extends a) stops here.
+        for ($i = 0; $i < 5; ++$i) {
+            $parent = \ClientFence\Mod\Theme\Model\Theme::parentOf(end($chain));
+            if ($parent === null || in_array(Path::join(PATH_THEMES, $parent), $chain, true)) {
+                break;
+            }
+            $chain[] = Path::join(PATH_THEMES, $parent);
+        }
+
+        return $chain;
     }
 
     /**

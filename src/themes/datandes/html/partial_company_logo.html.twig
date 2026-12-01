@@ -1,0 +1,21 @@
+{# Datandes: the company logo (Settings → Company: logo and dark logo) as in Palisade, else the Datandes
+   logo that ships with the theme (assets/img), so the client area is branded before any upload.
+   `variant`: 'auto' (follows the colour mode) or 'inverse' (dark panels: the dark logo). #}
+{% set variant = variant|default('auto') %}
+{% set link_url = link_url|default('/'|url) %}
+{% set company = guest.system_company %}
+{% set company_name = company.name|default('Datandes') %}
+{% set logo_light = company.logo_url|default(company.logo_url_dark)|default('img/datandes-logo.svg'|asset_url) %}
+{% set logo_dark = company.logo_url_dark|default(company.logo_url)|default('img/datandes-logo-dark.svg'|asset_url) %}
+<a class="{{ link_class|default('') }}" href="{{ link_url }}"{% if link_target is defined %} target="{{ link_target }}" rel="noopener"{% endif %}>
+    {% if show_logo is not defined or show_logo %}
+        {% if variant == 'inverse' %}
+            <img src="{{ logo_dark }}" alt="{{ company_name }}">
+        {% else %}
+            <img class="hide-theme-dark" src="{{ logo_light }}" alt="{{ company_name }}">
+            <img class="hide-theme-light" src="{{ logo_dark }}" alt="{{ company_name }}">
+        {% endif %}
+    {% else %}
+        <span class="bf-logo-text{% if variant == 'inverse' %} bf-logo-text-inverse{% endif %}">{{ company_name }}</span>
+    {% endif %}
+</a>

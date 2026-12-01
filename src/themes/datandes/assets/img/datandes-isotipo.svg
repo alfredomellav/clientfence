@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080" role="img" aria-label="Datandes">
+  <defs>
+    <linearGradient id="qg" x1="211" y1="182" x2="869" y2="898" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2b8bff"/><stop offset=".45" stop-color="#0b5fff"/><stop offset="1" stop-color="#0a3fd6"/>
+    </linearGradient>
+    <linearGradient id="qs" x1="212" y1="898" x2="384" y2="719" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#001a66" stop-opacity=".45"/><stop offset="1" stop-color="#001a66" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="qc"><path d="M211 182H560C660 182 705 215 735 265L868 528Q874 540 868 552L735 815C705 865 660 898 560 898H212V447H384V719H545C580 719 605 705 620 680L680 552Q686 540 680 528L620 400C605 375 580 355 545 355H255Z"/></clipPath>
+  </defs>
+  <path d="M211 182H560C660 182 705 215 735 265L868 528Q874 540 868 552L735 815C705 865 660 898 560 898H212V447H384V719H545C580 719 605 705 620 680L680 552Q686 540 680 528L620 400C605 375 580 355 545 355H255Z" fill="url(#qg)"/>
+  <g clip-path="url(#qc)">
+    <path d="M212 898L384 719L384 898Z" fill="url(#qs)"/>
+    <path d="M620 400L680 540L735 265L868 528L869 552L735 815L680 540Z" fill="#001a66" opacity=".10"/>
+  </g>
+</svg>

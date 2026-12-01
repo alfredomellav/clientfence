@@ -37,6 +37,34 @@ class Theme
         return $this->name;
     }
 
+    /**
+     * ClientFence: the theme this one extends (manifest.json "extends", a folder name in the themes folder), or null.
+     * A child theme keeps only the templates, assets and settings it changes; the rest come from the parent
+     * (Twig\TwigLoader, the asset_url filter, svg_sprite() and the settings page).
+     */
+    public function getParentName(): ?string
+    {
+        return self::parentOf($this->getPath());
+    }
+
+    /**
+     * The parent theme of the theme in $themePath, or null when it extends none or names one that is not installed.
+     */
+    public static function parentOf(string $themePath): ?string
+    {
+        $manifest = Path::join($themePath, 'manifest.json');
+        if (!self::getFilesystem()->exists($manifest)) {
+            return null;
+        }
+        $config = json_decode((string) self::getFilesystem()->readFile($manifest), true);
+        $parent = is_array($config) && is_string($config['extends'] ?? null) ? trim($config['extends']) : '';
+        if ($parent === '' || preg_match('/^[a-z0-9_-]+$/i', $parent) !== 1 || $parent === basename($themePath) || !self::getFilesystem()->exists(Path::join(PATH_THEMES, $parent))) {
+            return null;
+        }
+
+        return $parent;
+    }
+
     public function isAdminAreaTheme(): bool
     {
         return str_contains((string) $this->name, 'admin_');
@@ -98,6 +126,11 @@ class Theme
     public function getSettingsPageHtml()
     {
         $spp = Path::join($this->getPathConfig(), 'settings.html.twig');
+        // ClientFence: a theme that extends another (manifest "extends") shares its settings page.
+        $parent = self::parentOf($this->getPath());
+        if (!self::getFilesystem()->exists($spp) && $parent !== null) {
+            $spp = Path::join(PATH_THEMES, $parent, 'config', 'settings.html.twig');
+        }
         if (!self::getFilesystem()->exists($spp)) {
             error_log('Theme ' . $this->getName() . ' does not have settings page');
 

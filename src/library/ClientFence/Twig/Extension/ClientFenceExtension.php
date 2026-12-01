@@ -11,11 +11,12 @@ declare(strict_types=1);
 
 namespace ClientFence\Twig\Extension;
 
+use ClientFence\Environment as AppEnvironment;
+use ClientFence\Twig\Enum\AppArea;
+use ClientFence\Twig\TwigLoader;
 use Composer\InstalledVersions;
 use DiceBear\Avatar;
 use DiceBear\Style;
-use ClientFence\Environment as AppEnvironment;
-use ClientFence\Twig\Enum\AppArea;
 use Symfony\Component\Filesystem\Path;
 use Twig\Attribute\AsTwigFilter;
 use Twig\Attribute\AsTwigFunction;
@@ -134,13 +135,33 @@ class ClientFenceExtension
             return '';
         }
 
-        $spritePath = Path::join(PATH_THEMES, $themeCode, 'assets/build/symbol/icons-sprite.svg');
+        // ClientFence: a theme that extends another shows the parent's icons when it has none of its own.
+        $sprite = 'build/symbol/icons-sprite.svg';
+        $owner = $this->themeWithAsset((string) $themeCode, $sprite);
 
-        if (!$this->di['filesystem']->exists($spritePath)) {
+        if ($owner === null) {
             return '';
         }
 
-        return $this->di['filesystem']->readFile($spritePath);
+        return $this->di['filesystem']->readFile(Path::join(PATH_THEMES, $owner, 'assets', $sprite));
+    }
+
+    /**
+     * ClientFence: the theme that has an asset: $themeCode itself, else the first of the themes it extends (manifest
+     * "extends") that does; null when none has it.
+     */
+    private function themeWithAsset(string $themeCode, string $asset): ?string
+    {
+        if (preg_match('/^[a-z0-9_-]+$/i', $themeCode) !== 1 || str_contains($asset, '..')) {
+            return null;
+        }
+        foreach (TwigLoader::themeChain(Path::join(PATH_THEMES, $themeCode)) as $themePath) {
+            if ($this->di['filesystem']->exists(Path::join($themePath, 'assets', $asset))) {
+                return basename($themePath);
+            }
+        }
+
+        return null;
     }
 
     #[AsTwigFunction('has_permission')]
@@ -204,6 +225,12 @@ class ClientFenceExtension
     {
         $globals = $env->getGlobals();
         $themeCode = $globals['current_theme'] ?? ($globals['theme']['code'] ?? null);
+
+        // ClientFence: a theme that extends another (manifest "extends") loads the assets it does not have from the
+        // parent, so a child theme ships only its own stylesheet, fonts and images.
+        if (is_string($themeCode)) {
+            $themeCode = $this->themeWithAsset($themeCode, (string) strtok($asset, '?')) ?? $themeCode;
+        }
 
         // ClientFence core patch: theme assets load from the request's site (ClientFence\Site).
         return \ClientFence\Site::current($this->di)->url . 'themes/' . $themeCode . '/assets/' . $asset;

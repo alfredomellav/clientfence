@@ -326,3 +326,30 @@ test('trans_html escapes the text and the values but keeps the template\'s own m
     expect($twig->render('t', ['name' => '<b>Eve</b>', 'url' => 'https://x.test/?a=1&b=2', 'title' => 'A<B']))
         ->toBe('Hi &amp; welcome &lt;b&gt;Eve&lt;/b&gt;: <a href="https://x.test/?a=1&amp;b=2">open</a> <strong>A&lt;B</strong>');
 });
+
+// ClientFence: a theme that extends another (manifest "extends") loads what it lacks from the parent.
+test('svgSprite and asset_url fall back to the theme a theme extends', function (): void {
+    $di = new Container();
+    $di['site_within'] = new ClientFence\Site('https://clients.example/', 'clients.example');
+    $extension = makeClientFenceTwigExtension($di);
+    $filesystem = new Filesystem();
+    $child = Path::join(PATH_THEMES, 'test_child_assets');
+    $parent = Path::join(PATH_THEMES, 'test_parent_assets');
+    $filesystem->dumpFile(Path::join($parent, 'assets/build/symbol/icons-sprite.svg'), '<svg><symbol id="parent"></symbol></svg>');
+    $filesystem->dumpFile(Path::join($parent, 'assets/build/css/theme.css'), 'parent');
+    $filesystem->dumpFile(Path::join($child, 'assets/child.css'), 'child');
+    $filesystem->dumpFile(Path::join($child, 'manifest.json'), json_encode(['extends' => 'test_parent_assets']));
+
+    try {
+        $env = new Environment(new ArrayLoader([]));
+        $env->addGlobal('current_theme', 'test_child_assets');
+
+        expect($extension->svgSprite($env))->toBe('<svg><symbol id="parent"></symbol></svg>')
+            ->and($extension->assetUrl($env, 'build/css/theme.css?v=1'))->toBe('https://clients.example/themes/test_parent_assets/assets/build/css/theme.css?v=1')
+            ->and($extension->assetUrl($env, 'child.css'))->toBe('https://clients.example/themes/test_child_assets/assets/child.css')
+            // A file neither theme has keeps the theme's own address, as before.
+            ->and($extension->assetUrl($env, 'missing.css'))->toBe('https://clients.example/themes/test_child_assets/assets/missing.css');
+    } finally {
+        $filesystem->remove([$child, $parent]);
+    }
+});

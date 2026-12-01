@@ -1,0 +1,19 @@
+{
+  "name": "Datandes",
+  "version": "1.0.0",
+  "description": "Área de clientes de Datandes: Palisade con el logo, los colores y las tipografías de Datandes. Solo cambia lo propio; el resto viene de Palisade (extends).",
+  "author": "Datandes",
+  "author_url": "https://datandes.cl/",
+  "extends": "palisade",
+  "markdown_attributes": {
+    "\\League\\CommonMark\\Extension\\Table\\Table": {
+      "class": "table table-hover"
+    },
+    "\\League\\CommonMark\\Extension\\CommonMark\\Node\\Inline\\Image": {
+      "class": "img-fluid"
+    },
+    "\\League\\CommonMark\\Extension\\CommonMark\\Node\\Block\\BlockQuote": {
+      "class": "blockquote"
+    }
+  }
+}

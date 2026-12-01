@@ -43,3 +43,33 @@ test('no two modules ship a template of the same name, so module path order cann
         expect(array_keys(array_filter(array_count_values($names), static fn (int $n): bool => $n > 1)))->toBe([], $area->value);
     }
 });
+
+// ClientFence: a theme that extends another (manifest "extends") keeps only the templates it changes.
+test('a theme that extends another finds its own templates first and the parent\'s after them', function (): void {
+    $themes = PATH_THEMES . DIRECTORY_SEPARATOR;
+    $child = $themes . 'test_child_theme';
+    $parent = $themes . 'test_parent_theme';
+    $filesystem = new Symfony\Component\Filesystem\Filesystem();
+    $filesystem->dumpFile($parent . '/html/layout.html.twig', 'parent layout');
+    $filesystem->dumpFile($parent . '/html/partials/footer.html.twig', 'parent footer');
+    $filesystem->dumpFile($parent . '/assets/build/symbol/icons-sprite.svg', '<svg/>');
+    $filesystem->dumpFile($child . '/html/partials/footer.html.twig', 'child footer');
+    $filesystem->dumpFile($child . '/manifest.json', json_encode(['name' => 'Child', 'extends' => 'test_parent_theme']));
+
+    try {
+        expect(TwigLoader::themeChain($child))->toBe([$child, $parent])
+            ->and(TwigLoader::themeChain($parent))->toBe([$parent]);
+        $loader = new TwigLoader(AppArea::CLIENT, $child);
+        expect($loader->getSourceContext('partials/footer.html.twig')->getCode())->toBe('child footer')
+            ->and($loader->getSourceContext('layout.html.twig')->getCode())->toBe('parent layout')
+            ->and($loader->exists('@symbol/icons-sprite.svg'))->toBeTrue();
+
+        // A parent that is not installed, a path, or the theme itself: no parent.
+        foreach (['../palisade', 'missing_theme', 'test_child_theme'] as $bad) {
+            $filesystem->dumpFile($child . '/manifest.json', json_encode(['extends' => $bad]));
+            expect(TwigLoader::themeChain($child))->toBe([$child], $bad);
+        }
+    } finally {
+        $filesystem->remove([$child, $parent]);
+    }
+});
