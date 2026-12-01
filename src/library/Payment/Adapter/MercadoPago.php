@@ -46,7 +46,7 @@ class Payment_Adapter_MercadoPago implements ClientFence\InjectionAwareInterface
             'form' => [
                 'access_token' => ['password', ['label' => __trans('Live access token:'), 'secret' => true, 'description' => __trans('Mercado Pago: Your integrations, your application, Production credentials, Access Token (it starts with APP_USR-).')]],
                 'test_access_token' => ['password', ['label' => __trans('Test access token:'), 'secret' => true, 'description' => __trans('The access token of the test credentials of your application, or of a test seller account.')]],
-                'webhook_secret' => ['password', ['label' => __trans('Webhook secret signature:'), 'secret' => true, 'description' => __trans('Optional. Mercado Pago: Your integrations, Webhooks, Secret signature. When set, notifications Mercado Pago sends without a valid signature are refused. Payments are always read back from Mercado Pago either way.')]],
+                'webhook_secret' => ['password', ['label' => __trans('Webhook secret signature:'), 'secret' => true, 'description' => __trans('Recommended. Mercado Pago: Your integrations, your application, Webhooks (not IPN), Secret signature. When set, notifications Mercado Pago sends without a valid signature are refused. Payments are always read back from Mercado Pago either way. Each payment page names its own notification address, so no URL needs to be set in the Webhooks form; if you set one there, add ?gateway_id=<the ID of this gateway> to it.')]],
             ],
         ];
     }
@@ -84,6 +84,7 @@ class Payment_Adapter_MercadoPago implements ClientFence\InjectionAwareInterface
         if (!in_array(strtoupper((string) $invoice->currency), self::CURRENCIES, true)) {
             return '<p>' . $text(__trans('Mercado Pago does not take payments in :currency.', [':currency' => (string) $invoice->currency])) . '</p>';
         }
+
         try {
             $url = $this->checkoutUrl($invoice);
         } catch (Throwable $e) {
@@ -195,15 +196,25 @@ class Payment_Adapter_MercadoPago implements ClientFence\InjectionAwareInterface
         $body = is_array($body) ? $body : [];
         $get = array_map(static fn ($value): string => is_scalar($value) ? (string) $value : '', (array) ($data['get'] ?? []));
         $type = (string) ($body['type'] ?? $get['type'] ?? $get['topic'] ?? '');
-        $notified = (string) ($body['data']['id'] ?? $get['data_id'] ?? $get['data.id'] ?? ($type === 'payment' ? ($get['id'] ?? '') : ''));
-        $returned = (string) ($get['payment_id'] ?? $get['collection_id'] ?? '');
-        $paymentId = $notified !== '' ? $notified : $returned;
-        if ($paymentId === '' && $type !== '' && $type !== 'payment') {
-            $this->di['dbal']->update('`transaction`', ['txn_status' => $type, 'status' => Model_Transaction::STATUS_PROCESSED, 'note' => 'Mercado Pago notice of ' . $type . ' ignored.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => (int) $id]);
+        // Notices of other things than payments (merchant orders, chargebacks, claims: topic_*_wh) name their own
+        // object in data.id, never a payment: noted and ignored, whatever they carry.
+        if ($type !== '' && $type !== 'payment') {
+            $this->di['dbal']->update('`transaction`', ['txn_status' => mb_substr($type, 0, 255), 'status' => Model_Transaction::STATUS_PROCESSED, 'note' => 'Mercado Pago notice of ' . $type . ' ignored.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => (int) $id]);
 
             return;
         }
-        // The payment id comes back as "null" when the client leaves Mercado Pago without paying.
+        // The notification's data.id: the address first (PHP reads "data.id" as data_id), as Mercado Pago signs it; the
+        // JSON body carries the same id. Mercado Pago's older IPN notices name the payment in "id".
+        $notified = (string) ($get['data_id'] ?? $get['data.id'] ?? $body['data']['id'] ?? ($type === 'payment' ? ($get['id'] ?? '') : ''));
+        $returned = (string) ($get['payment_id'] ?? $get['collection_id'] ?? '');
+        $paymentId = $notified !== '' ? $notified : $returned;
+        // The client's return without a payment ("null": they left Mercado Pago's page without paying, or a failed try
+        // on the failure address): nothing to record, and no failed-payment notice to staff for it.
+        if ($notified === '' && isset($get['redirect']) && preg_match('/^\d{1,20}$/', $paymentId) !== 1) {
+            $this->di['dbal']->update('`transaction`', ['txn_status' => 'abandoned', 'status' => Model_Transaction::STATUS_PROCESSED, 'note' => 'The client came back from Mercado Pago without a payment.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => (int) $id]);
+
+            return;
+        }
         if (preg_match('/^\d{1,20}$/', $paymentId) !== 1) {
             throw new Payment_Exception('Mercado Pago notice names no payment');
         }
@@ -330,7 +341,7 @@ class Payment_Adapter_MercadoPago implements ClientFence\InjectionAwareInterface
         $db->update('`transaction`', $row + ['txn_status' => 'Completed'], ['id' => $id]);
         // As PayPal: the payment goes to the client's credit, which then pays the invoice.
         // A retry after a try that failed once the payment was credited.
-        if (!\ClientFence\Mod\Client\Service::hasGatewayCredit($db, 'MercadoPago', $paymentId)) {
+        if (!ClientFence\Mod\Client\Service::hasGatewayCredit($db, 'MercadoPago', $paymentId)) {
             $api_admin->client_balance_add_funds(['id' => $invoice->client_id, 'amount' => $amount, 'description' => 'Mercado Pago payment ' . $paymentId, 'type' => 'MercadoPago', 'rel_id' => $paymentId]);
         }
         if ($service->isInvoiceTypeDeposit($invoice)) {
@@ -344,12 +355,18 @@ class Payment_Adapter_MercadoPago implements ClientFence\InjectionAwareInterface
         $db->update('`transaction`', ['status' => Model_Transaction::STATUS_PROCESSED, 'error' => null, 'error_code' => null, 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
     }
 
-    /** Mercado Pago's amount: a number with the currency's decimals (CLP has none). */
-    private function amount(float $amount, string $currency): float
+    /**
+     * Mercado Pago's amount: a number with the currency's decimals, a whole number for CLP (Mercado Pago takes no
+     * decimals in pesos). An invoice balance with more decimals than the currency (CLP 11888,10 after tax) is rounded
+     * up, so the payment always covers the balance; the few pesos over stay as the client's credit.
+     */
+    private function amount(float $amount, string $currency): int|float
     {
         $digits = Symfony\Component\Intl\Currencies::exists($currency) ? Symfony\Component\Intl\Currencies::getFractionDigits($currency) : 2;
+        // round() first: a float balance such as 11888.10 may be 11888.0999..., and ceil() would otherwise take it right.
+        $amount = ceil(round($amount * 10 ** $digits, 6)) / 10 ** $digits;
 
-        return round($amount, $digits);
+        return $digits === 0 ? (int) $amount : round($amount, $digits);
     }
 
     /** Mercado Pago's API with the access token of the current mode: the reply (http: the status of a refused call). No answer throws Payment_Exception. */

@@ -50,7 +50,8 @@ function mpWorld(array $replies, string $currency = 'CLP', array $config = []): 
     $world->db = $db;
 
     $invoices = Mockery::mock();
-    $invoices->allows('getBalanceDue')->andReturn(12500.0);
+    $world->invoices = $invoices;
+    $invoices->allows('getBalanceDue')->andReturn(12500.0)->byDefault();
     $invoices->allows('toApiArray')->andReturn(['serie_nr' => 'INV-00005']);
     $invoices->allows('getParamValue')->andReturn('Datandes');
     $invoices->allows('validatePaymentAmount')->andReturnUsing(fn (float $received) => $received < 12500 ? throw new ClientFence\Exception('Payment amount does not match') : null);
@@ -61,6 +62,8 @@ function mpWorld(array $replies, string $currency = 'CLP', array $config = []): 
     $di['dbal'] = $db;
     $di['http_client'] = $http;
     $di['cache'] = new ArrayAdapter();
+    // ClientFence\Log takes sprintf arguments (the adapter logs "%s"), unlike the PSR logger of the test container.
+    $di['logger'] = Mockery::mock()->shouldIgnoreMissing();
     $di['mod_service'] = $di->protect(fn (): object => $invoices);
     $di['db'] = Mockery::mock();
     $di['db']->allows('getExistingModelById')->andReturnUsing(fn (string $type, int $id): object => $type === 'Client'
@@ -100,7 +103,8 @@ test('needs the access token of the current mode', function (): void {
 test('the preference names the invoice and this site, in whole pesos', function (): void {
     $world = mpWorld([]);
     $fields = $world->adapter->preference($world->invoice);
-    expect($fields['items'])->toBe([['id' => 'invoice-5', 'title' => 'Invoice INV-00005', 'quantity' => 1, 'currency_id' => 'CLP', 'unit_price' => 12500.0]])
+    expect($fields['items'])->toBe([['id' => 'invoice-5', 'title' => 'Invoice INV-00005', 'quantity' => 1, 'currency_id' => 'CLP', 'unit_price' => 12500]])
+        ->and(json_encode($fields['items'][0]['unit_price']))->toBe('12500')
         ->and($fields['external_reference'])->toBe('cf5')
         ->and($fields['metadata'])->toBe(['clientfence' => 'pay', 'invoice_id' => 5, 'client_id' => 7, 'site' => INSTANCE_ID])
         ->and($fields['payer'])->toBe(['email' => 'test@example.com', 'name' => 'Test', 'surname' => 'Client'])
@@ -113,7 +117,7 @@ test('the invoice page links to the page Mercado Pago made, once an hour for the
     $html = $world->adapter->getHtml(null, 5, false);
     expect($html)->toContain('href="https://sandbox.mercadopago.cl/checkout/v1/redirect?pref_id=pref-1"')
         ->and($world->calls[0][0])->toBe('POST /checkout/preferences')
-        ->and($world->calls[0][2])->toBe('Bearer TEST-token');
+        ->and($world->calls[0][2])->toBe('Authorization: Bearer TEST-token');
     $world->adapter->getHtml(null, 5, false);
     expect($world->calls)->toHaveCount(1);
 
@@ -145,7 +149,7 @@ test('records a payment read back from Mercado Pago on its invoice; the notice a
     $error === null ? $run() : expect($run)->toThrow(Exception::class, $error);
     expect($world->db->fetchOne('SELECT status FROM `transaction` WHERE id = 40'))->toBe($rowStatus);
     if ($applied) {
-        expect($world->db->fetchAssociative('SELECT txn_id, txn_status, amount, currency, type FROM `transaction` WHERE id = 40'))->toBe(['txn_id' => '987654321', 'txn_status' => 'Completed', 'amount' => '12500.0', 'currency' => 'CLP', 'type' => 'mercadopago']);
+        expect($world->db->fetchAssociative('SELECT txn_id, txn_status, amount, currency, type FROM `transaction` WHERE id = 40'))->toBe(['txn_id' => '987654321', 'txn_status' => 'Completed', 'amount' => '12500', 'currency' => 'CLP', 'type' => 'mercadopago']);
     }
 })->with([
     'paid, by the notification' => ['webhook', mpPayment(), 'CLP', null, 'processed', true],
@@ -177,7 +181,7 @@ test('a pending payment waits on its row until the cron reads it back as approve
     $pending = mpWorld(['GET /v1/payments/987654321' => mpPayment('in_process')]);
     $pending->db->insert('`transaction`', ['id' => 40, 'gateway_id' => 3, 'status' => 'received']);
     $pending->adapter->processTransaction(Mockery::mock(), 40, mpNotice(), 3);
-    expect($pending->db->fetchAssociative('SELECT status, txn_status, amount FROM `transaction` WHERE id = 40'))->toBe(['status' => 'received', 'txn_status' => 'processing', 'amount' => '12500.0']);
+    expect($pending->db->fetchAssociative('SELECT status, txn_status, amount FROM `transaction` WHERE id = 40'))->toBe(['status' => 'received', 'txn_status' => 'processing', 'amount' => '12500']);
 
     $world = mpWorld(['GET /v1/payments/987654321' => mpPayment()]);
     $world->db->insert('`transaction`', ['id' => 40, 'gateway_id' => 3, 'invoice_id' => 5, 'type' => 'mercadopago', 'txn_id' => '987654321', 'amount' => '12500.0', 'txn_status' => 'processing', 'status' => 'received']);
@@ -233,8 +237,8 @@ test('takes back a chargeback of a recorded payment once', function (): void {
 test('refunds a payment with a new idempotency key each time', function (): void {
     $world = mpWorld(['POST /v1/payments/987654321/refunds' => ['id' => 1234, 'payment_id' => 987654321, 'amount' => 5000]]);
     expect($world->adapter->refundPayment('987654321', 5000.0, 'CLP'))->toBe('1234')
-        ->and($world->calls[0][1])->toBe(['amount' => 5000.0])
-        ->and($world->calls[0][3]['x-idempotency-key'][0])->toMatch('/^[0-9a-f]{32}$/');
+        ->and($world->calls[0][1])->toBe(['amount' => 5000])
+        ->and($world->calls[0][3]['x-idempotency-key'][0])->toMatch('/^X-Idempotency-Key: [0-9a-f]{32}$/');
     $world->adapter->refundPayment('987654321', 1000.0, 'CLP');
     expect($world->calls[1][3]['x-idempotency-key'][0])->not->toBe($world->calls[0][3]['x-idempotency-key'][0]);
 
@@ -245,4 +249,52 @@ test('refunds a payment with a new idempotency key each time', function (): void
 
     $silent = mpWorld(['POST /v1/payments/987654321/refunds' => fn () => throw new RuntimeException('timeout')]);
     expect(fn () => $silent->adapter->refundPayment('987654321', 5.0, 'CLP'))->toThrow(Payment_Exception::class);
+});
+
+test('a webhook of another topic that names its own object in data.id is ignored, not read as a payment', function (): void {
+    $world = mpWorld([]);
+    $world->db->insert('`transaction`', ['id' => 40, 'gateway_id' => 3, 'status' => 'received']);
+    $chargeback = ['source' => 'ipn', 'get' => ['gateway_id' => '3', 'invoice_id' => '5', 'data_id' => '777', 'type' => 'topic_chargebacks_wh'], 'post' => [], 'server' => [], 'http_raw_post_data' => json_encode(['action' => 'chargebacks.created', 'type' => 'topic_chargebacks_wh', 'data' => ['id' => '777']])];
+    $world->adapter->processTransaction(Mockery::mock(), 40, $chargeback, 3);
+    expect($world->db->fetchAssociative('SELECT status, txn_status FROM `transaction` WHERE id = 40'))->toBe(['status' => 'processed', 'txn_status' => 'topic_chargebacks_wh'])
+        ->and($world->calls)->toBe([]);
+});
+
+test('the client\'s return without a payment is noted, not a failed payment', function (): void {
+    $world = mpWorld([]);
+    $world->db->insert('`transaction`', ['id' => 40, 'gateway_id' => 3, 'status' => 'received']);
+    foreach ([['payment_id' => 'null', 'status' => 'null', 'collection_id' => 'null'], []] as $back) {
+        $world->db->update('`transaction`', ['status' => 'received', 'txn_status' => null], ['id' => 40]);
+        $return = ['source' => 'ipn', 'get' => $back + ['gateway_id' => '3', 'invoice_id' => '5', 'invoice_hash' => 'abc', 'redirect' => '1'], 'post' => [], 'server' => [], 'http_raw_post_data' => ''];
+        $world->adapter->processTransaction(Mockery::mock(), 40, $return, 3);
+        expect($world->db->fetchAssociative('SELECT status, txn_status FROM `transaction` WHERE id = 40'))->toBe(['status' => 'processed', 'txn_status' => 'abandoned']);
+    }
+    expect($world->calls)->toBe([]);
+});
+
+test('a peso balance with decimals is charged rounded up to whole pesos, so the payment covers it', function (): void {
+    $world = mpWorld([]);
+    $world->invoices->allows('getBalanceDue')->andReturn(11888.1);
+    $fields = $world->adapter->preference($world->invoice);
+    expect($fields['items'][0]['unit_price'])->toBe(11889)
+        ->and(json_encode($fields['items'][0]['unit_price']))->toBe('11889');
+
+    // A currency with decimals keeps them.
+    $ars = mpWorld([], 'ARS');
+    $ars->invoices->allows('getBalanceDue')->andReturn(1234.5);
+    expect($ars->adapter->preference($ars->invoice)['items'][0]['unit_price'])->toBe(1234.5);
+});
+
+test('the signature is checked over the data.id of the address, which Mercado Pago signs', function (): void {
+    $sign = fn (string $id, string $ts = '1700000000'): array => ['HTTP_X_REQUEST_ID' => 'req-1', 'HTTP_X_SIGNATURE' => 'ts=' . $ts . ',v1=' . hash_hmac('sha256', 'id:' . $id . ';request-id:req-1;ts:' . $ts . ';', 'SECRET')];
+    $world = mpWorld(['GET /v1/payments/987654321' => mpPayment('rejected')], 'CLP', ['webhook_secret' => 'SECRET']);
+    $world->db->insert('`transaction`', ['id' => 40, 'gateway_id' => 3, 'status' => 'received']);
+    $notice = fn (array $server): array => ['source' => 'ipn', 'get' => ['gateway_id' => '3', 'invoice_id' => '5', 'data_id' => '987654321', 'type' => 'payment'], 'post' => [], 'server' => $server, 'http_raw_post_data' => json_encode(['type' => 'payment', 'data' => ['id' => '111']])];
+
+    // Signed for the address's id: accepted, and that payment is read back (not the body's).
+    $world->adapter->processTransaction(Mockery::mock(), 40, $notice($sign('987654321')), 3);
+    expect($world->calls)->toHaveCount(1)->and($world->calls[0][0])->toBe('GET /v1/payments/987654321');
+    // Signed for another id: refused before anything is read.
+    expect(fn () => $world->adapter->processTransaction(Mockery::mock(), 40, $notice($sign('111')), 3))->toThrow(Payment_Exception::class, 'is not signed')
+        ->and($world->calls)->toHaveCount(1);
 });
