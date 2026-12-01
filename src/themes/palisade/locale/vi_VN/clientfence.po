@@ -35955,3 +35955,8 @@ msgstr "Đang ghi các mô-đun. Trang web sẽ tạm dừng trong chốc lát."
 #: src/modules/Servicedomain/DomainTickets.php src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig …
 msgid "Nameserver 5"
 msgstr "Nameserver 5"
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Nominet.php
+msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
+msgstr "Quản lý các tên miền .uk gắn với thẻ Nominet của quý khách qua dịch vụ EPP của Nominet. Trong Nominet Online Services, hãy bật EPP cho thẻ, đặt mật khẩu EPP (ít nhất 14 ký tự) và cho phép địa chỉ IP của máy chủ này. Chế độ thử nghiệm dùng máy chủ OT&E của Nominet cùng thông tin môi trường thử nghiệm EPP (Online Services > Tag Settings > EPP Testbed). Khi chuyển tên miền về trước ngày 11 tháng 5 năm 2027, nhà đăng ký hiện tại chuyển tên miền sang thẻ của quý khách. Từ ngày đó, việc chuyển tên miền dùng nền tảng .uk mới của Nominet, cần mã chuyển của tên miền và gia hạn đăng ký thêm một năm."

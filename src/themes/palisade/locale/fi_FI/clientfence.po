@@ -36332,3 +36332,8 @@ msgstr "Moduuleja kirjoitetaan. Sivusto pysähtyy hetkeksi."
 #: src/modules/Servicedomain/DomainTickets.php src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig …
 msgid "Nameserver 5"
 msgstr "Nimipalvelin 5"
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Nominet.php
+msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
+msgstr "Hallinnoi Nominet-tunnisteesi .uk-verkkotunnuksia Nominetin EPP-palvelun kautta. Ota EPP käyttöön tunnisteelle Nominet Online Services -palvelussa, aseta EPP-salasana (vähintään 14 merkkiä) ja salli tämän palvelimen IP-osoite. Testitila käyttää Nominetin OT&E-palvelinta ja EPP-testiympäristön tietoja (Online Services > Tag Settings > EPP Testbed). Saapuvissa siirroissa nykyinen rekisterinpitäjä siirtää verkkotunnuksen tunnisteellesi 11. toukokuuta 2027 asti. Siitä alkaen käytetään Nominetin uutta .uk-alustaa. Siirtoon tarvitaan verkkotunnuksen siirtokoodi, ja siirto pidentää rekisteröintiä vuodella."

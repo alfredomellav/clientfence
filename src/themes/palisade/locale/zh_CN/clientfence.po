@@ -35332,3 +35332,8 @@ msgstr "正在写入模块。网站会暂停片刻。"
 #: src/modules/Servicedomain/DomainTickets.php src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig …
 msgid "Nameserver 5"
 msgstr "域名服务器5"
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Nominet.php
+msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
+msgstr "通过 Nominet 的 EPP 服务管理您 Nominet 标签下的 .uk 域名。在 Nominet Online Services 中为标签启用 EPP，设置 EPP 密码（至少 14 个字符），并允许此服务器的 IP 地址。测试模式使用 EPP 测试环境的配置（Online Services > Tag Settings > EPP Testbed）连接 Nominet 的 OT&E 服务器。2027 年 5 月 11 日之前，转入时由当前注册商将域名移至您的标签。从该日起，转入将使用 Nominet 的新 .uk 平台，需要提供域名的转移码，注册有效期将延长一年。"

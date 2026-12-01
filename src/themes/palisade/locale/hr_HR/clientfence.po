@@ -39569,3 +39569,8 @@ msgstr "Moduli se zapisuju. Web-mjesto će nakratko stati."
 #: src/modules/Servicedomain/DomainTickets.php src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig …
 msgid "Nameserver 5"
 msgstr "Poslužitelj imena 5"
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Nominet.php
+msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
+msgstr "Upravlja .uk domenama na vašoj oznaci Nominet putem usluge EPP koju pruža Nominet. U Nominet Online Services uključite EPP za oznaku, postavite lozinku za EPP (najmanje 14 znakova) i dopustite IP adresu ovog poslužitelja. Testni način rada koristi poslužitelj OT&E koji pruža Nominet i podatke iz testnog okruženja EPP (Online Services > Tag Settings > EPP Testbed). Pri dolaznom prijenosu do 11. svibnja 2027. trenutni registrar premješta domenu na vašu oznaku. Od tog datuma koristi se nova platforma Nominet za .uk. Za prijenos je potreban kod za prijenos domene, a registracija se produljuje za godinu dana."

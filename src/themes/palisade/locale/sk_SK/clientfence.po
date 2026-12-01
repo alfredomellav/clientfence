@@ -39569,3 +39569,8 @@ msgstr "Moduly sa zapisujú. Web sa na chvíľu pozastaví."
 #: src/modules/Servicedomain/DomainTickets.php src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig …
 msgid "Nameserver 5"
 msgstr "Menný server 5"
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Nominet.php
+msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
+msgstr "Spravuje domény .uk pod vaším tagom Nominet prostredníctvom služby EPP od Nominet. V Nominet Online Services povoľte pre tag EPP, nastavte heslo EPP (aspoň 14 znakov) a povoľte IP adresu tohto servera. Testovací režim používa server OT&E spoločnosti Nominet s údajmi z testovacieho prostredia EPP (Online Services > Tag Settings > EPP Testbed). Pri prichádzajúcom prevode do 11. mája 2027 presúva doménu pod váš tag súčasný registrátor. Od tohto dátumu sa používa nová platforma Nominet pre .uk. Prevod vyžaduje kód prevodu domény a predlžuje registráciu o jeden rok."

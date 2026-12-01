@@ -325,3 +325,8 @@ test('a standard registration creates the name servers the registry does not hav
     expect(array_slice($names, array_search('host:check', $names, true), 3))->toBe(['host:check', 'host:create', 'domain:create'])
         ->and(nominetCall('host:create'))->toContain('<host:name>ns2.example.net</host:name>')->not->toContain('ns1.example.net');
 });
+
+test('the new .uk platform starts on Nominet\'s date, 11 May 2027 (UTC)', function (): void {
+    expect((new ReflectionClassConstant(Registrar_Adapter_Nominet::class, 'STANDARD_FROM'))->getValue())
+        ->toBe((new DateTimeImmutable('2027-05-11 00:00:00', new DateTimeZone('UTC')))->getTimestamp());
+});

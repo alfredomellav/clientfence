@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * Speaks Nominet's EPP (RFC 5730-5733 with Nominet's extensions,
  * https://registrars.nominet.uk/uk-namespace/registration-and-domain-management/registration-systems/epp/epp-commands/)
- * over TLS with the tag and its EPP password. Until 9 February 2027 it uses epp.nominet.org.uk:700
+ * over TLS with the tag and its EPP password. Until 11 May 2027 it uses epp.nominet.org.uk:700
  * (OT&E: ote-epp.nominet.org.uk:700), the current registrar moves the domain onto this tag, and .uk registrations
  * ask for the registrant type. From the cutover it uses uk.epp.nominet.uk:700 (OT&E: ote-uk.epp.nominet.uk:700)
  * and pulls transfers with a code and one year. A transfer completes once domain:info confirms this tag. The price list uses
@@ -30,8 +30,8 @@ class Registrar_Adapter_Nominet extends Registrar_AdapterAbstract implements Reg
     private const TRANSFER_LOCK = 'clientTransferProhibited';
     // RFC 9154 transfer codes: Nominet's new .uk platform needs this extension at login.
     private const TAC_EXT = 'urn:ietf:params:xml:ns:epp:secure-authinfo-transfer-1.0';
-    // Nominet's .uk platform change on 9 February 2027.
-    private const STANDARD_FROM = 1802131200;
+    // Nominet's .uk platform change on 11 May 2027.
+    private const STANDARD_FROM = 1809993600;
 
     public $config = [
         'username' => null,
@@ -90,7 +90,7 @@ class Registrar_Adapter_Nominet extends Registrar_AdapterAbstract implements Reg
     public static function getConfig(): array
     {
         return [
-            'label' => __trans('Manages .uk domains on your Nominet tag through Nominet\'s EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server\'s IP address. Test mode uses Nominet\'s OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 9 February 2027 the current registrar moves the domain to your tag; from then on Nominet\'s new .uk platform is used and a transfer needs the domain\'s transfer code and adds one year.'),
+            'label' => __trans('Manages .uk domains on your Nominet tag through Nominet\'s EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server\'s IP address. Test mode uses Nominet\'s OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet\'s new .uk platform is used and a transfer needs the domain\'s transfer code and adds one year.'),
             'form' => [
                 'username' => ['text', [
                     'label' => __trans('IPS tag'),

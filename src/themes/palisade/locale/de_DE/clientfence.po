@@ -35354,3 +35354,8 @@ msgstr "Die Module werden geschrieben. Die Website pausiert kurz."
 #: src/modules/Servicedomain/DomainTickets.php src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig …
 msgid "Nameserver 5"
 msgstr "Nameserver 5"
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Nominet.php
+msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
+msgstr "Verwaltet .uk-Domains unter Ihrer Nominet-Kennung über den EPP-Dienst von Nominet. Aktivieren Sie in Nominet Online Services EPP für die Kennung, legen Sie das EPP-Passwort fest (mindestens 14 Zeichen) und geben Sie die IP-Adresse dieses Servers frei. Der Testmodus verwendet den OT&E-Server von Nominet mit den Daten der EPP-Testumgebung (Online Services > Tag Settings > EPP Testbed). Bei eingehenden Transfers überträgt der bisherige Registrar die Domain bis zum 11. Mai 2027 auf Ihre Kennung. Ab diesem Datum greift die neue .uk-Plattform von Nominet. Dann ist der Transfercode der Domain erforderlich und die Registrierung verlängert sich um ein Jahr."
