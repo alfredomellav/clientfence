@@ -173,3 +173,15 @@ test('the invoice PDF labels the company number and escapes the custom client fi
         ->toContain('Ref &lt;b&gt;x&lt;/b&gt;: &lt;script&gt;alert(1)&lt;/script&gt;')
         ->not->toContain('<script>');
 });
+
+test('in a right-to-left PDF a Latin line title keeps its word order and its right-to-left dates go on a line of their own', function (): void {
+    [$di, $data] = invoicePdfFixture('ar_SA');
+    $title = 'QA BB Premium Managed Mail Service for Teams';
+    $dates = '٢٨ ديسمبر ٢٠٢٦ م - ٢٧ يناير ٢٠٢٧ م';
+    $data['invoice']['lines'] = [['title' => $title . ' (' . $dates . ')', 'quantity' => 1, 'price' => 10, 'total' => 10]];
+    $text = ClientFence\Mod\Invoice\RtlPdf::text(true);
+    $html = (new ReflectionMethod(InvoicePdf::class, 'html'))->invoke(null, $di, $data, static fn (mixed $amount): string => (string) $amount, 'ar_SA');
+
+    expect($html)->toContain($text($title) . '<br>' . $text($dates));
+});
+
