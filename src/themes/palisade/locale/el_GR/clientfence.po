@@ -36025,3 +36025,72 @@ msgstr "Αυτό το email περιμένει στην ουρά επειδή ο
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "Ο ιστότοπος αυτού του παραστατικού δεν είναι διαθέσιμος αυτή τη στιγμή, οπότε η δημιουργία του PDF, η αποστολή email και η επεξεργασία πληρωμών είναι σε αναμονή. Θέλετε να μεταφέρετε μόνο αυτό το παραστατικό στον κύριο ιστότοπο; Τότε θα χρησιμοποιηθούν οι ρυθμίσεις του κύριου ιστότοπου για αυτές τις ενέργειες."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "Μια κατηγορία μπορεί να έχει έως 50 χαρακτηριστικά."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "Προσθήκη χαρακτηριστικού"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "Τα χαρακτηριστικά της κατηγορίας πρέπει να δίνονται ως λίστα ετικετών."
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "Κάθε χαρακτηριστικό της κατηγορίας πρέπει να είναι ετικέτα κειμένου έως 255 χαρακτήρων."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "Χαρακτηριστικό"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "Χαρακτηριστικά"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "Κύριος τίτλος"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "Κρυφή στο κατάστημα, αλλά προσβάσιμη μέσω του συνδέσμου της"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "Αφήστε το πεδίο κενό για να δημιουργηθεί ο σύνδεσμος από τον τίτλο"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "Σύνδεσμος"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "Χωρίς επιλογή, είναι διαθέσιμοι όλοι οι τρόποι πληρωμής"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "Υπότιτλος"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "Ο κύριος τίτλος και ο υπότιτλος της κατηγορίας μπορούν να έχουν έως 255 χαρακτήρες ο καθένας."
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "Αυτά τα παραστατικά δεν έχουν κοινό τρόπο πληρωμής. Πληρώστε τα χωριστά."
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "Αυτά τα προϊόντα δεν μπορούν να πληρωθούν με τον ίδιο τρόπο πληρωμής. Παραγγείλτε τα χωριστά."
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "Αυτός ο σύνδεσμος κατηγορίας χρησιμοποιείται ήδη."
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "Χρησιμοποιήστε έως 255 χαρακτήρες για τον σύνδεσμο της κατηγορίας. Χρησιμοποιήστε πεζά γράμματα ή ψηφία και χωρίστε τα τμήματα με μονές παύλες."

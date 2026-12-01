@@ -35989,3 +35989,72 @@ msgstr "Email này đang chờ trong hàng đợi vì trang web gắn với emai
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "Trang web của hóa đơn này hiện không khả dụng, nên việc tạo PDF, gửi email và xử lý thanh toán đều đang chờ. Quý vị có muốn chuyển riêng hóa đơn này sang trang web chính không? Sau đó, các thao tác này sẽ dùng thiết lập của trang web chính."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "Một danh mục có thể có tối đa 50 tính năng."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "Thêm tính năng"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "Các tính năng của danh mục phải được nhập dưới dạng danh sách nhãn."
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "Mỗi tính năng của danh mục phải là một nhãn văn bản dài tối đa 255 ký tự."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "Tính năng"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "Tính năng"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "Tiêu đề chính"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "Ẩn trong cửa hàng nhưng vẫn mở được qua liên kết"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "Để trống để tạo liên kết từ tiêu đề"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "Liên kết"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "Nếu không đánh dấu mục nào, mọi phương thức thanh toán đều được phép"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "Tiêu đề phụ"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "Tiêu đề chính và tiêu đề phụ của danh mục đều có giới hạn 255 ký tự."
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "Các hóa đơn này không có phương thức thanh toán chung. Vui lòng thanh toán riêng từng hóa đơn."
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "Không thể thanh toán các sản phẩm này bằng cùng một phương thức thanh toán. Vui lòng đặt hàng riêng."
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "Liên kết danh mục này đã được sử dụng."
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "Dùng tối đa 255 ký tự cho liên kết danh mục. Dùng chữ thường hoặc chữ số và phân tách các phần bằng một dấu gạch nối."

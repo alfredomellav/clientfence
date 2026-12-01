@@ -36433,3 +36433,72 @@ msgstr "Този имейл чака в опашката, защото сайт�
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "Сайтът на тази фактура в момента не е достъпен, затова създаването на PDF, изпращането на имейли и обработката на плащанията изчакват. Искате ли да преместите само тази фактура към основния сайт? Тогава за тези операции ще се използват настройките на основния сайт."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "Една категория може да има най-много 50 характеристики."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "Добавяне на характеристика"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "Характеристиките на категорията трябва да са списък с етикети."
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "Всяка характеристика на категорията трябва да е текстов етикет с най-много 255 знака."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "Характеристика"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "Характеристики"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "Основно заглавие"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "Скрита в магазина, но достъпна чрез връзката си"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "Оставете полето празно, за да се създаде връзката от заглавието"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "Връзка"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "Ако няма отметки, са достъпни всички начини на плащане"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "Подзаглавие"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "Основното заглавие и подзаглавието на категорията могат да съдържат най-много по 255 знака."
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "Тези фактури нямат общ начин на плащане. Моля, платете ги поотделно."
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "Тези продукти не могат да се платят с един и същ начин на плащане. Моля, поръчайте ги поотделно."
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "Тази връзка към категория вече се използва."
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "За връзката към категорията използвайте най-много 255 знака. Въвеждайте малки букви или цифри и разделяйте частите с единични тирета."

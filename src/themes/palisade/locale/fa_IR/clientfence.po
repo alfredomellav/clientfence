@@ -35418,3 +35418,72 @@ msgstr "این ایمیل در صف منتظر است چون سایتش در ح�
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "سایت این فاکتور در حال حاضر در دسترس نیست، بنابراین ساخت PDF، ارسال ایمیل‌ها و پردازش پرداخت‌ها در انتظار می‌ماند. آیا می‌خواهید فقط این فاکتور را به سایت اصلی منتقل کنید؟ پس از آن، این کارها با تنظیمات سایت اصلی انجام می‌شوند."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "هر دسته می‌تواند حداکثر 50 ویژگی داشته باشد."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "افزودن ویژگی"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "ویژگی‌های دسته باید به‌صورت فهرستی از برچسب‌ها باشند."
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "هر ویژگی دسته باید یک برچسب متنی با حداکثر 255 نویسه باشد."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "ویژگی"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "ویژگی‌ها"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "عنوان اصلی"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "در فروشگاه پنهان است، اما از طریق پیوند آن قابل دسترسی است"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "برای ساخت پیوند از عنوان، این فیلد را خالی بگذارید"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "پیوند"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "اگر هیچ گزینه‌ای علامت نخورده باشد، همهٔ روش‌های پرداخت مجازند"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "عنوان فرعی"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "عنوان اصلی و عنوان فرعی دسته هرکدام می‌توانند حداکثر 255 نویسه داشته باشند."
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "این فاکتورها روش پرداخت مشترکی ندارند. لطفاً آن‌ها را جداگانه پرداخت کنید."
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "پرداخت هزینهٔ این محصولات با یک روش پرداخت مشترک ممکن نیست. لطفاً آن‌ها را جداگانه سفارش دهید."
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "این پیوند دسته از قبل استفاده شده است."
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "برای پیوند دسته حداکثر 255 نویسه به کار ببرید. از حروف کوچک یا رقم استفاده کنید و بخش‌ها را با یک خط تیره جدا کنید."

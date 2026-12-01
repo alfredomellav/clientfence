@@ -33642,3 +33642,72 @@ msgstr "อีเมลนี้รออยู่ในคิวอีเมล
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "ไซต์ของใบแจ้งหนี้นี้ไม่พร้อมใช้งานในขณะนี้ การสร้าง PDF การส่งอีเมล และการประมวลผลการชำระเงินจึงต้องรอ ต้องการย้ายเฉพาะใบแจ้งหนี้นี้ไปยังไซต์หลักหรือไม่? จากนั้นงานเหล่านี้จะใช้การตั้งค่าของไซต์หลัก"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "หมวดหมู่หนึ่งมีฟีเจอร์ได้ไม่เกิน 50 รายการ"
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "เพิ่มฟีเจอร์"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "ฟีเจอร์ของหมวดหมู่ต้องเป็นรายการป้ายกำกับ"
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "แต่ละฟีเจอร์ของหมวดหมู่ต้องเป็นป้ายกำกับข้อความที่มีความยาวไม่เกิน 255 อักขระ"
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "ฟีเจอร์"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "ฟีเจอร์"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "หัวข้อหลัก"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "ซ่อนจากร้านค้า แต่ยังเปิดผ่านลิงก์ได้"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "เว้นว่างไว้เพื่อสร้างลิงก์จากชื่อ"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "ลิงก์"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "หากไม่เลือกเลย จะใช้วิธีการชำระเงินได้ทุกวิธี"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "หัวข้อรอง"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "หัวข้อหลักและหัวข้อรองของหมวดหมู่ต้องยาวไม่เกิน 255 อักขระต่อช่อง"
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "ไม่มีวิธีการชำระเงินที่ใช้ร่วมกันได้สำหรับใบแจ้งหนี้เหล่านี้ โปรดชำระแยกกัน"
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "ไม่สามารถชำระเงินสำหรับผลิตภัณฑ์เหล่านี้ด้วยวิธีการชำระเงินเดียวกันได้ โปรดสั่งซื้อแยกกัน"
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "ลิงก์หมวดหมู่นี้ถูกใช้งานแล้ว"
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "ใช้ลิงก์หมวดหมู่ที่ยาวไม่เกิน 255 อักขระ ใช้ตัวอักษรพิมพ์เล็กหรือตัวเลข และคั่นแต่ละส่วนด้วยขีดกลางหนึ่งตัว"

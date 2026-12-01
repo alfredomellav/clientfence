@@ -39595,3 +39595,72 @@ msgstr "এই ইমেইলটি সারিতে অপেক্ষা �
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "এই ইনভয়েসের সাইট এখন উপলভ্য নয়, তাই এর PDF তৈরি, ইমেইল পাঠানো ও পেমেন্ট প্রক্রিয়া অপেক্ষায় আছে। শুধু এই ইনভয়েসটি প্রধান সাইটে সরাতে চান? তখন এসব কাজের জন্য প্রধান সাইটের সেটিংস ব্যবহার করা হবে।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "একটি ক্যাটাগরিতে সর্বোচ্চ 50টি ফিচার থাকতে পারে।"
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "ফিচার যোগ করুন"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "ক্যাটাগরির ফিচারগুলো লেবেলের তালিকা হতে হবে।"
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "ক্যাটাগরির প্রতিটি ফিচার সর্বোচ্চ 255 অক্ষরের একটি টেক্সট লেবেল হতে হবে।"
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "ফিচার"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "ফিচারসমূহ"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "প্রধান শিরোনাম"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "স্টোরে লুকানো থাকবে, তবে লিংক দিয়ে খোলা যাবে"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "শিরোনাম থেকে লিংক তৈরি করতে ঘরটি খালি রাখুন"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "লিংক"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "কোনোটিতে টিক না দিলে সব পেমেন্ট পদ্ধতি চালু থাকবে"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "উপশিরোনাম"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "ক্যাটাগরির প্রধান শিরোনাম ও উপশিরোনামের প্রতিটি সর্বোচ্চ 255 অক্ষরের হতে হবে।"
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "এই ইনভয়েসগুলোর জন্য কোনো অভিন্ন পেমেন্ট পদ্ধতি নেই। অনুগ্রহ করে আলাদা করে পরিশোধ করুন।"
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "এই প্রোডাক্টগুলোর মূল্য একই পেমেন্ট পদ্ধতিতে পরিশোধ করা যায় না। অনুগ্রহ করে আলাদা করে অর্ডার করুন।"
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "ক্যাটাগরির এই লিংকটি ইতিমধ্যে ব্যবহৃত হচ্ছে।"
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "ক্যাটাগরির লিংকে সর্বোচ্চ 255টি অক্ষর ব্যবহার করুন। ছোট হাতের অক্ষর বা সংখ্যা লিখুন এবং অংশগুলোর মাঝে একটি করে হাইফেন দিন।"

@@ -36081,3 +36081,72 @@ msgstr "Email ini masih dalam antrean karena situsnya sedang tidak tersedia. Apa
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "Situs faktur ini sedang tidak tersedia, sehingga pembuatan PDF, pengiriman email, dan pemrosesan pembayaran tertunda. Apakah Anda ingin memindahkan hanya faktur ini ke situs utama? Setelah itu, tindakan tersebut akan menggunakan pengaturan situs utama."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "Satu kategori dapat memiliki paling banyak 50 fitur."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "Tambah fitur"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "Fitur kategori harus berupa daftar label."
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "Setiap fitur kategori harus berupa label teks dengan panjang maksimal 255 karakter."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "Fitur"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "Fitur"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "Judul utama"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "Disembunyikan dari toko, tetapi tetap dapat dibuka melalui tautannya"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "Kosongkan kolom agar tautan dibuat dari judul"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "Tautan"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "Jika tidak ada yang dicentang, semua metode pembayaran diizinkan"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "Subjudul"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "Judul utama dan subjudul kategori masing-masing boleh memuat paling banyak 255 karakter."
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "Tidak ada metode pembayaran yang berlaku untuk semua faktur ini. Silakan bayar secara terpisah."
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "Produk-produk ini tidak dapat dibayar dengan metode pembayaran yang sama. Silakan pesan secara terpisah."
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "Tautan kategori ini sudah digunakan."
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "Gunakan maksimal 255 karakter untuk tautan kategori. Gunakan huruf kecil atau angka dan pisahkan setiap bagian dengan satu tanda hubung."

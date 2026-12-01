@@ -39587,3 +39587,72 @@ msgstr "이 이메일의 사이트를 지금 이용할 수 없어 이메일이 �
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "이 청구서의 사이트를 지금 이용할 수 없어 PDF 생성, 이메일 발송 및 결제 처리가 대기 중입니다. 이 청구서만 기본 사이트로 이동하시겠습니까? 이동하면 해당 작업에 기본 사이트의 설정이 적용됩니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "카테고리에는 특징을 최대 50개까지 추가할 수 있습니다."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "특징 추가"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "카테고리 특징은 라벨 목록이어야 합니다."
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "카테고리의 각 특징은 255자 이하의 텍스트 라벨이어야 합니다."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "특징"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "특징"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "주 제목"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "스토어에서는 숨겨지지만 링크로 열 수 있습니다"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "비워 두면 제목에서 링크가 자동으로 생성됩니다"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "링크"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "아무 항목도 선택하지 않으면 모든 결제 수단이 허용됩니다"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "부제목"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "카테고리의 주 제목과 부제목은 각각 255자 이하여야 합니다."
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "이 청구서들에 공통으로 사용할 수 있는 결제 수단이 없습니다. 각각 결제해 주세요."
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "이 상품들을 같은 결제 수단으로 결제할 수 없습니다. 따로 주문해 주세요."
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "이 카테고리 링크는 이미 사용 중입니다."
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "카테고리 링크는 255자 이내로 입력해 주세요. 소문자나 숫자를 사용하고 각 부분은 하이픈 하나로 구분해 주세요."

@@ -34846,3 +34846,72 @@ msgstr "رسالة البريد الإلكتروني هذه في قائمة ال
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "موقع هذه الفاتورة غير متاح الآن، لذا يظل إنشاء ملف PDF وإرسال رسائل البريد الإلكتروني ومعالجة المدفوعات معلّقًا. هل تريد نقل هذه الفاتورة فقط إلى الموقع الرئيسي؟ ستُستخدم عندئذٍ إعدادات الموقع الرئيسي لهذه العمليات."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "يمكن أن تضم الفئة 50 ميزة كحد أقصى."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "إضافة ميزة"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "يجب إدخال مزايا الفئة على شكل قائمة من التسميات."
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "يجب أن تكون كل ميزة في الفئة تسمية نصية لا تتجاوز 255 حرفًا."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "ميزة"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "المزايا"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "العنوان الرئيسي"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "مخفية من المتجر، ويمكن فتحها عبر رابطها"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "اترك الحقل فارغًا لإنشاء الرابط من العنوان"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "الرابط"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "عند عدم تحديد أي خيار، تُتاح جميع طرق الدفع"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "العنوان الفرعي"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "يجب ألا يتجاوز كل من العنوان الرئيسي والعنوان الفرعي للفئة 255 حرفًا."
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "لا توجد طريقة دفع مشتركة بين هذه الفواتير. يرجى دفع كل فاتورة على حدة."
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "لا يمكن دفع ثمن هذه المنتجات بطريقة دفع واحدة. يرجى طلب كل منتج على حدة."
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "رابط الفئة هذا مستخدم بالفعل."
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "استخدم ما لا يزيد عن 255 رمزًا لرابط الفئة. اكتب حروفًا صغيرة أو أرقامًا، وافصل المقاطع بشرطة واحدة."

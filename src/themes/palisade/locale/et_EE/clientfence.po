@@ -39595,3 +39595,72 @@ msgstr "See e-kiri ootab järjekorras, sest selle sait pole praegu saadaval. Kas
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "Selle arve sait pole praegu saadaval, seega on PDF-faili koostamine, e-kirjade saatmine ja maksete töötlemine ootel. Kas soovite teisaldada peamisele saidile ainult selle arve? Seejärel kasutatakse nendeks toiminguteks peamise saidi seadeid."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "Kategoorial võib olla kuni 50 omadust."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "Lisa omadus"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "Kategooria omadused peavad olema siltide loend."
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "Kategooria iga omadus peab olema kuni 255 märgi pikkune tekstisilt."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "Omadus"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "Omadused"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "Põhipealkiri"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "Poes peidetud, kuid lingi kaudu avatav"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "Jätke väli tühjaks, et luua link pealkirjast"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "Link"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "Kui midagi pole märgitud, on lubatud kõik makseviisid"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "Alapealkiri"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "Kategooria põhipealkiri ja alapealkiri võivad mõlemad olla kuni 255 märki pikad."
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "Nendel arvetel pole ühist makseviisi. Palun tasuge need eraldi."
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "Nende toodete eest ei saa tasuda sama makseviisiga. Palun tellige need eraldi."
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "See kategooria link on juba kasutusel."
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "Kasutage kategooria lingis kuni 255 märki. Kasutage väiketähti või numbreid ning eraldage osad ühe sidekriipsuga."

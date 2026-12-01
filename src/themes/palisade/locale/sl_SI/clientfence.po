@@ -39611,3 +39611,72 @@ msgstr "To e-poštno sporočilo je v čakalni vrsti, ker njegovo spletno mesto t
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "Spletno mesto tega računa trenutno ni na voljo, zato priprava datoteke PDF, pošiljanje e-poštnih sporočil in obdelava plačil čakajo. Želite premakniti le ta račun na glavno spletno mesto? Za ta opravila bodo nato veljale nastavitve glavnega spletnega mesta."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "Kategorija ima lahko največ 50 lastnosti."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "Dodaj lastnost"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "Lastnosti kategorije morajo biti navedene kot seznam oznak."
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "Vsaka lastnost kategorije mora biti besedilna oznaka z največ 255 znaki."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "Lastnost"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "Lastnosti"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "Glavni naslov"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "Skrita v trgovini, vendar še vedno dostopna prek povezave"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "Pustite polje prazno, da se povezava ustvari iz naslova"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "Povezava"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "Če ni nič označeno, so na voljo vsi načini plačila"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "Podnaslov"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "Glavni naslov in podnaslov kategorije imata lahko vsak največ 255 znakov."
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "Ti računi nimajo skupnega načina plačila. Plačajte jih ločeno."
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "Teh izdelkov ni mogoče plačati z istim načinom plačila. Naročite jih ločeno."
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "Ta povezava kategorije je že v uporabi."
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "Za povezavo kategorije uporabite največ 255 znakov. Uporabite male črke ali števke in dele ločite s po enim vezajem."

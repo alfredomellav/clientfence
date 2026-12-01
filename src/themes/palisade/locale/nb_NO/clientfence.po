@@ -39595,3 +39595,72 @@ msgstr "Denne e-posten venter i e-postkøen fordi nettstedet ikke er tilgjengeli
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "Nettstedet til denne fakturaen er ikke tilgjengelig nå, så oppretting av PDF, utsending av e-poster og behandling av betalinger venter. Vil du flytte bare denne fakturaen til hovednettstedet? Disse oppgavene bruker da innstillingene til hovednettstedet."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "En kategori kan ha maksimalt 50 egenskaper."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "Legg til egenskap"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "Kategoriens egenskaper må være en liste med etiketter."
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "Hver egenskap i kategorien må være en tekstetikett på maksimalt 255 tegn."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "Egenskap"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "Egenskaper"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "Overskrift"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "Skjult i butikken, men kan fortsatt åpnes via lenken"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "La feltet stå tomt for å opprette lenken fra tittelen"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "Lenke"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "Hvis ingen er valgt, er alle betalingsmåter tilgjengelige"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "Underoverskrift"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "Kategoriens overskrift og underoverskrift kan ha maksimalt 255 tegn hver."
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "Disse fakturaene har ingen felles betalingsmåte. Betal dem hver for seg."
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "Disse produktene kan ikke betales med samme betalingsmåte. Bestill dem hver for seg."
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "Denne kategorilenken er allerede i bruk."
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "Bruk maksimalt 255 tegn i kategorilenken. Bruk små bokstaver eller sifre, og skill delene med én bindestrek."

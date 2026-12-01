@@ -35176,3 +35176,72 @@ msgstr "Este correo sigue en la cola porque su sitio no está disponible en este
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "El sitio de esta factura no está disponible en este momento, así que quedan pendientes la generación del PDF, el envío de correos y el procesamiento de pagos. ¿Desea mover solo esta factura al sitio principal? Estas operaciones usarán entonces los ajustes del sitio principal."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "Una categoría puede tener como máximo 50 características."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "Añadir característica"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "Las características de la categoría deben formar una lista de etiquetas."
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "Cada característica de la categoría debe ser una etiqueta de texto de hasta 255 caracteres."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "Característica"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "Características"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "Título principal"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "Oculta en la tienda, pero accesible mediante su enlace"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "Deje el campo en blanco para generar el enlace a partir del título"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "Enlace"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "Si no marca ninguna casilla, se permiten todos los métodos de pago"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "Subtítulo"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "El título principal y el subtítulo de la categoría pueden tener hasta 255 caracteres cada uno."
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "Estas facturas no tienen ningún método de pago en común. Páguelas por separado."
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "Estos productos no se pueden pagar con el mismo método de pago. Pídalos por separado."
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "Este enlace de categoría ya está en uso."
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "Use hasta 255 caracteres para el enlace de la categoría. Use letras minúsculas o dígitos y separe los segmentos con un solo guion."

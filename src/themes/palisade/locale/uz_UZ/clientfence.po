@@ -33951,3 +33951,72 @@ msgstr "Bu xat elektron pochta navbatida kutmoqda, chunki hozir uning saytidan f
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "Bu hisob-fakturaning saytidan hozir foydalanib bo'lmaydi, shuning uchun PDF yaratish, xatlarni yuborish va to'lovlarni qayta ishlash vaqtincha to'xtatildi. Faqat shu hisob-fakturani asosiy saytga ko'chirmoqchimisiz? Shundan keyin bu amallar uchun asosiy sayt sozlamalari ishlatiladi."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "Toifada ko'pi bilan 50 ta xususiyat bo'lishi mumkin."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "Xususiyat qo'shish"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "Toifa xususiyatlari yorliqlar ro'yxati bo'lishi kerak."
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "Toifaning har bir xususiyati ko'pi bilan 255 belgidan iborat matnli yorliq bo'lishi kerak."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "Xususiyat"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "Xususiyatlar"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "Asosiy sarlavha"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "Do'konda yashiriladi, lekin havolasi orqali ochish mumkin"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "Havola sarlavhadan yaratilishi uchun maydonni bo'sh qoldiring"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "Havola"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "Hech biri belgilanmasa, barcha to'lov usullari mavjud bo'ladi"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "Taglavha"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "Toifaning asosiy sarlavhasi va taglavhasining har biri ko'pi bilan 255 belgidan iborat bo'lishi kerak."
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "Bu hisob-fakturalar uchun umumiy to'lov usuli yo'q. Iltimos, ularni alohida to'lang."
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "Bu mahsulotlar uchun bir xil to'lov usulidan foydalanib bo'lmaydi. Iltimos, ularni alohida buyurtma qiling."
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "Bu toifa havolasi allaqachon ishlatilmoqda."
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "Toifa havolasi uchun ko'pi bilan 255 ta belgi ishlating. Kichik harflar yoki raqamlardan foydalaning va qismlarni bittadan chiziqcha bilan ajrating."

@@ -40442,3 +40442,72 @@ msgstr "הודעת הדוא״ל הזו ממתינה בתור כי האתר של�
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "האתר של חשבונית זו אינו זמין כרגע, ולכן יצירת ה-PDF, שליחת הודעות הדוא״ל ועיבוד התשלומים ממתינים. להעביר רק את החשבונית הזו לאתר הראשי? לאחר מכן הפעולות האלה ישתמשו בהגדרות האתר הראשי."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "קטגוריה יכולה לכלול עד 50 תכונות."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "הוספת תכונה"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "יש להזין את תכונות הקטגוריה כרשימת תוויות."
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "כל תכונה בקטגוריה חייבת להיות תווית טקסט באורך של עד 255 תווים."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "תכונה"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "תכונות"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "כותרת ראשית"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "מוסתרת בחנות, אך אפשר לפתוח אותה דרך הקישור שלה"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "השאירו את השדה ריק כדי ליצור את הקישור מהכותרת"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "קישור"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "אם לא מסמנים אף אפשרות, כל אמצעי התשלום זמינים"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "כותרת משנה"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "הכותרת הראשית וכותרת המשנה של הקטגוריה מוגבלות ל־255 תווים כל אחת."
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "לחשבוניות האלה אין אמצעי תשלום משותף. אנא שלמו אותן בנפרד."
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "אי אפשר לשלם על המוצרים האלה באותו אמצעי תשלום. אנא הזמינו אותם בנפרד."
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "קישור הקטגוריה הזה כבר בשימוש."
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "השתמשו בעד 255 תווים לקישור הקטגוריה. השתמשו באותיות קטנות או בספרות והפרידו בין החלקים במקף אחד."

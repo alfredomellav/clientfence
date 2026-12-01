@@ -35425,3 +35425,72 @@ msgstr "Acest e-mail rămâne în coadă deoarece site-ul său nu este disponibi
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "Site-ul acestei facturi nu este disponibil momentan, așa că generarea PDF-ului, trimiterea e-mailurilor și procesarea plăților rămân în așteptare. Doriți să mutați doar această factură pe site-ul principal? Aceste operațiuni vor folosi apoi setările site-ului principal."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "O categorie poate avea cel mult 50 de caracteristici."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "Adăugare caracteristică"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "Caracteristicile categoriei trebuie să formeze o listă de etichete."
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "Fiecare caracteristică a categoriei trebuie să fie o etichetă text de cel mult 255 de caractere."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "Caracteristică"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "Caracteristici"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "Titlu principal"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "Ascunsă în magazin, dar accesibilă în continuare prin link"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "Lăsați câmpul gol pentru a genera linkul din titlu"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "Link"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "Dacă nu bifați nimic, sunt permise toate metodele de plată"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "Subtitlu"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "Titlul principal și subtitlul categoriei pot avea cel mult 255 de caractere fiecare."
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "Aceste facturi nu au nicio metodă de plată în comun. Vă rugăm să le plătiți separat."
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "Aceste produse nu pot fi plătite cu aceeași metodă de plată. Vă rugăm să le comandați separat."
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "Acest link al categoriei este deja folosit."
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "Folosiți cel mult 255 de caractere pentru linkul categoriei. Folosiți litere mici sau cifre și separați segmentele cu o singură cratimă."

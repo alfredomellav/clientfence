@@ -1290,6 +1290,10 @@ msgstr ""
 msgid "A cancelled domain was deleted at the registrar and cannot be brought back here. Order it again (register or transfer)."
 msgstr ""
 
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr ""
+
 #: src/library/ClientFence/IpSeats.php
 msgid "A change of these IP addresses is already waiting for approval."
 msgstr ""
@@ -2396,6 +2400,10 @@ msgstr ""
 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_hp.html.twig
 msgid "Add extra provisioning parameters required by the active server manager for this hosting plan."
+msgstr ""
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
 msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig
@@ -5594,7 +5602,11 @@ msgstr ""
 msgid "Category Updated"
 msgstr ""
 
-#: src/modules/Product/Service.php src/modules/Support/Api/Admin.php
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr ""
+
+#: src/modules/Clientfence/Service.php src/modules/Product/Api/Guest.php src/modules/Product/Service.php …
 msgid "Category not found"
 msgstr ""
 
@@ -10146,6 +10158,10 @@ msgstr ""
 msgid "Each active service is suspended as with Suspend on its order page, with your reason: the server account is suspended and the client gets the usual email. Add-ons go with their service."
 msgstr ""
 
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr ""
+
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
 msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date is never changed. Off: the old monthly run."
 msgstr ""
@@ -12050,6 +12066,14 @@ msgstr ""
 msgid "Favicon"
 msgstr ""
 
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr ""
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr ""
+
 #: src/modules/Support/templates/admin/mod_support_ratings.html.twig
 msgid "Feedback Comments"
 msgstr ""
@@ -13314,6 +13338,10 @@ msgstr ""
 msgid "Header the proxy sends"
 msgstr ""
 
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr ""
+
 #: src/modules/Clientfence/Health.php
 msgid "Health checks of the :mod module"
 msgstr ""
@@ -13446,7 +13474,7 @@ msgstr ""
 msgid "Hetzner DNS did not complete the requested action."
 msgstr ""
 
-#: src/modules/Order/templates/admin/mod_order_options.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig src/modules/Product/templates/admin/mod_product_manage.html.twig …
+#: src/modules/Order/templates/admin/mod_order_options.html.twig src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig …
 msgid "Hidden"
 msgstr ""
 
@@ -13460,6 +13488,10 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_kb_category.html.twig
 msgid "Hidden from clients: clients and guests do not see this category or its articles; staff still do"
+msgstr ""
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
 msgstr ""
 
 #: src/modules/Product/templates/admin/mod_product_manage.html.twig
@@ -15770,6 +15802,10 @@ msgstr ""
 msgid "Leave blank to let the client set a password from the welcome email."
 msgstr ""
 
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr ""
+
 #: src/modules/Email/templates/admin/mod_email_settings.html.twig
 msgid "Leave blank to omit the Reply-To header."
 msgstr ""
@@ -16052,6 +16088,10 @@ msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_quote.html.twig
 msgid "Lines"
+msgstr ""
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
 msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_move_services.html.twig
@@ -17646,7 +17686,7 @@ msgstr ""
 msgid "Move :card up"
 msgstr ""
 
-#: src/modules/Invoice/templates/admin/mod_invoice_gateways.html.twig
+#: src/modules/Invoice/templates/admin/mod_invoice_gateways.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
 msgid "Move down"
 msgstr ""
 
@@ -17690,7 +17730,7 @@ msgstr ""
 msgid "Move unpaid invoices to"
 msgstr ""
 
-#: src/modules/Invoice/templates/admin/mod_invoice_gateways.html.twig
+#: src/modules/Invoice/templates/admin/mod_invoice_gateways.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
 msgid "Move up"
 msgstr ""
 
@@ -19040,6 +19080,10 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings_escalation.html.twig
 msgid "None ticked in a group: any."
+msgstr ""
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
 msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
@@ -21786,7 +21830,7 @@ msgstr ""
 msgid "Payment method not found. Missing param gateway_id"
 msgstr ""
 
-#: src/modules/Invoice/templates/client/mod_invoice_invoice.html.twig src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig src/themes/palisade/html/layout_default.html.twig …
+#: src/modules/Invoice/templates/client/mod_invoice_invoice.html.twig src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig src/modules/Product/templates/admin/mod_product_category.html.twig …
 msgid "Payment methods"
 msgstr ""
 
@@ -22858,7 +22902,7 @@ msgstr ""
 msgid "Product is not configured completely."
 msgstr ""
 
-#: src/modules/Cart/Api/Guest.php src/modules/Cart/Service.php src/modules/Clientfence/Service.php …
+#: src/modules/Cart/Api/Guest.php src/modules/Cart/Service.php src/modules/Product/Api/Guest.php …
 msgid "Product not found"
 msgstr ""
 
@@ -28058,6 +28102,10 @@ msgstr ""
 msgid "Tables optimized."
 msgstr ""
 
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr ""
+
 #: src/modules/Servicelicense/templates/admin/mod_servicelicense_config.html.twig
 msgid "Take from imported answers"
 msgstr ""
@@ -29052,6 +29100,10 @@ msgstr ""
 
 #: src/library/Payment/Adapter/Stripe.php
 msgid "The card was declined: :reason"
+msgstr ""
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
 msgstr ""
 
 #: src/themes/palisade/html/mod_order_manage.html.twig
@@ -30815,6 +30867,14 @@ msgstr ""
 msgid "These invoices are from different sites: pay the invoices of one site together."
 msgstr ""
 
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr ""
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig
 msgid "These services were not changed"
 msgstr ""
@@ -30949,6 +31009,10 @@ msgstr ""
 
 #: src/library/Payment/Adapter/Stripe.php
 msgid "This card will pay this account's invoices automatically. You can remove it on the Payment methods page."
+msgstr ""
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
 msgstr ""
 
 #: src/modules/Order/Upgrades.php
@@ -33715,6 +33779,10 @@ msgstr ""
 msgid "Use this when a payment was recorded by mistake, for example a bank transfer that never arrived. No money is sent anywhere."
 msgstr ""
 
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr ""
+
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_order_form.html.twig
 msgid "Use your existing domain"
 msgstr ""
@@ -34199,7 +34267,7 @@ msgstr ""
 msgid "Views"
 msgstr ""
 
-#: src/modules/Custompages/templates/admin/mod_custompages_index.html.twig src/modules/Custompages/templates/admin/mod_custompages_page.html.twig
+#: src/modules/Custompages/templates/admin/mod_custompages_index.html.twig src/modules/Custompages/templates/admin/mod_custompages_page.html.twig src/modules/Product/templates/admin/mod_product_category.html.twig …
 msgid "Visibility"
 msgstr ""
 

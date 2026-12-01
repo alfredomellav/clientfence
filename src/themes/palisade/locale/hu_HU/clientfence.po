@@ -35920,3 +35920,72 @@ msgstr "Ez az e-mail a sorban várakozik, mert a webhelye jelenleg nem érhető 
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "A számla webhelye jelenleg nem érhető el, ezért a PDF elkészítése, az e-mailek küldése és a fizetések feldolgozása várakozik. Csak ezt a számlát szeretné áthelyezni az elsődleges webhelyre? Ezekhez a műveletekhez ezután az elsődleges webhely beállításait használja a rendszer."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "Egy kategóriának legfeljebb 50 jellemzője lehet."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "Jellemző hozzáadása"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "A kategória jellemzőit címkék listájaként kell megadni."
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "A kategória minden jellemzője legfeljebb 255 karakterből álló szöveges címkének kell lennie."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "Jellemző"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "Jellemzők"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "Főcím"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "Az üzletben rejtve van, a hivatkozásán keresztül továbbra is elérhető"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "Hagyja üresen a mezőt, hogy a hivatkozás a címből készüljön"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "Hivatkozás"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "Ha semmi sincs bejelölve, minden fizetési mód elérhető"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "Alcím"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "A kategória főcíme és alcíme egyenként legfeljebb 255 karakterből állhat."
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "Ezekhez a számlákhoz nincs közös fizetési mód. Kérjük, fizesse ki őket külön."
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "Ezeket a termékeket nem lehet ugyanazzal a fizetési móddal kifizetni. Kérjük, rendelje meg őket külön."
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "Ez a kategóriahivatkozás már használatban van."
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "A kategória hivatkozása legfeljebb 255 karakterből állhat. Használjon kisbetűket vagy számjegyeket, és a részeket egy-egy kötőjellel válassza el."

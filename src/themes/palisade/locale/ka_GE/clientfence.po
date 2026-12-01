@@ -39595,3 +39595,72 @@ msgstr "ეს ელფოსტა რიგშია, რადგან მ�
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "ამ ინვოისის საიტი ამჟამად მიუწვდომელია, ამიტომ PDF-ის შექმნა, ელფოსტის გაგზავნა და გადახდების დამუშავება შეჩერებულია. გსურთ მხოლოდ ამ ინვოისის მთავარ საიტზე გადატანა? ამის შემდეგ ამ მოქმედებებისთვის მთავარი საიტის პარამეტრები გამოიყენება."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "კატეგორიას შეიძლება ჰქონდეს მაქსიმუმ 50 მახასიათებელი."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "მახასიათებლის დამატება"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "კატეგორიის მახასიათებლები ჭდეების სია უნდა იყოს."
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "კატეგორიის თითოეული მახასიათებელი უნდა იყოს არაუმეტეს 255 სიმბოლოსგან შემდგარი ტექსტური ჭდე."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "მახასიათებელი"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "მახასიათებლები"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "მთავარი სათაური"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "მაღაზიაში დამალულია, მაგრამ ბმულით კვლავ იხსნება"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "დატოვეთ ველი ცარიელი, რომ ბმული სათაურიდან შეიქმნას"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "ბმული"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "თუ არაფერი მონიშნეთ, გადახდის ყველა მეთოდი ხელმისაწვდომია"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "ქვესათაური"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "კატეგორიის მთავარი სათაური და ქვესათაური შეიძლება შეიცავდეს მაქსიმუმ 255 სიმბოლოს თითოეულ ველში."
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "ამ ინვოისებისთვის გადახდის საერთო მეთოდი არ არსებობს. გთხოვთ, გადაიხადოთ ცალ-ცალკე."
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "ამ პროდუქტების საფასურის გადახდა ერთი და იმავე მეთოდით შეუძლებელია. გთხოვთ, შეუკვეთოთ ცალ-ცალკე."
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "კატეგორიის ეს ბმული უკვე გამოიყენება."
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "კატეგორიის ბმულისთვის გამოიყენეთ მაქსიმუმ 255 სიმბოლო. გამოიყენეთ პატარა ასოები ან ციფრები და ნაწილები თითო დეფისით გამოყავით."

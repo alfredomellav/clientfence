@@ -39595,3 +39595,72 @@ msgstr "ಈ ಇಮೇಲ್‌ನ ಸೈಟ್ ಈಗ ಲಭ್ಯವಿಲ್�
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "ಈ ಇನ್‌ವಾಯ್ಸ್‌ನ ಸೈಟ್ ಈಗ ಲಭ್ಯವಿಲ್ಲ. ಹೀಗಾಗಿ ಇದರ PDF ಸಿದ್ಧಪಡಿಸುವುದು, ಇಮೇಲ್‌ಗಳನ್ನು ಕಳುಹಿಸುವುದು ಮತ್ತು ಪಾವತಿಗಳನ್ನು ಸಂಸ್ಕರಿಸುವುದು ಬಾಕಿ ಉಳಿದಿವೆ. ಈ ಇನ್‌ವಾಯ್ಸ್ ಅನ್ನು ಮಾತ್ರ ಮುಖ್ಯ ಸೈಟ್‌ಗೆ ಸ್ಥಳಾಂತರಿಸಬೇಕೇ? ನಂತರ ಈ ಕೆಲಸಗಳಿಗೆ ಮುಖ್ಯ ಸೈಟ್‌ನ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಬಳಸಲಾಗುತ್ತದೆ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "ಒಂದು ವರ್ಗದಲ್ಲಿ ಗರಿಷ್ಠ 50 ವೈಶಿಷ್ಟ್ಯಗಳು ಇರಬಹುದು."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "ವೈಶಿಷ್ಟ್ಯ ಸೇರಿಸಿ"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "ವರ್ಗದ ವೈಶಿಷ್ಟ್ಯಗಳು ಲೇಬಲ್‌ಗಳ ಪಟ್ಟಿಯಾಗಿರಬೇಕು."
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "ವರ್ಗದ ಪ್ರತಿ ವೈಶಿಷ್ಟ್ಯವು ಗರಿಷ್ಠ 255 ಅಕ್ಷರಗಳ ಪಠ್ಯ ಲೇಬಲ್ ಆಗಿರಬೇಕು."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "ವೈಶಿಷ್ಟ್ಯ"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "ವೈಶಿಷ್ಟ್ಯಗಳು"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "ಮುಖ್ಯ ಶೀರ್ಷಿಕೆ"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "ಸ್ಟೋರ್‌ನಲ್ಲಿ ಮರೆಮಾಡಲಾಗಿದೆ, ಆದರೆ ಅದರ ಲಿಂಕ್ ಮೂಲಕ ತೆರೆಯಬಹುದು"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "ಶೀರ್ಷಿಕೆಯಿಂದ ಲಿಂಕ್ ರಚಿಸಲು ಈ ಕ್ಷೇತ್ರವನ್ನು ಖಾಲಿ ಬಿಡಿ"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "ಲಿಂಕ್"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "ಯಾವುದನ್ನೂ ಗುರುತಿಸದಿದ್ದರೆ ಎಲ್ಲ ಪಾವತಿ ವಿಧಾನಗಳೂ ಲಭ್ಯ"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "ಉಪಶೀರ್ಷಿಕೆ"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "ವರ್ಗದ ಮುಖ್ಯ ಶೀರ್ಷಿಕೆ ಮತ್ತು ಉಪಶೀರ್ಷಿಕೆ ತಲಾ ಗರಿಷ್ಠ 255 ಅಕ್ಷರಗಳನ್ನು ಹೊಂದಿರಬಹುದು."
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "ಈ ಇನ್‌ವಾಯ್ಸ್‌ಗಳಿಗೆ ಸಾಮಾನ್ಯ ಪಾವತಿ ವಿಧಾನವಿಲ್ಲ. ದಯವಿಟ್ಟು ಅವುಗಳನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಪಾವತಿಸಿ."
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "ಈ ಉತ್ಪನ್ನಗಳಿಗೆ ಒಂದೇ ಪಾವತಿ ವಿಧಾನದಲ್ಲಿ ಪಾವತಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ಅವುಗಳನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಆರ್ಡರ್ ಮಾಡಿ."
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "ಈ ವರ್ಗದ ಲಿಂಕ್ ಈಗಾಗಲೇ ಬಳಕೆಯಲ್ಲಿದೆ."
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "ವರ್ಗದ ಲಿಂಕ್‌ಗೆ ಗರಿಷ್ಠ 255 ಅಕ್ಷರಗಳನ್ನು ಬಳಸಿ. ಸಣ್ಣಕ್ಷರಗಳು ಅಥವಾ ಅಂಕಿಗಳನ್ನು ಬಳಸಿ ಮತ್ತು ಭಾಗಗಳ ನಡುವೆ ಒಂದೇ ಹೈಫನ್ ಹಾಕಿ."

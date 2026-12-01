@@ -39595,3 +39595,72 @@ msgstr "Bu e-poçt növbədə gözləyir, çünki saytı hazırda əlçatan deyi
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "Bu hesab-fakturanın saytı hazırda əlçatan deyil, buna görə PDF, e-poçt və ödəniş əməliyyatları gözləyir. Yalnız bu hesab-fakturanı əsas sayta köçürmək istəyirsiniz? Bundan sonra həmin əməliyyatlar üçün əsas saytın parametrləri tətbiq olunacaq."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "Kateqoriyada ən çox 50 xüsusiyyət ola bilər."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "Xüsusiyyət əlavə et"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "Kateqoriyanın xüsusiyyətləri etiketlər siyahısı olmalıdır."
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "Kateqoriyanın hər xüsusiyyəti ən çox 255 simvoldan ibarət mətn etiketi olmalıdır."
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "Xüsusiyyət"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "Xüsusiyyətlər"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "Əsas başlıq"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "Mağazada gizlədilir, linki ilə açmaq mümkündür"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "Linkin addan yaradılması üçün bu sahəni boş saxlayın"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "Link"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "Heç biri seçilməyibsə, bütün ödəniş üsulları keçərlidir"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "Alt başlıq"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "Kateqoriyanın əsas və alt başlıqlarının hər biri ən çox 255 simvoldan ibarət olmalıdır."
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "Bu hesab-fakturalar üçün ortaq ödəniş üsulu yoxdur. Zəhmət olmasa, onları ayrı-ayrılıqda ödəyin."
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "Bu məhsulların hamısını eyni ödəniş üsulu ilə ödəmək mümkün deyil. Zəhmət olmasa, onları ayrı-ayrılıqda sifariş edin."
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "Bu kateqoriya linki artıq istifadə olunur."
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "Kateqoriya linki üçün ən çox 255 kiçik hərf və ya rəqəmdən istifadə edin. Hissələri tək defislə ayırın."

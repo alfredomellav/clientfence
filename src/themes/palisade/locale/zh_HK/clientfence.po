@@ -39587,3 +39587,72 @@ msgstr "這封電郵所屬的網站目前無法使用，因此電郵仍在隊列
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "This invoice's site is not available now, so its PDF, emails and payments wait. Move only this invoice to the main site? They then use the main site's settings."
 msgstr "這張發票所屬的網站目前無法使用，因此產生 PDF、發送電郵及處理付款的工作都要等候。要只將這張發票移至主要網站嗎？之後，這些工作會使用主要網站的設定。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Product/Translations.php
+msgid "A category can have at most 50 features."
+msgstr "每個類別最多可有 50 項特色。"
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Add feature"
+msgstr "新增特色"
+
+#: src/modules/Product/Translations.php
+msgid "Category features must be a list of labels."
+msgstr "類別特色須以標籤清單提供。"
+
+#: src/modules/Product/Translations.php
+msgid "Each category feature must be a text label of at most 255 characters."
+msgstr "每項類別特色都必須是長度不超過 255 個字元的文字標籤。"
+
+#: src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Feature"
+msgstr "特色"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Features"
+msgstr "特色"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Headline"
+msgstr "主標題"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Hidden from the store; still opens by its link"
+msgstr "在商店中隱藏，仍可透過連結開啟"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Leave blank to make it from the title"
+msgstr "留空即可根據標題產生連結"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid "Link"
+msgstr "連結"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig
+msgid "None ticked: every payment method"
+msgstr "如未勾選任何選項，則可使用所有付款方式"
+
+#: src/modules/Product/templates/admin/mod_product_category.html.twig src/modules/Product/templates/admin/mod_product_translations.html.twig
+msgid "Tagline"
+msgstr "副標題"
+
+#: src/modules/Product/Translations.php
+msgid "The category headline and tagline must each be at most 255 characters."
+msgstr "類別的主標題和副標題各不得超過 255 個字元。"
+
+#: src/modules/Invoice/MassPay.php
+msgid "These invoices have no payment method in common. Please pay them separately."
+msgstr "這些發票沒有共用的付款方式。請分開付款。"
+
+#: src/modules/Cart/Service.php src/themes/palisade/html/mod_cart_index.html.twig
+msgid "These products cannot be paid with the same payment method. Please order them separately."
+msgstr "這些產品無法使用同一種付款方式付款。請分開訂購。"
+
+#: src/modules/Product/Service.php
+msgid "This category link is already in use."
+msgstr "此類別連結已被使用。"
+
+#: src/modules/Product/Service.php
+msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
+msgstr "類別連結最多可有 255 個字元。請使用小寫字母或數字，並以一個連字號分隔各段。"
