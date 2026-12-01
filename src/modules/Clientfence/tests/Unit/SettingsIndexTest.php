@@ -126,7 +126,9 @@ test('Nameservers search opens the Domain Registration tab', function (): void {
 
     expect($nameservers)->toHaveCount(1)
         ->and($nameservers[0]['url'])->toBe('servicedomain#tab-nameservers')
-        ->and(explode(' ', $nameservers[0]['words']))->toContain('nameserver');
+        ->and($nameservers[0]['page'])->toBe('Domain Registration')
+        ->and(explode(' ', $nameservers[0]['words']))->toContain('nameserver')
+        ->and($nameservers[0]['words'])->toEndWith('Domain product type');
 });
 
 test('a switched-on module added after the release is read from its own settings template, through the cache', function (bool $active, bool $broken = false): void {
