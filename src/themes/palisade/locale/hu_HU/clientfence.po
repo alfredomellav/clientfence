@@ -36004,3 +36004,41 @@ msgstr "A(z) :domain domain megújítása"
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
 msgid "Mail DNS"
 msgstr "Levelezési DNS"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Email-only hosting"
+msgstr "Tárhely csak e-mailhez"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing, AI reply drafts and email-only hosting."
+msgstr "Fizetős modulok a ClientFence rendszerhez: VPS felhőszolgáltatóknál és Proxmox környezetben, Multi-Brand, használatalapú számlázás, MI-vel készített válaszvázlatok és tárhely csak e-mailhez."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bill what clients use: metered usage on the renewal invoice or from account credit, and disk and bandwidth used above an Enhance hosting plan's limits."
+msgstr "Számlázza ki a mért fogyasztást a megújítási számlán, vagy vonja le a fiókjóváírásból. Számolja fel az Enhance tárhelycsomag korlátain felüli lemezterület- és sávszélesség-használatot is."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Draft ticket replies in one click from the ticket and your knowledge base, with your own AI provider. Staff check each draft and send it themselves."
+msgstr "Készítsen egy kattintással válaszvázlatot a jegy és a tudásbázisa alapján, saját AI-szolgáltatójával. A munkatársak minden vázlatot ellenőriznek, és maguk küldik el a választ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free installs show “Powered by ClientFence” at the bottom of the client area, store and sign-in pages. With a paid plan it is gone, so your portal shows only your brand."
+msgstr "Az ingyenes telepítések az ügyfélfelület, az üzlet és a bejelentkezési oldalak alján a „Powered by ClientFence” feliratot jelenítik meg. Fizetős csomaggal a portálon csak az Ön márkája látszik."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Run more brands from one ClientFence, each on its own hostname with its own name, logo, emails, prices, tax and clients."
+msgstr "Kezeljen több márkát egyetlen ClientFence rendszerben. Mindegyiknek saját hosztneve, neve, logója, e-mailjei, árai, adói és ügyfelei vannak."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VMs from your own Proxmox VE servers. Each order is cloned from a VM template, and clients manage it from their client area."
+msgstr "Értékesítsen VM-eket saját Proxmox VE szerverein. Minden rendeléshez egy sablonból klónozódik a VM. Ügyfelei az ügyfélfelületen kezelik."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VPS on Hetzner Cloud, Vultr, DigitalOcean and Linode. Each server is created when it is ordered, and clients start, reboot, reinstall and open the console from their client area."
+msgstr "Értékesítsen VPS-eket a Hetzner Cloud, a Vultr, a DigitalOcean és a Linode szolgáltatásain. A szerver a rendeléskor jön létre. Az ügyfelek az ügyfélfelületen indíthatják el, indíthatják újra és telepíthetik újra a szervert, valamint megnyithatják a konzolt."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
+msgstr "Tárhely csak e-mailhez az Enhance rendszerben. Kínáljon például 1, 5 vagy 10 postafiókos csomagokat. Az ügyfelek az ügyfélfelületen kezelik a postafiókokat, jelszavakat, továbbítást és automatikus válaszokat, a leveleket pedig webmailben olvassák, a vezérlőpult elérése nélkül. Hamarosan további vezérlőpultok is elérhetők lesznek."

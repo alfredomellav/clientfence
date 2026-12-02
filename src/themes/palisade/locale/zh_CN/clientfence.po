@@ -35450,3 +35450,41 @@ msgstr "域名 :domain 续费"
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
 msgid "Mail DNS"
 msgstr "邮件 DNS"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Email-only hosting"
+msgstr "纯邮箱托管"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing, AI reply drafts and email-only hosting."
+msgstr "ClientFence 的付费模块包括云服务商和 Proxmox 上的 VPS、Multi-Brand、按用量计费、AI 回复草稿和纯邮箱托管。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bill what clients use: metered usage on the renewal invoice or from account credit, and disk and bandwidth used above an Enhance hosting plan's limits."
+msgstr "按实际用量收费，可将费用计入续订发票或从账户余额中扣除。超出 Enhance 主机套餐限额的磁盘空间和带宽也可计费。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Draft ticket replies in one click from the ticket and your knowledge base, with your own AI provider. Staff check each draft and send it themselves."
+msgstr "使用您自己的 AI 服务商，根据工单和您的知识库一键起草回复。工作人员审核每份草稿，并亲自发送回复。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free installs show “Powered by ClientFence” at the bottom of the client area, store and sign-in pages. With a paid plan it is gone, so your portal shows only your brand."
+msgstr "免费安装的客户区、商店和登录页面底部会显示“Powered by ClientFence”。使用付费套餐后，门户只显示您的品牌。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Run more brands from one ClientFence, each on its own hostname with its own name, logo, emails, prices, tax and clients."
+msgstr "在同一个 ClientFence 中运营多个品牌。每个品牌都有自己的主机名、名称、标志、电子邮件、价格、税费和客户。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VMs from your own Proxmox VE servers. Each order is cloned from a VM template, and clients manage it from their client area."
+msgstr "在您自己的 Proxmox VE 服务器上销售 VM。每笔订单都会从模板克隆一台 VM，客户可在客户区管理。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VPS on Hetzner Cloud, Vultr, DigitalOcean and Linode. Each server is created when it is ordered, and clients start, reboot, reinstall and open the console from their client area."
+msgstr "在 Hetzner Cloud、Vultr、DigitalOcean 和 Linode 上销售 VPS。下单时即创建服务器，客户可在客户区启动、重启或重新安装服务器，也可打开控制台。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
+msgstr "在 Enhance 上提供纯邮箱托管。例如，可销售包含 1、5 或 10 个邮箱的套餐。客户在客户区管理邮箱、密码、转发和自动回复，并在网页邮箱中阅读邮件，无需访问控制面板。即将支持其他控制面板。"

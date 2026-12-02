@@ -35784,3 +35784,41 @@ msgstr "Prodloužení domény :domain"
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
 msgid "Mail DNS"
 msgstr "DNS pošty"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Email-only hosting"
+msgstr "Hosting pouze pro e-mail"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing, AI reply drafts and email-only hosting."
+msgstr "Placené moduly pro ClientFence zahrnují VPS u poskytovatelů cloudu a na Proxmox, Multi-Brand, účtování podle využití, návrhy odpovědí od AI a hosting pouze pro e-mail."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bill what clients use: metered usage on the renewal invoice or from account credit, and disk and bandwidth used above an Enhance hosting plan's limits."
+msgstr "Účtujte naměřenou spotřebu na faktuře za obnovení nebo ji odečtěte z kreditu na účtu. Účtujte také místo na disku a přenos dat nad limity hostingového tarifu Enhance."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Draft ticket replies in one click from the ticket and your knowledge base, with your own AI provider. Staff check each draft and send it themselves."
+msgstr "Pomocí vlastního poskytovatele AI vytvořte jedním kliknutím koncept odpovědi podle tiketu a své znalostní báze. Pracovníci každý koncept zkontrolují a odpověď sami odešlou."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free installs show “Powered by ClientFence” at the bottom of the client area, store and sign-in pages. With a paid plan it is gone, so your portal shows only your brand."
+msgstr "Bezplatné instalace zobrazují „Powered by ClientFence“ dole v klientské zóně, obchodě a na stránkách přihlášení. S placeným tarifem portál zobrazuje pouze vaši značku."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Run more brands from one ClientFence, each on its own hostname with its own name, logo, emails, prices, tax and clients."
+msgstr "Spravujte více značek v jednom ClientFence. Každá má vlastní název hostitele, název, logo, e-maily, ceny, daně a klienty."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VMs from your own Proxmox VE servers. Each order is cloned from a VM template, and clients manage it from their client area."
+msgstr "Prodávejte VM na vlastních serverech Proxmox VE. Pro každou objednávku se VM naklonuje ze šablony. Klienti ji spravují v klientské zóně."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VPS on Hetzner Cloud, Vultr, DigitalOcean and Linode. Each server is created when it is ordered, and clients start, reboot, reinstall and open the console from their client area."
+msgstr "Prodávejte VPS na Hetzner Cloud, Vultr, DigitalOcean a Linode. Server se vytvoří při objednání. Klienti ho mohou spustit, restartovat, přeinstalovat a otevřít konzoli z klientské zóny."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
+msgstr "Hosting pouze pro e-mail na Enhance. Nabízejte balíčky třeba s 1, 5 nebo 10 poštovními schránkami. Klienti v klientské zóně spravují schránky, hesla, přeposílání a automatické odpovědi. Poštu čtou ve webmailu bez přístupu k ovládacímu panelu. Brzy přibude podpora dalších ovládacích panelů."

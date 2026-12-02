@@ -1358,6 +1358,13 @@ a.bf-file-name:hover .icon { color: inherit; }
 .cf-pro-note { margin: 6px 0 0; font-size: 13px; color: rgba(245, 243, 255, .85); }
 .cf-pro-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
 .cf-pro-chips > li { padding: 3px 10px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 999px; background: rgba(255, 255, 255, .12); font-size: 12px; font-weight: 600; white-space: nowrap; }
+/* The Pro plans table: an info button after each feature; its tooltip looks like the dashboard's .bf-tip-box. */
+.cf-pro-tip { display: inline-flex; vertical-align: -2px; margin-inline-start: 6px; padding: 0; border: 0; background: none; color: var(--bf-muted); cursor: help; }
+.cf-pro-tip .icon { width: 16px; height: 16px; }
+.cf-pro-tip:is(:hover, :focus-visible) { color: var(--bf-brand); }
+.tooltip.cf-tip { --tblr-tooltip-max-width: 320px; --tblr-tooltip-bg: var(--bf-side); --tblr-tooltip-color: var(--bf-side-ink); --tblr-tooltip-padding-x: 14px; --tblr-tooltip-padding-y: 12px; --tblr-tooltip-border-radius: 12px; --tblr-tooltip-font-size: 12.5px; --tblr-tooltip-opacity: 1; }
+.tooltip.cf-tip .tooltip-inner { line-height: 1.5; text-align: start; box-shadow: 0 12px 32px rgba(10, 17, 29, .28); }
+[data-bs-theme="dark"] .tooltip.cf-tip { --tblr-tooltip-bg: #1d2b45; }
 .cf-pro-soon { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: #fbbf24; color: #3b2300; font-size: 11px; font-weight: 700; white-space: nowrap; }
 .btn .cf-pro-soon { margin-inline-start: 6px; }
 .btn.cf-pro-open { border-color: #fff; background: #fff; color: #3b1d8f; font-weight: 700; }

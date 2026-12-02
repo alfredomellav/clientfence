@@ -39679,3 +39679,41 @@ msgstr "ಡೊಮೇನ್ :domain ನವೀಕರಣ"
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
 msgid "Mail DNS"
 msgstr "ಮೇಲ್ DNS"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Email-only hosting"
+msgstr "ಇಮೇಲ್‌ಗೆ ಮಾತ್ರ ಹೋಸ್ಟಿಂಗ್"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing, AI reply drafts and email-only hosting."
+msgstr "ClientFence ಗಾಗಿ ಪಾವತಿ ಮಾಡ್ಯೂಲ್‌ಗಳು: ಕ್ಲೌಡ್ ಸೇವಾ ಪೂರೈಕೆದಾರರು ಮತ್ತು Proxmox ನಲ್ಲಿ VPS, Multi-Brand, ಬಳಕೆಯ ಆಧಾರದ ಬಿಲ್ಲಿಂಗ್, ಕೃತಕ ಬುದ್ಧಿಮತ್ತೆಯಿಂದ ರಚಿಸಿದ ಉತ್ತರದ ಕರಡುಗಳು ಮತ್ತು ಇಮೇಲ್‌ಗೆ ಮಾತ್ರ ಹೋಸ್ಟಿಂಗ್."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bill what clients use: metered usage on the renewal invoice or from account credit, and disk and bandwidth used above an Enhance hosting plan's limits."
+msgstr "ಅಳತೆ ಮಾಡಿದ ಬಳಕೆಯ ಶುಲ್ಕವನ್ನು ನವೀಕರಣ ಇನ್‌ವಾಯ್ಸ್‌ಗೆ ಸೇರಿಸಿ ಅಥವಾ ಖಾತೆ ಕ್ರೆಡಿಟ್‌ನಿಂದ ಕಡಿತಗೊಳಿಸಿ. Enhance ಹೋಸ್ಟಿಂಗ್ ಪ್ಲಾನ್‌ನ ಮಿತಿಗಿಂತ ಹೆಚ್ಚು ಬಳಸಿದ ಡಿಸ್ಕ್ ಸ್ಥಳ ಮತ್ತು ಬ್ಯಾಂಡ್‌ವಿಡ್ತ್‌ಗೂ ಶುಲ್ಕ ವಿಧಿಸಿ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Draft ticket replies in one click from the ticket and your knowledge base, with your own AI provider. Staff check each draft and send it themselves."
+msgstr "ನಿಮ್ಮ ಸ್ವಂತ AI ಪೂರೈಕೆದಾರರ ಮೂಲಕ ಟಿಕೆಟ್ ಮತ್ತು ನಿಮ್ಮ ಜ್ಞಾನ ಭಂಡಾರವನ್ನು ಆಧರಿಸಿ ಒಂದೇ ಕ್ಲಿಕ್‌ನಲ್ಲಿ ಉತ್ತರದ ಕರಡು ರಚಿಸಿ. ಸಿಬ್ಬಂದಿ ಪ್ರತಿ ಕರಡನ್ನೂ ಪರಿಶೀಲಿಸಿ ಉತ್ತರವನ್ನು ತಾವೇ ಕಳುಹಿಸುತ್ತಾರೆ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free installs show “Powered by ClientFence” at the bottom of the client area, store and sign-in pages. With a paid plan it is gone, so your portal shows only your brand."
+msgstr "ಉಚಿತ ಸ್ಥಾಪನೆಗಳಲ್ಲಿ ಕ್ಲೈಂಟ್ ಪ್ರದೇಶ, ಸ್ಟೋರ್ ಮತ್ತು ಸೈನ್-ಇನ್ ಪುಟಗಳ ಕೆಳಗೆ “Powered by ClientFence” ಕಾಣುತ್ತದೆ. ಪಾವತಿಸಿದ ಪ್ಲಾನ್‌ನಲ್ಲಿ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಬ್ರ್ಯಾಂಡ್ ಮಾತ್ರ ಕಾಣುತ್ತದೆ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Run more brands from one ClientFence, each on its own hostname with its own name, logo, emails, prices, tax and clients."
+msgstr "ಒಂದೇ ClientFence ಮೂಲಕ ಹಲವು ಬ್ರ್ಯಾಂಡ್‌ಗಳನ್ನು ನಿರ್ವಹಿಸಿ. ಪ್ರತಿಯೊಂದಕ್ಕೂ ತನ್ನದೇ ಆದ ಹೋಸ್ಟ್‌ನೇಮ್, ಹೆಸರು, ಲೋಗೋ, ಇಮೇಲ್‌ಗಳು, ದರಗಳು, ತೆರಿಗೆಗಳು ಮತ್ತು ಕ್ಲೈಂಟ್‌ಗಳು ಇರುತ್ತಾರೆ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VMs from your own Proxmox VE servers. Each order is cloned from a VM template, and clients manage it from their client area."
+msgstr "ನಿಮ್ಮ ಸ್ವಂತ Proxmox VE ಸರ್ವರ್‌ಗಳಲ್ಲಿ VM ಮಾರಾಟ ಮಾಡಿ. ಪ್ರತಿ ಆರ್ಡರ್‌ಗೆ ಟೆಂಪ್ಲೇಟ್‌ನಿಂದ ಒಂದು VM ಅನ್ನು ಕ್ಲೋನ್ ಮಾಡಲಾಗುತ್ತದೆ. ಕ್ಲೈಂಟ್‌ಗಳು ಅದನ್ನು ಕ್ಲೈಂಟ್ ಪ್ರದೇಶದಿಂದ ನಿರ್ವಹಿಸುತ್ತಾರೆ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VPS on Hetzner Cloud, Vultr, DigitalOcean and Linode. Each server is created when it is ordered, and clients start, reboot, reinstall and open the console from their client area."
+msgstr "Hetzner Cloud, Vultr, DigitalOcean ಮತ್ತು Linode ನಲ್ಲಿ VPS ಮಾರಾಟ ಮಾಡಿ. ಆರ್ಡರ್ ಮಾಡಿದಾಗ ಸರ್ವರ್ ಸಿದ್ಧವಾಗುತ್ತದೆ. ಕ್ಲೈಂಟ್‌ಗಳು ಕ್ಲೈಂಟ್ ಪ್ರದೇಶದಿಂದ ಅದನ್ನು ಪ್ರಾರಂಭಿಸಬಹುದು, ಮರುಪ್ರಾರಂಭಿಸಬಹುದು, ಮರುಸ್ಥಾಪಿಸಬಹುದು ಮತ್ತು ಕನ್ಸೋಲ್ ತೆರೆಯಬಹುದು."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
+msgstr "Enhance ನಲ್ಲಿ ಇಮೇಲ್‌ಗೆ ಮಾತ್ರ ಹೋಸ್ಟಿಂಗ್. ಉದಾಹರಣೆಗೆ, 1, 5 ಅಥವಾ 10 ಮೇಲ್‌ಬಾಕ್ಸ್‌ಗಳ ಪ್ಲಾನ್‌ಗಳನ್ನು ಮಾರಾಟ ಮಾಡಿ. ಕ್ಲೈಂಟ್‌ಗಳು ಮೇಲ್‌ಬಾಕ್ಸ್‌ಗಳು, ಪಾಸ್‌ವರ್ಡ್‌ಗಳು, ಫಾರ್ವರ್ಡಿಂಗ್ ಮತ್ತು ಸ್ವಯಂಚಾಲಿತ ಉತ್ತರಗಳನ್ನು ಕ್ಲೈಂಟ್ ಪ್ರದೇಶದಿಂದ ನಿರ್ವಹಿಸುತ್ತಾರೆ. ಕಂಟ್ರೋಲ್ ಪ್ಯಾನೆಲ್ ಪ್ರವೇಶವಿಲ್ಲದೆಯೇ ವೆಬ್‌ಮೇಲ್‌ನಲ್ಲಿ ಸಂದೇಶಗಳನ್ನು ಓದುತ್ತಾರೆ. ಶೀಘ್ರದಲ್ಲೇ ಇತರ ಕಂಟ್ರೋಲ್ ಪ್ಯಾನೆಲ್‌ಗಳಿಗೂ ಬೆಂಬಲ ಸಿಗಲಿದೆ."

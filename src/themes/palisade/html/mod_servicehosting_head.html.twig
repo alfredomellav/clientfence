@@ -3,13 +3,15 @@
     {% if service.domain %}<a href="http://{{ service.domain }}" target="_blank" rel="noopener"><bdi dir="ltr">{{ service.domain }}</bdi></a>{% endif %}
     {% if service.hosting_plan.name|default(null) %}<span>{{ service.hosting_plan.name }}</span>{% endif %}
 {% elseif part == 'actions' %}
-    {# The order's features (Panels::orderFeatures()); not listed while no panel is on: the button shows. #}
-    {% if 'login' in (client.servicehosting_accounts|column('features', 'order_id'))[order.id] ?? ['login'] %}
+    {# The order's features (Panels::orderFeatures()); not listed while no panel is on: both buttons show. Without
+       `usage` the order is mail only and has no website to visit (as mod_servicehosting_account). #}
+    {% set features = (client.servicehosting_accounts|column('features', 'order_id'))[order.id] ?? ['login', 'usage'] %}
+    {% if 'login' in features %}
     <a class="btn btn-primary" href="{{ 'servicehosting/get_login_url'|api_url(query: { 'order_id': order.id }) }}" {{ fb_api_link({callback: 'onAfterLoginLinkCreated'}) }}>
         <svg class="icon icon-sm" aria-hidden="true"><use href="#layout-dashboard"/></svg>{{ 'Login to Control Panel'|trans }}
     </a>
     {% endif %}
-    {% if service.domain %}
+    {% if service.domain and 'usage' in features %}
         <a class="btn btn-outline-secondary" href="http://{{ service.domain }}" target="_blank" rel="noopener">
             <svg class="icon icon-sm" aria-hidden="true"><use href="#external-link"/></svg>{{ 'Visit website'|trans }}
         </a>

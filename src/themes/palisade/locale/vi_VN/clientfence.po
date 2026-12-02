@@ -36073,3 +36073,41 @@ msgstr "Gia hạn tên miền :domain"
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
 msgid "Mail DNS"
 msgstr "DNS email"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Email-only hosting"
+msgstr "Hosting chỉ dành cho email"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing, AI reply drafts and email-only hosting."
+msgstr "Các mô-đun trả phí cho ClientFence gồm VPS tại các nhà cung cấp đám mây và trên Proxmox, Multi-Brand, tính phí theo mức sử dụng, bản nháp phản hồi do AI tạo và hosting chỉ dành cho email."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bill what clients use: metered usage on the renewal invoice or from account credit, and disk and bandwidth used above an Enhance hosting plan's limits."
+msgstr "Tính phí theo mức sử dụng đo được trên hóa đơn gia hạn hoặc trừ vào tín dụng tài khoản. Thu phí cả dung lượng đĩa và băng thông dùng vượt giới hạn của gói hosting Enhance."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Draft ticket replies in one click from the ticket and your knowledge base, with your own AI provider. Staff check each draft and send it themselves."
+msgstr "Soạn bản nháp trả lời chỉ với một cú nhấp chuột dựa trên phiếu hỗ trợ và cơ sở kiến thức của quý khách, bằng nhà cung cấp AI của riêng quý khách. Nhân viên kiểm tra từng bản nháp và tự gửi câu trả lời."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free installs show “Powered by ClientFence” at the bottom of the client area, store and sign-in pages. With a paid plan it is gone, so your portal shows only your brand."
+msgstr "Bản cài đặt miễn phí hiển thị “Powered by ClientFence” ở cuối khu vực khách hàng, cửa hàng và các trang đăng nhập. Với gói trả phí, cổng thông tin chỉ hiển thị thương hiệu của quý khách."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Run more brands from one ClientFence, each on its own hostname with its own name, logo, emails, prices, tax and clients."
+msgstr "Quản lý nhiều thương hiệu từ một ClientFence. Mỗi thương hiệu có tên máy chủ, tên, logo, email, giá, thuế và khách hàng riêng."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VMs from your own Proxmox VE servers. Each order is cloned from a VM template, and clients manage it from their client area."
+msgstr "Bán VM trên máy chủ Proxmox VE của quý khách. Mỗi đơn hàng tạo một bản sao VM từ mẫu. Khách hàng quản lý VM trong khu vực khách hàng."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VPS on Hetzner Cloud, Vultr, DigitalOcean and Linode. Each server is created when it is ordered, and clients start, reboot, reinstall and open the console from their client area."
+msgstr "Bán VPS trên Hetzner Cloud, Vultr, DigitalOcean và Linode. Máy chủ được tạo khi có đơn hàng. Khách hàng có thể khởi động, khởi động lại, cài đặt lại máy chủ và mở cửa sổ dòng lệnh trong khu vực khách hàng."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
+msgstr "Hosting chỉ dành cho email trên Enhance. Bán các gói có 1, 5 hoặc 10 hộp thư chẳng hạn. Khách hàng quản lý hộp thư, mật khẩu, chuyển tiếp và trả lời tự động trong khu vực khách hàng, rồi đọc thư qua webmail mà không cần truy cập bảng điều khiển. Sắp có hỗ trợ cho các bảng điều khiển khác."

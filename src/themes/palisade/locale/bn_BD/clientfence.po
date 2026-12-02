@@ -39679,3 +39679,41 @@ msgstr "ডোমেইন :domain নবায়ন"
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
 msgid "Mail DNS"
 msgstr "মেইল DNS"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Email-only hosting"
+msgstr "শুধু ইমেইল হোস্টিং"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing, AI reply drafts and email-only hosting."
+msgstr "ClientFence-এর পেইড মডিউলের মধ্যে আছে ক্লাউড প্রদানকারীদের কাছে ও Proxmox-এ VPS, Multi-Brand, ব্যবহার অনুযায়ী বিলিং, কৃত্রিম বুদ্ধিমত্তায় তৈরি উত্তরের খসড়া এবং শুধু ইমেইল হোস্টিং।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bill what clients use: metered usage on the renewal invoice or from account credit, and disk and bandwidth used above an Enhance hosting plan's limits."
+msgstr "পরিমাপ করা ব্যবহারের চার্জ নবায়ন ইনভয়েসে যোগ করুন বা অ্যাকাউন্ট ক্রেডিট থেকে কেটে নিন। Enhance হোস্টিং প্ল্যানের সীমার বেশি ব্যবহৃত ডিস্ক স্পেস ও ব্যান্ডউইডথের জন্যও চার্জ নিন।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Draft ticket replies in one click from the ticket and your knowledge base, with your own AI provider. Staff check each draft and send it themselves."
+msgstr "নিজের AI প্রোভাইডার দিয়ে টিকিট ও আপনার নলেজ বেসের তথ্য থেকে এক ক্লিকে উত্তরের খসড়া তৈরি করুন। কর্মীরা প্রতিটি খসড়া যাচাই করে নিজেরাই উত্তর পাঠান।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free installs show “Powered by ClientFence” at the bottom of the client area, store and sign-in pages. With a paid plan it is gone, so your portal shows only your brand."
+msgstr "বিনামূল্যের ইনস্টলেশনে ক্লায়েন্ট এরিয়া, স্টোর ও সাইন-ইন পেজের নিচে “Powered by ClientFence” দেখা যায়। পেইড প্ল্যানে পোর্টালে শুধু আপনার ব্র্যান্ডই দেখা যায়।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Run more brands from one ClientFence, each on its own hostname with its own name, logo, emails, prices, tax and clients."
+msgstr "একটি ClientFence থেকে একাধিক ব্র্যান্ড চালান। প্রতিটির আলাদা হোস্টনেম, নাম, লোগো, ইমেইল, দাম, কর ও ক্লায়েন্ট থাকে।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VMs from your own Proxmox VE servers. Each order is cloned from a VM template, and clients manage it from their client area."
+msgstr "নিজের Proxmox VE সার্ভারে VM বিক্রি করুন। প্রতিটি অর্ডারে টেমপ্লেট থেকে একটি VM ক্লোন হয়। ক্লায়েন্টরা ক্লায়েন্ট এরিয়া থেকে সেটি পরিচালনা করেন।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VPS on Hetzner Cloud, Vultr, DigitalOcean and Linode. Each server is created when it is ordered, and clients start, reboot, reinstall and open the console from their client area."
+msgstr "Hetzner Cloud, Vultr, DigitalOcean ও Linode-এ VPS বিক্রি করুন। অর্ডার দিলেই সার্ভার তৈরি হয়। ক্লায়েন্টরা ক্লায়েন্ট এরিয়া থেকে সেটি চালু, রিবুট ও আবার ইনস্টল করতে এবং কনসোল খুলতে পারেন।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
+msgstr "Enhance-এ শুধু ইমেইল হোস্টিং। যেমন, ১, ৫ বা ১০টি মেইলবক্সের প্ল্যান বিক্রি করুন। ক্লায়েন্টরা ক্লায়েন্ট এরিয়া থেকে মেইলবক্স, পাসওয়ার্ড, ফরওয়ার্ডিং ও স্বয়ংক্রিয় উত্তর পরিচালনা করেন এবং কন্ট্রোল প্যানেলে না গিয়ে ওয়েবমেইলে বার্তা পড়েন। শিগগিরই আরও কন্ট্রোল প্যানেল সমর্থন পাবে।"

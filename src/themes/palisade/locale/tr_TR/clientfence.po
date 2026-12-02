@@ -33662,3 +33662,41 @@ msgstr ":domain alan adı yenilemesi"
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
 msgid "Mail DNS"
 msgstr "Posta DNS’i"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Email-only hosting"
+msgstr "Yalnızca e-posta barındırma"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing, AI reply drafts and email-only hosting."
+msgstr "ClientFence için ücretli modüller: bulut sağlayıcılarında ve Proxmox üzerinde VPS, Multi-Brand, kullanım bazlı faturalandırma, yapay zekâ ile yanıt taslakları ve yalnızca e-posta barındırma."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bill what clients use: metered usage on the renewal invoice or from account credit, and disk and bandwidth used above an Enhance hosting plan's limits."
+msgstr "Ölçülen kullanımı yenileme faturasına ekleyin veya ücreti hesap kredisinden düşün. Enhance barındırma planının sınırlarını aşan disk alanı ve bant genişliği kullanımını da faturalandırın."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Draft ticket replies in one click from the ticket and your knowledge base, with your own AI provider. Staff check each draft and send it themselves."
+msgstr "Kendi AI sağlayıcınızla, talebe ve bilgi bankanıza dayanarak tek tıkla bir yanıt taslağı oluşturun. Ekibiniz her taslağı kontrol eder ve yanıtı kendisi gönderir."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free installs show “Powered by ClientFence” at the bottom of the client area, store and sign-in pages. With a paid plan it is gone, so your portal shows only your brand."
+msgstr "Ücretsiz kurulumlarda müşteri alanının, mağazanın ve giriş sayfalarının altında “Powered by ClientFence” görünür. Ücretli planla portalınızda yalnızca kendi markanız görünür."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Run more brands from one ClientFence, each on its own hostname with its own name, logo, emails, prices, tax and clients."
+msgstr "Tek bir ClientFence üzerinden birden fazla marka yönetin. Her markanın kendi ana bilgisayar adı, adı, logosu, e-postaları, fiyatları, vergileri ve müşterileri olur."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VMs from your own Proxmox VE servers. Each order is cloned from a VM template, and clients manage it from their client area."
+msgstr "Kendi Proxmox VE sunucularınızda VM satın. Her sipariş için bir şablondan VM klonlanır. Müşteriler VM’yi müşteri alanından yönetir."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VPS on Hetzner Cloud, Vultr, DigitalOcean and Linode. Each server is created when it is ordered, and clients start, reboot, reinstall and open the console from their client area."
+msgstr "Hetzner Cloud, Vultr, DigitalOcean ve Linode üzerinde VPS satın. Sunucu sipariş verildiğinde oluşturulur. Müşteriler sunucuyu müşteri alanından başlatabilir, yeniden başlatabilir, yeniden kurabilir ve konsolu açabilir."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
+msgstr "Enhance üzerinde yalnızca e-posta barındırma. Örneğin 1, 5 veya 10 posta kutulu planlar satın. Müşteriler posta kutularını, parolaları, yönlendirmeyi ve otomatik yanıtları müşteri alanından yönetir. Kontrol paneline erişmeden e-postalarını web postasından okurlar. Yakında başka kontrol panelleri de desteklenecek."

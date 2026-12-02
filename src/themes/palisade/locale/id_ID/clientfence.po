@@ -36165,3 +36165,41 @@ msgstr "Perpanjangan domain :domain"
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
 msgid "Mail DNS"
 msgstr "DNS email"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Email-only hosting"
+msgstr "Hosting khusus email"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing, AI reply drafts and email-only hosting."
+msgstr "Modul berbayar untuk ClientFence mencakup VPS di penyedia cloud dan Proxmox, Multi-Brand, penagihan berdasarkan penggunaan, draf balasan dari AI, dan hosting khusus email."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bill what clients use: metered usage on the renewal invoice or from account credit, and disk and bandwidth used above an Enhance hosting plan's limits."
+msgstr "Tagihkan pemakaian terukur pada faktur perpanjangan atau potong biayanya dari kredit akun. Tagihkan juga penggunaan ruang disk dan bandwidth yang melampaui batas paket hosting Enhance."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Draft ticket replies in one click from the ticket and your knowledge base, with your own AI provider. Staff check each draft and send it themselves."
+msgstr "Buat draf balasan dengan sekali klik berdasarkan tiket dan basis pengetahuan Anda, menggunakan penyedia AI pilihan Anda. Staf memeriksa setiap draf dan mengirim sendiri balasannya."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free installs show “Powered by ClientFence” at the bottom of the client area, store and sign-in pages. With a paid plan it is gone, so your portal shows only your brand."
+msgstr "Instalasi gratis menampilkan “Powered by ClientFence” di bagian bawah Area Klien, toko, dan halaman masuk. Dengan paket berbayar, portal hanya menampilkan merek Anda."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Run more brands from one ClientFence, each on its own hostname with its own name, logo, emails, prices, tax and clients."
+msgstr "Kelola beberapa merek dari satu ClientFence. Setiap merek memiliki nama host, nama, logo, email, harga, pajak, dan kliennya sendiri."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VMs from your own Proxmox VE servers. Each order is cloned from a VM template, and clients manage it from their client area."
+msgstr "Jual VM di server Proxmox VE milik Anda. Untuk setiap pesanan, sebuah VM dikloning dari templat dan klien mengelolanya dari Area Klien."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VPS on Hetzner Cloud, Vultr, DigitalOcean and Linode. Each server is created when it is ordered, and clients start, reboot, reinstall and open the console from their client area."
+msgstr "Jual VPS di Hetzner Cloud, Vultr, DigitalOcean, dan Linode. Server dibuat saat dipesan. Klien bisa menjalankan, memulai ulang, memasang ulang, dan membuka konsol server dari Area Klien."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
+msgstr "Hosting khusus email di Enhance. Jual paket dengan, misalnya, 1, 5, atau 10 kotak surat. Klien mengelola kotak surat, kata sandi, penerusan, dan balasan otomatis dari Area Klien dan membaca email di webmail tanpa akses ke panel kontrol. Dukungan untuk panel kontrol lain segera hadir."

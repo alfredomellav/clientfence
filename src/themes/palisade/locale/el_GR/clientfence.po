@@ -36109,3 +36109,41 @@ msgstr "Ανανέωση ονόματος χώρου :domain"
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
 msgid "Mail DNS"
 msgstr "DNS email"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Email-only hosting"
+msgstr "Φιλοξενία μόνο email"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing, AI reply drafts and email-only hosting."
+msgstr "Ενότητες επί πληρωμή για το ClientFence: VPS σε παρόχους cloud και στο Proxmox, Multi-Brand, χρέωση βάσει χρήσης, προσχέδια απαντήσεων με τεχνητή νοημοσύνη και φιλοξενία μόνο email."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bill what clients use: metered usage on the renewal invoice or from account credit, and disk and bandwidth used above an Enhance hosting plan's limits."
+msgstr "Χρεώστε τη μετρημένη χρήση στο παραστατικό ανανέωσης ή αφαιρέστε τη χρέωση από την πίστωση λογαριασμού. Χρεώστε επίσης τον χώρο δίσκου και το εύρος ζώνης που χρησιμοποιούνται πάνω από τα όρια του πακέτου φιλοξενίας Enhance."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Draft ticket replies in one click from the ticket and your knowledge base, with your own AI provider. Staff check each draft and send it themselves."
+msgstr "Δημιουργήστε με ένα κλικ ένα προσχέδιο απάντησης από το αίτημα και τη γνωσιακή σας βάση, με τον δικό σας πάροχο AI. Το προσωπικό ελέγχει κάθε προσχέδιο και στέλνει την απάντηση."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free installs show “Powered by ClientFence” at the bottom of the client area, store and sign-in pages. With a paid plan it is gone, so your portal shows only your brand."
+msgstr "Οι δωρεάν εγκαταστάσεις εμφανίζουν το «Powered by ClientFence» στο κάτω μέρος του χώρου πελατών, του καταστήματος και των σελίδων σύνδεσης. Με πακέτο επί πληρωμή εμφανίζεται στην πύλη μόνο η επωνυμία σας."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Run more brands from one ClientFence, each on its own hostname with its own name, logo, emails, prices, tax and clients."
+msgstr "Διαχειριστείτε πολλές επωνυμίες από ένα ClientFence. Καθεμία έχει δικό της όνομα διακομιστή, όνομα, λογότυπο, email, τιμές, φόρους και πελάτες."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VMs from your own Proxmox VE servers. Each order is cloned from a VM template, and clients manage it from their client area."
+msgstr "Πουλήστε VM από τους δικούς σας διακομιστές Proxmox VE. Σε κάθε παραγγελία δημιουργείται κλώνος από πρότυπο VM. Οι πελάτες τον διαχειρίζονται από τον χώρο πελατών."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VPS on Hetzner Cloud, Vultr, DigitalOcean and Linode. Each server is created when it is ordered, and clients start, reboot, reinstall and open the console from their client area."
+msgstr "Πουλήστε VPS σε Hetzner Cloud, Vultr, DigitalOcean και Linode. Ο διακομιστής δημιουργείται με την παραγγελία. Οι πελάτες τον εκκινούν, τον επανεκκινούν, τον επανεγκαθιστούν και ανοίγουν την κονσόλα από τον χώρο πελατών."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
+msgstr "Φιλοξενία μόνο email στο Enhance. Πουλήστε πακέτα με 1, 5 ή 10 γραμματοκιβώτια, για παράδειγμα. Οι πελάτες διαχειρίζονται γραμματοκιβώτια, κωδικούς, προωθήσεις και αυτόματες απαντήσεις από τον χώρο πελατών και διαβάζουν τα email τους στο webmail, χωρίς πρόσβαση στο πάνελ ελέγχου. Σύντομα θα υποστηρίζονται και άλλα πάνελ ελέγχου."
