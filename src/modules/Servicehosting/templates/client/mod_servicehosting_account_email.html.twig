@@ -116,6 +116,8 @@
             <div class="mb-3">
                 <label class="form-label" for="clientfence-email-quota">{{ 'Mailbox size (MB)'|trans }}</label>
                 <input type="number" class="form-control" id="clientfence-email-quota" name="quota_mb" min="1" max="1000000" step="1" placeholder="{{ 'No limit'|trans }}">
+                {# Datandes: on a mail-only product the size is the product's (`mailbox_quota_mb` of servicehosting/emails) and at most that. #}
+                <div class="form-text" data-quota-note hidden></div>
             </div>
         </div>
         <div class="mb-3">
@@ -141,6 +143,7 @@
         <div class="mb-3" data-mailbox-only>
             <label class="form-label" for="clientfence-email-edit-quota">{{ 'Mailbox size (MB)'|trans }}</label>
             <input type="number" class="form-control" id="clientfence-email-edit-quota" name="quota_mb" min="1" max="1000000" step="1" placeholder="{{ 'No limit'|trans }}">
+            <div class="form-text" data-quota-note hidden></div>
             <div class="form-text" data-used></div>
         </div>
         <label class="form-label" for="clientfence-email-edit-forwarders">{{ 'Forward to'|trans }}</label>
@@ -218,6 +221,7 @@
         'used_of': ':used of :quota'|trans,
         'used_unlimited': ':used used, no limit'|trans,
         'in_use': ':used in use'|trans,
+        'quota_max': 'Your plan gives every mailbox :size; you can choose less.'|trans,
         'forwards': 'Forwards to :count address(es)'|trans,
         'created': 'The email account :address was created.'|trans,
         'saved': 'Saved.'|trans,
@@ -404,11 +408,30 @@
             return chars.join('');
         };
 
+        // Datandes: a mail-only product gives every mailbox one size (data.mailbox_quota_mb): the form starts at it, allows
+        // less, never more, and says so. Other products leave the field as it is (empty: no limit).
+        const planQuota = (body, current) => {
+            const max = data.mailbox_quota_mb;
+            const input = body.querySelector('[name="quota_mb"]');
+            const note = body.querySelector('[data-quota-note]');
+            if (!max || !input || !note) {
+                return;
+            }
+            input.max = max;
+            input.placeholder = max;
+            if (!current || current > max) {
+                input.value = max;
+            }
+            note.textContent = fill(texts.quota_max, { size: size(max) });
+            note.hidden = false;
+        };
+
         const actions = {
             create: () => open('create', null, (body) => {
                 const select = body.querySelector('[data-domains]');
                 data.domains.forEach((domain) => select.append(new Option(domain.domain, domain.id)));
                 const full = data.allowance.limit !== null && data.allowance.used >= data.allowance.limit;
+                planQuota(body, null);
                 const mailbox = body.querySelector('#clientfence-email-kind-mailbox');
                 const toggle = () => {
                     const isMailbox = body.querySelector('[name="kind"]:checked').value === 'mailbox';
@@ -431,6 +454,7 @@
                     item.hidden = !account.mailbox;
                 });
                 body.querySelector('[name="quota_mb"]').value = account.quota_mb ?? '';
+                planQuota(body, account.quota_mb);
                 body.querySelector('[data-used]').textContent = fill(texts.in_use, { used: size(account.used_mb) });
                 const forwarders = body.querySelector('[name="forwarders"]');
                 forwarders.disabled = true;

@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace ClientFence\Mod\Servicehosting;
 
 use ClientFence\Mod\Product\Entity\Product;
+use ClientFence\Mod\Servicehosting\Panel\MailOnly;
 use ClientFence\Exception;
 use ClientFence\InformationException;
 use ClientFence\InjectionAwareInterface;
@@ -840,6 +841,10 @@ class Service implements InjectionAwareInterface
         if ($identity instanceof \Model_Admin) {
             $result['panel_org_id'] = $model->panel_org_id;
             $result['panel_subscription_id'] = $model->panel_subscription_id;
+            // Datandes: the order page says when the product is mail only and the size its mailboxes get (Panel/MailOnly.php).
+            $mailOnly = MailOnly::forService($this->di, (int) $model->id);
+            $result['mail_only'] = $mailOnly['mail_only'];
+            $result['mailbox_quota_mb'] = $mailOnly['quota_mb'];
         }
 
         return $result;

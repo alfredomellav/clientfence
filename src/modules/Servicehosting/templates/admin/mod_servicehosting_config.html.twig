@@ -69,6 +69,26 @@
                     </div>
                     <div class="form-text">{{ 'Enhance only. The account owner can restore, sub-users only see the backups.'|trans }}</div>
                 </div>
+                {# Datandes: a product sold as email only (Panel/MailOnly.php): its accounts get the Email tab only, no control panel sign-in, and every mailbox the size below. The panel side (organization, subscription, website with the domain) does not change. #}
+                <div class="col-lg-6">
+                    <label class="form-label">{{ 'Email only'|trans }}</label>
+                    <div class="d-flex flex-wrap gap-3 pt-1">
+                        <label class="form-check">
+                            <input class="form-check-input" type="radio" name="config[mail_only]" value="1"{% if config.mail_only|default('0') == '1' %} checked{% endif %}>
+                            <span class="form-check-label">{{ 'Yes'|trans }}</span>
+                        </label>
+                        <label class="form-check">
+                            <input class="form-check-input" type="radio" name="config[mail_only]" value="0"{% if config.mail_only|default('0') != '1' %} checked{% endif %}>
+                            <span class="form-check-label">{{ 'No'|trans }}</span>
+                        </label>
+                    </div>
+                    <div class="form-text">{{ 'Enhance only. Clients see the Email tab of the account (mailboxes, passwords, forwarders, automatic replies, webmail) and no usage, server, DNS, backups or control panel sign-in. The website with the domain is still made on the panel: the mailboxes live on it.'|trans }}</div>
+                </div>
+                <div class="col-lg-6">
+                    <label class="form-label">{{ 'Mailbox size (GB)'|trans }}</label>
+                    <input class="form-control" type="number" name="config[mailbox_quota_gb]" value="{{ config.mailbox_quota_gb|default('') }}" min="1" max="1000" step="1" placeholder="10">
+                    <div class="form-text">{{ 'Email only products. Every mailbox a client makes gets this size, and the client cannot set more. How many mailboxes the account takes is the hosting plan\'s limit.'|trans }}</div>
+                </div>
             </div>
         </div>
 

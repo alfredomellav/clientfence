@@ -12050,5 +12050,37 @@
     {
         "file": "modules/Servicehosting/Controller/Client.php",
         "done": "ClientFence core patch: a mail-only order (no usage feature, see mod_servicehosting_account) gets the mail checks only."
+    },
+    {
+        "file": "modules/Servicehosting/Panel/Panels.php",
+        "done": "Datandes: an order of a mail-only product keeps the email feature only (Panel/MailOnly.php), before any extension's say."
+    },
+    {
+        "file": "modules/Servicehosting/Api/Client.php",
+        "done": "Datandes: on a mail-only product the size is the product's by default and at most (Panel/MailOnly.php)."
+    },
+    {
+        "file": "modules/Servicehosting/Api/Client.php",
+        "done": "mail-only product (Datandes, Panel/MailOnly.php), null elsewhere."
+    },
+    {
+        "file": "modules/Servicehosting/Service.php",
+        "done": "Datandes: the order page says when the product is mail only and the size its mailboxes get (Panel/MailOnly.php)."
+    },
+    {
+        "file": "modules/Servicehosting/templates/admin/mod_servicehosting_config.html.twig",
+        "done": "Datandes: a product sold as email only (Panel/MailOnly.php): its accounts get the Email tab only, no control panel sign-in, and every mailbox the size below."
+    },
+    {
+        "file": "modules/Servicehosting/templates/admin/mod_servicehosting_manage.html.twig",
+        "done": "Datandes: the product is sold as email only (Panel/MailOnly.php; `mail_only` and `mailbox_quota_mb` of the service)."
+    },
+    {
+        "file": "modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig",
+        "done": "Datandes: on a mail-only product the size is the product's (`mailbox_quota_mb` of servicehosting/emails) and at most that."
+    },
+    {
+        "file": "themes/palisade/html/mod_servicehosting_manage.html.twig",
+        "done": "Datandes: without `usage` the"
     }
 ]

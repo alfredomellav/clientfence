@@ -1130,11 +1130,14 @@ test('to api array', function (): void {
     $di['db'] = $dbMock;
     $di['mod_service'] = $di->protect(fn (string $name = ''): object => strtolower($name) === 'extension' ? Tests\Helpers\extensionServiceWithoutClientfence() : $orderServiceMock);
     $di['server_manager'] = $di->protect(fn ($manager, $config) => $serverManagerCustomMock);
+    // Datandes: staff also learn whether the product is email only (Panel/MailOnly.php reads the order's product).
+    $connection = Mockery::mock(Doctrine\DBAL\Connection::class)->shouldReceive('fetchOne')->andReturn(null)->getMock();
+    $di['em'] = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class)->shouldReceive('getConnection')->andReturn($connection)->getMock();
 
     $service->setDi($di);
 
     $result = $service->toApiArray($model, false, new Model_Admin());
-    expect($result)->toBeArray();
+    expect($result)->toBeArray()->and($result['mail_only'])->toBeFalse()->and($result['mailbox_quota_mb'])->toBeNull();
 });
 
 test('update', function (): void {

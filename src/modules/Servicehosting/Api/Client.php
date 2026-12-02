@@ -14,6 +14,7 @@ namespace ClientFence\Mod\Servicehosting\Api;
 use ClientFence\Mod\Client\Users;
 use ClientFence\Mod\Servicehosting\Panel\Dns;
 use ClientFence\Mod\Servicehosting\Panel\Mailboxes;
+use ClientFence\Mod\Servicehosting\Panel\MailOnly;
 use ClientFence\Mod\Servicehosting\Panel\PanelManager;
 use ClientFence\Mod\Servicehosting\Panel\Panels;
 use ClientFence\InformationException;
@@ -258,15 +259,17 @@ class Client extends \ClientFence\Api\AbstractApi
     /**
      * The email accounts of one of the client's hosting accounts, for its Email tab: the accounts,
      * the domains a new one can use, the plan's mailbox allowance and whether changes are allowed
-     * (not while the account is suspended).
+     * (not while the account is suspended). `mailbox_quota_mb`: the size every mailbox gets on a
+     * mail-only product (Datandes, Panel/MailOnly.php), null elsewhere.
      */
     public function emails($data): array
     {
-        return $this->mail($data, false, static fn (Mailboxes $mail, PanelManager $m, \Server_Account $a): array => [
+        return $this->mail($data, false, fn (Mailboxes $mail, PanelManager $m, \Server_Account $a): array => [
             'websites' => $m->clientfenceWebsites($a),
             'accounts' => $mail->list(),
             'domains' => $mail->domains(),
             'allowance' => $mail->allowance(),
+            'mailbox_quota_mb' => MailOnly::forOrder($this->getDi(), (int) $data['order_id'])['quota_mb'],
         ]);
     }
 
@@ -453,6 +456,8 @@ class Client extends \ClientFence\Api\AbstractApi
      */
     private function mailboxQuota(mixed $data, string $action, ?int $quota): ?int
     {
+        // Datandes: on a mail-only product the size is the product's by default and at most (Panel/MailOnly.php).
+        $quota = MailOnly::quota($this->getDi(), (int) $data['order_id'], $quota);
         $size = $this->getDi()['events_manager']->fire(['event' => 'onBeforeServicehostingMailboxWrite', 'params' => ['order_id' => (int) $data['order_id'], 'action' => $action, 'quota_mb' => $quota]]);
 
         return is_int($size) ? $size : $quota;

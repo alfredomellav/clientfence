@@ -2,7 +2,7 @@
 
 Manual paso a paso para dejar a la venta los planes de correo de Datandes. Primero los planes en
 Enhance (lo que técnicamente recibe el cliente), después la conexión y los productos en ClientFence
-(lo que el cliente ve y paga). Última actualización: 2026-12-02.
+(lo que el cliente ve y paga). Última actualización: 2026-12-02 (productos solo correo).
 
 ## 1. Planes en Enhance
 
@@ -43,7 +43,8 @@ Admin de ClientFence → **Ajustes → Planes y servidores de hosting**.
    apagado salvo que Infofractal tenga dominio global de webmail.
 3. Bloque **Planes del panel → Importar**: lee los planes de Enhance y crea un plan de hosting en
    ClientFence por cada uno, enlazado por su `plan_id`. Si cambias límites en Enhance, vuelve a
-   importar con "actualizar".
+   importar con "actualizar". El plan importado trae el total de buzones (`max_pop`), que es el
+   límite de casillas que verá el cliente.
 4. Opcional, en cada plan de hosting de ClientFence, valor personalizado `send_setup_email = 1`
    para que Enhance mande al cliente el correo de "define tu contraseña".
 
@@ -51,17 +52,23 @@ Admin de ClientFence → **Ajustes → Planes y servidores de hosting**.
 
 Admin → **Productos → Nuevo producto**, tipo **Hosting**. Un producto por plan.
 
-| Producto | Plan de hosting | Precio mensual | Descripción corta |
-|---|---|---|---|
-| Correo Individual | Correo Individual | $3.990 | Una cuenta con tu dominio, 10 GB, filtro de spam y copias de seguridad. |
-| Correo Equipo | Correo Equipo | $9.990 | 15 cuentas con tu dominio, 10 GB cada una. |
-| Correo Empresa | Correo Empresa | por definir | 40 cuentas de 25 GB. |
+| Producto | Plan de hosting | Precio mensual | Email only | Mailbox size (GB) | Descripción corta |
+|---|---|---|---|---|---|
+| Correo Individual | Correo Individual | $3.990 | Yes | 10 | Una cuenta con tu dominio, 10 GB, filtro de spam y copias de seguridad. |
+| Correo Equipo | Correo Equipo | $9.990 | Yes | 10 | 15 cuentas con tu dominio, 10 GB cada una. |
+| Correo Empresa | Correo Empresa | por definir | Yes | 25 | 40 cuentas de 25 GB. |
 
 En cada producto:
 - **Configuración general:** nombre, categoría (crea una categoría "Correo"), descripción, precio
   mensual, "Activación tras recibir el pago".
 - **Configuración:** Servidor `SCL`, Plan de alojamiento el que corresponde, Grupo de servidores
-  "Ninguno", Alojamiento para revendedores "No", "Los clientes pueden restaurar copias" Sí.
+  "Ninguno", Alojamiento para revendedores "No", "Los clientes pueden restaurar copias" No (la
+  pestaña Respaldos no se muestra en un producto solo correo).
+- **Configuración → Email only: Yes** y **Mailbox size (GB)**: 10 o 25 según el plan. Con eso el
+  cliente ve solo la pestaña Correo (sin uso, servidor, DNS, respaldos ni panel de Enhance) y cada
+  casilla se crea con ese espacio, que es también el máximo que puede elegir. El flujo en Enhance
+  (organización, suscripción, sitio con el dominio) no cambia. Detalle en
+  [correo-solo.md](correo-solo.md).
 - El cliente ingresa su dominio en el formulario del pedido. Ese dominio es el sitio que se crea en
   Enhance y del que cuelgan los buzones.
 - El producto de ejemplo "Planes de Hosting" que trae la instalación: bórralo o renómbralo.

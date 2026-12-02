@@ -132,7 +132,7 @@ final class Panels
 
     /**
      * The client features one hosting order offers: its panel's (none when its server is not on one) and `login`
-     * (the control panel sign-in). An extension's onServicehostingOrderFeatures listener (params `order_id`, `panel`,
+     * (the control panel sign-in), or MailOnly::FEATURES on a mail-only product. An extension's onServicehostingOrderFeatures listener (params `order_id`, `panel`,
      * `features`) may narrow it with $event->setReturnValue(list); it cannot add one. Staff pages do not ask.
      *
      * @return list<string>
@@ -141,6 +141,8 @@ final class Panels
     {
         // An order off any panel keeps every tab (each says it is unavailable), as before; forService() still refuses.
         $features = [...($panel === null ? array_values(array_unique(array_merge(...array_column(self::PANELS, 'features')))) : self::PANELS[$panel]['features']), 'login'];
+        // Datandes: an order of a mail-only product keeps the email feature only (Panel/MailOnly.php), before any extension's say.
+        $features = MailOnly::features($di, $orderId, $features);
         $narrowed = $di['events_manager']->fire(['event' => 'onServicehostingOrderFeatures', 'params' => ['order_id' => $orderId, 'panel' => $panel, 'features' => $features]]);
 
         return is_array($narrowed) ? array_values(array_intersect($features, $narrowed)) : $features;

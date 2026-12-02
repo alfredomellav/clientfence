@@ -5,7 +5,13 @@
 {% if order.status == 'active' %}
 {% macro size(mb) %}<bdi>{% if mb >= 1048576 %}{{ (mb / 1048576)|round(1) }} TB{% elseif mb >= 1024 %}{{ (mb / 1024)|round(1) }} GB{% else %}{{ mb }} MB{% endif %}</bdi>{% endmacro %}
 {% import _self as hosting %}
-{% set live_server = client.servicehosting_server({ 'order_id': order.id }) %}
+{# The control panel password goes with the control panel sign-in (Panels::orderFeatures()). Datandes: without `usage` the
+   order is mail only (a product marked email only, Panel/MailOnly.php): no server, username, disk or bandwidth, since the
+   client has no website; the plan's email accounts instead. #}
+{% set features = (client.servicehosting_accounts|column('features', 'order_id'))[order.id] ?? ['login', 'usage'] %}
+{% set panel_login = 'login' in features %}
+{% set mail_only = 'usage' not in features %}
+{% set live_server = mail_only ? [] : client.servicehosting_server({ 'order_id': order.id }) %}
 {% set registered = null %}
 {% for domain_order in client.order_get_list({ 'type': 'domain', 'status': 'active', 'per_page': 100 }).list %}
     {% set domain_service = client.order_service({ 'id': domain_order.id }) %}
@@ -17,8 +23,6 @@
 {% set hp = service.hosting_plan %}
 {% set ip = live_server.ip|default(null) ?: server.ip %}
 {% set hostname = live_server.hostname|default(null) ?: server.hostname %}
-{# The control panel password goes with the control panel sign-in (Panels::orderFeatures()). #}
-{% set panel_login = 'login' in ((client.servicehosting_accounts|column('features', 'order_id'))[order.id] ?? ['login']) %}
 <div class="card mb-4">
     <ul class="nav bf-card-tabs" role="tablist">
         <li class="nav-item" role="presentation">
@@ -37,14 +41,18 @@
         {# Hosting details #}
         <div class="tab-pane fade active show" role="tabpanel" id="hosting-details" aria-labelledby="hosting-details">
             <dl class="bf-facts">
-                <div class="bf-fact"><dt>{{ 'Domain'|trans }}</dt><dd><a target="_blank" rel="noopener" href="http://{{ service.domain }}"><bdi dir="ltr">{{ service.domain }}</bdi></a></dd></div>
+                <div class="bf-fact"><dt>{{ 'Domain'|trans }}</dt><dd>{% if mail_only %}<bdi dir="ltr">{{ service.domain }}</bdi>{% else %}<a target="_blank" rel="noopener" href="http://{{ service.domain }}"><bdi dir="ltr">{{ service.domain }}</bdi></a>{% endif %}</dd></div>
                 <div class="bf-fact"><dt>{{ 'Hosting Plan'|trans }}</dt><dd>{{ hp.name }}</dd></div>
+                {% if mail_only %}
+                <div class="bf-fact"><dt>{{ 'Email accounts'|trans }}</dt><dd>{% if hp.max_pop == 'unlimited' or hp.max_pop is null %}{{ 'Unlimited'|trans }}{% else %}{{ hp.max_pop }}{% endif %}</dd></div>
+                {% else %}
                 <div class="bf-fact"><dt>{{ 'Server IP'|trans }}</dt><dd><bdi dir="ltr">{{ ip }}</bdi>{% if ip %} <button class="bf-copy" type="button" data-bf-copy="{{ ip }}" aria-label="{{ 'Copy'|trans }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg></button>{% endif %}</dd></div>
                 <div class="bf-fact"><dt>{{ 'Server Hostname'|trans }}</dt><dd><bdi dir="ltr">{{ hostname }}</bdi>{% if hostname %} <button class="bf-copy" type="button" data-bf-copy="{{ hostname }}" aria-label="{{ 'Copy'|trans }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg></button>{% endif %}</dd></div>
                 <div class="bf-fact"><dt>{{ 'Username'|trans }}</dt><dd><bdi dir="ltr">{{ service.username }}</bdi>{% if service.username %} <button class="bf-copy" type="button" data-bf-copy="{{ service.username }}" aria-label="{{ 'Copy'|trans }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg></button>{% endif %}</dd></div>
                 {% if panel_login %}<div class="bf-fact"><dt>{{ 'Password'|trans }}</dt><dd><button class="btn btn-link p-0" type="button" id="hosting-password-link">{{ 'Change Password'|trans }}</button></dd></div>{% endif %}
                 <div class="bf-fact"><dt>{{ 'Disk Quota'|trans }}</dt><dd>{% if hp.quota == 'unlimited' %}{{ 'Unlimited'|trans }}{% else %}{{ hosting.size(hp.quota) }}{% endif %}</dd></div>
                 <div class="bf-fact"><dt>{{ 'Bandwidth'|trans }}</dt><dd>{% if hp.bandwidth == 'unlimited' %}{{ 'Unlimited'|trans }}{% else %}{{ hosting.size(hp.bandwidth) }} / {{ 'per month'|trans }}{% endif %}</dd></div>
+                {% endif %}
             </dl>
             {% if service.domain_order_id %}
                 <div class="bf-card-foot">

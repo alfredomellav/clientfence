@@ -93,6 +93,8 @@ function enhanceBackupsFixture(string $case = 'success'): array
     ]);
     $db->shouldReceive('fetchOne')->with('SELECT config FROM product WHERE id = ?', [3])
         ->andReturn(json_encode(['client_backup_restore' => $case === 'disabled product' ? '0' : '1']));
+    // Datandes: the order's product is not email only (Panel/MailOnly.php reads it for the order's features).
+    $db->shouldReceive('fetchOne')->with(Mockery::pattern('/INNER JOIN product p/'), [7])->andReturn(json_encode(['client_backup_restore' => '1']));
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->shouldReceive('getConnection')->andReturn($db);
     $di = container();

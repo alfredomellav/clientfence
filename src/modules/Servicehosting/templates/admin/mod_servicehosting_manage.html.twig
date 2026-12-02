@@ -15,6 +15,8 @@
                 <div class="cf-inv-chips">
                     {{ mf.status_badge(order.status, 'order') }}
                     {% if service.reseller %}<span class="badge bg-azure-lt">{{ 'Reseller Hosting'|trans }}</span>{% endif %}
+                    {# Datandes: the product is sold as email only (Panel/MailOnly.php; `mail_only` and `mailbox_quota_mb` of the service). #}
+                    {% if service.mail_only|default(false) %}<span class="badge bg-purple-lt">{{ 'Email only'|trans }}</span>{% endif %}
                 </div>
             </div>
             <dl class="cf-facts">
@@ -26,6 +28,10 @@
                 <div><dt>{{ 'Username'|trans }}</dt><dd><bdi>{{ service.username|default('-') }}</bdi></dd></div>
                 <div><dt>{{ 'Bandwidth'|trans }}</dt><dd>{% if hp.bandwidth == 'unlimited' %}{{ 'Unlimited'|trans }}{% else %}{{ hp.bandwidth }} MB / {{ 'per month'|trans }}{% endif %}</dd></div>
                 <div><dt>{{ 'Disk Quota'|trans }}</dt><dd>{% if hp.quota == 'unlimited' %}{{ 'Unlimited'|trans }}{% else %}{{ hp.quota }} MB{% endif %}</dd></div>
+                {% if service.mail_only|default(false) %}
+                <div><dt>{{ 'Email accounts'|trans }}</dt><dd>{% if hp.max_pop == 'unlimited' or hp.max_pop is null %}{{ 'Unlimited'|trans }}{% else %}{{ hp.max_pop }}{% endif %}</dd></div>
+                <div><dt>{{ 'Mailbox size'|trans }}</dt><dd>{% if service.mailbox_quota_mb|default(null) %}{{ (service.mailbox_quota_mb / 1000)|round(1) }} GB{% else %}<span class="text-warning">{{ 'Not set: the client chooses'|trans }}</span>{% endif %}</dd></div>
+                {% endif %}
                 {% if server %}
                 <div><dt>{{ 'Nameserver 1'|trans }}</dt><dd><bdi>{{ server.ns1|default('-') }}</bdi></dd></div>
                 <div><dt>{{ 'Nameserver 2'|trans }}</dt><dd><bdi>{{ server.ns2|default('-') }}</bdi></dd></div>
