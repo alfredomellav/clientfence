@@ -12052,6 +12052,10 @@
         "done": "ClientFence core patch: an order whose features an extension narrowed to no usage (onServicehostingOrderFeatures) is mail only"
     },
     {
+        "file": "modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig",
+        "done": "ClientFence core patch: extensions add their own tabs here and their panes below (widget slots, as on the staff order page)."
+    },
+    {
         "file": "modules/Servicehosting/Controller/Client.php",
         "done": "ClientFence core patch: a mail-only order (no usage feature, see mod_servicehosting_account) gets the mail checks only."
     }

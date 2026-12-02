@@ -104,6 +104,8 @@
         </button>
     </li>
     {% endif %}
+    {# ClientFence core patch: extensions add their own tabs here and their panes below (widget slots, as on the staff order page). #}
+    {{ render_widgets('client.servicehosting.account.tabs', { 'account': account }) }}
 </ul>
 
 <div class="tab-content">
@@ -148,6 +150,7 @@
         </div>
     </div>
     {% endif %}
+    {{ render_widgets('client.servicehosting.account.panes', { 'account': account }) }}
 </div>
 {% endblock %}
 
