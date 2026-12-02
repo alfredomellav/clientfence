@@ -36058,3 +36058,8 @@ msgstr "Liên kết danh mục này đã được sử dụng."
 #: src/modules/Product/Service.php
 msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
 msgstr "Dùng tối đa 255 ký tự cho liên kết danh mục. Dùng chữ thường hoặc chữ số và phân tách các phần bằng một dấu gạch nối."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter your full domain name, such as example.com, not only its ending."
+msgstr "Hãy nhập đầy đủ tên miền của quý khách, ví dụ example.com, thay vì chỉ nhập đuôi tên miền."

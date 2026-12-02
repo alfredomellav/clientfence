@@ -35034,3 +35034,8 @@ msgstr "Questo link della categoria è già in uso."
 #: src/modules/Product/Service.php
 msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
 msgstr "Usare al massimo 255 caratteri per il link della categoria. Usare lettere minuscole o cifre e separare le parti con un solo trattino."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter your full domain name, such as example.com, not only its ending."
+msgstr "Inserisca il suo nome di dominio completo, ad esempio example.com, e non solo l’estensione."

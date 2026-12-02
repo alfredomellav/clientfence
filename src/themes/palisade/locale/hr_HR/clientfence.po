@@ -39672,3 +39672,8 @@ msgstr "Ova poveznica kategorije već se upotrebljava."
 #: src/modules/Product/Service.php
 msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
 msgstr "Za poveznicu kategorije upotrijebite najviše 255 znakova. Upotrijebite mala slova ili znamenke, a dijelove odvojite jednom spojnicom."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter your full domain name, such as example.com, not only its ending."
+msgstr "Unesite puni naziv svoje domene, npr. example.com, a ne samo nastavak."

@@ -39664,3 +39664,8 @@ msgstr "ক্যাটাগরির এই লিংকটি ইতিমধ
 #: src/modules/Product/Service.php
 msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
 msgstr "ক্যাটাগরির লিংকে সর্বোচ্চ 255টি অক্ষর ব্যবহার করুন। ছোট হাতের অক্ষর বা সংখ্যা লিখুন এবং অংশগুলোর মাঝে একটি করে হাইফেন দিন।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter your full domain name, such as example.com, not only its ending."
+msgstr "শুধু ডোমেইন এক্সটেনশন নয়, আপনার সম্পূর্ণ ডোমেইন নাম লিখুন, যেমন example.com।"

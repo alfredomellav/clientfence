@@ -39664,3 +39664,8 @@ msgstr "See kategooria link on juba kasutusel."
 #: src/modules/Product/Service.php
 msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
 msgstr "Kasutage kategooria lingis kuni 255 märki. Kasutage väiketähti või numbreid ning eraldage osad ühe sidekriipsuga."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter your full domain name, such as example.com, not only its ending."
+msgstr "Sisestage oma täielik domeeninimi, näiteks example.com, mitte ainult domeenilaiend."

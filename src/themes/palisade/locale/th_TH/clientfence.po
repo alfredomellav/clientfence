@@ -33711,3 +33711,8 @@ msgstr "ลิงก์หมวดหมู่นี้ถูกใช้งา
 #: src/modules/Product/Service.php
 msgid "Use up to 255 lowercase letters or digits separated by single hyphens for the category link."
 msgstr "ใช้ลิงก์หมวดหมู่ที่ยาวไม่เกิน 255 อักขระ ใช้ตัวอักษรพิมพ์เล็กหรือตัวเลข และคั่นแต่ละส่วนด้วยขีดกลางหนึ่งตัว"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter your full domain name, such as example.com, not only its ending."
+msgstr "ป้อนชื่อโดเมนของคุณให้ครบ เช่น example.com ไม่ใช่แค่นามสกุลโดเมน"
