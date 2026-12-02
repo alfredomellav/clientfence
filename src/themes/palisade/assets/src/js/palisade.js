@@ -447,16 +447,34 @@ document.addEventListener('DOMContentLoaded', () => {
       Tab.getOrCreateInstance(trigger).show();
     }
   };
+  // A hosting account's tab strip scrolls sideways on a phone: the open tab is scrolled into view inside the strip
+  // (never the page), on load and whenever a tab opens.
+  const revealTab = (trigger) => {
+    const strip = trigger.closest('.clientfence-hosting-tabs');
+    if (!strip || strip.scrollWidth <= strip.clientWidth) return;
+    const box = strip.getBoundingClientRect();
+    const tab = trigger.getBoundingClientRect();
+    const room = 24;
+    if (tab.left < box.left) strip.scrollBy({ left: tab.left - box.left - room });
+    else if (tab.right > box.right) strip.scrollBy({ left: tab.right - box.right + room });
+  };
   showLinkedTab();
   window.addEventListener('hashchange', showLinkedTab);
   document.querySelectorAll(tabSelector).forEach((trigger) => {
     trigger.addEventListener('shown.bs.tab', () => {
+      revealTab(trigger);
       const target = trigger.getAttribute('data-bs-target') || trigger.getAttribute('href');
       if (target?.startsWith('#')) {
         history.replaceState({}, '', `${window.location.pathname}${window.location.search}${target}`);
       }
     });
   });
+  document.querySelectorAll('.clientfence-hosting-tabs .active').forEach(revealTab);
+
+  // A tab pane opened from the URL hash takes focus, which the browser outlines as if a key had moved there: the
+  // outline shows only once the visitor uses the keyboard (palisade.scss, .cf-keys).
+  document.addEventListener('keydown', () => document.documentElement.classList.add('cf-keys'), true);
+  document.addEventListener('pointerdown', () => document.documentElement.classList.remove('cf-keys'), true);
 
   // Messages that survive a reload (used by module templates through flashMessage()).
   globalThis.flashMessage = ({ message = '', reload = false, type = 'info' }) => {
