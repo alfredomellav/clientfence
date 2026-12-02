@@ -34920,3 +34920,8 @@ msgstr "استخدم ما لا يزيد عن 255 رمزًا لرابط الفئ�
 #: src/modules/Servicednshosting/Service.php
 msgid "Enter your full domain name, such as example.com, not only its ending."
 msgstr "أدخل اسم نطاقك الكامل، مثل example.com، وليس امتداده فقط."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/ServiceInvoiceItem.php
+msgid "Domain :domain renewal"
+msgstr "تجديد النطاق :domain"

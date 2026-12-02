@@ -544,7 +544,7 @@ test('deleting a promotion discount line gives its reserved use back, and the or
     expect($service->remove($line))->toBeTrue();
 })->with(['the order\'s first use' => [true, 0.0], 'a renewal\'s' => [false, 0.0], 'a checkout free setup in the setup line' => [true, 20.0]]);
 
-test('shows the paid period on renewal invoice lines', function (string $task, string $expectedTitle): void {
+test('shows the paid period on renewal invoice lines', function (string $task, string $expectedTitle, array $domain = []): void {
     $invoice = model(Model_Invoice::class, ['id' => 10]);
     $client = model(Model_Client::class, ['id' => 7, 'lang' => 'en_US']);
     $order = model(Model_ClientOrder::class, [
@@ -555,10 +555,17 @@ test('shows the paid period on renewal invoice lines', function (string $task, s
         'expires_at' => '2026-12-01 00:00:00',
         'activated_at' => '2025-12-01 00:00:00',
         'quantity' => 1,
+        'service_type' => $domain ? 'domain' : 'custom',
+        'service_id' => $domain ? 5 : null,
     ]);
     $item = model(Model_InvoiceItem::class);
 
     $di = container();
+    if ($domain) {
+        $dbal = Mockery::mock(Doctrine\DBAL\Connection::class);
+        $dbal->allows('fetchAssociative')->with('SELECT sld, tld FROM service_domain WHERE id = ?', [5])->andReturn($domain);
+        $di['dbal'] = $dbal;
+    }
     $db = $di['db'];
     $db->allows('load')->with('Client', 7)->andReturn($client);
     $db->allows('dispense')->with('InvoiceItem')->andReturn($item);
@@ -585,6 +592,8 @@ test('shows the paid period on renewal invoice lines', function (string $task, s
 })->with([
     'renewal' => [Model_InvoiceItem::TASK_RENEW, 'example.it (Dec 1, 2026 - Nov 30, 2027)'],
     'activation' => [Model_InvoiceItem::TASK_ACTIVATE, 'example.it'],
+    // Forum #196: a domain ordered as a registration renews as a renewal.
+    'domain renewal' => [Model_InvoiceItem::TASK_RENEW, 'Domain example.it renewal (Dec 1, 2026 - Nov 30, 2027)', ['sld' => 'example', 'tld' => '.it']],
 ]);
 
 test('generates for add funds', function (): void {

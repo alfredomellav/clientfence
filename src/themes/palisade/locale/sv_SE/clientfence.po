@@ -39669,3 +39669,8 @@ msgstr "Använd högst 255 tecken i kategorilänken. Använd små bokstäver ell
 #: src/modules/Servicednshosting/Service.php
 msgid "Enter your full domain name, such as example.com, not only its ending."
 msgstr "Ange hela domännamnet, till exempel example.com, och inte bara ändelsen."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/ServiceInvoiceItem.php
+msgid "Domain :domain renewal"
+msgstr "Förnyelse av domänen :domain"

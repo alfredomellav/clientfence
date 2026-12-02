@@ -9670,6 +9670,10 @@ msgstr ""
 msgid "Domain :domain registration"
 msgstr ""
 
+#: src/modules/Invoice/ServiceInvoiceItem.php
+msgid "Domain :domain renewal"
+msgstr ""
+
 #: src/modules/Servicedomain/Service.php
 msgid "Domain :domain transfer"
 msgstr ""
@@ -31183,7 +31187,7 @@ msgstr ""
 msgid "This help desk's email is the mailbox being read, so its new-ticket alerts go to staff (the \"New ticket\" staff email) instead of to that address, where they would be deleted unread."
 msgstr ""
 
-#: src/modules/Servicehosting/Panel/Panels.php
+#: src/modules/Servicehosting/Api/Client.php src/modules/Servicehosting/Panel/Panels.php
 msgid "This hosting account does not offer this feature."
 msgstr ""
 

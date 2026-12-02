@@ -36034,3 +36034,8 @@ msgstr "Використовуйте щонайбільше 255 символів
 #: src/modules/Servicednshosting/Service.php
 msgid "Enter your full domain name, such as example.com, not only its ending."
 msgstr "Введіть повну доменну назву, наприклад example.com, а не лише доменну зону."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/ServiceInvoiceItem.php
+msgid "Domain :domain renewal"
+msgstr "Продовження домену :domain"

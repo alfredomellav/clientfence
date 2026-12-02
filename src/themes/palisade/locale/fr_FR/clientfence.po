@@ -35417,3 +35417,8 @@ msgstr "Pour le lien de la catégorie, utilisez au maximum 255 caractères. Util
 #: src/modules/Servicednshosting/Service.php
 msgid "Enter your full domain name, such as example.com, not only its ending."
 msgstr "Saisissez votre nom de domaine complet, par exemple example.com, et pas seulement son extension."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/ServiceInvoiceItem.php
+msgid "Domain :domain renewal"
+msgstr "Renouvellement du domaine :domain"
