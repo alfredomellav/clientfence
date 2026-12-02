@@ -24,6 +24,8 @@ final class Emails
                 'to_staff' => true,
                 // Only the staff who can pay it: the email carries the affiliate's payout (bank) details.
                 'to_staff_permission' => ['client', 'manage_affiliates'],
+                // And only the staff who may view the affiliate's site.
+                'to_staff_record' => ['client', (int) $payout['client_id']],
                 'code' => 'mod_staff_affiliate_payout_request',
                 'affiliate' => ['name' => trim($payout['first_name'] . ' ' . $payout['last_name']), 'company' => (string) $payout['company'], 'code' => $payout['code']],
                 'payout' => ['id' => $payoutId, 'amount' => $payout['amount'], 'currency' => $payout['currency'], 'details' => (string) $payout['details']],

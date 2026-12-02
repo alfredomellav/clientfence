@@ -516,6 +516,7 @@ test('onAfterClientReplyTicket limits client details in the email notification',
         ->with([
             'to_staff' => true,
             'to_staff_permission' => ['support', 'view'],
+            'to_staff_record' => ['ticket', $ticketId],
             'code' => 'mod_staff_ticket_reply',
             'ticket' => [
                 'subject' => 'Example ticket',
@@ -574,6 +575,7 @@ test('onAfterClientReplyTicket still sends when its client no longer exists', fu
         ->with([
             'to_staff' => true,
             'to_staff_permission' => ['support', 'view'],
+            'to_staff_record' => ['ticket', $ticketId],
             'code' => 'mod_staff_ticket_reply',
             'ticket' => [
                 'subject' => 'Example ticket',
@@ -674,6 +676,7 @@ test('onAfterClientCloseTicket sends email notification', function (): void {
         ->with([
             'to_staff' => true,
             'to_staff_permission' => ['support', 'view'],
+            'to_staff_record' => ['ticket', $ticketId],
             'code' => 'mod_staff_ticket_close',
             'ticket' => [
                 'priority' => 100,
@@ -898,6 +901,7 @@ test('onAfterClientSignUp sends sanitized client details in the email variables'
     $emailServiceMock->shouldReceive('sendTemplate')->once()
         ->with([
             'to_staff' => true,
+            'to_staff_record' => ['client', $clientId],
             'code' => 'mod_staff_client_signup',
             'c' => $clientDetails,
         ]);
@@ -1044,6 +1048,7 @@ test('onAfterClientOpenTicket sends mod_staff_ticket_open email', function (): v
     $emailConfig = [
         'to_staff' => true,
         'to_staff_permission' => ['support', 'view'],
+        'to_staff_record' => ['ticket', 1],
         'code' => 'mod_staff_ticket_open',
         'ticket' => [
             'priority' => 100,
@@ -1084,7 +1089,7 @@ test('onAfterClientOpenTicket sends mod_staff_ticket_open email', function (): v
         ->andReturn($di);
 
     $eventMock->shouldReceive('getparameters')->atLeast()->once()
-        ->andReturn(['id' => random_int(1, 100)]);
+        ->andReturn(['id' => 1]);
 
     $service = new Service();
     $service->onAfterClientOpenTicket($eventMock);

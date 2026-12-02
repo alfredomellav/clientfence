@@ -299,6 +299,8 @@ class Service implements InjectionAwareInterface
 
             $email = [];
             $email['to_staff'] = true;
+            // ClientFence core patch: the new order's email goes only to the staff who may view its site.
+            $email['to_staff_record'] = ['order', (int) $params['id']];
             $email['code'] = 'mod_staff_client_order';
             $email['order'] = $order;
             $emailService = $di['mod_service']('email');
@@ -337,6 +339,8 @@ class Service implements InjectionAwareInterface
             $email['to_staff'] = true;
             // ClientFence core patch: the email carries the message, so only staff who may read tickets get it.
             $email['to_staff_permission'] = ['support', 'view'];
+            // ClientFence core patch: a new ticket's email goes only to the staff who may view its site.
+            $email['to_staff_record'] = ['ticket', (int) $params['id']];
             $email['code'] = 'mod_staff_ticket_open';
             $email['ticket'] = $ticket;
             $emailService->sendTemplate($email);
@@ -359,6 +363,8 @@ class Service implements InjectionAwareInterface
             $email['to_staff'] = true;
             // ClientFence core patch: the email carries the reply, so only staff who may read tickets get it.
             $email['to_staff_permission'] = ['support', 'view'];
+            // ClientFence core patch: a ticket reply's email goes only to the staff who may view its site.
+            $email['to_staff_record'] = ['ticket', (int) $params['id']];
             $email['code'] = 'mod_staff_ticket_reply';
             $email['ticket'] = $ticket;
 
@@ -382,6 +388,8 @@ class Service implements InjectionAwareInterface
             $email['to_staff'] = true;
             // ClientFence core patch: the email carries the ticket subject, so only staff who may read tickets get it.
             $email['to_staff_permission'] = ['support', 'view'];
+            // ClientFence core patch: a closed ticket's email goes only to the staff who may view its site.
+            $email['to_staff_record'] = ['ticket', (int) $params['id']];
             $email['code'] = 'mod_staff_ticket_close';
             $email['ticket'] = $ticket;
 
@@ -428,6 +436,8 @@ class Service implements InjectionAwareInterface
 
             $email = [];
             $email['to_staff'] = true;
+            // ClientFence core patch: a new client's email goes only to the staff who may view the client's site.
+            $email['to_staff_record'] = ['client', (int) $params['id']];
             $email['code'] = 'mod_staff_client_signup';
             $client = $clientService->get(['id' => $params['id']]);
             $email['c'] = $clientService->toApiArray($client);

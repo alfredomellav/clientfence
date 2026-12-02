@@ -3007,6 +3007,10 @@ class Service implements InjectionAwareInterface
             }
             throw new InformationException('A paid or refunded invoice cannot be deleted. Refund it instead.');
         }
+        // ClientFence core patch: a clearing debit still needs its invoice when the bank confirms payment.
+        if (PendingPayments::forInvoice($this->di, (int) $model->id) !== null) {
+            throw new InformationException('A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails.');
+        }
         $this->di['events_manager']->fire(['event' => 'onBeforeAdminInvoiceDelete', 'params' => ['id' => $model->id]]);
 
         $id = $model->id;

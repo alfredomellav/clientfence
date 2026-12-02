@@ -859,7 +859,8 @@ class Client implements \ClientFence\InjectionAwareInterface
         if ($auth->isAdminLoggedIn()) {
             // ClientFence core patch: staff receipt downloads require permission to view their support tickets.
             $this->di['mod_service']('staff')->checkPermissionsAndThrowException('support', 'view');
-            if ($receipt !== null) {
+            // ClientFence core patch: a receipt link in a ticket still requires access to the invoice's site.
+            if ($receipt !== null && \ClientFence\Site::staffMayOpen($this->di, 'invoice', (int) $receipt['meta']['invoice_id'], 'view')) {
                 return \ClientFence\Mod\Invoice\Receipts::response($receipt);
             }
         } else {

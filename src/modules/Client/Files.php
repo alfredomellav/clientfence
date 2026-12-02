@@ -89,7 +89,8 @@ final class Files
     public static function download(\Pimple\Container $di, int $id): BinaryFileResponse
     {
         $row = $di['dbal']->fetchAssociative('SELECT * FROM client_file WHERE id = ?', [$id]);
-        if ($row === false || !$di['filesystem']->exists(self::path($row))) {
+        if ($row === false || !\ClientFence\Site::staffMayOpen($di, 'client', (int) $row['client_id'], 'view')
+            || !$di['filesystem']->exists(self::path($row))) {
             throw new InformationException('File not found', [], 404);
         }
         $response = new BinaryFileResponse(self::path($row));

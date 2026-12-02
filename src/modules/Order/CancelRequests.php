@@ -190,6 +190,8 @@ final class CancelRequests
             $client = $di['db']->load('Client', (int) $order->client_id);
             $di['mod_service']('email')->sendTemplate([
                 'to_staff' => true,
+                // ClientFence core patch: a cancellation request's email goes only to the staff who may view its order's site.
+                'to_staff_record' => ['order', (int) $order->id],
                 'code' => 'mod_staff_order_cancel_request',
                 'request' => $request,
                 'order' => [

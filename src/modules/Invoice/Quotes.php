@@ -503,6 +503,8 @@ final class Quotes
             $email['to_admin'] = (int) $createdBy;
         } else {
             $email['to_staff'] = true;
+            // ClientFence core patch: a quote answer's email goes only to the staff who may view the quote's site.
+            $email['to_staff_record'] = ['quote', (int) $quote['id']];
         }
         try {
             $di['mod_service']('email')->sendTemplate($email);

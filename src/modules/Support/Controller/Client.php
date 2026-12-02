@@ -187,7 +187,8 @@ class Client implements \ClientFence\InjectionAwareInterface
         if ($auth->isAdminLoggedIn()) {
             // ClientFence core patch: staff ticket downloads through the client area require ticket viewing permission.
             $this->di['mod_service']('staff')->checkPermissionsAndThrowException('support', 'view');
-            if ($file !== null) {
+            // ClientFence core patch: and the attachment's ticket must be on a site the staff member may view.
+            if ($file !== null && \ClientFence\Site::staffMayOpen($this->di, 'ticket', (int) $file['ticket_id'], 'view')) {
                 return \ClientFence\Mod\Support\TicketFiles::response($file);
             }
         } elseif (!$auth->isClientLoggedIn()) {

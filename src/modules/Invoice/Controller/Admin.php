@@ -265,10 +265,11 @@ class Admin implements \ClientFence\InjectionAwareInterface
     public function get_receipt(\ClientFence\App $app, $id): Response
     {
         $this->di['is_admin_logged'];
-        $this->di['mod_service']('staff')->checkPermissionsAndThrowException('support');
+        $this->di['mod_service']('staff')->checkPermissionsAndThrowException('support', 'view');
 
         $receipt = \ClientFence\Mod\Invoice\Receipts::find((string) $id);
-        if ($receipt === null) {
+        // ClientFence core patch: a receipt belongs to the site of the invoice it documents.
+        if ($receipt === null || !\ClientFence\Site::staffMayOpen($this->di, 'invoice', (int) $receipt['meta']['invoice_id'], 'view')) {
             return new Response('Receipt not found', 404, ['Content-Type' => 'text/plain; charset=utf-8']);
         }
 

@@ -156,7 +156,8 @@ class Registrar_Adapter_Namecheap extends Registrar_AdapterAbstract implements R
 
         // ClientFence core patch: the domain price list is megabytes long; it is not logged.
         if ($logResult) {
-            $this->getLog()->info('API RESULT: ' . $data);
+            // ClientFence core patch: domain replies can include private contact details.
+            $this->getLog()->debug('API RESULT: ' . $data);
         }
 
         $result = simplexml_load_string($data);

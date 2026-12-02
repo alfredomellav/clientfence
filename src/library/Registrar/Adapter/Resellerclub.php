@@ -694,7 +694,8 @@ class Registrar_Adapter_Resellerclub extends Registrar_AdapterAbstract implement
             }
             // ClientFence core patch: price lists are hundreds of kilobytes; they are not logged.
             if ($logResult) {
-                $this->getLog()->info('API RESULT: ' . $result->getContent(false));
+                // ClientFence core patch: domain replies can include transfer codes and contact details.
+                $this->getLog()->debug('API RESULT: ' . $result->getContent(false));
             }
         } catch (HttpExceptionInterface $error) {
             $e = new Registrar_Exception("HttpClientException: {$error->getMessage()}.");

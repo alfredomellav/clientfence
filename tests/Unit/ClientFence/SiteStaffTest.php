@@ -578,6 +578,24 @@ test('a new record goes on a site the staff member may act on: the chosen one, e
         ->and($check('email_send', ['client_id' => 5, 'to' => 'x@example.test']))->toBeTrue();
 });
 
+test('staff cannot download a file belonging to a client outside their sites', function (string $table, string $files): void {
+    $world = staffSites();
+    $world->shop->staff = fn (?string $key): bool => $key === null;
+    staffSignedIn($world);
+    $world->db->executeStatement("CREATE TABLE {$table} (id INTEGER PRIMARY KEY, client_id INTEGER, stored_name TEXT, name TEXT)");
+    $world->db->insert($table, ['id' => 1, 'client_id' => 5, 'stored_name' => 'stored', 'name' => 'file.pdf']);
+    $filesystem = Mockery::mock(Symfony\Component\Filesystem\Filesystem::class);
+    $filesystem->allows('exists')->andReturn(true);
+    $world->di['filesystem'] = $filesystem;
+
+    expect(fn () => $files::download($world->di, 1))->toThrow(function (InformationException $e): void {
+        expect($e->getCode())->toBe(404)->and($e->getMessage())->toBe('File not found');
+    });
+})->with([
+    'client file' => ['client_file', ClientFence\Mod\Client\Files::class],
+    'ID document' => ['client_id_document', ClientFence\Mod\Client\IdDocuments::class],
+]);
+
 test('staff may send a template email only to a client on a site where they can act', function (): void {
     $world = staffSites();
     $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';

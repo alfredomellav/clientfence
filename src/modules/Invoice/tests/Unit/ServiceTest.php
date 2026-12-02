@@ -6668,6 +6668,18 @@ test('a paid invoice cannot be deleted', function (string $status): void {
     expect(fn () => $service->deleteInvoiceByAdmin($invoice))->toThrow(ClientFence\InformationException::class);
 })->with([Model_Invoice::STATUS_PAID, Model_Invoice::STATUS_REFUNDED]);
 
+test('staff cannot delete an unpaid invoice while its bank payment clears', function (): void {
+    $invoice = Tests\Helpers\model(Model_Invoice::class, ['id' => 5, 'client_id' => 7, 'status' => Model_Invoice::STATUS_UNPAID]);
+    $di = container();
+    $di['dbal']->shouldReceive('fetchAssociative')
+        ->with(Mockery::pattern("/txn_status = 'processing'/"), [5, ClientFence\Mod\Invoice\MassPay::TASK . 5])
+        ->andReturn(['amount' => 10, 'currency' => 'USD', 'created_at' => date('Y-m-d H:i:s')]);
+    $service = new Service();
+    $service->setDi($di);
+
+    expect(fn () => $service->deleteInvoiceByAdmin($invoice))->toThrow(ClientFence\InformationException::class, 'A payment of this invoice is still clearing.');
+});
+
 test('a paid invoice keeps its amount but its other details can change', function (): void {
     $invoice = new Model_Invoice();
     $invoice->loadBean(new Tests\Helpers\DummyBean());

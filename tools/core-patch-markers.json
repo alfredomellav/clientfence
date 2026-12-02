@@ -12060,11 +12060,75 @@
         "done": "ClientFence core patch: a mail-only order (no usage feature, see mod_servicehosting_account) gets the mail checks only."
     },
     {
+        "file": "library/Registrar/Adapter/Resellerclub.php",
+        "done": "$this->getLog()->debug('API RESULT: ' . $result->getContent(false));"
+    },
+    {
+        "file": "library/Registrar/Adapter/Namecheap.php",
+        "done": "$this->getLog()->debug('API RESULT: ' . $data);"
+    },
+    {
+        "file": "modules/Support/Controller/Admin.php",
+        "done": "ClientFence core patch: the attachment belongs to the site of its ticket."
+    },
+    {
+        "file": "modules/Invoice/Controller/Admin.php",
+        "done": "ClientFence core patch: a receipt belongs to the site of the invoice it documents."
+    },
+    {
+        "file": "modules/Invoice/Controller/Client.php",
+        "done": "ClientFence core patch: a receipt link in a ticket still requires access to the invoice's site."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
+    },
+    {
         "file": "library/PdoSessionHandler.php",
         "done": "ClientFence core patch: strict mode relies on the save handler to validate incoming IDs."
     },
     {
         "file": "library/ClientFence/Session.php",
         "done": "ClientFence core patch: replace browser-supplied IDs that the site never issued."
+    },
+    {
+        "file": "modules/Email/Service.php",
+        "done": "ClientFence core patch: `to_staff_record` [type, id] keeps it to the staff who may view that record's site (Site::staffMayOpen()): the email takes the record out of the portal."
+    },
+    {
+        "file": "modules/Staff/Service.php",
+        "done": "ClientFence core patch: the new order's email goes only to the staff who may view its site."
+    },
+    {
+        "file": "modules/Staff/Service.php",
+        "done": "ClientFence core patch: a new ticket's email goes only to the staff who may view its site."
+    },
+    {
+        "file": "modules/Staff/Service.php",
+        "done": "ClientFence core patch: a ticket reply's email goes only to the staff who may view its site."
+    },
+    {
+        "file": "modules/Staff/Service.php",
+        "done": "ClientFence core patch: a closed ticket's email goes only to the staff who may view its site."
+    },
+    {
+        "file": "modules/Staff/Service.php",
+        "done": "ClientFence core patch: a new client's email goes only to the staff who may view the client's site."
+    },
+    {
+        "file": "modules/Order/ActionFailures.php",
+        "done": "ClientFence core patch: a failed action's email goes only to the staff who may view its order's site."
+    },
+    {
+        "file": "modules/Order/CancelRequests.php",
+        "done": "ClientFence core patch: a cancellation request's email goes only to the staff who may view its order's site."
+    },
+    {
+        "file": "modules/Invoice/Quotes.php",
+        "done": "ClientFence core patch: a quote answer's email goes only to the staff who may view the quote's site."
+    },
+    {
+        "file": "modules/Support/Controller/Client.php",
+        "done": "// ClientFence core patch: and the attachment's ticket must be on a site the staff member may view."
     }
 ]
