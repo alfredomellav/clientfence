@@ -10,6 +10,7 @@ declare(strict_types=1);
 use ClientFence\Mod\Clientfence\UpdateBackup;
 use PhpZip\ZipFile;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Process\Process;
 
 function updateBackupZip(string $file, array $entries): string
 {
@@ -31,6 +32,27 @@ beforeEach(function (): void {
 afterEach(function (): void {
     (new Filesystem())->remove($this->root);
 });
+
+test('shutdown rolls back only while the backup is armed', function (bool $fatal): void {
+    $script = <<<'PHP'
+require $argv[1];
+$disarm = \ClientFence\Mod\Clientfence\UpdateBackup::rollbackOnFatal(static function () use ($argv): void {
+    touch($argv[2]);
+});
+if ($argv[3] === 'fatal') {
+    updateBackupUndefinedFunction();
+}
+$disarm();
+PHP;
+    $marker = $this->root . '/rolled-back';
+    $process = new Process([PHP_BINARY, '-r', $script, PATH_VENDOR . '/autoload.php', $marker, $fatal ? 'fatal' : 'normal']);
+
+    expect($process->run())->toBe($fatal ? 255 : 0)
+        ->and(is_file($marker))->toBe($fatal);
+})->with([
+    'fatal error' => [true],
+    'disarmed on normal exit' => [false],
+]);
 
 test('files the release cannot write are found before anything changes', function (): void {
     $site = $this->root . '/site';

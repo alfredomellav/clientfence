@@ -516,10 +516,25 @@ class Pro
             @set_time_limit(0);
         }
 
+        $disarmRollback = null;
         try {
             $backup = $this->backup(array_keys($modules), $version);
-            @touch($lockFile);
             $database = false;
+            $disarmRollback = UpdateBackup::rollbackOnFatal(function () use ($backup, &$database, $lockFile, $file): void {
+                $error = trim(error_get_last()['message'] ?? '');
+                $this->di['logger']->error('ClientFence: the paid modules could not be installed: %s', $error);
+                try {
+                    $this->restore($backup, $database);
+                    $this->progress(null, __trans('The modules could not be installed: :error The previous modules and database were put back.', [':error' => $error]));
+                } catch (\Throwable $restoreError) {
+                    $this->di['logger']->error('ClientFence: putting the modules back failed: %s', $restoreError->getMessage());
+                    $this->progress(null, __trans('The modules could not be installed (:error), and putting the previous state back failed too: restore the database and the modules from :dir.', [':error' => $error, ':dir' => $backup['dir']]));
+                } finally {
+                    @unlink($file);
+                    @unlink($lockFile);
+                }
+            });
+            @touch($lockFile);
 
             try {
                 $this->unpack($file, $modules);
@@ -543,6 +558,7 @@ class Pro
                 throw new InformationException('The modules could not be installed: :error The previous modules and database were put back.', [':error' => $e->getMessage()]);
             }
         } finally {
+            $disarmRollback?->__invoke();
             @unlink($lockFile);
         }
     }

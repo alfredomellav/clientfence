@@ -385,6 +385,7 @@ class Update implements InjectionAwareInterface
         fclose($lockHandle);
         ignore_user_abort(true);
 
+        $disarmRollback = null;
         try {
             // ClientFence core patch: a backup of the database and of every file the release replaces
             // (Mod\Clientfence\UpdateBackup), before anything changes; no backup, no update. It is made
@@ -397,6 +398,25 @@ class Update implements InjectionAwareInterface
 
                 throw new Exception('The backup before the update failed, so nothing was changed. Further details are available in the error log.');
             }
+            $database = false;
+            // ClientFence core patch: restore the backup when PHP stops before the update finishes.
+            $disarmRollback = \ClientFence\Mod\Clientfence\UpdateBackup::rollbackOnFatal(function () use ($backup, &$database, $finalization, $lockFile): void {
+                $error = trim(error_get_last()['message'] ?? '');
+                try {
+                    // @phpstan-ignore if.alwaysFalse (set by reference right before the database step)
+                    if ($database) {
+                        \ClientFence\Mod\Clientfence\DatabaseDump::restore($this->di['em']->getConnection(), $backup['database']);
+                    }
+                    \ClientFence\Mod\Clientfence\UpdateBackup::restoreFiles($backup);
+                    $this->invalidateOpcodeCache();
+                    $finalization->cancelPendingState();
+                } catch (\Throwable $restoreError) {
+                    $this->di['logger']->setChannel('update')->error('Rolling back the update failed: ' . $restoreError->getMessage());
+                } finally {
+                    $this->filesystem->remove($lockFile);
+                    $this->di['logger']->setChannel('update')->error('The update stopped before it finished: ' . $error);
+                }
+            });
             $this->di['logger']->setChannel('update')->info('Backup before the update: ' . $backup['dir']);
             $this->filesystem->touch($lockFile);
 
@@ -458,6 +478,7 @@ class Update implements InjectionAwareInterface
              * UpdateFinalization for the rest of the finalization flow.
              */
             try {
+                $database = true;
                 $finalization->finalizeUpdate();
             } catch (\Throwable $e) {
                 // ClientFence core patch: the database and the files go back to the backup made before
@@ -477,6 +498,7 @@ class Update implements InjectionAwareInterface
                 throw new Exception('The database update failed, so the update was rolled back: the database and the files were put back and the site runs ClientFence :version again. Further details are available in the error log.', [':version' => Version::CLIENTFENCE]);
             }
         } finally {
+            $disarmRollback?->__invoke();
             $this->filesystem->remove($lockFile);
         }
 
