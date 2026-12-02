@@ -5,7 +5,7 @@ declare(strict_types=1);
 use ClientFence\Api\Dispatcher;
 use ClientFence\Identity\Guest;
 
-test('a method starting with an underscore is never an API call', function (string $call): void {
+test('a method starting with an underscore or inherited from AbstractApi is never an API call', function (string $call): void {
     $dispatcher = new Dispatcher();
     $dispatcher->setDi(new Pimple\Container());
 
@@ -16,7 +16,7 @@ test('a method starting with an underscore is never an API call', function (stri
     } catch (ClientFence\Exception $e) {
         expect($e->getCode())->toBe(740);
     }
-})->with(['servicehosting__getService', 'servicelicense__getService']);
+})->with(['servicehosting__getService', 'servicelicense__getService', 'system_getIp', 'system_getip', 'client_setIdentity', 'cart_getService']);
 
 test('every check sees the method name in lower case, as PHP finds the method in any case', function (): void {
     $dispatcher = new Dispatcher();

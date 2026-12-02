@@ -508,6 +508,10 @@
         "done": "ClientFence core patch: the admin layout builds its menu with extension_get_navigation"
     },
     {
+        "file": "library/ClientFence/Api/Dispatcher.php",
+        "done": "ClientFence core patch: nor are the methods every API class inherits from AbstractApi"
+    },
+    {
         "file": "themes/admin_default/html/mod_index_dashboard.html.twig",
         "done": "ClientFence core patch: system notices need the system.manage_settings permission"
     },

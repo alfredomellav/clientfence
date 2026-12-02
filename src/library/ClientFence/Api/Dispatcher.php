@@ -54,7 +54,8 @@ final class Dispatcher implements InjectionAwareInterface
         }
 
         // ClientFence core patch: methods starting with "_" are helpers of the API class (such as _getService), not calls.
-        if (str_starts_with($methodName, '_')) {
+        // ClientFence core patch: nor are the methods every API class inherits from AbstractApi (getIp, setIdentity...).
+        if (str_starts_with($methodName, '_') || in_array($methodName, array_map('strtolower', get_class_methods(AbstractApi::class)), true)) {
             throw new Exception(':type API call :method does not exist in module :module', [':type' => ucfirst($role), ':method' => $methodName, ':module' => $mod], 740);
         }
 
