@@ -39717,3 +39717,12 @@ msgstr "Hetzner Cloud, Vultr, DigitalOcean ও Linode-এ VPS বিক্রি
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
 msgstr "Enhance-এ শুধু ইমেইল হোস্টিং। যেমন, ১, ৫ বা ১০টি মেইলবক্সের প্ল্যান বিক্রি করুন। ক্লায়েন্টরা ক্লায়েন্ট এরিয়া থেকে মেইলবক্স, পাসওয়ার্ড, ফরওয়ার্ডিং ও স্বয়ংক্রিয় উত্তর পরিচালনা করেন এবং কন্ট্রোল প্যানেলে না গিয়ে ওয়েবমেইলে বার্তা পড়েন। শিগগিরই আরও কন্ট্রোল প্যানেল সমর্থন পাবে।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client Security Center"
+msgstr "ক্লায়েন্ট নিরাপত্তা কেন্দ্র"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
+msgstr "Enhance-এ cPFence দিয়ে ক্লায়েন্ট এরিয়ায় প্রতিটি ক্লায়েন্টকে নিজস্ব নিরাপত্তা প্যানেল দিন। ক্লায়েন্টরা ওয়েবসাইটের ফায়ারওয়াল চালু বা বন্ধ করতে, ব্লক হওয়া অনুরোধ দেখতে, ম্যালওয়্যার স্ক্যান চালাতে এবং সংক্রমিত ও কোয়ারেন্টিনে রাখা ফাইল দেখতে পারেন। কোনো নিয়ম তাঁদের সাইট ব্লক করলে নিরাপদ তালিকা থেকে সেটি বন্ধ করতে পারেন। এক ক্লিকেই LogSpot-এর ট্রাফিক ড্যাশবোর্ড খুলবে। শিগগিরই আরও কন্ট্রোল প্যানেলের জন্য সমর্থন যোগ হবে।"

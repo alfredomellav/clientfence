@@ -39733,3 +39733,12 @@ msgstr "Prodajajte VPS na Hetzner Cloud, Vultr, DigitalOcean in Linode. Strežni
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
 msgstr "Gostovanje samo za e-pošto na Enhance. Prodajajte pakete z denimo 1, 5 ali 10 poštnimi predali. Stranke v območju za stranke upravljajo predale, gesla, posredovanje in samodejne odgovore. Pošto berejo v spletni pošti brez dostopa do nadzorne plošče. Kmalu bodo na voljo tudi druge nadzorne plošče."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client Security Center"
+msgstr "Varnostno središče za stranke"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
+msgstr "Z uporabo cPFence na Enhance ponudite vsaki stranki lastno varnostno ploščo v območju za stranke. Stranke lahko vklopijo ali izklopijo požarni zid spletnega mesta, pregledajo blokirane zahteve, zaženejo pregled za zlonamerno programsko opremo ter si ogledajo okužene datoteke in datoteke v karanteni. Če pravilo požarnega zidu blokira njihovo spletno mesto, ga lahko izklopijo s seznama pravil, ki jih je varno izklopiti. Z enim klikom odprejo nadzorno ploščo za promet v LogSpot. Kmalu bo na voljo podpora za druge nadzorne plošče."

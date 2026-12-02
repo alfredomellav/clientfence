@@ -39725,3 +39725,12 @@ msgstr "Predávajte VPS na Hetzner Cloud, Vultr, DigitalOcean a Linode. Server s
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
 msgstr "Hosting iba pre e-mail na Enhance. Predávajte balíky napríklad s 1, 5 alebo 10 schránkami. Klienti si v klientskej zóne spravujú schránky, heslá, preposielanie a automatické odpovede. Poštu čítajú vo webmaile bez prístupu k ovládaciemu panelu. Podpora ďalších ovládacích panelov pribudne čoskoro."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client Security Center"
+msgstr "Centrum zabezpečenia pre klientov"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
+msgstr "Dajte každému klientovi vlastný panel zabezpečenia v klientskej zóne vďaka cPFence na Enhance. Klienti môžu zapínať a vypínať firewall webu, zobraziť blokované požiadavky, spustiť kontrolu na prítomnosť malvéru a zobraziť infikované súbory aj súbory v karanténe. Ak pravidlo firewallu blokuje ich web, môžu ho vypnúť výberom zo zoznamu pravidiel, ktoré možno bezpečne vypnúť. Nástenka prenosu dát v LogSpot sa otvorí jedným kliknutím. Podpora ďalších ovládacích panelov pribudne čoskoro."

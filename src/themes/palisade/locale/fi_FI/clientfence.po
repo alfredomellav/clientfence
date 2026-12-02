@@ -36488,3 +36488,12 @@ msgstr "Myy VPS-palvelimia Hetzner Cloudissa, Vultrissa, DigitalOceanissa ja Lin
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
 msgstr "Pelkkä sähköpostihosting Enhancessa. Myy paketteja, joissa on esimerkiksi 1, 5 tai 10 postilaatikkoa. Asiakkaat hallitsevat postilaatikoita, salasanoja, edelleenlähetystä ja automaattivastauksia asiakasalueella ja lukevat viestinsä webmailissa ilman pääsyä hallintapaneeliin. Muiden hallintapaneelien tuki on tulossa pian."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client Security Center"
+msgstr "Asiakkaan tietoturvakeskus"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
+msgstr "Tarjoa jokaiselle asiakkaalle oma tietoturvapaneeli asiakasalueella cPFence-ratkaisulla Enhance-alustalla. Asiakkaat voivat ottaa sivuston palomuurin käyttöön tai poistaa sen käytöstä, tarkastella estettyjä pyyntöjä, etsiä haittaohjelmia ja nähdä tartunnan saaneet ja karanteeniin siirretyt tiedostot. Jos palomuurisääntö estää heidän sivustonsa, he voivat poistaa sen käytöstä turvallisesti poistettavien sääntöjen luettelosta. Liikenteen hallintapaneeli avautuu LogSpot-palvelussa yhdellä napsautuksella. Muiden hallintapaneelien tuki on tulossa pian."

@@ -39717,3 +39717,12 @@ msgstr "Selg VPS på Hetzner Cloud, Vultr, DigitalOcean og Linode. Serveren oppr
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
 msgstr "Hosting kun for e-post på Enhance. Selg pakker med for eksempel 1, 5 eller 10 postkasser. Kundene administrerer postkasser, passord, videresending og autosvar fra kundeområdet og leser e-posten i webmail uten tilgang til kontrollpanelet. Flere kontrollpaneler kommer snart."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client Security Center"
+msgstr "Sikkerhetssenter for kunder"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
+msgstr "Gi hver kunde et eget sikkerhetspanel i kundeområdet med cPFence på Enhance. Kundene kan slå nettstedets brannmur av eller på, se blokkerte forespørsler, skanne etter skadelig programvare og se infiserte filer og filer i karantene. Hvis en brannmurregel blokkerer nettstedet, kan de slå den av fra en liste over regler som trygt kan deaktiveres. Med ett klikk åpner de trafikkdashbordet sitt i LogSpot. Støtte for flere kontrollpaneler kommer snart."

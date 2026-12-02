@@ -35547,3 +35547,12 @@ msgstr "Vindeți VPS pe Hetzner Cloud, Vultr, DigitalOcean și Linode. Serverul 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
 msgstr "Hosting doar pentru e-mail pe Enhance. Vindeți planuri cu 1, 5 sau 10 căsuțe de e-mail, de exemplu. Clienții gestionează căsuțele, parolele, redirecționarea și răspunsurile automate din zona clientului și citesc mesajele în webmail, fără acces la panoul de control. În curând vor fi disponibile și alte panouri de control."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client Security Center"
+msgstr "Centru de securitate pentru clienți"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
+msgstr "Oferiți fiecărui client propriul panou de securitate în zona clientului, cu cPFence pe Enhance. Clienții pot activa sau dezactiva firewallul site-ului, pot vedea solicitările blocate, pot scana după programe rău intenționate și pot vedea fișierele infectate și cele în carantină. Dacă o regulă de firewall le blochează site-ul, o pot dezactiva din lista de reguli care pot fi dezactivate în siguranță. Cu un clic deschid panoul de trafic din LogSpot. În curând vor fi acceptate și alte panouri de control."

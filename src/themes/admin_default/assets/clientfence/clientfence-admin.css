@@ -1359,6 +1359,8 @@ a.bf-file-name:hover .icon { color: inherit; }
 .cf-pro-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
 .cf-pro-chips > li { padding: 3px 10px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 999px; background: rgba(255, 255, 255, .12); font-size: 12px; font-weight: 600; white-space: nowrap; }
 /* The Pro plans table: an info button after each feature; its tooltip looks like the dashboard's .bf-tip-box. */
+.cf-pro-price { display: block; margin-top: 4px; color: var(--bf-ink); font-size: 20px; font-weight: 800; line-height: 1.2; text-transform: none; letter-spacing: 0; }
+.cf-pro-price small { color: var(--bf-muted); font-size: 12px; font-weight: 500; }
 .cf-pro-tip { display: inline-flex; vertical-align: -2px; margin-inline-start: 6px; padding: 0; border: 0; background: none; color: var(--bf-muted); cursor: help; }
 .cf-pro-tip .icon { width: 16px; height: 16px; }
 .cf-pro-tip:is(:hover, :focus-visible) { color: var(--bf-brand); }

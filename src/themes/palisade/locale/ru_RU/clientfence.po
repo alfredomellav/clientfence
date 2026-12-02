@@ -33900,3 +33900,12 @@ msgstr "Продавайте VPS на Hetzner Cloud, Vultr, DigitalOcean и Lino
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
 msgstr "Хостинг только для почты на Enhance. Продавайте пакеты, например на 1, 5 или 10 почтовых ящиков. Клиенты управляют ящиками, паролями, пересылкой и автоответами в клиентской области, а письма читают в веб-почте без доступа к панели управления. Скоро появится поддержка других панелей управления."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client Security Center"
+msgstr "Центр безопасности для клиентов"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
+msgstr "Предоставьте каждому клиенту собственную панель безопасности в клиентской области с cPFence на Enhance. Клиенты могут включать и выключать файрвол сайта, просматривать заблокированные запросы, запускать проверку на вредоносное ПО и видеть заражённые файлы и файлы в карантине. Если правило файрвола блокирует их сайт, его можно отключить, выбрав из списка правил, которые безопасно отключать. Панель трафика в LogSpot открывается одним щелчком. Скоро появится поддержка других панелей управления."

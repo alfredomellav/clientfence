@@ -35510,3 +35510,12 @@ msgstr "Verkaufen Sie VPS auf Hetzner Cloud, Vultr, DigitalOcean und Linode. Jed
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
 msgstr "Reines E-Mail-Hosting auf Enhance. Bieten Sie Tarife mit etwa 1, 5 oder 10 Postfächern an. Kunden verwalten Postfächer, Passwörter, Weiterleitungen und automatische Antworten im Kundenbereich und lesen ihre E-Mails im Webmail, ganz ohne Zugriff auf das Control Panel. Weitere Control Panels folgen in Kürze."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client Security Center"
+msgstr "Sicherheitscenter für Kunden"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
+msgstr "Bieten Sie jedem Kunden einen eigenen Sicherheitsbereich im Kundenbereich mit cPFence auf Enhance. Kunden können die Website-Firewall ein- und ausschalten, blockierte Anfragen einsehen, nach Schadsoftware suchen und infizierte Dateien sowie Dateien in Quarantäne ansehen. Blockiert eine Firewall-Regel ihre Website, können sie diese aus einer Liste sicher deaktivierbarer Regeln auswählen und abschalten. Das Dashboard für den Datenverkehr in LogSpot öffnet sich mit einem Klick. Weitere Control Panels folgen in Kürze."

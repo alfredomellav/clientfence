@@ -36082,3 +36082,12 @@ msgstr "Продавайте VPS на Hetzner Cloud, Vultr, DigitalOcean і Lino
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
 msgstr "Хостинг лише для пошти на Enhance. Продавайте пакети, наприклад на 1, 5 або 10 поштових скриньок. Клієнти керують скриньками, паролями, пересиланням і автовідповідями в клієнтській області, а листи читають у вебпошті без доступу до панелі керування. Невдовзі з’явиться підтримка інших панелей керування."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client Security Center"
+msgstr "Центр безпеки для клієнтів"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
+msgstr "Надайте кожному клієнту власну панель безпеки в клієнтській області з cPFence на Enhance. Клієнти можуть вмикати й вимикати брандмауер сайту, переглядати заблоковані запити, запускати перевірку на шкідливе ПЗ та переглядати заражені файли й файли в карантині. Якщо правило брандмауера блокує їхній сайт, його можна вимкнути, вибравши зі списку правил, які безпечно вимикати. Панель трафіку в LogSpot відкривається одним кліком. Невдовзі з’явиться підтримка інших панелей керування."

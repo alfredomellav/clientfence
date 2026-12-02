@@ -34968,3 +34968,12 @@ msgstr "بِع خوادم VPS على Hetzner Cloud وVultr وDigitalOcean وLino
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
 msgstr "استضافة البريد الإلكتروني فقط على Enhance. بِع خططًا تتضمن مثلاً 1 أو 5 أو 10 صناديق بريد. يدير العملاء صناديق البريد وكلمات المرور وإعادة التوجيه والردود التلقائية من منطقة العملاء، ويقرؤون رسائلهم عبر البريد عبر الويب دون الوصول إلى لوحة تحكم الاستضافة. سيتوفر دعم لوحات تحكم أخرى قريبًا."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client Security Center"
+msgstr "مركز أمان العملاء"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
+msgstr "امنح كل عميل لوحة أمان خاصة به في منطقة العملاء، مدعومة بـ cPFence على Enhance. يمكن للعملاء تشغيل جدار حماية الموقع أو إيقافه، والاطلاع على الطلبات التي حظرها، وفحص الموقع بحثًا عن البرمجيات الخبيثة وعرض الملفات المصابة والمعزولة. ويمكنهم تعطيل قاعدة من قائمة آمنة إذا كانت تحظر موقعهم. بنقرة واحدة يفتحون لوحة التحكم بحركة البيانات في LogSpot. سيتوفر دعم لوحات تحكم استضافة أخرى قريبًا."

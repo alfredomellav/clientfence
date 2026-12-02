@@ -39717,3 +39717,12 @@ msgstr "Hetzner Cloud, Vultr, DigitalOcean ಮತ್ತು Linode ನಲ್ಲ�
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
 msgstr "Enhance ನಲ್ಲಿ ಇಮೇಲ್‌ಗೆ ಮಾತ್ರ ಹೋಸ್ಟಿಂಗ್. ಉದಾಹರಣೆಗೆ, 1, 5 ಅಥವಾ 10 ಮೇಲ್‌ಬಾಕ್ಸ್‌ಗಳ ಪ್ಲಾನ್‌ಗಳನ್ನು ಮಾರಾಟ ಮಾಡಿ. ಕ್ಲೈಂಟ್‌ಗಳು ಮೇಲ್‌ಬಾಕ್ಸ್‌ಗಳು, ಪಾಸ್‌ವರ್ಡ್‌ಗಳು, ಫಾರ್ವರ್ಡಿಂಗ್ ಮತ್ತು ಸ್ವಯಂಚಾಲಿತ ಉತ್ತರಗಳನ್ನು ಕ್ಲೈಂಟ್ ಪ್ರದೇಶದಿಂದ ನಿರ್ವಹಿಸುತ್ತಾರೆ. ಕಂಟ್ರೋಲ್ ಪ್ಯಾನೆಲ್ ಪ್ರವೇಶವಿಲ್ಲದೆಯೇ ವೆಬ್‌ಮೇಲ್‌ನಲ್ಲಿ ಸಂದೇಶಗಳನ್ನು ಓದುತ್ತಾರೆ. ಶೀಘ್ರದಲ್ಲೇ ಇತರ ಕಂಟ್ರೋಲ್ ಪ್ಯಾನೆಲ್‌ಗಳಿಗೂ ಬೆಂಬಲ ಸಿಗಲಿದೆ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client Security Center"
+msgstr "ಕ್ಲೈಂಟ್ ಭದ್ರತಾ ಕೇಂದ್ರ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
+msgstr "Enhance ನಲ್ಲಿ cPFence ಬಳಸಿ ಪ್ರತಿ ಕ್ಲೈಂಟ್‌ಗೆ ಕ್ಲೈಂಟ್ ಪ್ರದೇಶದಲ್ಲಿ ಅವರದೇ ಆದ ಭದ್ರತಾ ಪ್ಯಾನೆಲ್ ನೀಡಿ. ಕ್ಲೈಂಟ್‌ಗಳು ವೆಬ್‌ಸೈಟ್‌ನ ಫೈರ್‌ವಾಲ್ ಅನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡಬಹುದು, ಅದು ತಡೆದ ವಿನಂತಿಗಳನ್ನು ನೋಡಬಹುದು, ಮಾಲ್‌ವೇರ್ ಸ್ಕ್ಯಾನ್ ನಡೆಸಬಹುದು ಮತ್ತು ಸೋಂಕಿತ ಹಾಗೂ ಪ್ರತ್ಯೇಕಿಸಲಾದ ಫೈಲ್‌ಗಳನ್ನು ವೀಕ್ಷಿಸಬಹುದು. ಫೈರ್‌ವಾಲ್ ನಿಯಮವು ಅವರ ಸೈಟ್ ಅನ್ನು ತಡೆದರೆ, ಸುರಕ್ಷಿತವಾಗಿ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಬಹುದಾದ ನಿಯಮಗಳ ಪಟ್ಟಿಯಿಂದ ಅದನ್ನು ಆಯ್ದು ಆಫ್ ಮಾಡಬಹುದು. ಒಂದೇ ಕ್ಲಿಕ್‌ನಲ್ಲಿ ಅವರ LogSpot ಟ್ರಾಫಿಕ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯುತ್ತದೆ. ಶೀಘ್ರದಲ್ಲೇ ಇತರ ಕಂಟ್ರೋಲ್ ಪ್ಯಾನೆಲ್‌ಗಳಿಗೂ ಬೆಂಬಲ ಸಿಗಲಿದೆ."

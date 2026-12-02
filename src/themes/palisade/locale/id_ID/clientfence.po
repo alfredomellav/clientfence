@@ -36203,3 +36203,12 @@ msgstr "Jual VPS di Hetzner Cloud, Vultr, DigitalOcean, dan Linode. Server dibua
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
 msgstr "Hosting khusus email di Enhance. Jual paket dengan, misalnya, 1, 5, atau 10 kotak surat. Klien mengelola kotak surat, kata sandi, penerusan, dan balasan otomatis dari Area Klien dan membaca email di webmail tanpa akses ke panel kontrol. Dukungan untuk panel kontrol lain segera hadir."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client Security Center"
+msgstr "Pusat Keamanan Klien"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
+msgstr "Berikan setiap klien panel keamanan sendiri di Area Klien dengan cPFence di Enhance. Klien bisa menyalakan atau mematikan firewall situs web, melihat permintaan yang diblokir, menjalankan pemindaian malware, dan melihat file yang terinfeksi atau dikarantina. Jika aturan firewall memblokir situs mereka, klien bisa menonaktifkannya dari daftar aturan yang aman untuk dinonaktifkan. Satu klik membuka dasbor lalu lintas mereka di LogSpot. Dukungan untuk panel kontrol lain segera hadir."

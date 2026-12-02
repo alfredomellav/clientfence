@@ -33764,3 +33764,12 @@ msgstr "ขาย VPS บน Hetzner Cloud, Vultr, DigitalOcean และ Linode
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
 msgstr "โฮสติ้งเฉพาะอีเมลบน Enhance ขายแพ็กเกจที่มี 1, 5 หรือ 10 กล่องจดหมาย เป็นต้น ลูกค้าจัดการกล่องจดหมาย รหัสผ่าน การส่งต่อ และการตอบกลับอัตโนมัติจากพื้นที่ลูกค้า และอ่านอีเมลผ่านเว็บเมลโดยไม่ต้องเข้าถึงแผงควบคุม เร็ว ๆ นี้จะรองรับแผงควบคุมอื่นด้วย"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client Security Center"
+msgstr "ศูนย์ความปลอดภัยสำหรับลูกค้า"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
+msgstr "มอบแผงความปลอดภัยส่วนตัวให้ลูกค้าแต่ละรายในพื้นที่ลูกค้า ด้วย cPFence บน Enhance ลูกค้าสามารถเปิดหรือปิดไฟร์วอลล์ของเว็บไซต์ ดูคำขอที่ถูกบล็อก สแกนหามัลแวร์ และดูไฟล์ที่ติดมัลแวร์และไฟล์ที่ถูกกักกันได้ หากกฎไฟร์วอลล์บล็อกเว็บไซต์ของลูกค้า ลูกค้าสามารถเลือกปิดกฎนั้นจากรายการกฎที่ปิดได้อย่างปลอดภัย เปิดแดชบอร์ดทราฟฟิกของลูกค้าใน LogSpot ได้ในคลิกเดียว เร็ว ๆ นี้จะรองรับแผงควบคุมอื่นด้วย"

@@ -36042,3 +36042,12 @@ msgstr "Értékesítsen VPS-eket a Hetzner Cloud, a Vultr, a DigitalOcean és a 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
 msgstr "Tárhely csak e-mailhez az Enhance rendszerben. Kínáljon például 1, 5 vagy 10 postafiókos csomagokat. Az ügyfelek az ügyfélfelületen kezelik a postafiókokat, jelszavakat, továbbítást és automatikus válaszokat, a leveleket pedig webmailben olvassák, a vezérlőpult elérése nélkül. Hamarosan további vezérlőpultok is elérhetők lesznek."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client Security Center"
+msgstr "Ügyfélbiztonsági központ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
+msgstr "Adjon minden ügyfélnek saját biztonsági panelt az ügyfélfelületen az Enhance rendszeren futó cPFence segítségével. Az ügyfelek be- és kikapcsolhatják a webhely tűzfalát, megnézhetik a blokkolt kéréseket, kereshetnek kártevőket, és megtekinthetik a fertőzött és karanténba helyezett fájlokat. Ha egy tűzfalszabály blokkolja a webhelyüket, a biztonságosan kikapcsolható szabályok listájáról kiválaszthatják és kikapcsolhatják. Egy kattintással megnyithatják a LogSpot forgalmi irányítópultját. Hamarosan további vezérlőpultok is támogatottak lesznek."
