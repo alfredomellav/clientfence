@@ -14,7 +14,9 @@ for ext in curl intl mbstring pdo_mysql zip gd; do  # bz2 no se usa en el códig
 done
 
 echo "== Dependencias PHP (src/vendor)"
-composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
+# COMPOSER_DISCARD_CHANGES: el compresor de symfony/intl modifica archivos de vendor tras instalar; sin esto,
+# la segunda compilación se niega a actualizar paquetes "con cambios sin confirmar".
+COMPOSER_DISCARD_CHANGES=true COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
 
 echo "== Assets del núcleo y del tema de administración"
 # npm ci sin NODE_ENV: las herramientas de compilación son devDependencies.
