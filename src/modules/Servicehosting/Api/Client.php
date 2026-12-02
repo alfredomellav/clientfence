@@ -61,6 +61,8 @@ class Client extends \ClientFence\Api\AbstractApi
     public function change_password($data)
     {
         [$order, $s] = $this->_getService($data);
+        // ClientFence core patch: the control panel password goes with the control panel sign-in.
+        $this->assertLogin($order, $s);
 
         return $this->getService()->changeAccountPassword($order, $s, $data);
     }
@@ -89,8 +91,18 @@ class Client extends \ClientFence\Api\AbstractApi
     public function get_login_url(array $data): string
     {
         [$order, $s] = $this->_getService($data);
+        $this->assertLogin($order, $s);
 
         return $this->getService()->generateLoginUrl($s);
+    }
+
+    /** ClientFence core patch: an extension may take the control panel sign-in off a hosting order (Panels::orderFeatures()). */
+    private function assertLogin(\Model_ClientOrder $order, \Model_ServiceHosting $s): void
+    {
+        $manager = (string) $this->getDi()['em']->getConnection()->fetchOne('SELECT manager FROM service_hosting_server WHERE id = ?', [$s->service_hosting_server_id]);
+        if (!in_array('login', Panels::orderFeatures($this->getDi(), (int) $order->id, Panels::panelNamed($manager)), true)) {
+            throw new InformationException('This hosting account does not offer this feature.');
+        }
     }
 
     public function _getService($data): array
@@ -153,7 +165,11 @@ class Client extends \ClientFence\Api\AbstractApi
         if (Users::context($di) !== null) {
             throw new InformationException('Only the account owner can restore backups.');
         }
-        ['order' => $order, 'manager' => $manager, 'account' => $account] = Panels::forClientOrder($di, (int) ($data['order_id'] ?? 0), (int) $this->getIdentity()->id, 'backups');
+        ['order' => $order, 'panel' => $panel, 'manager' => $manager, 'account' => $account] = Panels::forClientOrder($di, (int) ($data['order_id'] ?? 0), (int) $this->getIdentity()->id, 'backups');
+        // ClientFence core patch: restoring the email needs the order's email feature too (Panels::orderFeatures()).
+        if (!empty($data['include_emails']) && !in_array('email', Panels::orderFeatures($di, (int) $order['id'], $panel), true)) {
+            throw new InformationException('This hosting account does not offer this feature.');
+        }
         $config = json_decode((string) $di['em']->getConnection()->fetchOne('SELECT config FROM product WHERE id = ?', [$order['product_id']]), true);
         if ((string) ($config['client_backup_restore'] ?? '0') !== '1') {
             throw new InformationException('Backup restores are not enabled for this product.');
@@ -290,6 +306,7 @@ class Client extends \ClientFence\Api\AbstractApi
                 if ($allowance['limit'] !== null && $allowance['used'] >= $allowance['limit']) {
                     throw new InformationException('Your plan allows :limit mailboxes, and all are in use.', [':limit' => $allowance['limit']]);
                 }
+                $quota = $this->mailboxQuota($data, 'create', $quota);
             }
             $address = $mail->create((string) ($data['domain_id'] ?? ''), $username, $password !== '' ? $password : null, $quota, $forwarders);
             $this->logChange('created the email account %s', $address);
@@ -308,7 +325,7 @@ class Client extends \ClientFence\Api\AbstractApi
 
         return $this->mail($data, true, function (Mailboxes $mail) use ($data, $forwarders, $quota): bool {
             $this->limit('email_update', 60);
-            $mail->update(self::address($data), $quota, $forwarders);
+            $mail->update(self::address($data), $this->mailboxQuota($data, 'update', $quota), $forwarders);
             $this->logChange('changed the email account %s', self::address($data));
 
             return true;
@@ -428,6 +445,17 @@ class Client extends \ClientFence\Api\AbstractApi
         }
         ++$window['count'];
         $cache->save($item->set($window)->expiresAt(new \DateTimeImmutable('@' . $window['until'])));
+    }
+
+    /**
+     * ClientFence core patch: before a client mailbox is made or its size set, an extension's
+     * onBeforeServicehostingMailboxWrite listener may refuse (throw) or give the size in MB ($event->setReturnValue(int)).
+     */
+    private function mailboxQuota(mixed $data, string $action, ?int $quota): ?int
+    {
+        $size = $this->getDi()['events_manager']->fire(['event' => 'onBeforeServicehostingMailboxWrite', 'params' => ['order_id' => (int) $data['order_id'], 'action' => $action, 'quota_mb' => $quota]]);
+
+        return is_int($size) ? $size : $quota;
     }
 
     private function logChange(string $what, string $address): void

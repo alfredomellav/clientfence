@@ -122,7 +122,42 @@ final class Panels
             throw new InformationException('Hosting account not found');
         }
 
-        return ['order' => $order] + self::forService($di, (int) $order['service_id'], $feature);
+        $found = self::forService($di, (int) $order['service_id'], $feature);
+        if (!in_array($feature, self::orderFeatures($di, (int) $order['id'], $found['panel']), true)) {
+            throw new InformationException('This hosting account does not offer this feature.');
+        }
+
+        return ['order' => $order] + $found;
+    }
+
+    /**
+     * The client features one hosting order offers: its panel's (none when its server is not on one) and `login`
+     * (the control panel sign-in). An extension's onServicehostingOrderFeatures listener (params `order_id`, `panel`,
+     * `features`) may narrow it with $event->setReturnValue(list); it cannot add one. Staff pages do not ask.
+     *
+     * @return list<string>
+     */
+    public static function orderFeatures(\Pimple\Container $di, int $orderId, ?string $panel): array
+    {
+        // An order off any panel keeps every tab (each says it is unavailable), as before; forService() still refuses.
+        $features = [...($panel === null ? array_values(array_unique(array_merge(...array_column(self::PANELS, 'features')))) : self::PANELS[$panel]['features']), 'login'];
+        $narrowed = $di['events_manager']->fire(['event' => 'onServicehostingOrderFeatures', 'params' => ['order_id' => $orderId, 'panel' => $panel, 'features' => $features]]);
+
+        return is_array($narrowed) ? array_values(array_intersect($features, $narrowed)) : $features;
+    }
+
+    /**
+     * The panel whose server manager is $manager (a service_hosting_server.manager), or null.
+     */
+    public static function panelNamed(string $manager): ?string
+    {
+        foreach (self::PANELS as $id => $panel) {
+            if ($panel['manager'] === $manager) {
+                return $id;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -147,19 +182,20 @@ final class Panels
 
     /**
      * The client's active and suspended hosting orders (no panel calls): the order title, the
-     * domain, the hosting plan's name, when the order renews (null: never) and whether the plan allows
-     * email accounts (its email accounts limit is not 0). On a site that keeps its records apart,
-     * that site's orders only (ClientFence\Site::recordScope()).
+     * domain, the hosting plan's name, when the order renews (null: never), whether the plan allows
+     * email accounts (its email accounts limit is not 0) and the order's features (orderFeatures()). On a site that
+     * keeps its records apart, that site's orders only (ClientFence\Site::recordScope()).
      *
-     * @return list<array{order_id: int, title: string, domain: string, plan: string, status: string, expires_at: ?string, email: bool}>
+     * @return list<array{order_id: int, title: string, domain: string, plan: string, status: string, expires_at: ?string, email: bool, features: list<string>}>
      */
     public static function clientAccounts(\Pimple\Container $di, int $clientId): array
     {
         $scope = \ClientFence\Site::scopeSql($di, 'o.site', 'o.client_id');
         $rows = $di['em']->getConnection()->fetchAllAssociative(
-            "SELECT o.id, o.title, o.status, o.expires_at, CONCAT(COALESCE(h.sld, ''), COALESCE(h.tld, '')) AS domain, COALESCE(hp.name, '') AS plan, hp.max_pop
+            "SELECT o.id, o.title, o.status, o.expires_at, CONCAT(COALESCE(h.sld, ''), COALESCE(h.tld, '')) AS domain, COALESCE(hp.name, '') AS plan, hp.max_pop, COALESCE(s.manager, '') AS manager
              FROM client_order o LEFT JOIN service_hosting h ON h.id = o.service_id
              LEFT JOIN service_hosting_hp hp ON hp.id = h.service_hosting_hp_id
+             LEFT JOIN service_hosting_server s ON s.id = h.service_hosting_server_id
              WHERE o.client_id = ? AND o.service_type = 'hosting' AND o.status IN ('active', 'suspended')" . ($scope === null ? '' : ' AND ' . $scope[0]) . '
              ORDER BY o.id',
             [$clientId, ...($scope[1] ?? [])]
@@ -167,7 +203,7 @@ final class Panels
 
         return array_map(static fn (array $r): array => ['order_id' => (int) $r['id'], 'title' => (string) $r['title'], 'domain' => (string) $r['domain'],
             'plan' => (string) $r['plan'], 'status' => (string) $r['status'], 'expires_at' => $r['expires_at'] !== null ? (string) $r['expires_at'] : null,
-            'email' => (string) $r['max_pop'] !== '0'], $rows);
+            'email' => (string) $r['max_pop'] !== '0', 'features' => self::orderFeatures($di, (int) $r['id'], self::panelNamed((string) $r['manager']))], $rows);
     }
 
     /**

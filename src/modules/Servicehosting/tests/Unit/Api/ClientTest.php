@@ -63,6 +63,13 @@ test('testChangePassword', function (): void {
     ->andReturn(true);
 
     $apiMock->setService($serviceMock);
+    // ClientFence: change_password asks the order's features (Panels::orderFeatures()); no extension narrows them here.
+    $di = container();
+    $connection = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $connection->shouldReceive('fetchOne')->andReturn('Custom');
+    $di['em'] = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class)->shouldReceive('getConnection')->andReturn($connection)->getMock();
+    $di['events_manager'] = Mockery::mock()->shouldReceive('fire')->andReturn(null)->getMock();
+    $apiMock->setDi($di);
 
     $result = $apiMock->change_password([]);
     expect($result)->toBeBool();

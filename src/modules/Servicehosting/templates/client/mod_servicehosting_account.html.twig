@@ -5,7 +5,8 @@
    opens; Email (mod_servicehosting_account_email.html.twig), unless the plan allows no email accounts; and Backups, loaded from /hosting/:id/backups
    (mod_servicehosting_account_backups.html.twig) when the tab first opens. #clientfence-hosting-domains and
    #clientfence-hosting-email open a tab. `account` is one row of client.servicehosting_accounts (the controller checks
-   that it is the client's). #}
+   that it is the client's); a tab and the Control panel button show only when the order offers their feature
+   (`account.features`), and the first tab shown opens. #}
 {% extends "layout_default.html.twig" %}
 {% set active_menu = 'hosting' %}
 
@@ -20,6 +21,9 @@
     <li class="breadcrumb-item"><a href="{{ 'hosting'|url }}">{{ 'Hosting accounts'|trans }}</a></li>
     <li class="breadcrumb-item active" aria-current="page"><bdi>{{ name }}</bdi></li>
 {% endblock %}
+
+{% set tabs = ['usage', 'dns', 'email', 'backups']|filter(f => f in account.features and (f != 'email' or account.email)) %}
+{% set first = tabs|first %}
 
 {% block content %}
 {# ClientFence core patch: a Back link to the list this page belongs to. #}
@@ -47,10 +51,12 @@
         {% endif %}
         <div class="clientfence-hosting-actions">
             {% if account.status == 'active' %}
+                {% if 'login' in account.features %}
                 <button type="button" class="btn btn-primary" data-clientfence-panel-login="{{ account.order_id }}">
                     <svg class="icon icon-sm" aria-hidden="true"><use href="#layout-dashboard"/></svg>
                     {{ 'Control panel'|trans }}
                 </button>
+                {% endif %}
                 {% if account.domain %}
                     <a class="btn btn-outline-secondary" href="https://{{ account.domain }}" target="_blank" rel="noopener">
                         <svg class="icon icon-sm" aria-hidden="true"><use href="#external-link"/></svg>
@@ -64,36 +70,43 @@
 </div>
 
 <ul class="nav nav-pills clientfence-hosting-tabs mb-3" role="tablist">
+    {% if 'usage' in tabs %}
     <li class="nav-item" role="presentation">
-        <button type="button" class="nav-link active" data-bs-toggle="pill" data-bs-target="#clientfence-hosting-overview" role="tab" aria-controls="clientfence-hosting-overview" aria-selected="true">
+        <button type="button" class="nav-link{% if first == 'usage' %} active{% endif %}" data-bs-toggle="pill" data-bs-target="#clientfence-hosting-overview" role="tab" aria-controls="clientfence-hosting-overview" aria-selected="{{ first == 'usage' ? 'true' : 'false' }}">
             <svg class="icon icon-sm" aria-hidden="true"><use href="#activity"/></svg>
             {{ 'Overview'|trans }}
         </button>
     </li>
+    {% endif %}
+    {% if 'dns' in tabs %}
     <li class="nav-item" role="presentation">
-        <button type="button" class="nav-link" data-bs-toggle="pill" data-bs-target="#clientfence-hosting-domains" role="tab" aria-controls="clientfence-hosting-domains" aria-selected="false">
+        <button type="button" class="nav-link{% if first == 'dns' %} active{% endif %}" data-bs-toggle="pill" data-bs-target="#clientfence-hosting-domains" role="tab" aria-controls="clientfence-hosting-domains" aria-selected="{{ first == 'dns' ? 'true' : 'false' }}">
             <svg class="icon icon-sm" aria-hidden="true"><use href="#world"/></svg>
             {{ 'Domains'|trans }}
         </button>
     </li>
-    {% if account.email %}
+    {% endif %}
+    {% if 'email' in tabs %}
     <li class="nav-item" role="presentation">
-        <button type="button" class="nav-link" data-bs-toggle="pill" data-bs-target="#clientfence-hosting-email" role="tab" aria-controls="clientfence-hosting-email" aria-selected="false">
+        <button type="button" class="nav-link{% if first == 'email' %} active{% endif %}" data-bs-toggle="pill" data-bs-target="#clientfence-hosting-email" role="tab" aria-controls="clientfence-hosting-email" aria-selected="{{ first == 'email' ? 'true' : 'false' }}">
             <svg class="icon icon-sm" aria-hidden="true"><use href="#mail"/></svg>
             {{ 'Email'|trans }}
         </button>
     </li>
     {% endif %}
+    {% if 'backups' in tabs %}
     <li class="nav-item" role="presentation">
-        <button type="button" class="nav-link" data-bs-toggle="pill" data-bs-target="#clientfence-hosting-backups" role="tab" aria-controls="clientfence-hosting-backups" aria-selected="false">
+        <button type="button" class="nav-link{% if first == 'backups' %} active{% endif %}" data-bs-toggle="pill" data-bs-target="#clientfence-hosting-backups" role="tab" aria-controls="clientfence-hosting-backups" aria-selected="{{ first == 'backups' ? 'true' : 'false' }}">
             <svg class="icon icon-sm" aria-hidden="true"><use href="#history"/></svg>
             {{ 'Backups'|trans }}
         </button>
     </li>
+    {% endif %}
 </ul>
 
 <div class="tab-content">
-    <div class="tab-pane fade show active" id="clientfence-hosting-overview" role="tabpanel" tabindex="0">
+    {% if 'usage' in tabs %}
+    <div class="tab-pane fade{% if first == 'usage' %} show active{% endif %}" id="clientfence-hosting-overview" role="tabpanel" tabindex="0">
         <div class="clientfence-hosting-usage-content" data-usage-url="{{ ('hosting/' ~ account.order_id ~ '/usage')|url }}" aria-live="polite">
             <div class="card">
                 <div class="card-body d-flex align-items-center gap-2 small text-secondary">
@@ -103,7 +116,9 @@
             </div>
         </div>
     </div>
-    <div class="tab-pane fade" id="clientfence-hosting-domains" role="tabpanel" tabindex="0">
+    {% endif %}
+    {% if 'dns' in tabs %}
+    <div class="tab-pane fade{% if first == 'dns' %} show active{% endif %}" id="clientfence-hosting-domains" role="tabpanel" tabindex="0">
         <div class="clientfence-hosting-domains-content" data-fragment-url="{{ ('hosting/' ~ account.order_id ~ '/domains')|url }}" aria-live="polite">
             <div class="card">
                 <div class="card-body d-flex align-items-center gap-2 small text-secondary">
@@ -113,12 +128,14 @@
             </div>
         </div>
     </div>
-    {% if account.email %}
-    <div class="tab-pane fade" id="clientfence-hosting-email" role="tabpanel" tabindex="0">
+    {% endif %}
+    {% if 'email' in tabs %}
+    <div class="tab-pane fade{% if first == 'email' %} show active{% endif %}" id="clientfence-hosting-email" role="tabpanel" tabindex="0">
         {% include 'mod_servicehosting_account_email.html.twig' with { 'account': account } %}
     </div>
     {% endif %}
-    <div class="tab-pane fade" id="clientfence-hosting-backups" role="tabpanel" tabindex="0">
+    {% if 'backups' in tabs %}
+    <div class="tab-pane fade{% if first == 'backups' %} show active{% endif %}" id="clientfence-hosting-backups" role="tabpanel" tabindex="0">
         <div class="clientfence-hosting-backups-content" data-fragment-url="{{ ('hosting/' ~ account.order_id ~ '/backups')|url }}" aria-live="polite">
             <div class="card">
                 <div class="card-body d-flex align-items-center gap-2 small text-secondary">
@@ -128,6 +145,7 @@
             </div>
         </div>
     </div>
+    {% endif %}
 </div>
 {% endblock %}
 
@@ -182,63 +200,74 @@
 
         // The usage is read live from the panel after the page shows.
         const usage = document.querySelector('.clientfence-hosting-usage-content[data-usage-url]');
-        panel(usage, usage.dataset.usageUrl, texts.unavailable)();
+        if (usage) {
+            panel(usage, usage.dataset.usageUrl, texts.unavailable)();
+        }
 
         // The domains are looked up the first time their tab opens; "Check again" looks again.
         const domains = document.querySelector('.clientfence-hosting-domains-content[data-fragment-url]');
-        const loadDomains = panel(domains, domains.dataset.fragmentUrl, texts.domains_unavailable);
-        const domainsTab = document.querySelector('[data-bs-target="#clientfence-hosting-domains"]');
-        let domainsLoaded = false;
-        const showDomains = () => {
-            if (!domainsLoaded) {
-                domainsLoaded = true;
-                loadDomains();
+        if (domains) {
+            const loadDomains = panel(domains, domains.dataset.fragmentUrl, texts.domains_unavailable);
+            const domainsTab = document.querySelector('[data-bs-target="#clientfence-hosting-domains"]');
+            let domainsLoaded = false;
+            const showDomains = () => {
+                if (!domainsLoaded) {
+                    domainsLoaded = true;
+                    loadDomains();
+                }
+            };
+            domainsTab.addEventListener('shown.bs.tab', showDomains);
+            if (domainsTab.classList.contains('active')) {
+                showDomains();
             }
-        };
-        domainsTab.addEventListener('shown.bs.tab', showDomains);
-        if (domainsTab.classList.contains('active')) {
-            showDomains();
+            // An account with several websites: the picker shows another one; "Check again" keeps it.
+            let domainsWebsite = '';
+            domains.addEventListener('click', (event) => {
+                if (event.target.closest('[data-domains-refresh]')) {
+                    loadDomains(`refresh=1&website=${encodeURIComponent(domainsWebsite)}`);
+                }
+            });
+            domains.addEventListener('change', (event) => {
+                if (event.target.matches('[data-domains-website]')) {
+                    domainsWebsite = event.target.value;
+                    loadDomains(`website=${encodeURIComponent(domainsWebsite)}`);
+                }
+            });
         }
-        // An account with several websites: the picker shows another one; "Check again" keeps it.
-        let domainsWebsite = '';
-        domains.addEventListener('click', (event) => {
-            if (event.target.closest('[data-domains-refresh]')) {
-                loadDomains(`refresh=1&website=${encodeURIComponent(domainsWebsite)}`);
-            }
-        });
-        domains.addEventListener('change', (event) => {
-            if (event.target.matches('[data-domains-website]')) {
-                domainsWebsite = event.target.value;
-                loadDomains(`website=${encodeURIComponent(domainsWebsite)}`);
-            }
-        });
 
         // The backups are listed the first time their tab opens; a restore is sent from its form.
         const backups = document.querySelector('.clientfence-hosting-backups-content[data-fragment-url]');
-        const loadBackups = panel(backups, backups.dataset.fragmentUrl, texts.backups_unavailable);
-        document.querySelector('[data-bs-target="#clientfence-hosting-backups"]').addEventListener('shown.bs.tab', () => {
-            if (!backups.dataset.loaded) {
-                backups.dataset.loaded = '1';
-                loadBackups();
+        if (backups) {
+            const loadBackups = panel(backups, backups.dataset.fragmentUrl, texts.backups_unavailable);
+            const backupsTab = document.querySelector('[data-bs-target="#clientfence-hosting-backups"]');
+            const showBackups = () => {
+                if (!backups.dataset.loaded) {
+                    backups.dataset.loaded = '1';
+                    loadBackups();
+                }
+            };
+            backupsTab.addEventListener('shown.bs.tab', showBackups, { once: true });
+            if (backupsTab.classList.contains('active')) {
+                showBackups();
             }
-        }, { once: true });
-        backups.addEventListener('submit', (event) => {
-            const form = event.target.closest('[data-backup-restore]');
-            if (!form) {
-                return;
-            }
-            event.preventDefault();
-            const button = form.querySelector('[type="submit"]');
-            button.disabled = true;
-            ClientFence.api.client.post('servicehosting/restore', { order_id: {{ account.order_id }}, ...Object.fromEntries(new FormData(form)) }, () => {
-                form.closest('details').open = false;
-                button.disabled = false;
-                ClientFence.message(texts.restore_started, 'success');
-            }, (error) => {
-                button.disabled = false;
-                ClientFence.message(error?.message || String(error), 'error');
+            backups.addEventListener('submit', (event) => {
+                const form = event.target.closest('[data-backup-restore]');
+                if (!form) {
+                    return;
+                }
+                event.preventDefault();
+                const button = form.querySelector('[type="submit"]');
+                button.disabled = true;
+                ClientFence.api.client.post('servicehosting/restore', { order_id: {{ account.order_id }}, ...Object.fromEntries(new FormData(form)) }, () => {
+                    form.closest('details').open = false;
+                    button.disabled = false;
+                    ClientFence.message(texts.restore_started, 'success');
+                }, (error) => {
+                    button.disabled = false;
+                    ClientFence.message(error?.message || String(error), 'error');
+                });
             });
-        });
+        }
 
         // A one-time sign-in link to the control panel, opened in a new tab. The tab opens on the
         // click, before the link is ready, so pop-up blockers let it through.

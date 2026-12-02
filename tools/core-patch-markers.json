@@ -12014,5 +12014,21 @@
     {
         "file": "themes/palisade/html/mod_order_product.html.twig",
         "done": "ClientFence core patch: only the methods the product's category allows (product_id), as checkout accepts."
+    },
+    {
+        "file": "modules/Servicehosting/Api/Client.php",
+        "done": "ClientFence core patch: an extension may take the control panel sign-in off a hosting order (Panels::orderFeatures())."
+    },
+    {
+        "file": "modules/Servicehosting/Api/Client.php",
+        "done": "ClientFence core patch: the control panel password goes with the control panel sign-in."
+    },
+    {
+        "file": "modules/Servicehosting/Api/Client.php",
+        "done": "ClientFence core patch: restoring the email needs the order's email feature too (Panels::orderFeatures())."
+    },
+    {
+        "file": "modules/Servicehosting/Api/Client.php",
+        "done": "ClientFence core patch: before a client mailbox is made or its size set, an extension's"
     }
 ]
