@@ -24,8 +24,9 @@ function dnsServiceFixture(DnsHostingProviderInterface $provider): array
     $config->setProxyNamespace('DnsTestProxies');
     $em = new EntityManager($db, $config);
     (new SchemaTool($em))->createSchema([$em->getClassMetadata(ServiceDns::class)]);
-    $db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, product_id INTEGER, service_id INTEGER, service_type TEXT, status TEXT, config TEXT)');
+    $db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, product_id INTEGER, service_id INTEGER, service_type TEXT, status TEXT, config TEXT, unpaid_invoice_id INTEGER)');
     $db->executeStatement('CREATE TABLE product (id INTEGER PRIMARY KEY, config TEXT)');
+    $db->executeStatement('CREATE TABLE tld (id INTEGER PRIMARY KEY, tld TEXT)');
     $di = container();
     $di['dbal'] = $db;
     $di['em'] = $em;
@@ -211,6 +212,41 @@ test('Servicednshosting activation refuses a zone another order took since this 
     $second->id = 9;
 
     expect(fn () => $service->action_activate($second))->toThrow(InformationException::class, 'This DNS zone, or a zone above or below it, already has an order.');
+});
+
+test('Servicednshosting lets another client order a zone still awaiting its first payment', function (string $status, bool $hasZone): void {
+    [$service, , , $db] = dnsServiceFixture(Mockery::mock(DnsHostingProviderInterface::class));
+    $data = ['domain_name' => 'other.org'];
+    $db->insert('client_order', [
+        'id' => 9, 'client_id' => 7, 'service_type' => 'dnshosting', 'status' => $status,
+        'config' => json_encode($data), 'unpaid_invoice_id' => 12,
+    ]);
+    if ($hasZone) {
+        $db->insert('service_dnshosting', ['order_id' => 9, 'domain_name' => 'other.org', 'config' => '{}', 'nameservers' => '[]']);
+    }
+
+    $service->validateOrderData($data);
+
+    expect($data['quantity'])->toBe(1);
+})->with([
+    'pending setup' => ['pending_setup', false],
+    'failed setup with a zone row' => ['failed_setup', true],
+]);
+
+test('Servicednshosting refuses a public suffix as a zone', function (string $name): void {
+    [$service, , , $db, $product] = dnsServiceFixture(Mockery::mock(DnsHostingProviderInterface::class));
+    $db->insert('tld', ['tld' => '.co.uk']);
+    $data = $service->attachOrderConfig($product, ['domain_name' => $name]);
+
+    expect(fn () => $service->validateOrderData($data))
+        ->toThrow(InformationException::class, 'Enter your full domain name, such as example.com, not only its ending.');
+})->with(['CO.UK.', "co.uk\u{3002}"]);
+
+test('Servicednshosting refuses a one-label name ending in an ideographic full stop', function (): void {
+    [$service, , , , $product] = dnsServiceFixture(Mockery::mock(DnsHostingProviderInterface::class));
+
+    expect(fn () => $service->attachOrderConfig($product, ['domain_name' => "io\u{3002}"]))
+        ->toThrow(InformationException::class, 'Enter a valid domain name.');
 });
 
 test('Servicednshosting orders a Unicode domain under its nontransitional name', function (): void {

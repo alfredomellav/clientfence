@@ -21,8 +21,9 @@ test('settings-index.json is up to date (run php tools/build-settings-index.php)
 test('every extra word names a page or tab of the index', function (): void {
     $keys = [];
     foreach (json_decode((string) file_get_contents(SettingsIndex::FILE), true) as $entry) {
-        $keys[$entry['mod']] = true;
-        $keys[$entry['mod'] . '#' . $entry['tab']] = true;
+        $key = $entry['address'] ?? $entry['mod'];
+        $keys[$key] = true;
+        $keys[$key . '#' . $entry['tab']] = true;
     }
 
     expect(array_diff(array_keys(SettingsIndex::WORDS), array_keys($keys)))->toBe([]);
@@ -103,6 +104,31 @@ test('staff see only the settings pages they may open', function (): void {
             'words' => SettingsIndex::WORDS['security#tab-signin'],
             'url' => 'extension/settings/security#tab-signin',
         ]);
+});
+
+test('Nameservers search opens the Domain Registration tab', function (): void {
+    $di = new Pimple\Container();
+    $extension = Mockery::mock(ClientFence\Mod\Extension\Service::class);
+    $extension->shouldReceive('isExtensionActive')->andReturnUsing(fn (string $type, string $mod): bool => $mod === 'servicedomain');
+    // Domain Registration has no manage_settings permission: the page needs what its lists and nameserver settings need.
+    $extension->shouldNotReceive('hasManagePermission');
+    $staff = Mockery::mock(ClientFence\Mod\Staff\Service::class);
+    $staff->shouldReceive('checkPermissionsAndThrowException')->with('servicedomain', 'manage_tlds')->once();
+    $staff->shouldReceive('checkPermissionsAndThrowException')->with('servicedomain', 'manage_registrars')->once();
+    $staff->shouldReceive('checkPermissionsAndThrowException')->with('system', 'manage_settings')->once();
+    $module = Mockery::mock(ClientFence\Module::class);
+    $module->shouldReceive('getManifest')->andReturn(['name' => 'Domain product type']);
+    $di['mod_service'] = $di->protect(fn (string $name) => $name === 'staff' ? $staff : $extension);
+    $di['mod'] = $di->protect(fn () => $module);
+
+    $entries = SettingsIndex::forAdmin($di);
+    $nameservers = array_values(array_filter($entries, fn (array $entry): bool => $entry['kind'] === 'tab' && $entry['label'] === 'Nameservers'));
+
+    expect($nameservers)->toHaveCount(1)
+        ->and($nameservers[0]['url'])->toBe('servicedomain#tab-nameservers')
+        ->and($nameservers[0]['page'])->toBe('Domain Registration')
+        ->and(explode(' ', $nameservers[0]['words']))->toContain('nameserver')
+        ->and($nameservers[0]['words'])->toEndWith('Domain product type');
 });
 
 test('a switched-on module added after the release is read from its own settings template, through the cache', function (bool $active, bool $broken = false): void {

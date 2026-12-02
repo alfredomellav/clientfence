@@ -219,12 +219,15 @@ test('getSessionCart creates a new cart when one does not exist', function (?int
         $currencyRepositoryMock->shouldNotReceive('findDefault');
     }
 
-    $currencyServiceMock = Mockery::mock(CurrencyService::class)->makePartial();
+    // ClientFence: the signed-in client's own currency, read from the repository (no system default for them here).
     if ($getCurrencyByClientIdExpects === 'atLeastOnce') {
-        $currencyServiceMock->shouldReceive('getCurrencyByClientId')->atLeast()->once()->andReturn($currencyModel);
+        $currencyRepositoryMock->shouldReceive('getClientCurrencyCode')->atLeast()->once()->with(100)->andReturn('USD');
+        $currencyRepositoryMock->shouldReceive('findOneByCode')->atLeast()->once()->with('USD')->andReturn($currencyModel);
     } else {
-        $currencyServiceMock->shouldNotReceive('getCurrencyByClientId');
+        $currencyRepositoryMock->shouldNotReceive('getClientCurrencyCode');
     }
+    $currencyServiceMock = Mockery::mock(CurrencyService::class)->makePartial();
+    $currencyServiceMock->shouldNotReceive('getCurrencyByClientId');
     $currencyServiceMock->shouldReceive('getCurrencyRepository')->atLeast()->once()->andReturn($currencyRepositoryMock);
 
     $di = container();
@@ -750,24 +753,111 @@ test('checkoutCart returns array with expected keys', function (): void {
         ->toBe([['event' => 'onAfterOrderCreate', 'params' => ['id' => 99, 'client_id' => 0], 'isolated' => true], ['event' => 'onAfterOrderCreate', 'params' => ['id' => 100, 'client_id' => 0], 'isolated' => true]]);
 });
 
-test('checkoutCart refuses a payment method the checkout does not offer (CF-172)', function (): void {
-    $serviceMock = Mockery::mock(Service::class)->makePartial();
-    $serviceMock->allows('toApiArray')->andReturn(['currency' => ['code' => 'USD'], 'total' => 20.0]);
-    $serviceMock->shouldNotReceive('createFromCart');
-    $db = Mockery::mock(\ClientFence\Database::class);
-    // No enabled gateway takes this cart: a made-up or disabled id is not among the offered methods.
-    $db->allows('find')->andReturn([]);
-    $session = Mockery::mock();
-    $session->allows('get')->andReturn(7);
-    $di = container();
-    $di['db'] = $db;
-    $di['session'] = $session;
-    $di['mod_service'] = $di->protect(fn () => Mockery::mock());
-    $serviceMock->setDi($di);
+test('checkout uses the offered category methods and the final balance to decide whether to take payment', function (int $total, float $credit, ?int $gatewayId, ?string $error): void {
+    $cart = createEntity(Cart::class, ['id' => 3, 'currency_id' => 2]);
+    $client = createEntity(Client::class, ['id' => 9, 'currency' => 'USD']);
+    $line = createEntity(CartProduct::class, ['id' => 13]);
+    $item = [
+        'product_id' => 5, 'form_id' => null, 'title' => 'Example product', 'type' => 'service',
+        'unit' => 'service', 'period' => null, 'quantity' => 1, 'price' => $total,
+        'discount_price' => 0, 'setup_price' => 0, 'discount_setup' => 0, 'recurring_price' => 0, 'recurring_discount' => 0,
+    ];
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->allows('toApiArray')->andReturn(['items' => [$item], 'total' => $total]);
+    $service->allows('getCartProducts')->andReturn([$line]);
+    $service->allows('cartProductToApiArray')->andReturn($item);
+    $service->allows('cartCategoryGateways')->andReturn([8]);
+    $service->allows('isStockAvailable')->andReturn(true);
+    $currencies = Mockery::mock(CurrencyRepository::class);
+    $currencies->allows('find')->with(2)->andReturn(createEntity(Currency::class, ['code' => 'USD', 'conversion_rate' => 1.0]));
+    $currency = Mockery::mock(CurrencyService::class);
+    $currency->allows('getCurrencyRepository')->andReturn($currencies);
+    $products = Mockery::mock(ProductService::class);
+    $products->allows('findProductById')->with(5)->andReturn(createEntity(Product::class, ['id' => 5, 'status' => 'enabled', 'type' => 'service', 'setup' => 'manual']));
+    $orders = Mockery::mock(ClientFence\Mod\Order\Service::class);
+    $orders->allows('saveStatusChange');
+    $orders->allows('toApiArray')->andReturn(['product_id' => 5, 'total' => $total, 'discount' => 0]);
+    $clients = Mockery::mock(ClientFence\Mod\Client\Service::class);
+    $clients->allows('isClientTaxable')->andReturn(false);
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new Tests\Helpers\DummyBean());
+    $invoice->id = 456;
+    $invoice->status = Model_Invoice::STATUS_UNPAID;
+    $invoices = Mockery::mock(ClientFence\Mod\Invoice\Service::class);
+    $invoices->allows('prepareInvoice')->andReturnUsing(function (Model_Client $client, array $data) use ($invoice): Model_Invoice {
+        $invoice->gateway_id = $data['gateway_id'];
 
-    expect(fn () => $serviceMock->checkoutCart(createEntity(Cart::class), createEntity(Client::class), 99999999))
-        ->toThrow(ClientFence\InformationException::class, 'Payment method not found');
-});
+        return $invoice;
+    });
+    $invoices->allows('getFreeCredit')->andReturn($credit);
+    $invoices->allows('getBalanceDue')->with($invoice)->andReturn(20.0);
+    $invoices->shouldReceive('approveInvoice')->times($credit > 0 ? 1 : 0)->andReturnUsing(function (Model_Invoice $model): bool {
+        $model->status = Model_Invoice::STATUS_PAID;
+
+        return true;
+    });
+    $gateway = new Model_PayGateway();
+    $gateway->loadBean(new Tests\Helpers\DummyBean());
+    $gateway->id = 8;
+    $gateway->allow_single = true;
+    $gateway->accepted_currencies = '["EUR"]';
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->allows('wrapInTransaction')->andReturnUsing(fn (Closure $work) => $work());
+    $em->allows('persist')->andReturnUsing(function (Order $order): void {
+        (new ReflectionProperty($order, 'id'))->setValue($order, 99);
+    });
+    $em->allows('flush');
+    $di = container();
+    $di['db']->allows('find')->with('PayGateway', 'enabled = 1 ORDER BY position, id')->andReturn([$gateway]);
+    $di['db']->allows('getExistingModelById')->andReturn(cartServiceCreateLegacyClient());
+    $di['em'] = $em;
+    $gatewayService = new ClientFence\Mod\Invoice\ServicePayGateway();
+    $gatewayService->setDi($di);
+    $di['mod_service'] = $di->protect(fn (string $name, string $sub = '') => match ($name) {
+        'currency' => $currency,
+        'Invoice' => $sub === 'PayGateway' ? $gatewayService : $invoices,
+        'client' => $clients,
+        'order', 'Order' => $orders,
+        'Product' => $products,
+        'extension' => extensionServiceWithoutClientfence(),
+    });
+    $service->setDi($di);
+
+    if ($error !== null) {
+        expect(fn () => $service->createFromCart($client, $gatewayId, $cart))
+            ->toThrow(ClientFence\InformationException::class, $error);
+    } else {
+        $result = $service->createFromCart($client, $gatewayId, $cart);
+        expect($result[1])->toBe($total > 0 ? $invoice : null)
+            ->and($result[1]?->gateway_id)->toBeNull();
+    }
+})->with([
+    'no category method offered in the cart currency' => [100, 0.0, null, 'These products cannot be paid with the same payment method. Please order them separately.'],
+    'credit covers the final invoice balance despite a submitted gateway' => [100, 20.0, 8, null],
+    'free cart without a gateway' => [0, 0.0, null, null],
+    'forged gateway still refused on a free cart' => [0, 0.0, 99999999, 'Payment method not found'],
+]);
+
+test('bundled add-ons use the main cart product category', function (array $main, array $config): void {
+    $addon = createEntity(Product::class, ['id' => 2, 'is_addon' => true]);
+    $products = Mockery::mock(ProductService::class);
+    $products->allows('findProductById')->with(2)->andReturn($addon);
+    $db = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $db->shouldReceive('fetchFirstColumn')->with(Mockery::type('string'), [[1]], Mockery::type('array'))->once()->andReturn(['[8]']);
+    $di = container();
+    $di['dbal'] = $db;
+    $di['mod_service'] = $di->protect(fn () => $products);
+    $service = new Service();
+    $service->setDi($di);
+
+    expect($service->cartCategoryGateways(new Cart(), [
+        ['product_id' => 1] + $main,
+        ['product_id' => 2] + $config,
+    ]))->toBe([8]);
+})->with([
+    'family token' => [[Service::CART_FAMILY_KEY => 'family'], [Service::CART_FAMILY_KEY => 'family']],
+    'legacy parent product' => [[], ['parent_id' => 1]],
+]);
 
 test('checkoutCart throws exception when client is not able to use promo', function (): void {
     $cart = createEntity(Cart::class);
@@ -967,6 +1057,7 @@ test('createFromCart with promo entity uses product promo service', function (fl
         'client' => $clientService,
         'Product' => $productService,
         'order', 'Order' => $orderService,
+        'extension' => extensionServiceWithoutClientfence(),
         default => null,
     });
 
@@ -1146,6 +1237,7 @@ test('createFromCart normalizes legacy invoice id before setting it on the order
         $serviceName === 'Product' => $productService,
         $serviceName === 'order' || $serviceName === 'Order' => $orderService,
         $serviceName === 'Invoice' => $invoiceService,
+        $serviceName === 'extension' => extensionServiceWithoutClientfence(),
         default => null,
     });
 
@@ -1252,6 +1344,7 @@ test('createFromCart leaves a held order\'s invoice a draft, sets nothing up and
         $serviceName === 'Product' => $productService,
         $serviceName === 'order' || $serviceName === 'Order' => $orderService,
         $serviceName === 'Invoice' => $invoiceService,
+        $serviceName === 'extension' => extensionServiceWithoutClientfence(),
         default => null,
     });
 
@@ -1313,6 +1406,7 @@ test('createFromCart links the setup fee invoice line to its order', function ()
         'Product' => $productService,
         'order', 'Order' => $orderService,
         'Invoice' => $invoiceService,
+        'extension' => extensionServiceWithoutClientfence(),
     });
     $service->setDi($di);
 
@@ -1357,6 +1451,7 @@ test('createFromCart refuses a DNS zone taken since it was added, or ordered twi
         'client' => $clientService,
         'Product' => $productService,
         'servicednshosting' => $dnsService,
+        'extension' => extensionServiceWithoutClientfence(),
         default => $orderService,
     });
     $service->setDi($di);
@@ -1467,6 +1562,7 @@ test('createFromCart compensates promo usage on transaction failure', function (
         'client' => $clientService,
         'Product' => $productService,
         'order', 'Order' => $orderService,
+        'extension' => extensionServiceWithoutClientfence(),
         default => null,
     });
 
@@ -1568,6 +1664,7 @@ test('createFromCart does not roll back order creation when synchronous activati
         'client' => $clientService,
         'Product' => $productService,
         'order', 'Order' => $orderService,
+        'extension' => extensionServiceWithoutClientfence(),
         default => null,
     });
 
@@ -1887,6 +1984,57 @@ test('addItem rejects duplicate domain transfer', function (): void {
 
     expect(fn () => $serviceMock->addItem($cartModel, $productModel, ['transfer_sld' => 'example', 'transfer_tld' => '.net']))
         ->toThrow(ClientFence\InformationException::class, 'This domain is already in the cart.');
+});
+
+test('addItem rejects overlapping DNS hosting zones and accepts a different zone', function (): void {
+    $cartModel = createEntity(Cart::class, ['id' => 2]);
+    $productModel = createProductEntity(id: 7, type: ProductService::DNS);
+    $existingCartProduct = createEntity(CartProduct::class, [
+        'product_id' => 8,
+        'config' => json_encode(['domain_name' => ' Example.COM. ']),
+    ]);
+    $idnCartProduct = createEntity(CartProduct::class, [
+        'product_id' => 9,
+        'config' => json_encode(['domain_name' => 'xn--strae-oqa.de']),
+    ]);
+
+    $cartProductRepo = Mockery::mock(CartProductRepository::class);
+    $cartProductRepo->shouldReceive('findByCartId')->with(2)->andReturn([$existingCartProduct, $idnCartProduct]);
+    $productRepo = Mockery::mock(\ClientFence\Mod\Product\Repository\ProductRepository::class);
+    $productRepo->shouldReceive('find')->with(8)->andReturn(createProductEntity(id: 8, type: ProductService::DNS));
+    $productRepo->shouldReceive('find')->with(9)->andReturn(createProductEntity(id: 9, type: ProductService::DNS));
+
+    $emMock = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $emMock->shouldReceive('getRepository')->with(CartProduct::class)->andReturn($cartProductRepo);
+    $emMock->shouldReceive('persist')->once()->with(Mockery::type(CartProduct::class));
+    $emMock->shouldReceive('flush')->once();
+
+    $productService = Mockery::mock(ProductService::class);
+    $productService->shouldReceive('getProductRepository')->andReturn($productRepo);
+    $productService->shouldReceive('getProductModuleService')->with($productModel)->andReturn(new ClientFence\Mod\Servicednshosting\Service());
+    $productService->shouldReceive('isRecurrentProductPricing')->with($productModel)->andReturn(false);
+    $productService->shouldReceive('isStockAvailable')->with($productModel, 1)->andReturn(true);
+    $productService->shouldReceive('prepareCartProductConfig')->with($productModel, ['domain_name' => 'example.net'], false)
+        ->andReturn(['domain_name' => 'example.net']);
+
+    $di = container();
+    $di['em'] = $emMock;
+    $di['logger'] = new \ClientFence\Log();
+    $di['mod_service'] = $di->protect(fn ($name) => $productService);
+    $service = new Service();
+    $service->setDi($di);
+
+    foreach (['example.com', ' WWW.Example.com. ', 'straße.de'] as $zone) {
+        expect(fn () => $service->addItem($cartModel, $productModel, ['domain_name' => $zone]))
+            ->toThrow(ClientFence\InformationException::class, 'This domain is already in the cart.');
+    }
+    expect($service->addItem($cartModel, $productModel, ['domain_name' => 'example.net']))->toBeTrue();
+
+    // An empty domain reaches the module's own check instead of a PHP error from idn_to_ascii().
+    $productService->shouldReceive('prepareCartProductConfig')->with($productModel, ['domain_name' => ' . '], false)
+        ->andThrow(new ClientFence\InformationException('Enter a valid domain name.'));
+    expect(fn () => $service->addItem($cartModel, $productModel, ['domain_name' => ' . ']))
+        ->toThrow(ClientFence\InformationException::class, 'Enter a valid domain name.');
 });
 
 test('addItem rejects duplicate domain nested', function (): void {

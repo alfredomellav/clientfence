@@ -43,9 +43,11 @@ class Admin extends \ClientFence\Api\AbstractApi
         // ClientFence core patch: `assigned`: me, none, any or a staff id (TicketAssign).
         $data['bf_assigned'] = \ClientFence\Mod\Support\TicketAssign::listFilter($this->getDi(), $data['assigned'] ?? '', $this->ticketFileAdminId());
 
-        $pager = $this->getDi()['pager']->paginateMappedQuery($repo->getSearchQueryBuilder($data), PaginationOptions::fromArray($data), static fn (SupportTicket $ticket): SupportTicket => $ticket);
+        // ClientFence core patch: the site filter and each ticket's site name (ClientFence\Site, only with a site module).
+        $site = \ClientFence\Site::staffFilter($this->getDi(), $data['site'] ?? null);
+        $pager = \ClientFence\Site::filtered($this->getDi(), $site, 'ticket', fn (): array => $this->getDi()['pager']->paginateMappedQuery($repo->getSearchQueryBuilder($data), PaginationOptions::fromArray($data), static fn (SupportTicket $ticket): SupportTicket => $ticket));
         // ClientFence core patch: the page's tickets in a few queries (Support\Service::listToApiArray()).
-        $pager['list'] = $this->getService()->listToApiArray($pager['list'], $this->getIdentity());
+        $pager['list'] = \ClientFence\Site::named($this->getDi(), 'ticket', $this->getService()->listToApiArray($pager['list'], $this->getIdentity()));
 
         return $pager;
     }
@@ -348,7 +350,8 @@ class Admin extends \ClientFence\Api\AbstractApi
         // ClientFence core patch: a ticket for a client who does not exist is refused before it is saved.
         $this->getDi()['db']->getExistingModelById('Client', (int) ($data['client_id'] ?? 0), 'Client not found.');
 
-        return $this->getService()->ticketCreateForAdmin((int) $data['client_id'], $helpdesk, $data, $this->getIdentity());
+        // ClientFence core patch: the ticket (and its emails) on the site staff chose, one the client may use (ClientFence\Site).
+        return \ClientFence\Site::onClientSite($this->getDi(), (int) $data['client_id'], $data['site'] ?? null, fn (): int => $this->getService()->ticketCreateForAdmin((int) $data['client_id'], $helpdesk, $data, $this->getIdentity()));
     }
 
     /**

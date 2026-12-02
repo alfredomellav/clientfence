@@ -20,15 +20,57 @@
             {% endif %}
         </div>
         <div class="card-body">
+            {# ClientFence core patch: the Pro card first, in its own colour, for Super Administrators (Clientfence Pro.php); with a licence key, a Pro card heads the Billing group instead. #}
+            {% set pro = admin.clientfence_setup_allowed ? admin.clientfence_pro_get : null %}
+            {% if pro and not pro.has_key %}
+                <section class="cf-pro-band cf-pro-card" aria-labelledby="cf-pro-card-title">
+                    <span class="bf-tile cf-pro-tile" aria-hidden="true"><svg class="icon"><use href="#key" /></svg></span>
+                    <div class="flex-fill min-w-0">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <h4 class="cf-pro-title" id="cf-pro-card-title">ClientFence Pro</h4>
+                            <span class="cf-pro-soon">{{ 'Coming soon'|trans }}</span>
+                        </div>
+                        <ul class="cf-pro-chips">
+                            <li>{{ 'Cloud VPS'|trans }}</li>
+                            <li>{{ 'Proxmox VPS'|trans }}</li>
+                            <li>{{ 'Multi-Brand'|trans }}</li>
+                            <li>{{ 'Usage billing'|trans }}</li>
+                            <li>{{ 'AI reply drafts'|trans }}</li>
+                            <li>{{ 'No “Powered by” link'|trans }}</li>
+                        </ul>
+                        <p class="cf-pro-note">{{ 'More features are coming to the paid plans soon.'|trans }}</p>
+                    </div>
+                    <a class="btn cf-pro-open" href="{{ 'clientfence/pro'|url }}">
+                        {{ 'Open Pro'|trans }}
+                        <svg class="icon bf-flip" aria-hidden="true"><use href="#chevron-right" /></svg>
+                    </a>
+                </section>
+            {% endif %}
             {# ClientFence core patch: the settings cards in groups, each with an icon tile in its group's shade (CF-135 redesign). #}
             {% set hub_group = { 'invoice': 'billing', 'currency': 'billing', 'order': 'billing', 'formbuilder': 'billing', 'client': 'clients', 'support': 'clients', 'email': 'clients', 'security': 'security', 'antispam': 'security' } %}
             {% set hub_groups = { 'billing': { 'title': 'Billing'|trans, 'shade': 'teal' }, 'clients': { 'title': 'Clients'|trans, 'shade': 'blue' }, 'security': { 'title': 'Security'|trans, 'shade': 'amber' }, 'system': { 'title': 'System'|trans, 'shade': 'violet' } } %}
             {% for key, group in hub_groups %}
                 {% set exts = settings_extensions|filter(e => (hub_group[e.id] ?? 'system') == key) %}
-                {% if exts is not empty %}
+                {# The Pro card keeps the Billing group when a search leaves no billing settings. #}
+                {% if exts is not empty or (key == 'billing' and pro and pro.has_key) %}
                     <section class="cf-hub-group">
                         <h4 class="cf-label">{{ group.title }}</h4>
                         <div class="row row-cards">
+                            {% if key == 'billing' and pro and pro.has_key %}
+                                <div class="col-md-6 col-xl-4">
+                                    <a class="card card-sm card-link h-100 text-reset cf-hub-card cf-pro-hub" href="{{ 'clientfence/pro'|url }}">
+                                        <div class="ribbon ribbon-top {{ pro.problem ? 'bg-red' : 'cf-pro-ribbon' }}" aria-hidden="true"><svg class="icon"><use href="#key" /></svg></div>
+                                        <div class="card-body d-flex align-items-center gap-3">
+                                            <span class="bf-tile cf-pro-hub-tile" aria-hidden="true"><svg class="icon"><use href="#key" /></svg></span>
+                                            <div class="flex-fill min-w-0">
+                                                <div class="fw-semibold">{{ pro.plan ?: 'ClientFence Pro' }}</div>
+                                                <div class="small {{ pro.problem ? 'text-danger' : 'text-secondary' }}">{{ pro.problem ? 'Licence problem'|trans : 'Licence, allowance and module updates'|trans }}</div>
+                                            </div>
+                                            <svg class="icon text-secondary flex-shrink-0 bf-flip" aria-hidden="true"><use href="#chevron-right" /></svg>
+                                        </div>
+                                    </a>
+                                </div>
+                            {% endif %}
                             {% for ext in exts %}
                                 <div class="col-md-6 col-xl-4">
                                     <a class="card card-sm card-link h-100 text-reset cf-hub-card" href='{{ "extension/settings/#{ext.id}"|url }}'>
@@ -37,12 +79,16 @@
                                             <span class="bf-tile cf-tile-{{ group.shade }}" aria-hidden="true">
                                                 {% if (icon_filename != 'cog.svg') and (icon_filename|split('.')|last == 'svg' and ext.icon_path) %}
                                                     {{ source(ext.icon_path, ignore_missing = true) }}
+                                                {# ClientFence core patch: a module without its own icon gets the cog of the icon set (there is no cog.svg file). #}
+                                                {% elseif ext.icon_url|default('') in ['', 'assets/icons/cog.svg'] %}
+                                                    <svg class="icon"><use href="#settings" /></svg>
                                                 {% else %}
                                                     <img src="{{ ext.icon_url }}" alt="">
                                                 {% endif %}
                                             </span>
                                             <div class="flex-fill min-w-0">
-                                                <div class="fw-semibold">{{ ext.name|trans }}</div>
+                                                {# ClientFence core patch: a module's manifest badge (a short tag, as written) next to its name. #}
+                                                <div class="fw-semibold">{{ ext.name|trans }}{% if ext.badge|default('') %} <span class="cf-mod-badge">{{ ext.badge }}</span>{% endif %}</div>
                                                 <div class="text-secondary small">{{ ext.description ? ext.description|trans : 'Manage module settings and operational defaults.'|trans }}</div>
                                             </div>
                                             <svg class="icon text-secondary flex-shrink-0 bf-flip" aria-hidden="true">

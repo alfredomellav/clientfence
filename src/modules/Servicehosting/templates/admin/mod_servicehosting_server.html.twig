@@ -24,7 +24,7 @@
 {% set tlsVerify = server.config.tls_verify is defined ? server.config.tls_verify : true %}
 {# ClientFence core patch: the server reads first: name, status and panel chips, the panel and connection test buttons, then its key facts; the form follows under ruled section headings (CF-135 redesign). #}
 {% set manager = admin.servicehosting_manager_get_pairs[server.manager]|default({}) %}
-{% set nameservers = [server.ns1, server.ns2, server.ns3, server.ns4]|filter(ns => ns) %}
+{% set nameservers = [server.ns1, server.ns2, server.ns3, server.ns4, server.ns5]|filter(ns => ns) %}
 <div class="card cf-hero-card mb-3">
     <div class="cf-inv">
         <div class="cf-inv-client cf-client-hero">
@@ -127,6 +127,11 @@
                         <input class="form-control" type="number" name="passwordLength" min="1" max="100" value="{{ server.passwordLength }}" placeholder="{{ 'Length of generated passwords when creating user accounts. Defaults to 10'|trans }}">
                     </div>
                     <div class="col-lg-6">
+                        <label class="form-label" for="server-max-accounts">{{ 'Maximum number of accounts'|trans }}</label>
+                        <input class="form-control" id="server-max-accounts" type="number" name="max_accounts" min="1" step="1" value="{{ server.max_accounts }}">
+                        <div class="form-text">{{ 'Needed to add the server to a server group. Leave empty for no limit.'|trans }}</div>
+                    </div>
+                    <div class="col-lg-6">
                         <label class="form-label">{{ 'Use Secure Connection'|trans }}</label>
                         <div class="d-flex flex-wrap gap-3 pt-1">
                             <label class="form-check">
@@ -192,6 +197,10 @@
                     <div class="col-lg-6">
                         <label class="form-label">{{ 'Nameserver 4'|trans }}</label>
                         <input class="form-control" type="text" name="ns4" value="{{ server.ns4 }}" placeholder="ns4.yourdomain.com">
+                    </div>
+                    <div class="col-lg-6">
+                        <label class="form-label">{{ 'Nameserver 5'|trans }}</label>
+                        <input class="form-control" type="text" name="ns5" value="{{ server.ns5 }}" placeholder="ns5.yourdomain.com">
                     </div>
                 </div>
             </div>

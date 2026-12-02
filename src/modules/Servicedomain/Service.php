@@ -94,7 +94,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         return \ClientFence\Mod\Product\Translations::title($this->di, $product);
     }
 
-    public function validateOrderData(&$data, ?Product $product = null): void
+    /** ClientFence core patch: visibility(tld) limits new registrations and transfers only. */
+    public function validateOrderData(&$data, ?Product $product = null, bool $newPurchase = true): void
     {
         $validator = $this->di['validator'];
 
@@ -147,7 +148,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             }
 
             $tld = $this->tldFindOneByTld($data['transfer_tld']);
-            if (!$tld instanceof \Model_Tld) {
+            if (!$tld instanceof \Model_Tld || ($newPurchase && !\ClientFence\Site::shows($this->di, 'tld', $tld->id))) {
                 throw new \ClientFence\InformationException('TLD not found');
             }
             if (!$tld->active) {
@@ -160,7 +161,8 @@ class Service implements \ClientFence\InjectionAwareInterface
                 throw new \ClientFence\InformationException(':domain cannot be transferred!', [':domain' => $domain]);
             }
 
-            if ($tld->require_transfer_code && trim((string) ($data['transfer_code'] ?? '')) === '') {
+            // ClientFence core patch: .uk transfers need a code after the cutover even for older TLD settings.
+            if ($this->transferCodeRequired($tld) && trim((string) ($data['transfer_code'] ?? '')) === '') {
                 throw new \ClientFence\InformationException('A transfer code (EPP/auth code) is required to transfer :domain', [':domain' => $domain]);
             }
 
@@ -184,7 +186,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             }
 
             $tld = $this->tldFindOneByTld($data['register_tld']);
-            if (!$tld instanceof \Model_Tld) {
+            if (!$tld instanceof \Model_Tld || ($newPurchase && !\ClientFence\Site::shows($this->di, 'tld', $tld->id))) {
                 throw new \ClientFence\InformationException('TLD not found');
             }
             if (!$tld->active) {
@@ -291,19 +293,39 @@ class Service implements \ClientFence\InjectionAwareInterface
         if ((string) $order->group_id === '') {
             return null;
         }
-        // Its service's server, else the server its order was placed for (manual setup, or a setup that failed early).
         $hosting = $this->di['dbal']->fetchAssociative(
             'SELECT o.config, h.service_hosting_server_id FROM client_order o LEFT JOIN service_hosting h ON h.id = o.service_id'
             . " WHERE o.group_id = ? AND o.client_id = ? AND o.service_type = 'hosting' AND o.id <> ? ORDER BY o.id LIMIT 1",
             [(string) $order->group_id, (int) $order->client_id, (int) $order->id],
         );
-        $serverId = $hosting === false ? 0 : (int) ($hosting['service_hosting_server_id'] ?? json_decode((string) $hosting['config'], true)['server_id'] ?? 0);
-        $row = $serverId > 0 ? $this->di['dbal']->fetchAssociative('SELECT ns1, ns2, ns3, ns4 FROM service_hosting_server WHERE id = ?', [$serverId]) : false;
+        if ($hosting === false) {
+            return null;
+        }
+        $serverId = $hosting['service_hosting_server_id'];
+        $config = $serverId === null ? json_decode((string) $hosting['config'], true) : [];
+        if (empty($config['server_group_id'])) {
+            $serverId = (int) ($serverId ?? $config['server_id'] ?? 0);
+            $row = $serverId > 0 ? $this->di['dbal']->fetchAssociative('SELECT ns1, ns2, ns3, ns4, ns5 FROM service_hosting_server WHERE id = ?', [$serverId]) : false;
+        } else {
+            $ids = json_decode((string) $this->di['dbal']->fetchOne('SELECT servers FROM service_hosting_server_group WHERE id = ?', [(int) $config['server_group_id']]), true) ?? [];
+            $rows = $this->di['dbal']->fetchAllAssociative('SELECT ns1, ns2, ns3, ns4, ns5 FROM service_hosting_server WHERE id IN (?) ORDER BY id', [$ids], [\Doctrine\DBAL\ArrayParameterType::INTEGER]);
+            if ($rows === [] || count($rows) !== count($ids)) {
+                return null;
+            }
+            $row = array_shift($rows);
+            foreach ($rows as $member) {
+                foreach ($member as $key => $value) {
+                    if (strcasecmp(trim((string) $value), trim((string) $row[$key])) !== 0) {
+                        return null;
+                    }
+                }
+            }
+        }
         if ($row === false || trim((string) $row['ns1']) === '') {
             return null;
         }
 
-        return ['nameserver_1' => (string) $row['ns1'], 'nameserver_2' => (string) $row['ns2'], 'nameserver_3' => (string) $row['ns3'], 'nameserver_4' => (string) $row['ns4']];
+        return ['nameserver_1' => (string) $row['ns1'], 'nameserver_2' => (string) $row['ns2'], 'nameserver_3' => (string) $row['ns3'], 'nameserver_4' => (string) $row['ns4'], 'nameserver_5' => (string) $row['ns5']];
     }
 
     /**
@@ -316,7 +338,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         $orderService = $this->di['mod_service']('order');
         $c = $orderService->getConfig($order);
 
-        $this->validateOrderData($c);
+        $this->validateOrderData($c, newPurchase: false);
 
         [$sld, $tld] = $this->_getTuple($c);
         // ClientFence core patch: the validated period keeps registrar duration aligned with renewal billing.
@@ -345,6 +367,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         $model->ns2 = (isset($c['ns2']) && !empty($c['ns1'])) ? $c['ns2'] : $ns['nameserver_2'];
         $model->ns3 = (isset($c['ns3']) && !empty($c['ns1'])) ? $c['ns3'] : $ns['nameserver_3'];
         $model->ns4 = (isset($c['ns4']) && !empty($c['ns1'])) ? $c['ns4'] : $ns['nameserver_4'];
+        // An order with its own nameservers keeps them: one placed before ns5 existed must not get the default fifth.
+        $model->ns5 = !empty($c['ns1']) ? ($c['ns5'] ?? null) : $ns['nameserver_5'];
 
         $client = $this->di['db']->getExistingModelById('Client', $model->client_id, 'Client not found');
 
@@ -405,7 +429,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         // @adapterAction
         [$domain, $adapter] = $this->_getD($model);
         // ClientFence core patch: the Email registrar asks staff in the domain's ticket (DomainTickets.php).
-        if (in_array($model->action, ['register', 'transfer'], true) && $this->requested($model, $adapter, $model->action, ['period' => $model->period, 'ns1' => $model->ns1, 'ns2' => $model->ns2, 'ns3' => $model->ns3, 'ns4' => $model->ns4])) {
+        if (in_array($model->action, ['register', 'transfer'], true) && $this->requested($model, $adapter, $model->action, ['period' => $model->period, 'ns1' => $model->ns1, 'ns2' => $model->ns2, 'ns3' => $model->ns3, 'ns4' => $model->ns4, 'ns5' => $model->ns5])) {
             $model->action = null;
             $this->di['db']->store($model);
 
@@ -573,7 +597,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         [$domain, $adapter] = $this->_getD($model);
 
         // update whois
-        $domain->setNs1(null)->setNs2(null)->setNs3(null)->setNs4(null);
+        $domain->setNs1(null)->setNs2(null)->setNs3(null)->setNs4(null)->setNs5(null);
         $whois = $adapter->getDomainDetails($domain);
 
         $locked = $whois->getLocked();
@@ -587,7 +611,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         }
 
         // ClientFence core patch: registrar nameservers can differ after registration setup fails.
-        $nameservers = [$whois->getNs1(), $whois->getNs2(), $whois->getNs3(), $whois->getNs4()];
+        $nameservers = [$whois->getNs1(), $whois->getNs2(), $whois->getNs3(), $whois->getNs4(), $whois->getNs5()];
         if (array_filter($nameservers)) {
             foreach ($nameservers as $index => $nameserver) {
                 $model->{'ns' . ($index + 1)} = $nameserver ?? '';
@@ -663,11 +687,17 @@ class Service implements \ClientFence\InjectionAwareInterface
         if (!isset($data['ns2'])) {
             throw new \ClientFence\InformationException('Nameserver 2 is required');
         }
+        // ClientFence core patch: blank fields do not count (registrars drop them): at least two nameservers, in any of the five fields;
+        // a host's ASCII form (an IDN one converted) has a letter or digit, so blank-looking characters do not count either.
+        if (count(array_filter([$data['ns1'], $data['ns2'], $data['ns3'] ?? null, $data['ns4'] ?? null, $data['ns5'] ?? null], fn ($ns): bool => ($ns = trim((string) $ns)) !== '' && preg_match('/[a-z0-9]/i', (string) idn_to_ascii($ns, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46)) === 1)) < 2) {
+            throw new \ClientFence\InformationException('At least two name servers are required.');
+        }
 
         $ns1 = $data['ns1'];
         $ns2 = $data['ns2'];
         $ns3 = $data['ns3'] ?? null;
         $ns4 = $data['ns4'] ?? null;
+        $ns5 = $data['ns5'] ?? null;
 
         // @adapterAction
         [$domain, $adapter] = $this->_getD($model);
@@ -675,7 +705,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         $domain->setNs2($ns2);
         $domain->setNs3($ns3);
         $domain->setNs4($ns4);
-        if ($this->requested($model, $adapter, 'nameservers', ['ns1' => $ns1, 'ns2' => $ns2, 'ns3' => $ns3, 'ns4' => $ns4])) {
+        $domain->setNs5($ns5);
+        if ($this->requested($model, $adapter, 'nameservers', ['ns1' => $ns1, 'ns2' => $ns2, 'ns3' => $ns3, 'ns4' => $ns4, 'ns5' => $ns5])) {
             return true;
         }
         $adapter->modifyNs($domain);
@@ -684,6 +715,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         $model->ns2 = $ns2;
         $model->ns3 = $ns3;
         $model->ns4 = $ns4;
+        $model->ns5 = $ns5;
         $model->updated_at = date('Y-m-d H:i:s');
 
         $id = $this->di['db']->store($model);
@@ -750,15 +782,27 @@ class Service implements \ClientFence\InjectionAwareInterface
         return true;
     }
 
-    public function getTransferCode(\Model_ServiceDomain $model)
+    /** @return string|array{code: string, emailed: bool} */
+    public function getTransferCode(\Model_ServiceDomain $model, bool $details = false)
     {
         // @adapterAction
         [$domain, $adapter] = $this->_getD($model);
         if ($this->requested($model, $adapter, 'transfer_code')) {
-            return '';
+            return $details ? ['code' => '', 'emailed' => false] : '';
         }
 
-        return $adapter->getEpp($domain);
+        $code = $adapter->getEpp($domain);
+        // ClientFence core patch: show the same support message when a registrar returns no transfer code.
+        if ($code === '') {
+            throw new \Registrar_Exception('The transfer code could not be retrieved automatically. Please contact support to receive it.');
+        }
+
+        $emailed = $code === \Registrar_AdapterAbstract::EPP_EMAILED;
+        if ($details) {
+            return ['code' => $emailed ? '' : $code, 'emailed' => $emailed];
+        }
+
+        return $emailed ? __trans('The registrar has emailed the transfer code to the domain contact.') : $code;
     }
 
     public function lock(\Model_ServiceDomain $model): bool
@@ -936,6 +980,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             'ns2' => $model->ns2,
             'ns3' => $model->ns3,
             'ns4' => $model->ns4,
+            'ns5' => $model->ns5,
             'period' => $model->period,
             'privacy' => $model->privacy,
             // ClientFence core patch (CF-240): with the company contact on, the client's Contact tab says the form is the owner (registrant) contact.
@@ -1045,6 +1090,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         $d->setNs2($model->ns2);
         $d->setNs3($model->ns3);
         $d->setNs4($model->ns4);
+        $d->setNs5($model->ns5);
 
         // merge info with current profile
         $client = $this->di['db']->load('Client', $model->client_id)
@@ -1385,6 +1431,11 @@ class Service implements \ClientFence\InjectionAwareInterface
         $saved = json_decode((string) $this->di['mod_service']('system')->getParamValue(self::PINNED_TLDS, '[]'), true);
         $onSale = $this->di['db']->getAssoc('SELECT id, tld FROM tld WHERE active = 1 AND allow_register = 1');
 
+        $visible = \ClientFence\Site::visible($this->di, 'tld');
+        if ($visible !== null) {
+            $onSale = array_intersect_key($onSale, array_flip($visible));
+        }
+
         return array_slice(array_values(array_intersect(is_array($saved) ? $saved : [], $onSale)), 0, self::PINNED_MAX);
     }
 
@@ -1497,8 +1548,14 @@ class Service implements \ClientFence\InjectionAwareInterface
         return true;
     }
 
+    private function transferCodeRequired(\Model_Tld $tld): bool
+    {
+        return (bool) $tld->require_transfer_code || (\Registrar_Adapter_Nominet::ukStandardised() && str_ends_with(strtolower((string) $tld->tld), '.uk'));
+    }
+
     public function tldToApiArray(\Model_Tld $model, $identity = null): array
     {
+        $isAdmin = $identity instanceof \Model_Admin;
         $result = [
             'id' => $model->id,
             'tld' => $model->tld,
@@ -1508,14 +1565,15 @@ class Service implements \ClientFence\InjectionAwareInterface
             'active' => $model->active,
             'allow_register' => $model->allow_register,
             'allow_transfer' => $model->allow_transfer,
-            'require_transfer_code' => (bool) $model->require_transfer_code,
+            // ClientFence core patch: order forms need the current transfer rule and staff edit the saved setting.
+            'require_transfer_code' => $isAdmin ? (bool) $model->require_transfer_code : $this->transferCodeRequired($model),
             'min_years' => $model->min_years,
             'periods' => $this->getTldPeriodsArray($model),
             'domain_fields' => $this->tldDomainFields($model),
             'transfer_fields' => $this->tldDomainFields($model, 'transfer'),
         ];
 
-        if ($identity instanceof \Model_Admin) {
+        if ($isAdmin) {
             $tldRegistrar = $this->di['db']->load('TldRegistrar', $model->tld_registrar_id);
 
             $result['registrar'] = [
@@ -1872,6 +1930,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         return [
             'id' => $model->id,
             'title' => $model->name,
+            // ClientFence core patch: the adapter name, so the page can hide the connection test for Custom and Email.
+            'registrar' => $model->registrar,
             'label' => $c['label'],
             'config' => $config,
             'secret_fields' => $secretFields,
@@ -1951,6 +2011,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         $s->ns2 = $data['ns2'] ?? $s->ns2;
         $s->ns3 = $data['ns3'] ?? $s->ns3;
         $s->ns4 = $data['ns4'] ?? $s->ns4;
+        $s->ns5 = $data['ns5'] ?? $s->ns5;
 
         $s->period = (int) ($data['period'] ?? $s->period);
         $s->privacy = (bool) ($data['privacy'] ?? $s->privacy);

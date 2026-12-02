@@ -51,6 +51,12 @@ final class Migrations
         // Step 24 again, for a database that ran its first form (it is idempotent).
         25 => 'm24PasskeyRpId',
         26 => 'm26RecordSite',
+        27 => 'm27NumberSeries',
+        28 => 'm28NoticeSite',
+        29 => 'm29ClientEmailScope',
+        30 => 'm30NameserverFive',
+        31 => 'm31CategoryStore',
+        32 => 'm32CategoryGateways',
     ];
 
     public static function latest(): int
@@ -427,6 +433,118 @@ final class Migrations
             if ($schema->tablesExist([$table]) && !in_array('site', array_map(static fn ($c): string => strtolower($c->getName()), $schema->listTableColumns($table)), true)) {
                 $db->executeStatement("ALTER TABLE `{$table}` ADD COLUMN `site` varchar(255) DEFAULT NULL");
             }
+        }
+    }
+
+    /**
+     * 27: the sites' own number series (ClientFence\NumberSeries): the counter of each prefix, and a quote's own number
+     * (invoice_quote.serie and nr; NULL on every quote there, which shows its id). Safe to run again.
+     */
+    private static function m27NumberSeries(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        $schema = $db->createSchemaManager();
+        if (!$schema->tablesExist(['invoice_number_counter'])) {
+            $db->executeStatement(Service::tables()['invoice_number_counter']);
+        }
+        $columns = $schema->tablesExist(['invoice_quote']) ? array_map(static fn ($c): string => strtolower($c->getName()), $schema->listTableColumns('invoice_quote')) : null;
+        if ($columns !== null && !in_array('serie', $columns, true)) {
+            $db->executeStatement('ALTER TABLE `invoice_quote` ADD COLUMN `serie` varchar(50) DEFAULT NULL');
+        }
+        if ($columns !== null && !in_array('nr', $columns, true)) {
+            $db->executeStatement('ALTER TABLE `invoice_quote` ADD COLUMN `nr` bigint(20) DEFAULT NULL');
+        }
+    }
+
+    /**
+     * 28: the site of each client notification (the record it is about; NULL: about no record) and of each logged
+     * email (the site it was built on, NULL: the primary site), so a site that keeps its records apart shows only its
+     * own (ClientFence\Site::recordScope()). NULL on every row there. Safe to run again.
+     */
+    private static function m28NoticeSite(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        $schema = $db->createSchemaManager();
+        foreach (['mod_clientfence_notification', 'activity_client_email'] as $table) {
+            if ($schema->tablesExist([$table]) && !in_array('site', array_map(static fn ($c): string => strtolower($c->getName()), $schema->listTableColumns($table)), true)) {
+                $db->executeStatement("ALTER TABLE `{$table}` ADD COLUMN `site` varchar(255) DEFAULT NULL");
+            }
+        }
+    }
+
+    /**
+     * 29: ClientFence core patch: separate accounts with the same email (ClientFence\Site::emailScope()). Each client gets
+     * the pool of accounts it is in (client.email_scope, '' for the shared pool on every row there) and its email is
+     * unique once per pool: the new key is made before the old one goes, so the email stays unique all along. A Google
+     * account may be linked once in each pool (Client\Google), so its id is no longer unique. Safe to run again.
+     */
+    private static function m29ClientEmailScope(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        $schema = $db->createSchemaManager();
+        $has = static fn (string $table, string $column): bool => $schema->tablesExist([$table])
+            && in_array($column, array_map(static fn ($c): string => strtolower($c->getName()), $schema->listTableColumns($table)), true);
+        if ($has('client', 'email') && !$has('client', 'email_scope')) {
+            $db->executeStatement("ALTER TABLE `client` ADD COLUMN `email_scope` varchar(255) NOT NULL DEFAULT ''");
+        }
+        foreach (['client' => ['email', 'email_scope', 'UNIQUE INDEX `email_scope` ON `client` (`email`, `email_scope`)', 'email_scope'], 'client_google' => ['google', 'google_sub', 'INDEX `google_sub` ON `client_google` (`google_sub`)', 'google_sub']] as $table => [$old, $new, $index, $column]) {
+            if (!$has($table, $column)) {
+                continue;
+            }
+            $indexes = $schema->listTableIndexes($table);
+            if (!array_key_exists($new, $indexes)) {
+                $db->executeStatement('CREATE ' . $index);
+            }
+            if (array_key_exists($old, $indexes)) {
+                $schema->dropIndex($old, $table);
+            }
+        }
+    }
+
+    private static function m30NameserverFive(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        $schema = $db->createSchemaManager();
+        foreach (['service_domain' => 255, 'service_hosting_server' => 100] as $table => $length) {
+            if (!in_array('ns5', array_map(static fn ($c): string => strtolower($c->getName()), $schema->listTableColumns($table)), true)) {
+                $db->executeStatement("ALTER TABLE `{$table}` ADD COLUMN `ns5` varchar({$length}) DEFAULT NULL AFTER `ns4`");
+            }
+        }
+        if ($db->fetchOne('SELECT 1 FROM setting WHERE param = ?', ['nameserver_5']) === false) {
+            $now = date('Y-m-d H:i:s');
+            $db->insert('setting', ['param' => 'nameserver_5', 'value' => null, 'public' => 0, 'created_at' => $now, 'updated_at' => $now]);
+        }
+    }
+
+    private static function m31CategoryStore(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        $schema = $db->createSchemaManager();
+        $fields = ['headline' => 'varchar(255) DEFAULT NULL', 'tagline' => 'varchar(255) DEFAULT NULL', 'features' => 'mediumtext DEFAULT NULL'];
+        foreach (['product_category' => ['slug' => 'varchar(255) DEFAULT NULL', 'hidden' => 'tinyint(1) NOT NULL DEFAULT 0'] + $fields, 'product_translation' => $fields] as $table => $definitions) {
+            $columns = $schema->listTableColumns($table);
+            foreach ($definitions as $name => $definition) {
+                if (!isset($columns[$name])) {
+                    $db->executeStatement("ALTER TABLE `{$table}` ADD COLUMN `{$name}` {$definition}");
+                }
+            }
+        }
+        if (!isset($schema->listTableIndexes('product_category')['slug'])) {
+            $db->executeStatement('CREATE UNIQUE INDEX `slug` ON `product_category` (`slug`)');
+        }
+        foreach ($db->fetchAllAssociative('SELECT id, title FROM product_category WHERE slug IS NULL ORDER BY id') as $row) {
+            $base = $di['tools']->slug($row['title']);
+            $slug = \ClientFence\Mod\Product\Service::availableCategorySlug($db, $base === '' ? 'category-' . $row['id'] : $base);
+            $db->update('product_category', ['slug' => $slug], ['id' => $row['id']]);
+        }
+    }
+
+    private static function m32CategoryGateways(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        $columns = $db->createSchemaManager()->listTableColumns('product_category');
+        if (!isset($columns['gateways'])) {
+            $db->executeStatement('ALTER TABLE product_category ADD COLUMN gateways mediumtext DEFAULT NULL');
         }
     }
 }

@@ -279,7 +279,13 @@ class Payment_Adapter_PayPalEmail extends Payment_AdapterAbstract implements Cli
                         && $invoiceDbModel->status === Model_Invoice::STATUS_PAID;
 
                     if ($originalAlreadyPaid) {
-                        $renewalInvoice = $invoiceService->generateRenewalInvoiceForSubscriptionPayment($ipn['subscr_id'], $client_id);
+                        try {
+                            $renewalInvoice = $invoiceService->generateRenewalInvoiceForSubscriptionPayment($ipn['subscr_id'], $client_id);
+                        } catch (\ClientFence\SiteUnavailableException $e) {
+                            // ClientFence core patch: as with no renewal, the payment stays as account credit for that order's next renewal.
+                            $this->di['logger']->warning('%s: PayPal subscription payment %s of %s %s kept as account credit of client #%s.', $e->getMessage(), $ipn['txn_id'], $ipn['mc_gross'], $ipn['mc_currency'] ?? '', $client_id);
+                            $renewalInvoice = null;
+                        }
                         if ($renewalInvoice instanceof Model_Invoice) {
                             $api_admin->invoice_transaction_update(['id' => $id, 'invoice_id' => $renewalInvoice->id]);
                             $tx['invoice_id'] = $renewalInvoice->id;

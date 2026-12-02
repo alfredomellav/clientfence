@@ -278,7 +278,7 @@ final class IpSeats
             return;
         }
         $approved = $event['event'] === 'approved';
-        Mod\Clientfence\Notifications::client($di, (int) $order->getClientId(), $approved ? 'ip_request_approved' : 'ip_request_refused', $params, 'order/service/manage/' . $id);
+        Mod\Clientfence\Notifications::client($di, (int) $order->getClientId(), $approved ? 'ip_request_approved' : 'ip_request_refused', $params, 'order/service/manage/' . $id, record: ['order', (int) $id]);
         try {
             $di['mod_service']('email')->sendTemplate([
                 'to_client' => (int) $order->getClientId(),

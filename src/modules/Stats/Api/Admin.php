@@ -15,6 +15,9 @@ declare(strict_types=1);
 
 namespace ClientFence\Mod\Stats\Api;
 
+use ClientFence\Site;
+
+// ClientFence core patch: resolve the requested site within the staff member's view scope.
 class Admin extends \ClientFence\Api\AbstractApi
 {
     /**
@@ -22,11 +25,11 @@ class Admin extends \ClientFence\Api\AbstractApi
      *
      * @return array
      */
-    public function get_summary()
+    public function get_summary($data = [])
     {
         $this->checkPermissions('stats', 'view');
 
-        return $this->getService()->getSummary();
+        return $this->getService()->getSummary(Site::staffFilter($this->getDi(), $data['site'] ?? null));
     }
 
     /**
@@ -34,11 +37,11 @@ class Admin extends \ClientFence\Api\AbstractApi
      *
      * @return array
      */
-    public function get_summary_income()
+    public function get_summary_income($data = [])
     {
         $this->checkPermissions('stats', 'view');
 
-        return $this->getService()->getSummaryIncome();
+        return $this->getService()->getSummaryIncome(Site::staffFilter($this->getDi(), $data['site'] ?? null));
     }
 
     /**
@@ -50,7 +53,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('stats', 'view');
 
-        return $this->getService()->getOrdersStatuses($data);
+        return $this->getService()->getOrdersStatuses($data, Site::staffFilter($this->getDi(), $data['site'] ?? null));
     }
 
     /**
@@ -62,7 +65,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('stats', 'view');
 
-        return $this->getService()->getProductSummary($data);
+        return $this->getService()->getProductSummary($data, Site::staffFilter($this->getDi(), $data['site'] ?? null));
     }
 
     /**
@@ -74,7 +77,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('stats', 'view');
 
-        return $this->getService()->getProductSales($data);
+        return $this->getService()->getProductSales($data, Site::staffFilter($this->getDi(), $data['site'] ?? null));
     }
 
     /**
@@ -86,7 +89,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('stats', 'view');
 
-        return $this->getService()->incomeAndRefundStats($data);
+        return $this->getService()->incomeAndRefundStats($data, Site::staffFilter($this->getDi(), $data['site'] ?? null));
     }
 
     /**
@@ -102,7 +105,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('stats', 'view');
 
-        return $this->getService()->getRefunds($data);
+        return $this->getService()->getRefunds($data, Site::staffFilter($this->getDi(), $data['site'] ?? null));
     }
 
     /**
@@ -118,7 +121,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('stats', 'view');
 
-        return $this->getService()->getIncome($data);
+        return $this->getService()->getIncome($data, Site::staffFilter($this->getDi(), $data['site'] ?? null));
     }
 
     /**
@@ -133,7 +136,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('stats', 'view');
 
-        return $this->getService()->getTableStats('client_order', $data);
+        return $this->getService()->getTableStats('client_order', $data, Site::staffFilter($this->getDi(), $data['site'] ?? null));
     }
 
     /**
@@ -149,7 +152,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('stats', 'view');
 
-        return $this->getService()->getTableStats('client', $data);
+        return $this->getService()->getTableStats('client', $data, Site::staffFilter($this->getDi(), $data['site'] ?? null));
     }
 
     /**
@@ -161,7 +164,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('stats', 'view');
 
-        return $this->getService()->getClientCountries($data);
+        return $this->getService()->getClientCountries($data, Site::staffFilter($this->getDi(), $data['site'] ?? null));
     }
 
     /**
@@ -173,7 +176,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('stats', 'view');
 
-        return $this->getService()->getSalesByCountry($data);
+        return $this->getService()->getSalesByCountry($data, Site::staffFilter($this->getDi(), $data['site'] ?? null));
     }
 
     /**
@@ -189,7 +192,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('stats', 'view');
 
-        return $this->getService()->getTableStats('invoice', $data);
+        return $this->getService()->getTableStats('invoice', $data, Site::staffFilter($this->getDi(), $data['site'] ?? null));
     }
 
     /**
@@ -205,6 +208,6 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('stats', 'view');
 
-        return $this->getService()->getTableStats('support_ticket', $data);
+        return $this->getService()->getTableStats('support_ticket', $data, Site::staffFilter($this->getDi(), $data['site'] ?? null));
     }
 }

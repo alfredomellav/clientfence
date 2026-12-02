@@ -16,7 +16,7 @@ use Doctrine\DBAL\Connection;
  * and edit everything as before. For staff notes, or articles kept but no longer offered.
  *
  * Saved on the category's page ("Hidden from clients"); table support_kb_category_hidden holds the
- * hidden ones.
+ * hidden ones. Clients and guests also do not see the categories the site does not offer (notShown()).
  */
 final class HiddenKbCategories
 {
@@ -40,6 +40,24 @@ final class HiddenKbCategories
     public static function isHidden(\Pimple\Container $di, ?int $categoryId): bool
     {
         return $categoryId !== null && in_array($categoryId, self::ids($di), true);
+    }
+
+    /**
+     * What clients and guests do not see here: the hidden categories and those the site does not offer
+     * (ClientFence\Site::visible()). The category list is read only when the site limits them.
+     *
+     * @return list<int>
+     */
+    public static function notShown(\Pimple\Container $di): array
+    {
+        $hidden = self::ids($di);
+        $offered = \ClientFence\Site::visible($di, 'kb_category');
+        if ($offered === null) {
+            return $hidden;
+        }
+        $all = array_map(intval(...), self::db($di)->fetchFirstColumn('SELECT id FROM support_kb_article_category'));
+
+        return array_values(array_unique([...$hidden, ...array_diff($all, $offered)]));
     }
 
     /** Saves a category's "Hidden from clients" from its page (core patch in Api\Admin::kb_category_update()). */

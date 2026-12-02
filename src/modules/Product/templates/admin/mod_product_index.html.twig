@@ -255,6 +255,23 @@
                             <label class="form-label" for="new-category-title">{{ 'Title'|trans }}</label>
                             <input type="text" class="form-control" id="new-category-title" name="title" value="{{ request.cat_title }}" required>
                         </div>
+                        {# ClientFence core patch: a new category's store link (blank: made from the title) and Hidden. #}
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="new-category-slug">{{ 'Link'|trans }}</label>
+                                <input type="text" class="form-control" id="new-category-slug" name="slug" value="" dir="ltr" maxlength="255" pattern="[a-z0-9]+(-[a-z0-9]+)*">
+                                <div class="form-hint">{{ 'Leave blank to make it from the title'|trans }}</div>
+                            </div>
+                            <div class="col-md-6">
+                                <input type="hidden" name="hidden" value="0">
+                                <label class="form-label d-block">{{ 'Visibility'|trans }}</label>
+                                <label class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" name="hidden" value="1">
+                                    <span class="form-check-label">{{ 'Hidden'|trans }}</span>
+                                </label>
+                                <div class="form-hint">{{ 'Hidden from the store; still opens by its link'|trans }}</div>
+                            </div>
+                        </div>
                         <div class="mb-3">
                             <label class="form-label" for="new-category-icon-url">{{ 'Icon URL'|trans }}</label>
                             <input type="text" class="form-control" id="new-category-icon-url" name="icon_url" value="">

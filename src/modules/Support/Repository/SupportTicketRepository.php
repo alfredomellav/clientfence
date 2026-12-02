@@ -101,6 +101,11 @@ class SupportTicketRepository extends EntityRepository
                 ->setParameter('client_id', (int) $data['client_id']);
         }
 
+        // ClientFence core patch: the client area of a site that keeps its records apart passes that site's ticket ids (Support\Api\Client::ticket_get_list()).
+        if (isset($data['bf_site_ids']) && is_array($data['bf_site_ids'])) {
+            $data['bf_site_ids'] === [] ? $qb->andWhere('1 = 0') : $qb->andWhere('t.id IN (:bf_site_ids)')->setParameter('bf_site_ids', $data['bf_site_ids']);
+        }
+
         if (($data['auth'] ?? null) === 'guest') {
             $qb->andWhere('t.clientId IS NULL')
                 ->andWhere('t.accessHash IS NOT NULL');

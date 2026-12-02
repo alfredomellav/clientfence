@@ -1,5 +1,104 @@
 # Changelog
 
+## 1.0.64 (2026-12-01)
+
+Server groups as in WHMCS: one hosting product on several servers, an import from HostFact, and orders from new clients held for review. Guide: [Server groups](https://clientfence.com/docs/hosting-and-domains/server-groups/).
+
+### Added
+
+- **HostFact import:** staff can bring clients, products, hosting services, domains and invoices across from HostFact through its API, on the same import page as WHMCS. HostFact has no currencies, so amounts come in the default currency, and clients set their own password with Forgot password ([#86](https://github.com/cPFence/clientfence/issues/86)).
+- **Hold orders from new clients:** a switch in the Orders settings holds every client-area order from a client without an active order under Orders > Waiting for review; its invoice stays a draft until staff approve or refuse it.
+- **Server groups:** a hosting product can use a group of servers. New accounts go to the least full server, or fill the servers in the group's order, and skip inactive and full ones. Servers get a maximum number of accounts. The WHMCS import brings its server groups across.
+- **Server and username of a hosting service:** staff can set which server and username an existing account uses, saved in ClientFence only (for imported or moved accounts).
+- **Orders > Move services by account list:** for panels that cannot look accounts up, paste the server's account list (one "domain username" per line; cPanel's /etc/trueuserdomains as it is). Each listed service is linked to that server and username; nothing is created on the server.
+- **Subreg:** WHOIS privacy on and off (Subreg does not offer it for .cz and .eu), and Get EPP Code shows the code or has Subreg email it to the domain contact ([#82](https://github.com/cPFence/clientfence/issues/82)).
+- **ClientFence Pro (coming soon):** a card on System > Settings and a Pro page for the paid plans: Cloud and Proxmox VPS, Multi-Brand, usage billing and AI reply drafts. Licences are not on sale yet.
+- **Nameserver 5:** a fifth nameserver, as WHMCS: the default nameservers (System > Domain Registration > Nameservers), the staff and client domain pages, the order form, hosting servers and the domain emails.
+
+### Changed
+
+- On a client's page, Invoice Selected Items asks first, and services with the same next due date and payment method go on one invoice, as WHMCS.
+- On Invoices, Mark Unpaid and Send Reminder ask first.
+- **Nominet:** ready for the new .uk platform. From 9 February 2027 it switches by itself: a new address, transfer codes for transfers and for Get EPP Code, and a .uk transfer adds one paid year, so check your .uk transfer prices. Until then it keeps the current platform; its settings now also take a client certificate.
+- The staff ticket list follows WHMCS's column order and shows each ticket's last reply time.
+- A new hosting server starts with a maximum of 200 accounts, and the maximum counts only when a server group picks the server, as in WHMCS.
+- Send Email from a client's page sends from the Email settings sender (it used the company email).
+- NameSilo, OpenSRS and CentralNic Reseller: the domain page says the transfer code was emailed to the domain contact, instead of showing that sentence as the code.
+- Upgrades and downgrades keep a yes/no or quantity option the client chose when the new product has its own option with the same code, at the new product's price.
+- With Disable New Signups on, new clients can still create their account to place an order: the sign-up page opens once a product is in their cart, and stays closed without one.
+- Client area and store pages show a small "Powered by ClientFence" link at the bottom (no version number). It has no setting; ClientFence Pro plans remove it.
+- Quotes, the quotes list and the account statement show amounts in the format of the page language, like the rest of the client area ([#93](https://github.com/cPFence/clientfence/issues/93)).
+- The Ctrl+K settings search also finds the Domain Registration, Hosting Plans and Servers, Tax Rules, Payment Gateways and Update pages and their tabs (for example "nameserver"), and knows more common words, such as registrar, panel and gateway names.
+- Invoice Settings > Tax Number Label has language versions, like Document Title.
+- **Openprovider:** uses API v1 (Openprovider switches v1beta off on 30 June 2027).
+- Renewal invoice lines show the renewal period counted from the service's due date, for example "example.com (Dec 1, 2026 - Nov 30, 2027)", also when the invoice is made before the due date. The dates are in the client's language. A service without a due date gets no dates, and invoices made before the update keep their text.
+
+### Fixed
+
+- The DNS hosting email templates pass Email Templates > Bulk Actions > Validate All ([#91](https://github.com/cPFence/clientfence/issues/91)).
+- Orders > Add New Order asks for the domain of a DNS hosting product, and a blank domain gets a clear message instead of an error (staff could not order DNS hosting there).
+- System > Settings and Extensions show a cog for a module without its own icon (the icon was broken).
+- With the staff area at /staff, the staff sign-in opens (it showed Page not found).
+- Client pages whose address starts with the staff area's address (for example /staff-news with the staff area at /staff) open in the client area.
+- WHMCS import: credit notes with offset lines come in with the right amounts, and a rounding line keeps the WHMCS total when needed.
+- Imports from Upmind, Blesta, ClientExec, FOSSBilling and Paymenter name their source in what they save, such as the client's credit history and order history (they said WHMCS).
+- Quotes no longer link to an invoice that was deleted.
+- On a client's page, actions such as Close Client Account no longer open a page that was not found after a Profile sub-tab was used ([#95](https://github.com/cPFence/clientfence/issues/95)).
+- Products of a service module switched off in Extensions no longer show in the store, cart, checkout or add-on offers, and their product page opens again (it showed an error).
+- Extensions no longer uninstalls a service module while orders of it exist (after a new install, an old order could open another client's service).
+- TLDs and prices > Get it again no longer fetches Openprovider's whole price list in one long request (it could fail with "MySQL server has gone away"): Openprovider, Enom and OpenSRS prices are fetched in short steps ([#96](https://github.com/cPFence/clientfence/issues/96)).
+- Recording payments is safer against a database error in the middle: staff Mark as Paid saves the receipt, the account credit and the paid status together, a part payment saves its receipt and credit together (retried with the same reference, it is not credited twice), and Apply Credit that covers the invoice sets the credit aside and pays it together ([#97](https://github.com/cPFence/clientfence/issues/97)).
+- TLDs and prices > Get it again with a wrong OpenSRS username or API key stops at once with OpenSRS's message (it went through every TLD for about an hour).
+- Updating a domain's nameservers at the registrar needs at least two filled-in nameservers: a blank Nameserver 1 or 2 sent through the API was saved.
+
+## 1.0.63 (2026-11-25)
+
+### Added
+
+- **DNS hosting product:** a built-in product type that creates the client's zone at Cloudflare, PowerDNS, Hetzner DNS, ClouDNS, DigitalOcean or deSEC, with a records page, the nameservers to use and DNSSEC where the provider offers it ([#73](https://github.com/cPFence/clientfence/issues/73)).
+- **More hosting panels:** Dashmox, NovaPanel, CyberPanel and OpenPanel ([#72](https://github.com/cPFence/clientfence/issues/72)).
+- **SVG logos**, and a Restore default button on each brand image ([#65](https://github.com/cPFence/clientfence/issues/65)).
+- **Products and services on the ticket page:** the client's services at the top of an admin ticket, as in WHMCS (amount, billing cycle, signup date, next due date, status); each opens in a new tab.
+- **Edit a client's reply** on a ticket, as in WHMCS, for example to remove a password the client posted. The edit history keeps the old text and who made each edit.
+- The staff "New reply from client" email shows the client's reply.
+- **Language versions of the texts clients see:** invoice notes, company signature and legal texts, the email signature, store title, maintenance message, bank transfer instructions, suspension and cancellation reasons, and escalation replies.
+- **Import Products step:** before an import from Upmind, Blesta, Clientexec, Paymenter or FOSSBilling, choose for each source product whether it stays custom or becomes a hosting product on a chosen server and plan.
+- **Orders > Move services:** move the services of one product to another product in bulk.
+- **Failed staff sign-in email:** the Super Administrators get an email at once when a staff sign-in fails, as WHMCS.
+- The domain checker, contact and sign-in embeds take the client area's look: brand colours, font, buttons and fields, in light and dark mode.
+- **Registrars:** Update and Test Connection on the registrar settings page, showing how long the registrar took or its error.
+
+### Changed
+
+- Admin and client forms wait up to 130 seconds for a slow panel or registrar before showing a time-out (was 30).
+- Product and add-on descriptions keep their formatting (paragraphs, headings, bold, links) on the store card and at checkout, and their translations get the same editor.
+- Domain actions a registrar does not support are disabled with the reason, and clients no longer see the registrar's name in errors; an empty transfer code from a registrar now tells the client to contact support ([#79](https://github.com/cPFence/clientfence/issues/79)).
+- Changing an order's billing cycle in Edit Order stops its gateway subscription, as Recalculate on Save does.
+- Email templates a release adds are listed under Email Templates right after the update.
+- Staff ticket emails go only to staff who may view tickets.
+- Country and network lookups (sign-in history, the staff sign-in country rule, IP Lookup and Antispam hosting networks) use current data again; installs still refresh it every week, and the earlier source had stopped updating.
+- Security updates: Symfony 7.4.23 and Twig 3.31.1.
+
+### Fixed
+
+- Ticket replies and notes keep their line breaks, on the ticket pages and in the ticket emails.
+- The client's name on a ticket reply links to the client's account.
+- The admin reply editor is tall again.
+- Gateways that take only recurring payments were hidden on the order and cart pages; an invoice that cannot become a subscription now opens the invoice page instead of an error ([#83](https://github.com/cPFence/clientfence/issues/83)).
+- A registrar's price list fetch no longer stops after 30 seconds on a slow registrar such as Openprovider.
+- Login to Control Panel (Enhance) works after the client deletes their website in Enhance.
+- WHMCS import: products without a server group import as hosting when a server of their module was imported, and existing staff get their WHMCS signature.
+- Saving settings no longer leaves config.old.php in the web root ([#80](https://github.com/cPFence/clientfence/issues/80)).
+- Registrar and payment gateway settings forms mark required fields before saving.
+- With Quantity Selection on, the order page of a domain or DNS hosting product no longer fails for clients and guests.
+- In Arabic emails, summary labels no longer touch their values, and the invoice number in the email body keeps its # in front.
+- Network issue emails give the status, priority and built-in labels such as All services in each client's language.
+- The hosting server edit form shows a saved login the panel does not keep hidden, such as Enhance's Organization ID, so a change saves without typing it again.
+- The support ticket a payment receipt upload opens is in the language the client is using.
+- A failed activation or renewal no longer writes a double full stop in the order history.
+- Domain name placeholders are no longer cut off in right-to-left languages.
+- Opening and saving a description or article no longer drops text that looks like a tag, such as <domain>.
+
 ## 1.0.62 (2026-11-22)
 
 ### Added

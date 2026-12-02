@@ -88,7 +88,7 @@ class Client extends \ClientFence\Api\AbstractApi
         }
         $name = '';
         $rate = (float) $di['mod_service']('Invoice', 'Tax')->getTaxRateForClient($client, $name);
-        $inclusive = $di['mod_service']('invoice')->pricesIncludeTax();
+        $inclusive = $di['mod_service']('invoice')->pricesIncludeTax((int) $client->id);
         $deduct = $inclusive && $rate <= 0 ? (float) $di['mod_service']('Invoice', 'Tax')->getLocationTaxRate($client) : 0.0;
 
         // The rule's name in the page language (forum #172).

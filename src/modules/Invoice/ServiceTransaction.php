@@ -20,7 +20,8 @@ class ServiceTransaction implements InjectionAwareInterface
     // ClientFence core patch (0.8.9 port): callback input must be bounded before unauthenticated allocation.
     public const int MAX_CALLBACK_BODY_SIZE = 1048576;
 
-    private const int PROCESSING_RECOVERY_TIMEOUT = 300;
+    // ClientFence core patch (CF-291): public, so a gateway's duplicate check lets a claim this old be taken again too.
+    public const int PROCESSING_RECOVERY_TIMEOUT = 300;
 
     protected ?\Pimple\Container $di = null;
     private ?bool $transactionIpnHashColumnExists = null;
@@ -149,7 +150,8 @@ class ServiceTransaction implements InjectionAwareInterface
             ?? ($data['get']['txn_id'] ?? null)
             ?? ($data['post']['payment_intent'] ?? null)
             ?? ($data['get']['payment_intent'] ?? null);
-        if ($txnIdCandidate && !empty($data['gateway_id'])) {
+        // ClientFence core patch (CF-291): only an empty reference is no reference; a "0" one skipped this check.
+        if (is_scalar($txnIdCandidate) && (string) $txnIdCandidate !== '' && !empty($data['gateway_id'])) {
             $existing = $this->di['db']->findOne('Transaction', 'txn_id = ? AND gateway_id = ?', [$txnIdCandidate, $data['gateway_id']]);
             if ($existing instanceof \Model_Transaction && $existing->status == \Model_Transaction::STATUS_PROCESSED) {
                 $this->di['logger']->info('Duplicate transaction ignored, returning existing processed transaction #%s', $existing->id);
@@ -316,7 +318,7 @@ class ServiceTransaction implements InjectionAwareInterface
         ];
     }
 
-    public function getSearchQuery(array $data): array
+    public function getSearchQuery(array $data, bool $clientArea = false): array
     {
         $sql = 'SELECT m.*, pg.name AS gateway
                 FROM transaction as m
@@ -369,6 +371,16 @@ class ServiceTransaction implements InjectionAwareInterface
             $params['client_id'] = $client_id;
         }
 
+        // ClientFence core patch: the client area of a site that keeps its records apart lists the payments of that site's invoices only (ClientFence\Site::recordScope()).
+        if ($clientArea && ($scope = \ClientFence\Site::scopeSql($this->di, 'i.site', 'i.client_id', 'site_scope')) !== null) {
+            $sql .= ' AND ' . $scope[0];
+            $params += $scope[1];
+        }
+        // ClientFence core patch: staff see the payments of the invoices of their sites only (ClientFence\Site::staffSql()).
+        if (!$clientArea && ($site = \ClientFence\Site::staffSql($this->di, 'invoice', 'i')) !== null) {
+            $sql .= ' AND ' . $site;
+        }
+
         if ($currency) {
             $sql .= ' AND m.currency = :currency';
             $params['currency'] = $currency;
@@ -418,14 +430,15 @@ class ServiceTransaction implements InjectionAwareInterface
     public function getClientTotals(int $clientId): array
     {
         // ClientFence core patch: the client page shows total in, total out and balance per currency.
+        // ClientFence core patch: of the invoices of the staff member's sites only (ClientFence\Site::staffSql()).
         $sql = "SELECT COALESCE(NULLIF(m.currency, ''), i.currency) AS cur,
                     SUM(CASE WHEN m.type = 'refund' OR m.amount < 0 THEN 0 ELSE m.amount END) AS total_in,
                     SUM(CASE WHEN m.type = 'refund' OR m.amount < 0 THEN ABS(m.amount) ELSE 0 END) AS total_out
                 FROM transaction as m
                 JOIN invoice as i on m.invoice_id = i.id
-                WHERE i.client_id = ? AND m.status = ?
+                WHERE i.client_id = ? AND m.status = ?" . (($site = \ClientFence\Site::staffSql($this->di, 'invoice', 'i')) === null ? '' : ' AND ' . $site) . '
                 GROUP BY cur
-                ORDER BY cur";
+                ORDER BY cur';
         $rows = $this->di['db']->getAll($sql, [$clientId, \Model_Transaction::STATUS_PROCESSED]);
 
         return array_map(static fn (array $row): array => [
@@ -438,9 +451,11 @@ class ServiceTransaction implements InjectionAwareInterface
 
     public function counter(): array
     {
-        $sql = 'SELECT status, count(id) as counter
-            FROM transaction
-            GROUP BY status';
+        // ClientFence core patch: the counts keep to the payments of the staff member's sites' invoices (ClientFence\Site::staffSql()).
+        $site = \ClientFence\Site::staffSql($this->di, 'invoice', 'i');
+        $sql = 'SELECT m.status, count(m.id) as counter
+            FROM transaction m' . ($site === null ? '' : ' LEFT JOIN invoice i ON i.id = m.invoice_id WHERE ' . $site) . '
+            GROUP BY m.status';
         $rows = $this->di['db']->getAll($sql);
         $data = [];
         foreach ($rows as $row) {

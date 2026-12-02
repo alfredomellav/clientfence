@@ -22,6 +22,7 @@ class Registrar_Domain implements Stringable
     private $_ns2;
     private $_ns3;
     private $_ns4;
+    private $_ns5;
 
     private ?Registrar_Domain_Contact $_contact_registrar = null;
 
@@ -235,6 +236,18 @@ class Registrar_Domain implements Stringable
         return $this->_ns4;
     }
 
+    public function setNs5($param)
+    {
+        $this->_ns5 = $param;
+
+        return $this;
+    }
+
+    public function getNs5()
+    {
+        return $this->_ns5;
+    }
+
     public function setLocked($param)
     {
         $this->_locked = $param;
@@ -272,6 +285,7 @@ class Registrar_Domain implements Stringable
         $c .= sprintf('Nameserver #2: %s', $this->getNs2()) . PHP_EOL;
         $c .= sprintf('Nameserver #3: %s', $this->getNs3()) . PHP_EOL;
         $c .= sprintf('Nameserver #4: %s', $this->getNs4()) . PHP_EOL;
+        $c .= sprintf('Nameserver #5: %s', $this->getNs5()) . PHP_EOL;
 
         if ($this->getContactRegistrar() instanceof Registrar_Domain_Contact) {
             $c .= PHP_EOL;

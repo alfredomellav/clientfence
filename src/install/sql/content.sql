@@ -236,9 +236,9 @@ UNLOCK TABLES;
 LOCK TABLES `product_category` WRITE;
 /*!40000 ALTER TABLE `product_category` DISABLE KEYS */;
 
-INSERT INTO `product_category` (`id`, `title`, `description`, `icon_url`, `created_at`, `updated_at`)
+INSERT INTO `product_category` (`id`, `title`, `slug`, `description`, `icon_url`, `created_at`, `updated_at`)
 VALUES
-	(1,'Default category',NULL,NULL,NOW(),NOW());
+	(1,'Default category','default-category',NULL,NULL,NOW(),NOW());
 
 /*!40000 ALTER TABLE `product_category` ENABLE KEYS */;
 UNLOCK TABLES;
@@ -298,7 +298,7 @@ LOCK TABLES `setting` WRITE;
 -- ClientFence core patch: fresh installs include the hosting panel subscription column.
 INSERT INTO `setting` (`id`, `param`, `value`, `public`, `category`, `hash`, `created_at`, `updated_at`)
 VALUES
-	(1,'last_patch','135',0,NULL,NULL,NOW(),NOW()),
+	(1,'last_patch','136',0,NULL,NULL,NOW(),NOW()),
 	(2,'company_name','Company Name',0,NULL,NULL,NOW(),NOW()),
 	(3,'company_email','support@yourcompany.com',0,NULL,NULL,NOW(),NOW()),
 	(4,'company_signature','ClientFence - Client Management, Invoicing and Support Software',0,NULL,NULL,NOW(),NOW()),
@@ -325,6 +325,7 @@ VALUES
 	(25,'nameserver_2',NULL,0,NULL,NULL,NOW(),NOW()),
 	(26,'nameserver_3',NULL,0,NULL,NULL,NOW(),NOW()),
 	(27,'nameserver_4',NULL,0,NULL,NULL,NOW(),NOW()),
+	(37,'nameserver_5',NULL,0,NULL,NULL,NOW(),NOW()),
 	(28,'funds_min_amount','10',0,NULL,NULL,NOW(),NOW()),
 	(29,'funds_max_amount','200',0,NULL,NULL,NOW(),NOW()),
 	(30,'company_favicon','public/branding/favicon.ico',0,NULL,NULL,NOW(),NOW()),
@@ -340,7 +341,10 @@ VALUES
 	-- ClientFence core patch: fresh installs include the invoice custom client fields migration.
 	-- ClientFence core patch: fresh installs include the DNS hosting migration.
 	-- ClientFence core patch: fresh installs include the passkey RP ID migration.
-	(33,'clientfence_patch','26',0,NULL,NULL,NOW(),NOW()),
+	-- ClientFence core patch: fresh installs include the number series migration.
+	-- ClientFence core patch: fresh installs include the notice and email log site migration.
+	-- ClientFence core patch: fresh installs include the separate accounts email migration.
+	(33,'clientfence_patch','32',0,NULL,NULL,NOW(),NOW()),
 	(34,'clientfence_setup','pending',0,NULL,NULL,NOW(),NOW()),
 	(35,'invoice_series_paid','CF',0,NULL,NULL,NOW(),NOW()),
 	(36,'migrations_servicednshosting','1',0,NULL,NULL,NOW(),NOW());

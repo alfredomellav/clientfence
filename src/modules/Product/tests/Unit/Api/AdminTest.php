@@ -275,7 +275,7 @@ test('updates a category', function (): void {
 
 test('a category\'s names and descriptions per language are saved with it and read back for its page', function (): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-    $db->executeStatement('CREATE TABLE product_translation (id INTEGER PRIMARY KEY, kind TEXT, ref_id INTEGER, lang TEXT, title TEXT, description TEXT, created_at TEXT, updated_at TEXT)');
+    $db->executeStatement('CREATE TABLE product_translation (id INTEGER PRIMARY KEY, kind TEXT, ref_id INTEGER, lang TEXT, title TEXT, description TEXT, headline TEXT, tagline TEXT, features TEXT, created_at TEXT, updated_at TEXT)');
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->shouldReceive('getConnection')->andReturn($db);
     $di = container();
@@ -288,13 +288,13 @@ test('a category\'s names and descriptions per language are saved with it and re
     $api->setDi($di);
 
     expect($api->category_update(['id' => 3, 'translations' => ['de_DE' => ['title' => 'Pakete', 'description' => '']]]))->toBeTrue()
-        ->and($api->translations_get(['kind' => 'category', 'id' => 3])['translations'])->toBe(['de_DE' => ['title' => 'Pakete', 'description' => null]])
+        ->and($api->translations_get(['kind' => 'category', 'id' => 3])['translations'])->toBe(['de_DE' => ['title' => 'Pakete', 'description' => null, 'headline' => null, 'tagline' => null, 'features' => null]])
         ->and(fn () => $api->translations_get(['kind' => 'tld', 'id' => 3]))->toThrow(ClientFence\InformationException::class, 'Unknown item.');
 });
 
 test('a tax rule\'s names per language are read with Manage tax rules, as its page (forum #172)', function (): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-    $db->executeStatement('CREATE TABLE product_translation (id INTEGER PRIMARY KEY, kind TEXT, ref_id INTEGER, lang TEXT, title TEXT, description TEXT, created_at TEXT, updated_at TEXT)');
+    $db->executeStatement('CREATE TABLE product_translation (id INTEGER PRIMARY KEY, kind TEXT, ref_id INTEGER, lang TEXT, title TEXT, description TEXT, headline TEXT, tagline TEXT, features TEXT, created_at TEXT, updated_at TEXT)');
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->shouldReceive('getConnection')->andReturn($db);
     $staff = Mockery::mock();

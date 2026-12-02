@@ -5,7 +5,7 @@
 {% set palette_pages = [{ 'label': 'Dashboard'|trans, 'group': '', 'uri': '/'|url }] %}
 {% for group in navigation %}
     {% for subpage in group.subpages|default([]) %}
-        {% set palette_pages = palette_pages|merge([{ 'label': subpage.label|trans, 'group': group.label|trans, 'uri': subpage.uri }]) %}
+        {% set palette_pages = palette_pages|merge([{ 'label': subpage.label|trans, 'group': group.label|trans, 'uri': subpage.uri, 'badge': subpage.badge|default('') }]) %}
     {% endfor %}
 {% endfor %}
 {% set palette_pages = palette_pages|merge([{ 'label': 'Profile'|trans, 'group': '', 'uri': 'staff/profile'|url }]) %}

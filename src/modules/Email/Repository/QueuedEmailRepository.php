@@ -56,9 +56,15 @@ class QueuedEmailRepository extends EntityRepository
         $qb = $this->createQueryBuilder('q')
             // ClientFence core patch: an email left 'sending' by a process that died is retried (a rare duplicate beats a lost email).
             ->andWhere("q.status IN (:statuses) OR (q.status = 'sending' AND q.updatedAt < :stale)")
+            // ClientFence core patch: unavailable sites must give other mail a turn in limited batches.
+            ->orWhere('q.status IN (:waiting) AND q.updatedAt < :stale')
+            ->setParameter('waiting', [QueuedEmail::STATUS_SITE_WAIT, QueuedEmail::STATUS_TEMPLATE_WAIT])
             ->setParameter('statuses', [QueuedEmail::STATUS_UNSENT, QueuedEmail::STATUS_PENDING, QueuedEmail::STATUS_FAILED])
             ->setParameter('stale', new \DateTime('-' . self::SENDING_STALE_MINUTES . ' minutes'))
-            ->orderBy('q.priority', 'DESC')
+            // ClientFence core patch: mail waiting for its site goes after all other due mail.
+            ->addSelect('CASE WHEN q.status IN (:waiting) THEN 1 ELSE 0 END AS HIDDEN site_wait')
+            ->orderBy('site_wait', 'ASC')
+            ->addOrderBy('q.priority', 'DESC')
             ->addOrderBy('q.id', 'ASC');
 
         if ($limit > 0) {

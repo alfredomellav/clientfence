@@ -222,7 +222,7 @@ final class Passkeys
 
         return [
             'challenge' => $challenge,
-            'rp' => ['id' => self::rpId($di), 'name' => trim((string) ($di['mod_service']('system')->getParamValue('company_name') ?: 'Client area'))],
+            'rp' => ['id' => self::rpId($di), 'name' => trim((string) ($di['mod_service']('system')->getCompany()['name'] ?? '') ?: 'Client area')],
             'user' => ['id' => $handle, 'name' => $email, 'displayName' => $email],
             'pubKeyCredParams' => [['type' => 'public-key', 'alg' => -7], ['type' => 'public-key', 'alg' => -257]],
             'authenticatorSelection' => ['residentKey' => 'required', 'requireResidentKey' => true, 'userVerification' => 'required'],

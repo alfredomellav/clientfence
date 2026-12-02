@@ -312,11 +312,24 @@ class Service implements InjectionAwareInterface
 
             if (!is_null($obj) && method_exists($obj, 'fetchNavigation')) {
                 $n = $obj->fetchNavigation();
+                // ClientFence core patch: an added module's manifest "badge" (a short tag) goes on its menu entries.
+                $badge = '';
+                if (!in_array($mod, $modules, true)) {
+                    try {
+                        $badge = $m->getManifest()['badge'] ?? '';
+                    } catch (\Throwable) {
+                        // A broken manifest only loses the badge (getExtensionsList() logs it).
+                    }
+                }
+                $badge = is_string($badge) ? $badge : '';
 
                 if (isset($n['group'])) {
                     $l = $n['group']['location'];
                     unset($n['group']['location']);
                     $n['group']['active'] = false;
+                    if ($badge !== '') {
+                        $n['group']['badge'] = $badge;
+                    }
                     $n['group']['uri'] = $this->normalizeNavigationUri($n['group']['uri'] ?? null);
                     $nav[$l] = $n['group'];
                 }
@@ -330,6 +343,9 @@ class Service implements InjectionAwareInterface
                         }
                         if (is_array($nn)) {
                             $nn['active'] = false;
+                            if ($badge !== '') {
+                                $nn['badge'] = $badge;
+                            }
                             $subpages[] = $nn;
                         }
                     }
@@ -584,6 +600,14 @@ class Service implements InjectionAwareInterface
 
         if ($this->isExtensionActive($type, $id)) {
             throw new \ClientFence\InformationException('Cannot uninstall an active module. Please deactivate it first.');
+        }
+
+        // ClientFence core patch: reinstalling a service module can reuse IDs that existing orders still reference.
+        $module = strtolower($id);
+        if ($type === \ClientFence\ExtensionManager::TYPE_MOD
+            && str_starts_with($module, 'service')
+            && $this->di['dbal']->fetchOne('SELECT 1 FROM client_order WHERE service_type = ? LIMIT 1', [substr($module, 7)]) !== false) {
+            throw new \ClientFence\InformationException('Orders of this product type still exist. Delete them before uninstalling the module.');
         }
 
         // Determine the path based on extension type

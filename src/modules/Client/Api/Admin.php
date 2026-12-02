@@ -55,11 +55,14 @@ class Admin extends \ClientFence\Api\AbstractApi
         $repository = $service->getClientRepository();
         // ClientFence core patch: an 8-digit search also finds the client by Support PIN, logged (SupportPin.php).
         $queryBuilder = $repository->getSearchQueryBuilder($data, SupportPin::findClient($this->getDi(), (string) ($data['search'] ?? '')));
-        $pager = $this->getDi()['pager']->paginateDoctrineQuery(
+        // ClientFence core patch: the site filter and each client's site name (ClientFence\Site, only with a site module).
+        $site = \ClientFence\Site::staffFilter($this->getDi(), $data['site'] ?? null);
+        $pager = \ClientFence\Site::filtered($this->getDi(), $site, 'client', fn (): array => $this->getDi()['pager']->paginateDoctrineQuery(
             $queryBuilder,
             PaginationOptions::fromArray($data),
             $this->getIdentity(),
-        );
+        ));
+        $pager['list'] = \ClientFence\Site::named($this->getDi(), 'client', $pager['list']);
 
         $context = $repository->getListContext(array_column($pager['list'], 'id'));
 
@@ -187,6 +190,19 @@ class Admin extends \ClientFence\Api\AbstractApi
     }
 
     /**
+     * ClientFence core patch: "Log in as client" for a client of another site host: the one-time address there that
+     * signs in as the client and opens client path `path` (Client\StaffSignIn), or null to sign in here with login().
+     */
+    #[RequiredParams(['id' => 'ID required'])]
+    public function login_link($data): ?string
+    {
+        $this->checkPermissions('client', 'impersonate_login');
+        $client = $this->getDi()['em']->getRepository(Client::class)->find($data['id']) ?? throw new InformationException('Client not found');
+
+        return \ClientFence\Mod\Client\StaffSignIn::link($this->getDi(), (int) $client->getId(), (int) $this->getIdentity()->id, '/' . trim((string) ($data['path'] ?? ''), '/'));
+    }
+
+    /**
      * Creates new client.
      *
      * @optional string $password - client password
@@ -235,6 +251,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @optional string $custom_18 - Custom field 18
      * @optional string $custom_19 - Custom field 19
      * @optional string $custom_20 - Custom field 20
+     * @optional string $site - ClientFence: the stored key of the site the client is on (a site module's); default: the site of this request
      *
      * @return int - client id
      */
@@ -252,29 +269,34 @@ class Admin extends \ClientFence\Api\AbstractApi
         }
         $data['send_welcome_email'] = Tools::normalizeBoolean($data['send_welcome_email'] ?? true, true);
 
-        $service = $this->getService();
-        if ($service->emailAlreadyRegistered($data['email'])) {
-            throw new InformationException('This email address is already registered.');
-        }
+        // ClientFence core patch: staff may choose the new client's site (ClientFence\Site::onKey()).
+        // ClientFence core patch: a new client’s site is selected before checking email uniqueness.
+        $id = \ClientFence\Site::onKey($this->getDi(), is_string($data['site'] ?? null) ? $data['site'] : null, function () use (&$data, $validator): int {
+            $service = $this->getService();
+            if ($service->emailAlreadyRegistered($data['email'])) {
+                throw new InformationException('This email address is already registered.');
+            }
 
-        $password = trim((string) ($data['password'] ?? ''));
-        $status = $data['status'] ?? Client::ACTIVE;
-        if (!$data['send_welcome_email'] && $password === '') {
-            throw new InformationException('A password is required when the welcome email is disabled.');
-        }
+            $password = trim((string) ($data['password'] ?? ''));
+            $status = $data['status'] ?? Client::ACTIVE;
+            if (!$data['send_welcome_email'] && $password === '') {
+                throw new InformationException('A password is required when the welcome email is disabled.');
+            }
 
-        if ($data['send_welcome_email'] && !in_array($status, Client::OPEN, true)) {
-            throw new InformationException('Welcome email can only be sent for active clients.');
-        }
+            if ($data['send_welcome_email'] && !in_array($status, Client::OPEN, true)) {
+                throw new InformationException('Welcome email can only be sent for active clients.');
+            }
 
-        if ($password !== '') {
-            $validator->isPasswordStrong($data['password']);
-        }
+            if ($password !== '') {
+                $validator->isPasswordStrong($data['password']);
+            }
 
-        // ClientFence core patch: the custom field answers fit their type and Validation (Client/CustomFields.php).
-        $data = \ClientFence\Mod\Client\CustomFields::input($this->getDi()['mod_config']('client'), $data, \ClientFence\Mod\Client\CustomFields::STAFF, [], false, $this->getDi());
-        $this->getDi()['events_manager']->fire(['event' => 'onBeforeAdminClientCreate', 'params' => $data]);
-        $id = $service->adminCreateClient($data);
+            // ClientFence core patch: the custom field answers fit their type and Validation (Client/CustomFields.php).
+            $data = \ClientFence\Mod\Client\CustomFields::input($this->getDi()['mod_config']('client'), $data, \ClientFence\Mod\Client\CustomFields::STAFF, [], false, $this->getDi());
+            $this->getDi()['events_manager']->fire(['event' => 'onBeforeAdminClientCreate', 'params' => $data]);
+
+            return $service->adminCreateClient($data);
+        });
         $this->getDi()['events_manager']->fire(['event' => 'onAfterAdminClientCreate', 'params' => $data]);
 
         return $id;

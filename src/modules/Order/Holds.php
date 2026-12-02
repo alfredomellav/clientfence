@@ -13,8 +13,8 @@ use Doctrine\DBAL\Connection;
 
 /**
  * ClientFence: orders that wait for staff review (WHMCS's Fraud status), shared by the checks that hold an
- * order: hosting networks (CF-119, Antispam/Networks.php), the fraud check (CF-116, FraudCheck.php) and ID documents
- * (CF-124, Client/IdDocuments.php). A checkout held by several checks is one hold: the first check's reason, the
+ * order: hosting networks (CF-119, Antispam/Networks.php), the fraud check (CF-116, FraudCheck.php), new clients
+ * (newClient(), forum #188) and ID documents (CF-124, Client/IdDocuments.php). A checkout held by several checks is one hold: the first check's reason, the
  * others in the note (combine()).
  *
  * A held checkout's orders stay in Pending setup and its invoice stays a draft (clients cannot see or pay
@@ -31,6 +31,7 @@ final class Holds
     public const REASON_NETWORK = 'network';
     public const REASON_FRAUD = 'fraud';
     public const REASON_ID_DOCUMENT = 'id_document';
+    public const REASON_NEW_CLIENT = 'new_client';
 
     public const STATUS_HELD = 'held';
     public const STATUS_APPROVED = 'approved';
@@ -71,6 +72,17 @@ final class Holds
         return ['reason' => $holds[0]['reason'], 'note' => $note];
     }
 
+    /** Orders settings > Order Review: a client without an active order waits for staff review (forum #188). */
+    public static function newClient(\Pimple\Container $di, int $clientId): ?array
+    {
+        if (empty($di['mod_config']('order')['hold_new_clients'])) {
+            return null;
+        }
+
+        return $di['dbal']->fetchOne("SELECT 1 FROM client_order WHERE client_id = ? AND status = 'active' LIMIT 1", [$clientId]) === false
+            ? ['reason' => self::REASON_NEW_CLIENT, 'note' => ''] : null;
+    }
+
     /** The order page: the order's hold while it waits, or null. */
     public static function forOrder(\Pimple\Container $di, int $orderId): ?array
     {
@@ -88,10 +100,13 @@ final class Holds
     /** The orders waiting for review, oldest first, with their client (an order staff deleted is left out). */
     public static function heldList(\Pimple\Container $di): array
     {
+        // ClientFence core patch: limit this list to orders on the staff member’s sites.
+        $site = \ClientFence\Site::staffSql($di, 'order', 'o');
+
         return self::db($di)->fetchAllAssociative(
             'SELECT h.*, o.title AS order_title, c.first_name AS client_first_name, c.last_name AS client_last_name, c.email AS client_email
              FROM ' . self::TABLE . ' h JOIN client_order o ON o.id = h.client_order_id LEFT JOIN client c ON c.id = h.client_id
-             WHERE h.status = ? ORDER BY h.id',
+             WHERE h.status = ?' . ($site === null ? '' : ' AND ' . $site) . ' ORDER BY h.id',
             [self::STATUS_HELD],
         );
     }

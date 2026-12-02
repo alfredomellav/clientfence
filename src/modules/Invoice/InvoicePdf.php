@@ -124,9 +124,16 @@ final class InvoicePdf
             . '<td width="30%" align="' . $end . '" ' . $th . '>' . $text(__trans('Quantity & Price')) . '</td>'
             . '<td width="20%" align="' . $end . '" ' . $th . '>' . $text(__trans('Total')) . '</td></tr>';
         foreach ($invoice['lines'] as $nr => $item) {
+            $title = $text($item['title']);
+            // A renewal's dates ("(<from> - <to>)" in the client's language, each date at least two numbers: ICU 76 writes
+            // Arabic dates in digits only) after a name are mixed text, whose long Latin runs TCPDF splits by word: the
+            // dates go on their own line, without their brackets (TCPDF does not mirror them), so they stay in order.
+            if ($rtl && preg_match('/^(.+) \(((?=[^()]*[\p{Arabic}\p{Hebrew}])[^()]*?\p{Nd}+[^\p{Nd}()]+\p{Nd}+[^()]*? - [^()]*?\p{Nd}+[^\p{Nd}()]+\p{Nd}+[^()]*?)\)$/us', (string) $item['title'], $m) === 1) {
+                $title = $text($m[1]) . '<br>' . $text($m[2]);
+            }
             $html .= '<tr nobr="true" style="background-color:' . ($nr % 2 ? $soft : '#ffffff') . ';">'
                 . '<td align="center" style="border-bottom:0.3px solid ' . $hair . ';">' . $text($nr + 1) . '</td>'
-                . '<td align="' . $start . '" style="border-bottom:0.3px solid ' . $hair . ';">' . $text($item['title']) . '</td>'
+                . '<td align="' . $start . '" style="border-bottom:0.3px solid ' . $hair . ';">' . $title . '</td>'
                 . '<td align="' . $end . '" style="border-bottom:0.3px solid ' . $hair . ';">' . $text($item['quantity'] . 'x ' . $money($item['price'])) . '</td>'
                 . '<td align="' . $end . '" style="border-bottom:0.3px solid ' . $hair . ';">' . $text($money($item['total'])) . '</td></tr>';
         }

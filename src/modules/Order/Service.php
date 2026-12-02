@@ -320,16 +320,20 @@ class Service implements InjectionAwareInterface
         ];
     }
 
-    public function counter(): array
+    public function counter(?array $siteFilter = null): array
     {
+        // ClientFence core patch: count order statuses within the selected and permitted sites.
+        [$site, $params] = $siteFilter !== null && array_key_exists('key', $siteFilter)
+            ? \ClientFence\Site::where($this->di, $siteFilter, 'client_order.site', '(SELECT cf_sc.site FROM client cf_sc WHERE cf_sc.id = client_order.client_id)')
+            : [\ClientFence\Site::staffSql($this->di, 'order', 'client_order'), []];
         $sql = '
         SELECT status, COUNT(id) as counter
         FROM client_order
-        WHERE group_master = 1
+        WHERE group_master = 1' . ($site === null ? '' : ' AND ' . $site) . '
         GROUP BY status
         ';
 
-        $data = $this->di['em']->getConnection()->fetchAllKeyValue($sql);
+        $data = $this->di['em']->getConnection()->fetchAllKeyValue($sql, $params);
 
         return [
             'total' => array_sum($data),
@@ -691,7 +695,7 @@ class Service implements InjectionAwareInterface
         return $this->di['em']->getConnection()->fetchAllAssociative($query, $bindings);
     }
 
-    public function getSoonExpiringActiveOrdersQuery($data = []): array
+    public function getSoonExpiringActiveOrdersQuery($data = [], bool $clientArea = false): array
     {
         $systemService = $this->di['mod_service']('system');
         $days_until_expiration = $systemService->getParamValue('invoice_issue_days_before_expire', 14);
@@ -738,6 +742,11 @@ class Service implements InjectionAwareInterface
         if ($client_id !== null) {
             $where[] = 'co.client_id = :client_id';
             $bindings['client_id'] = $client_id;
+        }
+        // ClientFence core patch: the client area of a site that keeps its records apart lists that site's orders only (ClientFence\Site::recordScope()).
+        if ($clientArea && ($scope = \ClientFence\Site::scopeSql($this->di, 'co.site', 'co.client_id', 'site_scope')) !== null) {
+            $where[] = $scope[0];
+            $bindings += $scope[1];
         }
 
         if (isset($data['id'])) {
@@ -824,7 +833,8 @@ class Service implements InjectionAwareInterface
         $data['config'] = json_decode($this->orderConfig($model) ?? '', true) ?? [];
         // ClientFence core patch: order responses must not expose provisioning passwords to clients.
         if (!$identity instanceof Admin && !$identity instanceof \Model_Admin) {
-            unset($data['config']['password']);
+            // ClientFence core patch: nor what staff entered for "Already set up" (ServiceTypes import_fields).
+            unset($data['config']['password'], $data['config']['_import_fields']);
         }
         $data['total'] = $this->getTotal($model);
         $data['discount'] ??= 0;
@@ -929,7 +939,8 @@ class Service implements InjectionAwareInterface
             $data = $order;
             $data['config'] = json_decode($order['config'] ?? '', true) ?? [];
             if (!$identity instanceof Admin && !$identity instanceof \Model_Admin) {
-                unset($data['config']['password']);
+                // ClientFence core patch: nor what staff entered for "Already set up" (ServiceTypes import_fields).
+                unset($data['config']['password'], $data['config']['_import_fields']);
             }
             $data['total'] = $this->calculateTotal($order['price'], $order['quantity']);
             $data['title'] = $order['title'];
@@ -974,7 +985,7 @@ class Service implements InjectionAwareInterface
         return $ordered;
     }
 
-    public function getSearchQuery($data): array
+    public function getSearchQuery($data, bool $clientArea = false): array
     {
         // ClientFence: no join on the order meta (an order with several meta rows came back once per
         // row: inflated totals, short pages); each meta filter is its own EXISTS below.
@@ -1006,6 +1017,11 @@ class Service implements InjectionAwareInterface
         if ($client_id) {
             $where[] = 'co.client_id = :client_id';
             $bindings['client_id'] = $client_id;
+        }
+        // ClientFence core patch: the client area of a site that keeps its records apart lists only that site's orders (ClientFence\Site::recordScope()).
+        if ($clientArea && ($scope = \ClientFence\Site::scopeSql($this->di, 'co.site', 'co.client_id', 'site_scope')) !== null) {
+            $where[] = $scope[0];
+            $bindings += $scope[1];
         }
 
         if ($invoice_option) {
@@ -1105,6 +1121,11 @@ class Service implements InjectionAwareInterface
                 ++$i;
             }
         }
+        // ClientFence core patch: a staff list narrowed to one site (ClientFence\Site::where(), checked by the admin API).
+        if (isset($data[\ClientFence\Site::FILTER]) && ($site = \ClientFence\Site::where($this->di, $data[\ClientFence\Site::FILTER], 'co.site', 'c.site')) !== null) {
+            $where[] = $site[0];
+            $bindings += $site[1];
+        }
 
         if (!empty($where)) {
             $query = $query . ' WHERE ' . implode(' AND ', $where);
@@ -1140,7 +1161,9 @@ class Service implements InjectionAwareInterface
         } elseif ($clientCurrency) {
             $currency = $currencyRepository->findOneByCode($clientCurrency);
         } else {
-            $currency = $currencyRepository->findDefault();
+            // ClientFence core patch: staff orders without a currency use the default of the site they are made on.
+            $site = \ClientFence\Site::forNew($this->di, (int) ($client instanceof ClientEntity ? $client->getId() : $client->id));
+            $currency = \ClientFence\Mod\Currency\Service::siteDefault($this->di, $site) ?? $currencyRepository->findDefault();
         }
         if (!$currency instanceof Currency) {
             throw new \ClientFence\Exception('Currency could not be determined for order');
@@ -1851,7 +1874,8 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: Recalculate on Save, as WHMCS: the price of the service's product for its cycle and options (Order\Upgrades::recalculate()); the typed price is ignored.
         $oldPrice = round((float) $this->orderPrice($order), 2);
         $recalculated = Tools::normalizeBoolean($data['recalculate'] ?? false)
-            ? \ClientFence\Mod\Order\Upgrades::recalculate($this->di, (int) $this->orderProductId($order), (string) $this->orderCurrency($order), (string) $this->orderPeriod($order), $this->orderConfig($order))
+            // ClientFence core patch: Recalculate on Save uses the order site's own prices.
+            ? \ClientFence\Mod\Order\Upgrades::recalculate($this->di, (int) $this->orderProductId($order), (string) $this->orderCurrency($order), (string) $this->orderPeriod($order), $this->orderConfig($order), \ClientFence\Mod\Product\CurrencyPrices::orderSite($this->di, $this->orderId($order)))
             : null;
         if ($recalculated !== null) {
             $data['price'] = $recalculated['price'];
@@ -3073,6 +3097,10 @@ class Service implements InjectionAwareInterface
 
     public function findForClientById(ClientEntity|\Model_Client $client, $id): Order|\Model_ClientOrder|null
     {
+        // ClientFence core patch: a client on a site that keeps its records apart finds only that site's orders (ClientFence\Site::recordScope()).
+        if (!\ClientFence\Site::recordInScope($this->di, 'order', (int) $id)) {
+            return null;
+        }
         $clientId = $client instanceof ClientEntity ? $client->getId() : $client->id;
         if ($client instanceof \Model_Client) {
             $order = $this->di['db']->findOne('ClientOrder', 'id = :id AND client_id = :client_id', [':id' => (int) $id, ':client_id' => $clientId]);
@@ -3087,7 +3115,7 @@ class Service implements InjectionAwareInterface
 
     public function findEntityForClientById(ClientEntity $client, int $id): ?Order
     {
-        return $this->getOrderRepository()->findForClientById((int) $client->getId(), $id);
+        return \ClientFence\Site::recordInScope($this->di, 'order', $id) ? $this->getOrderRepository()->findForClientById((int) $client->getId(), $id) : null;
     }
 
     public function findByClientIdAndOrderId(int $clientId, int $orderId): Order|\Model_ClientOrder|null

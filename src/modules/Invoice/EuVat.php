@@ -29,10 +29,12 @@ final class EuVat
     private const RECHECK_DAYS = 7;
 
     /** @return array{check: bool, exempt: bool, home: string} */
-    public static function settings(\Pimple\Container $di): array
+    public static function settings(\Pimple\Container $di, ?int $clientId = null): array
     {
         $system = $di['mod_service']('system');
-        $check = (bool) $system->getParamValue('tax_enabled', false) && (bool) $system->getParamValue('eu_vat_check', false);
+        // ClientFence core patch: EU VAT follows the applicable site tax switch.
+        $siteTax = $clientId === null ? null : ServiceTax::siteSettings($di, $clientId);
+        $check = ($siteTax['enabled'] ?? (bool) $system->getParamValue('tax_enabled', false)) && (bool) $system->getParamValue('eu_vat_check', false);
         $home = strtoupper((string) $system->getParamValue('tax_home_country', ''));
 
         return ['check' => $check, 'exempt' => $check && $home !== '' && (bool) $system->getParamValue('eu_vat_exempt', false), 'home' => $home];
@@ -47,7 +49,7 @@ final class EuVat
         $country = strtoupper((string) $client->getCountry());
         if (!in_array($country, self::COUNTRIES, true)) {
             // A client leaving the EU leaves the exemption a VAT number gave; their country's tax rules apply.
-            if (in_array(strtoupper((string) $oldCountry), self::COUNTRIES, true) && self::settings($di)['exempt']) {
+            if (in_array(strtoupper((string) $oldCountry), self::COUNTRIES, true) && self::settings($di, $client->getId() ?? 0)['exempt']) {
                 $client->setTaxExempt(false);
             }
 
@@ -58,7 +60,7 @@ final class EuVat
         if (!$changed && !$recheck) {
             return;
         }
-        $settings = self::settings($di);
+        $settings = self::settings($di, $client->getId() ?? 0);
         if (!$settings['check']) {
             return;
         }
@@ -92,14 +94,16 @@ final class EuVat
     /** Daily from cron: numbers VIES did not answer for, saved in the last days, are checked again. */
     public static function recheck(\Pimple\Container $di): void
     {
-        $settings = self::settings($di);
         $system = $di['mod_service']('system');
-        if (!$settings['exempt'] || $system->getParamValue('eu_vat_rechecked_on') === date('Y-m-d')) {
+        $home = strtoupper((string) $system->getParamValue('tax_home_country', ''));
+        if ($home === '' || !$system->getParamValue('eu_vat_check', false) || !$system->getParamValue('eu_vat_exempt', false)
+            || $system->getParamValue('eu_vat_rechecked_on') === date('Y-m-d')
+            || (!$system->getParamValue('tax_enabled', false) && !\ClientFence\Site::active($di))) {
             return;
         }
         $system->setParamValue('eu_vat_rechecked_on', date('Y-m-d'));
 
-        $countries = array_values(array_diff(self::COUNTRIES, [$settings['home']]));
+        $countries = array_values(array_diff(self::COUNTRIES, [$home]));
         $rows = $di['dbal']->fetchAllAssociative(
             "SELECT id, country, company_vat FROM client WHERE (tax_exempt = 0 OR tax_exempt IS NULL) AND company_vat <> ''
                 AND country IN (?) AND updated_at >= ? LIMIT 100",
@@ -107,6 +111,14 @@ final class EuVat
             [\Doctrine\DBAL\ArrayParameterType::STRING]
         );
         foreach ($rows as $row) {
+            try {
+                $settings = self::settings($di, (int) $row['id']);
+            } catch (InformationException) {
+                continue;
+            }
+            if (!$settings['exempt']) {
+                continue;
+            }
             $country = strtoupper((string) $row['country']);
             if (self::vies($di, $country, self::number((string) $row['company_vat'], $country)) === true) {
                 $di['dbal']->executeStatement('UPDATE client SET tax_exempt = 1 WHERE id = ?', [$row['id']]);
@@ -118,7 +130,8 @@ final class EuVat
     /** Whether an invoice row (with its computed tax) gets the reverse-charge note. */
     public static function reverseCharge(\Pimple\Container $di, array $row, float $tax): bool
     {
-        $settings = self::settings($di);
+        $settings = \ClientFence\Site::on($di, 'invoice', (int) ($row['id'] ?? 0),
+            static fn (): array => self::settings($di, isset($row['client_id']) ? (int) $row['client_id'] : null));
         $country = strtoupper((string) ($row['buyer_country'] ?? ''));
 
         return $settings['check'] && $settings['home'] !== '' && $tax == 0 && trim((string) ($row['buyer_company_vat'] ?? '')) !== ''

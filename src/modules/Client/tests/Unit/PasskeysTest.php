@@ -108,6 +108,11 @@ final class PasskeysTestWorld
             {
                 return $name === 'company_name' ? 'Example' : $default;
             }
+
+            public function getCompany(): array
+            {
+                return ['name' => 'Example'];
+            }
         };
         $di['mod_service'] = $di->protect(fn (string $name) => $name === 'email' ? $email : $system);
     }

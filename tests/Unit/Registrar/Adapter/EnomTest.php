@@ -196,18 +196,18 @@ test('the price list asks for the account\'s TLDs, then the one-year wholesale c
 
     $first = $adapter->getTldPrices();
     expect($first['currency'])->toBe('USD')
-        ->and($first['prices']['.t1'])->toBe(['register' => 8.95, 'renew' => 9.5, 'transfer' => 8.0])
-        ->and($first['prices']['.t2'])->toBe(['register' => 8.95, 'renew' => 9.5, 'transfer' => null])
-        ->and($first['prices']['.t4']['transfer'])->toBe(0.0)
-        ->and($first['prices'])->not->toHaveKey('.t3')
-        ->and(array_keys($first['prices']))->toBe(['.t1', '.t2', '.t4', '.t5'])
-        ->and($first['remaining'])->toBe(['.t6', '.t7', '.t8', '.t9', '.t10', '.t11', '.com'])
+        ->and($first['prices'])->toBe(['.t1' => ['register' => 8.95, 'renew' => 9.5, 'transfer' => 8.0]])
+        ->and($first['remaining'])->toBe(['.t2', '.t3', '.t4', '.t5', '.t6', '.t7', '.t8', '.t9', '.t10', '.t11', '.com'])
         ->and($calls[1])->toMatchArray(['command' => 'PE_GetProductPrice', 'tld' => 't1', 'ProductType' => '10', 'Years' => '1'])
-        ->and(count($calls))->toBe(1 + 15);
+        ->and($calls)->toHaveCount(4);
 
-    $rest = $adapter->getTldPrices(['.t11', '.com']);
-    expect(array_keys($rest['prices']))->toBe(['.t11', '.com'])
-        ->and($rest['remaining'])->toBe([]);
+    $next = $adapter->getTldPrices($first['remaining']);
+    expect($next['prices'])->toBe(['.t2' => ['register' => 8.95, 'renew' => 9.5, 'transfer' => null]])
+        ->and($next['remaining'])->toBe(array_slice($first['remaining'], 1))
+        ->and(array_column(array_slice($calls, 4), 'tld'))->toBe(['t2', 't2', 't2']);
+
+    expect($adapter->getTldPrices(['.t3'])['prices'])->toBe([])
+        ->and($adapter->getTldPrices(['.t4'])['prices']['.t4']['transfer'])->toBe(0.0);
 });
 
 test('the transfer status is the newest transfer order\'s: 5 completed, a "Canceled" state failed, anything else pending', function (string $latest, string $status, string $message): void {

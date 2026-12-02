@@ -162,10 +162,17 @@ class Admin implements \ClientFence\InjectionAwareInterface
         $invoice = $api->invoice_get(['id' => $id]);
         // ClientFence core patch: the new line starts taxed when "Tax lines staff add" is on and the client pays tax (WHMCS Taxed Items).
         $client = $this->di['db']->load('Client', $invoice['client_id']);
-        $taxNewLine = $client !== null && $this->di['mod_service']('system')->getParamValue('tax_staff_lines', false) && $this->di['mod_service']('client')->isClientTaxable($client);
-
-        // ClientFence core patch (CF-137): with prices that include tax, a taxed line's price field shows it with the tax, as staff type it.
-        $inclusive = $this->di['mod_service']('invoice')->pricesIncludeTax() && (float) ($invoice['taxrate'] ?? 0) > 0;
+        // ClientFence core patch: the invoice's own site's tax policy (Invoice\ServiceTax::siteSettings()).
+        try {
+            [$taxNewLine, $inclusive] = \ClientFence\Site::on($this->di, 'invoice', (int) $invoice['id'], fn (): array => [
+                $client !== null && $this->di['mod_service']('system')->getParamValue('tax_staff_lines', false) && $this->di['mod_service']('client')->isClientTaxable($client),
+                // ClientFence core patch (CF-137): with prices that include tax, a taxed line's price field shows it with the tax, as staff type it.
+                (float) ($invoice['taxrate'] ?? 0) > 0 && $this->di['mod_service']('invoice')->pricesIncludeTax((int) $invoice['client_id']),
+            ]);
+        } catch (\ClientFence\InformationException|\ClientFence\SiteUnavailableException) {
+            // ClientFence core patch: an invoice of a site that cannot be served now still opens, with its saved lines as stored (a save stops).
+            [$taxNewLine, $inclusive] = [false, false];
+        }
 
         return $app->render('mod_invoice_invoice', ['invoice' => $invoice, 'tax_new_line' => $taxNewLine, 'prices_include_tax' => $inclusive]);
     }
@@ -239,6 +246,12 @@ class Admin implements \ClientFence\InjectionAwareInterface
         $locale = $app->getRequest()->query->get('lang');
         if ($locale !== null && !in_array($locale, \ClientFence\i18n::getLocales(), true)) {
             throw new \ClientFence\InformationException('Language not found', [], 400);
+        }
+
+        // ClientFence core patch: staff open the PDFs of the sites they may view only (ClientFence\Site::staffMayOpen()).
+        if (\ClientFence\Site::staffSites($this->di, 'view') !== null
+            && !\ClientFence\Site::staffMayOpen($this->di, 'invoice', (int) $this->di['dbal']->fetchOne('SELECT id FROM invoice WHERE hash = ?', [(string) $hash]), 'view')) {
+            throw new \ClientFence\InformationException('Invoice not found', [], 404);
         }
 
         return $this->di['mod_service']('invoice')->generatePDF($hash, $this->di['loggedin_admin'], $locale);

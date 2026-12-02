@@ -35,12 +35,14 @@ class Registrar_Adapter_Internetbs extends Registrar_AdapterAbstract implements 
                 'apikey' => ['password', [
                     'label' => __trans('Internetbs API Key'),
                     'description' => __trans('Internetbs API Key'),
+                    'required' => true,
                     'secret' => true,
                 ],
                 ],
                 'password' => ['password', [
                     'label' => __trans('Internetbs API Password'),
                     'description' => __trans('Internetbs API Password'),
+                    'required' => true,
                     'secret' => true,
                 ],
                 ],
@@ -83,6 +85,7 @@ class Registrar_Adapter_Internetbs extends Registrar_AdapterAbstract implements 
         $nsList[] = $domain->getNs2();
         $nsList[] = $domain->getNs3();
         $nsList[] = $domain->getNs4();
+        $nsList[] = $domain->getNs5();
 
         $params['ns_list'] = implode(',', $nsList);
 
@@ -205,6 +208,9 @@ class Registrar_Adapter_Internetbs extends Registrar_AdapterAbstract implements 
         }
         if ($domain->getNs4()) {
             $nsList[] = $domain->getNs4();
+        }
+        if ($domain->getNs5()) {
+            $nsList[] = $domain->getNs5();
         }
         $params['ns_list'] = implode(',', $nsList);
 
@@ -505,6 +511,10 @@ class Registrar_Adapter_Internetbs extends Registrar_AdapterAbstract implements 
 
         if (isset($result['nameserver_3'])) {
             $domain->setNs4($result['nameserver_3']);
+        }
+
+        if (isset($result['nameserver_4'])) {
+            $domain->setNs5($result['nameserver_4']);
         }
 
         $privacy = 0;

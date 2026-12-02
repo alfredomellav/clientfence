@@ -164,6 +164,7 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
                 // A product's configurable options (Product/Options.php) with their prices.
                 'options' => 'list',
                 'category_get_list' => 'page',
+                'category_get' => 'not_found',
                 // Not category_get_pairs: category names only, and the admin product page loads
                 // its Category list through it (an empty list cleared the category on save).
             ],
@@ -293,6 +294,8 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
         'activity_api',
         // ClientFence core patch: low balance alerts (Client/BalanceAlert.php).
         'client_balance_alert',
+        // The counters of the sites' own number series (ClientFence/NumberSeries.php).
+        'invoice_number_counter',
     ];
 
     /**
@@ -511,7 +514,7 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
             return null;
         }
         // Admin pages list TLDs through guest calls (Add New Order, a hosting product's free domains): the gate closes the public store only.
-        if ($role === 'guest' && strncasecmp(\ClientFence\Http\RequestFactory::getRoutePath($di['request']), ADMIN_PREFIX, strlen(ADMIN_PREFIX)) === 0 && $di['auth']->isAdminLoggedIn()) {
+        if ($role === 'guest' && \ClientFence\Url::inAdminArea(\ClientFence\Http\RequestFactory::getRoutePath($di['request'])) && $di['auth']->isAdminLoggedIn()) {
             return null;
         }
 
@@ -527,7 +530,7 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
             'page' => ['result' => ['pages' => 0, 'page' => 1, 'per_page' => max(1, (int) ($data['per_page'] ?? 100)), 'total' => 0, 'list' => []]],
             'list' => ['result' => []],
             // 404: a product page of a closed store is "not found", not a server error.
-            'not_found' => throw new InformationException('Product not found', null, 404),
+            'not_found' => throw new InformationException($method === 'category_get' ? __trans('Category not found') : 'Product not found', null, 404),
             default => throw new InformationException('The store is not available.'),
         };
     }
@@ -651,11 +654,15 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
 
     /**
      * Whether sign-up is open to this session although client sign-up is off (core patch in
-     * modules/Client/Api/Guest.php create()).
+     * modules/Client/Api/Guest.php create()): a store preview, or, as WHMCS, a visitor placing an
+     * order (a product in the cart of a store open to visitors; forum #189).
      */
     public static function signupOpen(\Pimple\Container $di): bool
     {
-        return self::previewActive($di);
+        return self::previewActive($di) || (self::storeOpenTo($di, 0) && (bool) $di['em']->getConnection()->fetchOne(
+            'SELECT 1 FROM cart_product p JOIN cart c ON c.id = p.cart_id JOIN product pr ON pr.id = p.product_id WHERE c.session_id = ?',
+            [$di['session']->getId()]
+        ));
     }
 
     /**
@@ -713,6 +720,12 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
             Updates::runIfDue($di);
         } catch (\Throwable $e) {
             $di['logger']->error('ClientFence: the release check failed: %s', $e->getMessage());
+        }
+        try {
+            // Once a day, only with a licence key saved (Pro.php).
+            Pro::runIfDue($di);
+        } catch (\Throwable $e) {
+            $di['logger']->error('ClientFence: the licence check failed: %s', $e->getMessage());
         }
         try {
             \ClientFence\Mod\Order\Upgrades::sweep($di);

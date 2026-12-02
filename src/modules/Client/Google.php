@@ -106,8 +106,11 @@ final class Google
     public static function config(\Pimple\Container $di): array
     {
         $saved = array_intersect_key($di['mod_config']('client'), self::DEFAULTS);
+        // The Terms and Privacy Policy addresses of the site the visitor is on (ClientFence\Site::presentation()).
+        $site = \ClientFence\Site::presentation($di);
+        $own = array_filter(['google_terms_url' => $site['terms_url'] ?? null, 'google_privacy_url' => $site['privacy_url'] ?? null]);
 
-        return array_merge(self::DEFAULTS, array_filter($saved, static fn ($v): bool => $v !== null && $v !== ''));
+        return array_merge(self::DEFAULTS, array_filter($saved, static fn ($v): bool => $v !== null && $v !== ''), $own);
     }
 
     /**
@@ -534,7 +537,8 @@ final class Google
         // account still signs in, so a second click makes no second account).
         $signupOnly = self::mode($di) === 'signup';
         $have = 'There is already an account with this email. Please sign in with your email and password (or use “Forgot password”).';
-        $link = $db->fetchAssociative('SELECT kind, subject_id FROM client_google WHERE google_sub = ?', [$claims['sub']]);
+        // ClientFence core patch: each pool of accounts links a Google account on its own (ClientFence\Site::emailScope()).
+        $link = self::linked($di, $claims['sub']);
         if ($link !== false) {
             [$kind, $id] = [(string) $link['kind'], (int) $link['subject_id']];
         } else {
@@ -554,7 +558,7 @@ final class Google
             }
         }
         self::checkUsable($di, $kind, $id);
-        $db->update('client_google', ['last_used_at' => date('Y-m-d H:i:s')], ['google_sub' => $claims['sub']]);
+        $db->update('client_google', ['last_used_at' => date('Y-m-d H:i:s')], ['kind' => $kind, 'subject_id' => $id]);
         $redirect = self::localPath((string) ($flow['return'] ?? '') !== '' ? (string) $flow['return'] : (string) \ClientFence\Twig\TwigFactory::redirectUri($di, \ClientFence\Twig\Enum\AppArea::CLIENT));
         $user = $kind === 'user' ? Users::loginFor($di, $id) : null;
         $clientId = $kind === 'user' ? (int) $user['client_id'] : $id;
@@ -587,7 +591,7 @@ final class Google
         }
         $db = $di['em']->getConnection();
         $logins = [];
-        foreach ($db->fetchAllAssociative('SELECT id, email_approved FROM client WHERE email = ?', [$claims['email']]) as $row) {
+        foreach (\ClientFence\Site::emailAccounts($di, $db->fetchAllAssociative('SELECT id, email_approved, email_scope, site FROM client WHERE email = ?', [$claims['email']])) as $row) {
             // A client account whose email was never confirmed may have been made by someone else with
             // this address (a password they still know): it is not linked by email.
             if ((int) ($row['email_approved'] ?? 0) !== 1) {
@@ -598,7 +602,9 @@ final class Google
         foreach ($db->fetchFirstColumn('SELECT id FROM client_user WHERE email = ?', [$claims['email']]) as $id) {
             $logins[] = ['user', (int) $id];
         }
-        if ($logins === [] && self::signupOn($di)) {
+        // A Google sign-up never takes the email of an account the primary site may pick (Site::emailTakenBy()).
+        $site = \ClientFence\Site::current($di);
+        if ($logins === [] && self::signupOn($di) && \ClientFence\Site::emailTakenBy($di, $db, (string) $claims['email'], \ClientFence\Site::emailScope($di, $site), $site->key) === null) {
             return null;
         }
         if (count($logins) !== 1) {
@@ -874,7 +880,7 @@ final class Google
         }
         self::checkSso($di, $kind, $id);
         $db = $di['em']->getConnection();
-        $other = $db->fetchAssociative('SELECT kind, subject_id FROM client_google WHERE google_sub = ?', [$claims['sub']]);
+        $other = self::linked($di, $claims['sub']);
         if ($other !== false && ((string) $other['kind'] !== $kind || (int) $other['subject_id'] !== $id)) {
             throw new InformationException('This Google account is linked to another sign-in here.');
         }
@@ -896,6 +902,29 @@ final class Google
             'created_at' => $now,
             'last_used_at' => null,
         ]);
+    }
+
+    /**
+     * The login a Google account is linked to that a sign-in on the request's site may pick: a client of the site's pool
+     * of accounts (on the primary site also one whose own site is down: ClientFence\Site::emailAccounts()), else an
+     * authorized user (users are in every pool), or false. Two such clients are ambiguous: refused, never guessed.
+     *
+     * @return array<string, mixed>|false
+     */
+    private static function linked(\Pimple\Container $di, string $sub): array|false
+    {
+        $db = $di['em']->getConnection();
+        $rows = $db->fetchAllAssociative(
+            'SELECT g.kind, g.subject_id, c.email, c.email_scope, c.site FROM client_google g LEFT JOIN client c ON g.kind = ? AND c.id = g.subject_id WHERE g.google_sub = ? ORDER BY g.id',
+            ['client', $sub]
+        );
+        $clients = \ClientFence\Site::emailAccounts($di, array_values(array_filter($rows, static fn (array $row): bool => $row['kind'] === 'client' && $row['email_scope'] !== null)));
+        // An email in more than one pool this site may pick is never guessed, also for a linked Google account (owner 11:10).
+        if (count($clients) > 1 || ($clients !== [] && count(\ClientFence\Site::emailAccounts($di, $db->fetchAllAssociative('SELECT id, email_scope, site FROM client WHERE email = ?', [$clients[0]['email']]))) > 1)) {
+            throw new InformationException('More than one account here matches this Google account, so it cannot sign in here. Please contact support.');
+        }
+
+        return $clients[0] ?? (array_values(array_filter($rows, static fn (array $row): bool => $row['kind'] === 'user'))[0] ?? false);
     }
 
     /**

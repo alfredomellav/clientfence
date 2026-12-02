@@ -14,6 +14,10 @@ namespace ClientFence;
  *   is `service_<type>` with a `client_id` column: deleting a client deletes the service's row there, and moving a service
  *   to another client (Order\ClientMove) updates its `client_id`;
  * - "single_unit": true — one unit per order (no quantity);
+ * - "orderable": true — calls orderable(): bool on the switched-on module's service once per request. False or a throw
+ *   makes the type unavailable in the store and at checkout. Existing orders still renew, suspend, cancel and show on
+ *   the service page.
+ *   Add New Order bypasses this check. Modules can refuse staff orders in their own order validation.
  * - "order_config": false — staff cannot edit the order's raw configuration;
  * - "changeable": true — its services renew at the order's price and can move to another product (upgrades, staff
  *   moves, bulk prices); the module's action_change_package($order), if it has one, then applies the new product. It runs
@@ -31,6 +35,15 @@ namespace ClientFence;
  *   with "lifecycle": "built-in", else activate($order, $service)), and the order config then has "import" set (Order\Service::getConfig($order)['import']): the module links the existing
  *   service instead of creating it, as hosting and domains do. Without it the core records the service without calling
  *   the module's activation;
+ * - "import_fields": [{"key", "label", "hint"}] — with "import": true, the text inputs staff fill in to identify the
+ *   existing service when they tick "Already set up" (one per field; label and the optional hint are translated). The
+ *   values, as typed, are in the order config under "_import_fields" (getConfig($order)['_import_fields'][$key]; keys
+ *   [a-z][a-z0-9_]*, each once); clients never send or see them (Product\Service::prepareCartProductConfig(), toApiArray()).
+ *   A module whose attachOrderConfig() keeps only listed keys must keep "import" and "_import_fields" too;
+ * - "order_fields": [{"key", "label", "hint"}] — the text inputs staff fill in on Add New Order for a new service (not
+ *   when "Already set up" is ticked; label and the optional hint are translated). Each value, trimmed, goes into the
+ *   order config under its key only when not empty, as the client's order form would send it, so the module's
+ *   validateOrderData() checks it. Keys [a-z][a-z0-9_]*, each once, never "import" or "domain";
  * - "icon": an icon of the client theme's sprite for its services in the cart, the services list and the service page.
  *
  * At the manifest root, any module (a service module or not) declares its hooks:
@@ -44,9 +57,13 @@ namespace ClientFence;
  *   core's own pages win, and of two modules that declare one page the first by module name keeps it;
  * - "store_calls": {"guest": {"method": "list"}} — guest and client calls a closed store answers instead of running
  *   (Clientfence\Service::storeGate(): "page", "list", "not_found", anything else refused; the core's list wins);
- * - "usage": true — every renewal invoice calls the module's bill_usage($invoice, $order) (Invoice\Service), which bills
+ * - "usage": true — each new renewal contribution calls bill_usage($invoice, $order, $context) (Invoice\Service), which bills
  *   usage with Invoice\Service::addUsageLine($invoice, $order, $title, $price). Its contract:
  *   - it is called for the orders of every product type, so the module checks the order's type itself;
+ *   - existing two-argument callbacks still work. The context holds `period` (normalized ending cycle or null),
+ *     `period_start` and `period_end` (nominal half-open bounds in Unix seconds or null), and `observed_cutoff` (Unix
+ *     seconds, the earlier of issue time and period end, or issue time if the end is unknown). Consider readings
+ *     strictly before the cutoff. The nominal start is a fallback where metering history is unavailable;
  *   - it runs under the order's renewal lock (the cron, staff renew and the client's Renew Now): no provider API calls,
  *     no waiting;
  *   - prices are in the invoice's currency, one line per charge (quantity 1);
@@ -89,6 +106,12 @@ final class ServiceTypes
         // A switched-off module, or one that cannot run on this PHP (Module::cannotRun()), could not apply a product change.
         if (array_key_exists('changeable', $declared) && (!self::switchedOn($di, $module) || $di['mod']($module)->cannotRun() !== null)) {
             unset($declared['changeable']);
+        }
+        // A malformed list (the manifest edited after the check) would break staff Add New Order.
+        foreach (['import_fields', 'order_fields'] as $name) {
+            if (array_key_exists($name, $declared) && !self::validFields($declared, $name)) {
+                unset($declared[$name]);
+            }
         }
 
         return $declared;
@@ -181,6 +204,34 @@ final class ServiceTypes
         )));
     }
 
+    /** @return list<string> the product types unavailable in the store and at checkout */
+    public static function switchedOff(\Pimple\Container $di): array
+    {
+        return RequestCache::remember($di, 'service_type_switched_off', static fn (): array => array_values(array_filter(
+            self::types($di),
+            static function (string $type) use ($di): bool {
+                $module = 'service' . $type;
+                if (!self::switchedOn($di, $module)) {
+                    return true;
+                }
+                if ((self::manifests($di)[$module]['service']['orderable'] ?? false) !== true) {
+                    return false;
+                }
+
+                try {
+                    return !$di['mod_service']($module)->orderable();
+                } catch (\Throwable) {
+                    return true;
+                }
+            },
+        )));
+    }
+
+    public static function isSwitchedOff(\Pimple\Container $di, ?string $type): bool
+    {
+        return in_array(strtolower((string) $type), self::switchedOff($di), true);
+    }
+
     /** What a closed store answers to `$role`'s call `$method` of module `$module`, or null when the module does not gate it. */
     public static function storeCall(\Pimple\Container $di, string $module, string $role, string $method): ?string
     {
@@ -264,10 +315,13 @@ final class ServiceTypes
             'service.lifecycle' => 'is_string',
             'service.entity' => 'is_string',
             'service.single_unit' => 'is_bool',
+            'service.orderable' => 'is_bool',
             'service.order_config' => 'is_bool',
             'service.changeable' => 'is_bool',
             'service.import' => 'is_bool',
             'service.icon' => 'is_string',
+            'service.import_fields' => static fn (mixed $v): bool => self::validFields(['import_fields' => $v] + $manifest['service'], 'import_fields'),
+            'service.order_fields' => static fn (mixed $v): bool => self::validFields(['order_fields' => $v], 'order_fields'),
         ];
         foreach ($rules as $path => $valid) {
             [$key, $sub] = explode('.', $path) + [1 => null];
@@ -342,6 +396,28 @@ final class ServiceTypes
     private static function lower(mixed $map): array
     {
         return is_array($map) ? array_change_key_case($map) : [];
+    }
+
+    /**
+     * `$service[$name]` is a list of {key, label, hint?} with distinct keys (a letter first: never a number or a JS
+     * prototype name); import_fields needs "import": true, order_fields never replaces the "import" or "domain" the page sends.
+     */
+    private static function validFields(array $service, string $name): bool
+    {
+        $fields = $service[$name] ?? null;
+        if (($name === 'import_fields' && ($service['import'] ?? null) !== true) || !is_array($fields) || !array_is_list($fields)) {
+            return false;
+        }
+        $keys = $name === 'order_fields' ? ['import' => true, 'domain' => true] : [];
+        foreach ($fields as $field) {
+            if (!is_array($field) || !is_string($field['key'] ?? null) || preg_match('/^[a-z][a-z0-9_]*$/D', $field['key']) !== 1 || isset($keys[$field['key']])
+                || !is_string($field['label'] ?? null) || (array_key_exists('hint', $field) && !is_string($field['hint']))) {
+                return false;
+            }
+            $keys[$field['key']] = true;
+        }
+
+        return true;
     }
 
     /** What Symfony's RateLimiterFactory accepts (an unknown policy, limit or interval would throw there). */

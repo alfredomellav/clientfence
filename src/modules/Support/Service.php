@@ -370,12 +370,18 @@ class Service implements \ClientFence\InjectionAwareInterface
      */
     public function findOneByClient(\Model_Client $c, int $id): SupportTicket
     {
+        // ClientFence core patch: a client on a site that keeps its records apart finds only that site's tickets (ClientFence\Site::recordScope()).
+        if (!\ClientFence\Site::recordInScope($this->di, 'ticket', $id)) {
+            throw new \ClientFence\InformationException('Ticket not found', [], 404);
+        }
+
         return $this->getSupportTicketRepository()->findOneByClientOrFail((int) $c->id, $id);
     }
 
     public function counter(): array
     {
-        $data = $this->getSupportTicketRepository()->countGroupedByStatus();
+        // ClientFence core patch: the counts keep to the sites the staff member may view (ClientFence\Site::staffFilter()).
+        $data = \ClientFence\Site::filtered($this->di, \ClientFence\Site::staffFilter($this->di, null), 'ticket', fn (): array => $this->getSupportTicketRepository()->countGroupedByStatus());
 
         return [
             'total' => array_sum($data),
@@ -551,6 +557,9 @@ class Service implements \ClientFence\InjectionAwareInterface
         // ClientFence core patch: the priority as WHMCS's Low, Medium or High, for staff and clients (TicketPriority).
         $data['priority_level'] = TicketPriority::level($model->getPriority());
         $data['replies'] = $known['replies'] ?? $this->messageGetRepliesCount($model);
+        if (array_key_exists('last_reply_at', $known)) {
+            $data['last_reply_at'] = $known['last_reply_at'] ?? null;
+        }
         $data['first'] = $firstSupportTicketMessage instanceof SupportTicketMessage ? $this->messageToApiArray($firstSupportTicketMessage, true, $identity) : null;
         $data['helpdesk'] = $helpdesk instanceof Helpdesk ? $helpdesk->toApiArray($identity) : null;
         // ClientFence core patch: help desk greeting for the staff reply box (ClientFence).
@@ -615,6 +624,7 @@ class Service implements \ClientFence\InjectionAwareInterface
     {
         $ids = array_map(static fn (SupportTicket $ticket): int => (int) $ticket->getId(), $tickets);
         $replies = $this->getSupportTicketMessageRepository()->countRepliesByTicketIds($ids);
+        $lastReplyAt = $this->getSupportTicketMessageRepository()->lastMessageAtByTicketIds($ids);
         $first = $this->getSupportTicketMessageRepository()->findFirstByTicketIds($ids);
         $assignees = TicketAssign::assignees($this->di, $ids);
         $notes = [];
@@ -625,7 +635,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         $list = [];
         foreach ($tickets as $ticket) {
             $id = (int) $ticket->getId();
-            $known = ['replies' => $replies[$id] ?? 0, 'first' => $first[$id] ?? null, 'assigned_to' => $assignees[$id] ?? null, 'notes' => $notes[$id] ?? []];
+            $known = ['replies' => $replies[$id] ?? 0, 'first' => $first[$id] ?? null, 'assigned_to' => $assignees[$id] ?? null, 'notes' => $notes[$id] ?? [], 'last_reply_at' => $lastReplyAt[$id] ?? null];
             if (!$ticket->isGuestTicket() && $ticket->getClientId() !== null) {
                 $known['client'] = $clients[$ticket->getClientId()] ??= $this->getClientApiArrayForTicket($ticket, $identity);
             }
@@ -1138,10 +1148,7 @@ class Service implements \ClientFence\InjectionAwareInterface
 
     public function ticketMessageUpdate(SupportTicketMessage $model, string $content, \Model_Admin $identity): bool
     {
-        if ($model->getAdminId() === null) {
-            throw new InformationException('Only admin replies can be edited');
-        }
-
+        // ClientFence core patch: staff edit any reply, a client's too (WHMCS), e.g. to remove data the client should not have posted.
         $previousContent = (string) $model->getContent();
         if ($previousContent === $content) {
             return true;
@@ -1168,12 +1175,16 @@ class Service implements \ClientFence\InjectionAwareInterface
     {
         // Always render with the admin theme's Markdown defaults: this is admin-only functionality,
         // and ADMIN_AREA isn't set to true for api/admin/... requests the way it is for admin page loads.
-        $markdown = new ClientFenceMarkdown($this->di, isAdmin: true);
+        // ClientFence core patch: an earlier version keeps its line breaks, as the message (ticket_to_html).
+        $markdown = new ClientFenceMarkdown($this->di, isAdmin: true, hardBreaks: true);
 
         $result = [];
         foreach ($this->getSupportTicketMessageHistoryRepository()->findByMessageId((int) $message->getId()) as $history) {
             $data = $history->toApiArray();
             $data['content_html'] = $markdown->convert((string) $data['content']);
+            // ClientFence core patch: the staff member who made the edit, shown in the edit history.
+            $adminId = $history->getAdminId();
+            $data['admin_name'] = $adminId !== null ? ($this->fetchAdminSummary($adminId)['name'] ?? null) : null;
             $result[] = $data;
         }
 
@@ -1517,7 +1528,8 @@ class Service implements \ClientFence\InjectionAwareInterface
     public function findOneByHash(string $hash): SupportTicket
     {
         $guestTicket = $this->getSupportTicketRepository()->findOneByAccessHash($hash);
-        if (!$guestTicket instanceof SupportTicket) {
+        // ClientFence core patch: and on a site that keeps its records apart, that site's guest tickets only (ClientFence\Site::recordScope()).
+        if (!$guestTicket instanceof SupportTicket || !\ClientFence\Site::recordInScope($this->di, 'ticket', (int) $guestTicket->getId())) {
             throw new \ClientFence\Exception('Guest ticket not found');
         }
 

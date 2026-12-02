@@ -383,7 +383,8 @@
                             </tr>
                             </thead>
                             <tbody>
-                            {% set queue = admin.email_get_queue({ 'per_page': 100, 'page': request.page }|merge(request)) %}
+                            {# ClientFence core patch: staff kept to some sites see an empty email queue (it covers every site, StaffSiteCheck). #}
+                            {% set queue = staff_site_limited() ? { list: [] } : admin.email_get_queue({ 'per_page': 100, 'page': request.page }|merge(request)) %}
                             {% for i, queuedEmail in queue.list %}
                                 <tr>
                                     <td>
@@ -406,6 +407,15 @@
                                         {{ queuedEmail.updated_at|format_date }}
                                     </td>
                                     <td>
+                                        {# ClientFence core patch: an email waiting for a site that cannot serve now can be moved to the main site (Site::moveToPrimary()). #}
+                                        {% if queuedEmail.site_waiting|default(false) and can_send_emails %}
+                                        <a class="btn btn-icon" title="{{ 'Move to the main site'|trans }}" aria-label="{{ 'Move to the main site'|trans }}"
+                                            {{ fb_api_link({href: 'email/queue_move_to_main_site'|api_url(query: {id: queuedEmail.id}), modal: {type: 'confirm', title: 'This email waits for a site that is not available now. Send it through the main site instead?'|trans}, message: 'The email was moved to the main site. The next cron runs build and send it.'|trans, reload: true}) }}>
+                                            <svg class="icon">
+                                                <use href="#arrow-right" />
+                                            </svg>
+                                        </a>
+                                        {% endif %}
                                         <button class="btn btn-icon email-preview-btn"
                                             data-email-subject="{{ queuedEmail.subject }}"
                                             data-email-content="{{ queuedEmail.content|e('html_attr') }}"
@@ -464,11 +474,14 @@
                                     <small class="form-hint">{{ 'Send a hidden copy of every outgoing email to this address, e.g. an accounts or billing mailbox. Comma-separate multiple addresses. Leave blank to disable.'|trans }}</small>
                                 </div>
                                 <div class="col-12">
-                                    <label class="form-label" for="email-signature">{{ 'Email Signature'|trans }}</label>
-                                    <textarea class="form-control" id="email-signature" name="signature" rows="4" placeholder="{{ company.signature }}">{{ params.signature|default('') }}</textarea>
-                                    <small class="form-hint">{{ 'Used by email templates. Safe HTML is allowed. Leave blank to use the company signature.'|trans }}</small>
                                     {# ClientFence core patch (forum #181): the signature's language versions (i18n::text()). #}
-                                    {{ include('mod_system_text_versions.html.twig', { fields: [{ key: 'signature', label: 'Email Signature'|trans, textarea: true, rows: 4 }], values: params }) }}
+                                    {% embed 'mod_system_text_versions.html.twig' with { fields: [{ key: 'signature', label: 'Email Signature'|trans, textarea: true, rows: 4 }], values: params } %}
+                                        {% block cf_label %}<label class="form-label mb-0" for="email-signature">{{ 'Email Signature'|trans }}</label>{% endblock %}
+                                        {% block cf_field %}
+                                            <textarea class="form-control" id="email-signature" dir="auto" name="signature" rows="4" placeholder="{{ company.signature }}">{{ params.signature|default('') }}</textarea>
+                                            <small class="form-hint">{{ 'Used by email templates. Safe HTML is allowed. Leave blank to use the company signature.'|trans }}</small>
+                                        {% endblock %}
+                                    {% endembed %}
                                 </div>
                             </div>
                         </div>

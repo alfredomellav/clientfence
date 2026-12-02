@@ -57,6 +57,8 @@ CREATE TABLE `activity_client_email` (
   `attachment_mime` varchar(100) DEFAULT NULL,
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL,
+  -- ClientFence core patch: the site the email was built on (ClientFence\Site), NULL: the primary site.
+  `site` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `client_id_idx` (`client_id`),
   KEY `created_at_idx` (`created_at`)
@@ -242,6 +244,8 @@ CREATE TABLE `client` (
   `role` varchar(30) NOT NULL DEFAULT 'client' COMMENT 'client',
   `auth_type` varchar(255) DEFAULT NULL,
   `email` varchar(255) DEFAULT NULL,
+  -- ClientFence core patch: the pool of accounts the email is unique in (ClientFence\Site::emailScope()), '': shared.
+  `email_scope` varchar(255) NOT NULL DEFAULT '',
   `billing_email` varchar(255) DEFAULT NULL,
   `pass` varchar(255) DEFAULT NULL,
   `salt` varchar(255) DEFAULT NULL,
@@ -302,7 +306,7 @@ CREATE TABLE `client` (
   -- ClientFence core patch: the site the row was made on (ClientFence\Site), NULL: the primary site.
   `site` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `email` (`email`),
+  UNIQUE KEY `email_scope` (`email`,`email_scope`),
   KEY `alternative_id_idx` (`aid`),
   KEY `client_group_id_idx` (`client_group_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -975,7 +979,14 @@ CREATE TABLE `product_category` (
   `icon_url` varchar(255) DEFAULT NULL,
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL,
-  PRIMARY KEY (`id`)
+  `slug` varchar(255) DEFAULT NULL,
+  `hidden` tinyint(1) NOT NULL DEFAULT 0,
+  `headline` varchar(255) DEFAULT NULL,
+  `tagline` varchar(255) DEFAULT NULL,
+  `features` mediumtext DEFAULT NULL,
+  `gateways` mediumtext DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `slug` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1126,6 +1137,7 @@ CREATE TABLE `service_domain` (
   `ns2` varchar(255) DEFAULT NULL,
   `ns3` varchar(255) DEFAULT NULL,
   `ns4` varchar(255) DEFAULT NULL,
+  `ns5` varchar(255) DEFAULT NULL,
   `period` int(11) DEFAULT NULL,
   `privacy` int(11) DEFAULT NULL,
   `locked` tinyint(1) DEFAULT '1',
@@ -1248,6 +1260,7 @@ CREATE TABLE `service_hosting_server` (
   `ns2` varchar(100) DEFAULT NULL,
   `ns3` varchar(100) DEFAULT NULL,
   `ns4` varchar(100) DEFAULT NULL,
+  `ns5` varchar(100) DEFAULT NULL,
   `manager` varchar(100) DEFAULT NULL,
   `username` mediumtext,
   `password` mediumtext,
@@ -1256,6 +1269,23 @@ CREATE TABLE `service_hosting_server` (
   `port` varchar(20) DEFAULT NULL,
   `config` mediumtext,
   `secure` tinyint(1) DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `service_hosting_server_group`
+--
+
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `service_hosting_server_group` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `fill_type` varchar(16) NOT NULL DEFAULT 'least',
+  `servers` text,
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`)
@@ -1659,7 +1689,7 @@ CREATE TABLE `support_ticket_file` (`id` bigint(20) unsigned NOT NULL AUTO_INCRE
 -- Table structure for table `client_google` (ClientFence)
 --
 
-CREATE TABLE `client_google` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `kind` varchar(10) NOT NULL, `subject_id` bigint(20) unsigned NOT NULL, `google_sub` varchar(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, `email` varchar(191) NOT NULL DEFAULT '', `created_at` datetime NOT NULL, `last_used_at` datetime DEFAULT NULL, PRIMARY KEY (`id`), UNIQUE KEY `google` (`google_sub`), UNIQUE KEY `login` (`kind`,`subject_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `client_google` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `kind` varchar(10) NOT NULL, `subject_id` bigint(20) unsigned NOT NULL, `google_sub` varchar(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, `email` varchar(191) NOT NULL DEFAULT '', `created_at` datetime NOT NULL, `last_used_at` datetime DEFAULT NULL, PRIMARY KEY (`id`), KEY `google_sub` (`google_sub`), UNIQUE KEY `login` (`kind`,`subject_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Table structure for table `client_google_signup` (ClientFence)
@@ -1802,7 +1832,7 @@ CREATE TABLE `support_escalation_applied` (`rule_id` bigint(20) unsigned NOT NUL
 -- Table structure for table `invoice_quote` (ClientFence)
 --
 
-CREATE TABLE `invoice_quote` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `hash` char(40) NOT NULL, `client_id` bigint(20) DEFAULT NULL, `first_name` varchar(100) NOT NULL DEFAULT '', `last_name` varchar(100) NOT NULL DEFAULT '', `company` varchar(100) NOT NULL DEFAULT '', `email` varchar(255) NOT NULL DEFAULT '', `country` varchar(2) NOT NULL DEFAULT '', `currency` char(3) NOT NULL, `subject` varchar(255) NOT NULL, `stage` varchar(20) NOT NULL DEFAULT 'draft', `valid_until` date DEFAULT NULL, `proposal` text NOT NULL, `customer_notes` text NOT NULL, `admin_notes` text NOT NULL, `taxname` varchar(100) NOT NULL DEFAULT '', `taxrate` decimal(5,2) NOT NULL DEFAULT 0.00, `invoice_id` bigint(20) DEFAULT NULL, `created_by` bigint(20) DEFAULT NULL, `sent_at` datetime DEFAULT NULL, `accepted_at` datetime DEFAULT NULL, `declined_at` datetime DEFAULT NULL, `created_at` datetime NOT NULL, `updated_at` datetime NOT NULL, `site` varchar(255) DEFAULT NULL, PRIMARY KEY (`id`), UNIQUE KEY `hash` (`hash`), KEY `client` (`client_id`), KEY `stage` (`stage`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `invoice_quote` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `hash` char(40) NOT NULL, `client_id` bigint(20) DEFAULT NULL, `first_name` varchar(100) NOT NULL DEFAULT '', `last_name` varchar(100) NOT NULL DEFAULT '', `company` varchar(100) NOT NULL DEFAULT '', `email` varchar(255) NOT NULL DEFAULT '', `country` varchar(2) NOT NULL DEFAULT '', `currency` char(3) NOT NULL, `subject` varchar(255) NOT NULL, `stage` varchar(20) NOT NULL DEFAULT 'draft', `valid_until` date DEFAULT NULL, `proposal` text NOT NULL, `customer_notes` text NOT NULL, `admin_notes` text NOT NULL, `taxname` varchar(100) NOT NULL DEFAULT '', `taxrate` decimal(5,2) NOT NULL DEFAULT 0.00, `invoice_id` bigint(20) DEFAULT NULL, `created_by` bigint(20) DEFAULT NULL, `sent_at` datetime DEFAULT NULL, `accepted_at` datetime DEFAULT NULL, `declined_at` datetime DEFAULT NULL, `created_at` datetime NOT NULL, `updated_at` datetime NOT NULL, `site` varchar(255) DEFAULT NULL, `serie` varchar(50) DEFAULT NULL, `nr` bigint(20) DEFAULT NULL, PRIMARY KEY (`id`), UNIQUE KEY `hash` (`hash`), KEY `client` (`client_id`), KEY `stage` (`stage`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Table structure for table `invoice_quote_item` (ClientFence)
@@ -1892,7 +1922,7 @@ CREATE TABLE `email_template_translation` (`id` bigint(20) unsigned NOT NULL AUT
 -- Table structure for table `product_translation` (ClientFence)
 --
 
-CREATE TABLE `product_translation` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `kind` varchar(20) NOT NULL, `ref_id` bigint(20) NOT NULL, `lang` varchar(10) NOT NULL, `title` varchar(255) DEFAULT NULL, `description` mediumtext DEFAULT NULL, `created_at` datetime NOT NULL, `updated_at` datetime NOT NULL, PRIMARY KEY (`id`), UNIQUE KEY `item_lang` (`kind`, `ref_id`, `lang`), KEY `lang` (`lang`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `product_translation` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `kind` varchar(20) NOT NULL, `ref_id` bigint(20) NOT NULL, `lang` varchar(10) NOT NULL, `title` varchar(255) DEFAULT NULL, `description` mediumtext DEFAULT NULL, `headline` varchar(255) DEFAULT NULL, `tagline` varchar(255) DEFAULT NULL, `features` mediumtext DEFAULT NULL, `created_at` datetime NOT NULL, `updated_at` datetime NOT NULL, PRIMARY KEY (`id`), UNIQUE KEY `item_lang` (`kind`, `ref_id`, `lang`), KEY `lang` (`lang`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -1926,7 +1956,7 @@ CREATE TABLE `mod_clientfence_import_warning` (`id` bigint(20) unsigned NOT NULL
 -- Table structure for table `mod_clientfence_notification` (ClientFence)
 --
 
-CREATE TABLE `mod_clientfence_notification` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `audience` varchar(10) NOT NULL, `recipient_id` bigint(20) NOT NULL, `kind` varchar(40) NOT NULL, `params` text NOT NULL, `url` varchar(255) NOT NULL, `dedupe` varchar(120) DEFAULT NULL, `created_at` datetime NOT NULL, `read_at` datetime DEFAULT NULL, PRIMARY KEY (`id`), UNIQUE KEY `dedupe` (`audience`, `recipient_id`, `dedupe`), KEY `recipient` (`audience`, `recipient_id`, `read_at`, `id`), KEY `created` (`created_at`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `mod_clientfence_notification` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `audience` varchar(10) NOT NULL, `recipient_id` bigint(20) NOT NULL, `kind` varchar(40) NOT NULL, `params` text NOT NULL, `url` varchar(255) NOT NULL, `dedupe` varchar(120) DEFAULT NULL, `created_at` datetime NOT NULL, `read_at` datetime DEFAULT NULL, `site` varchar(255) DEFAULT NULL, PRIMARY KEY (`id`), UNIQUE KEY `dedupe` (`audience`, `recipient_id`, `dedupe`), KEY `recipient` (`audience`, `recipient_id`, `read_at`, `id`), KEY `created` (`created_at`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ClientFence core patch: private client notes and documents.
 CREATE TABLE `client_note` (`id` bigint(20) NOT NULL AUTO_INCREMENT, `client_id` bigint(20) NOT NULL, `admin_id` bigint(20) NOT NULL, `note` text NOT NULL, `pinned` tinyint(1) NOT NULL DEFAULT 0, `created_at` datetime NOT NULL, `updated_at` datetime NOT NULL, PRIMARY KEY (`id`), KEY `client_notes` (`client_id`, `pinned`, `created_at`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1965,6 +1995,8 @@ CREATE TABLE `client_id_document` (`id` bigint(20) NOT NULL AUTO_INCREMENT, `cli
 CREATE TABLE `activity_api` (`id` bigint(20) NOT NULL AUTO_INCREMENT, `source` varchar(16) NOT NULL, `method` varchar(8) NOT NULL, `api_call` varchar(191) NOT NULL, `admin_id` bigint(20) DEFAULT NULL, `client_id` bigint(20) DEFAULT NULL, `ip` varchar(45) DEFAULT NULL, `status` smallint(6) NOT NULL, `result` varchar(255) NOT NULL, `duration_ms` int(11) NOT NULL DEFAULT 0, `params` text, `created_at` datetime NOT NULL, PRIMARY KEY (`id`), KEY `created_at` (`created_at`), KEY `admin_id` (`admin_id`), KEY `client_id` (`client_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 -- ClientFence core patch: low balance alerts (Client/BalanceAlert.php).
 CREATE TABLE `client_balance_alert` (`client_id` bigint(20) NOT NULL, `threshold` decimal(18,2) NOT NULL, `currency` varchar(10) DEFAULT NULL, `alerted_at` datetime DEFAULT NULL, `updated_at` datetime NOT NULL, PRIMARY KEY (`client_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- ClientFence core patch: the counters of the number series of sites (ClientFence/NumberSeries.php).
+CREATE TABLE `invoice_number_counter` (`prefix` varchar(50) NOT NULL, `next_nr` bigint(20) NOT NULL, `updated_at` datetime NOT NULL, PRIMARY KEY (`prefix`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- ClientFence core patch: fresh installs store one DNS zone per service.

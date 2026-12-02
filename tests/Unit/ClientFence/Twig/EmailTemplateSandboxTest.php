@@ -29,11 +29,12 @@ function emailSandboxEnvironment(?Closure $trans = null, bool $markdown = false)
         $di['mod_service'] = $di->protect(fn (string $module) => $theme);
         $twig->addExtension(new Twig\Extra\Markdown\MarkdownExtension());
         $twig->addRuntimeLoader(new Twig\RuntimeLoader\FactoryRuntimeLoader([Twig\Extra\Markdown\MarkdownRuntime::class => fn () => new Twig\Extra\Markdown\MarkdownRuntime(new ClientFence\Twig\Markdown\ClientFenceMarkdown($di, false))]));
+        $twig->addFilter(new TwigFilter('ticket_to_html', [new ClientFence\Twig\Extension\ClientFenceExtension($di), 'ticketToHtml'], ['is_safe' => ['html']]));
     }
     foreach (array_diff([
         'format_currency', 'format_date', 'format_datetime', 'format_number', 'format_time', 'currency_name',
-        'currency_symbol', 'country_name', 'url', 'daysleft', 'trans', 'trans_html', 'period_title', 'markdown_to_html',
-    ], $markdown ? ['markdown_to_html'] : []) as $filter) {
+        'currency_symbol', 'country_name', 'url', 'daysleft', 'trans', 'trans_html', 'period_title', 'markdown_to_html', 'ticket_to_html',
+    ], $markdown ? ['markdown_to_html', 'ticket_to_html'] : []) as $filter) {
         $twig->addFilter(new TwigFilter($filter, $filter === 'trans' && $trans ? $trans : static fn (mixed $value, mixed ...$options): mixed => $value, ['is_variadic' => true]));
     }
     $twig->addFunction(new TwigFunction('country_names', static fn (): array => []));
@@ -55,6 +56,24 @@ test('shipped email templates use only what the email sandbox allows', function 
     $twig->createTemplate((string) file_get_contents($file), basename($file))->render([]);
 
     expect(true)->toBeTrue();
+})->with('shipped email templates');
+
+test('shipped email templates pass Validate with their preview variables', function (string $file): void {
+    // GitHub #91: Email Templates > Validate renders with strict variables and the preview variables
+    // (Email\Service::getVars()); a fresh install has only the defaults, so a template must not need more.
+    $twig = emailSandboxEnvironment();
+    $twig->enableStrictVariables();
+    $twig->addGlobal('guest', ['system_company' => ['name' => 'Example', 'brand_color' => '#2563eb', 'brand_text' => '#ffffff', 'brand_link' => '#2563eb'], 'system_email' => ['signature' => '']]);
+    foreach (['default_currency' => 'USD', 'ClientFenceVersion' => '1.0.0', 'locale' => 'en-US', 'dir' => 'ltr'] as $name => $value) {
+        $twig->addGlobal($name, $value);
+    }
+    $code = basename($file, '.html.twig');
+    $vars = (new ReflectionMethod(ClientFence\Mod\Email\Service::class, 'getTemplateVarDefaults'))->invoke(new ClientFence\Mod\Email\Service(), $code, false);
+    if (str_starts_with($code, 'mod_invoice_')) {
+        $vars['invoice'] = ['total' => 0, 'currency' => 'USD'];  // as getVars() adds for invoice templates
+    }
+
+    expect($twig->createTemplate((string) file_get_contents($file), $code)->render($vars))->not->toBe('');
 })->with('shipped email templates');
 
 test('shipped email templates are the message only and render in the email layout', function (string $file): void {
@@ -122,6 +141,47 @@ test('ticket emails with a staff message show it as formatted text, with its HTM
     'staff opened' => ['mod_support_ticket_staff_open.html.twig', [['content' => "A **bold part**\n\n<script>alert(1)</script>"]]],
 ]);
 
+test('ticket emails with a staff message keep its line breaks', function (string $file, array $messages): void {
+    $html = emailSandboxEnvironment(null, true)->createTemplate((string) file_get_contents(dirname(__DIR__, 4) . '/src/modules/Support/templates/email/' . $file), $file)
+        ->render(['ticket' => ['messages' => $messages]]);
+
+    expect($html)->toContain("Disk Quota: 20 GB<br />\nBandwidth: Unlimited");
+})->with([
+    'staff reply' => ['mod_support_ticket_staff_reply.html.twig', [['content' => 'The question'], ['content' => "Disk Quota: 20 GB\nBandwidth: Unlimited"]]],
+    'staff opened' => ['mod_support_ticket_staff_open.html.twig', [['content' => "Disk Quota: 20 GB\nBandwidth: Unlimited"]]],
+]);
+
+test('the staff email about a client\'s reply shows that reply, with its line breaks and its HTML escaped', function (): void {
+    $file = dirname(__DIR__, 4) . '/src/modules/Staff/templates/email/mod_staff_ticket_reply.html.twig';
+    $html = emailSandboxEnvironment(null, true)->createTemplate((string) file_get_contents($file), 'staff_reply')
+        ->render(['ticket' => ['messages' => [['content' => 'Earlier answer'], ['content' => "Line one\nLine two <script>alert(1)</script>"]]]]);
+
+    expect($html)->toContain("Line one<br />\nLine two &lt;script&gt;")->not->toContain('Earlier answer')->not->toContain('<script>alert');
+});
+
+test('the staff email about a client\'s reply quotes the client\'s newest message even when staff answered since', function (): void {
+    $file = dirname(__DIR__, 4) . '/src/modules/Staff/templates/email/mod_staff_ticket_reply.html.twig';
+    $html = emailSandboxEnvironment(null, true)->createTemplate((string) file_get_contents($file), 'staff_reply_race')
+        ->render(['ticket' => ['messages' => [
+            ['content' => 'First question', 'author' => ['role' => 'client']],
+            ['content' => 'The client reply', 'author' => ['role' => 'client']],
+            ['content' => 'A staff answer', 'author' => ['role' => 'admin']],
+        ]]]);
+
+    expect($html)->toContain('The client reply')->not->toContain('A staff answer')->not->toContain('First question');
+});
+
+test('the staff email about a guest\'s reply quotes the guest\'s newest message even when staff answered since', function (): void {
+    $file = dirname(__DIR__, 4) . '/src/modules/Staff/templates/email/mod_staff_ticket_reply.html.twig';
+    $html = emailSandboxEnvironment(null, true)->createTemplate((string) file_get_contents($file), 'staff_reply_guest')
+        ->render(['ticket' => ['messages' => [
+            ['content' => 'The guest reply', 'author' => ['role' => 'guest']],
+            ['content' => 'A staff answer', 'author' => ['role' => 'admin']],
+        ]]]);
+
+    expect($html)->toContain('The guest reply')->not->toContain('A staff answer');
+});
+
 test('staff assigned and escalated emails translate the status and priority', function (string $file): void {
     $twig = emailSandboxEnvironment(static fn (mixed $value, mixed ...$options): string => '[' . $value . ']');
     $html = $twig->createTemplate((string) file_get_contents(dirname(__DIR__, 4) . '/src/modules/Staff/templates/email/' . $file), $file)
@@ -134,3 +194,20 @@ test('the check catches a disallowed filter', function (): void {
     expect(fn () => emailSandboxEnvironment()->createTemplate("{{ 'on_hold'|replace({'_': ' '})|capitalize }}", 'bad')->render([]))
         ->toThrow(Twig\Sandbox\SecurityError::class);
 });
+
+test('the failed staff sign-in email shows what failed, the address typed, the IP address and the hostname', function (array $vars, array $shown): void {
+    $twig = emailSandboxEnvironment(static fn (mixed $value, array $options = []): string => strtr((string) $value, $options[0] ?? []));
+    $html = $twig->createTemplate((string) file_get_contents(dirname(__DIR__, 4) . '/src/modules/Staff/templates/email/mod_staff_clientfence_signin_failed.html.twig'), 'failed')
+        ->render($vars + ['attempted_at' => '2026-11-25 08:00:00', 'username' => '<b>x</b>@example.test', 'ip' => '203.0.113.9', 'admin_url' => 'https://billing.example.test/admin/']);
+
+    expect($html)->toContain('2026-11-25 08:00:00')->toContain('&lt;b&gt;x&lt;/b&gt;@example.test')->not->toContain('<b>x</b>')
+        ->toContain('href="https://billing.example.test/admin/"');
+    foreach ($shown as $text) {
+        expect($html)->toContain($text);
+    }
+})->with([
+    'a wrong password, with a reverse name' => [['failed' => 'password', 'hostname' => 'host.example.net'], ['a wrong password or an unknown email address', 'Hostname</td><td style="padding:0 8px 4px;">host.example.net<']],
+    'a wrong password, no reverse name' => [['failed' => 'password', 'hostname' => '203.0.113.9'], ['Hostname</td><td style="padding:0 8px 4px;">203.0.113.9<']],
+    'a wrong code' => [['failed' => 'code', 'hostname' => 'h', 'login' => ['name' => 'Second Admin', 'email' => 'second@example.test']], ['The password of Second Admin (second@example.test) was right, but the authenticator code was wrong.']],
+    'a wrong PIN' => [['failed' => 'pin', 'hostname' => 'h', 'login' => ['name' => 'Second Admin', 'email' => 'second@example.test']], ['The password of Second Admin (second@example.test) was right, but the email PIN was wrong.']],
+]);

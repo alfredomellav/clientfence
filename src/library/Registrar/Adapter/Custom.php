@@ -67,6 +67,7 @@ class Registrar_Adapter_Custom extends Registrar_AdapterAbstract
         $this->getLog()->debug('Ns2: ' . $domain->getNs2());
         $this->getLog()->debug('Ns3: ' . $domain->getNs3());
         $this->getLog()->debug('Ns4: ' . $domain->getNs4());
+        $this->getLog()->debug('Ns5: ' . $domain->getNs5());
 
         return true;
     }

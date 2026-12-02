@@ -17,6 +17,8 @@
 {% set hp = service.hosting_plan %}
 {% set ip = live_server.ip|default(null) ?: server.ip %}
 {% set hostname = live_server.hostname|default(null) ?: server.hostname %}
+{# The control panel password goes with the control panel sign-in (Panels::orderFeatures()). #}
+{% set panel_login = 'login' in ((client.servicehosting_accounts|column('features', 'order_id'))[order.id] ?? ['login']) %}
 <div class="card mb-4">
     <ul class="nav bf-card-tabs" role="tablist">
         <li class="nav-item" role="presentation">
@@ -25,9 +27,11 @@
         <li class="nav-item" role="presentation">
             <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#hosting-domain" role="tab" aria-controls="hosting-domain" aria-selected="false"><svg class="icon icon-sm" aria-hidden="true"><use href="#world"/></svg>{{ 'Domain'|trans }}</button>
         </li>
+        {% if panel_login %}
         <li class="nav-item" role="presentation">
             <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#hosting-password" id="hosting-password-tab" role="tab" aria-controls="hosting-password" aria-selected="false"><svg class="icon icon-sm" aria-hidden="true"><use href="#key"/></svg>{{ 'Password'|trans }}</button>
         </li>
+        {% endif %}
     </ul>
     <div class="tab-content">
         {# Hosting details #}
@@ -38,7 +42,7 @@
                 <div class="bf-fact"><dt>{{ 'Server IP'|trans }}</dt><dd><bdi dir="ltr">{{ ip }}</bdi>{% if ip %} <button class="bf-copy" type="button" data-bf-copy="{{ ip }}" aria-label="{{ 'Copy'|trans }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg></button>{% endif %}</dd></div>
                 <div class="bf-fact"><dt>{{ 'Server Hostname'|trans }}</dt><dd><bdi dir="ltr">{{ hostname }}</bdi>{% if hostname %} <button class="bf-copy" type="button" data-bf-copy="{{ hostname }}" aria-label="{{ 'Copy'|trans }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg></button>{% endif %}</dd></div>
                 <div class="bf-fact"><dt>{{ 'Username'|trans }}</dt><dd><bdi dir="ltr">{{ service.username }}</bdi>{% if service.username %} <button class="bf-copy" type="button" data-bf-copy="{{ service.username }}" aria-label="{{ 'Copy'|trans }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg></button>{% endif %}</dd></div>
-                <div class="bf-fact"><dt>{{ 'Password'|trans }}</dt><dd><button class="btn btn-link p-0" type="button" id="hosting-password-link">{{ 'Change Password'|trans }}</button></dd></div>
+                {% if panel_login %}<div class="bf-fact"><dt>{{ 'Password'|trans }}</dt><dd><button class="btn btn-link p-0" type="button" id="hosting-password-link">{{ 'Change Password'|trans }}</button></dd></div>{% endif %}
                 <div class="bf-fact"><dt>{{ 'Disk Quota'|trans }}</dt><dd>{% if hp.quota == 'unlimited' %}{{ 'Unlimited'|trans }}{% else %}{{ hosting.size(hp.quota) }}{% endif %}</dd></div>
                 <div class="bf-fact"><dt>{{ 'Bandwidth'|trans }}</dt><dd>{% if hp.bandwidth == 'unlimited' %}{{ 'Unlimited'|trans }}{% else %}{{ hosting.size(hp.bandwidth) }} / {{ 'per month'|trans }}{% endif %}</dd></div>
             </dl>
@@ -79,6 +83,7 @@
             {% endif %}
         </div>
         {# Hosting password #}
+        {% if panel_login %}
         <div class="tab-pane fade card-body" role="tabpanel" id="hosting-password">
             <div class="cf-dom-head">
                 <span class="clientfence-hosting-tile-icon" aria-hidden="true"><svg class="icon icon-sm"><use href="#key"/></svg></span>
@@ -101,6 +106,7 @@
                 <button class="btn btn-primary mt-3" type="submit">{{ 'Change Password'|trans }}</button>
             </form>
         </div>
+        {% endif %}
     </div>
 </div>
 
@@ -108,7 +114,7 @@
     function onAfterLoginLinkCreated(url){
         window.open(url, "_blank");
     }
-    document.getElementById('hosting-password-link').addEventListener('click', () => {
+    document.getElementById('hosting-password-link')?.addEventListener('click', () => {
         bootstrap.Tab.getOrCreateInstance(document.getElementById('hosting-password-tab')).show();
     });
 </script>

@@ -20,7 +20,7 @@ class Registrar_Adapter_Opensrs extends Registrar_AdapterAbstract implements Reg
     private const TEST_URL = 'https://horizon.opensrs.net:55443';
 
     /** TLDs priced per getTldPrices() call: OpenSRS prices one TLD and action per request. */
-    private const PRICE_SLICE = 5;
+    private const PRICE_SLICE = 1;
 
     private const UK_TLDS = ['.uk', '.co.uk', '.ltd.uk', '.me.uk', '.net.uk', '.org.uk', '.plc.uk'];
     // The .au registry requires eligibility data (au_registrant_info) the order form does not ask: refused and not priced.
@@ -226,7 +226,7 @@ class Registrar_Adapter_Opensrs extends Registrar_AdapterAbstract implements Reg
     public function transferDomain(Registrar_Domain $domain): bool
     {
         $hosts = $this->hosts($domain);
-        // The code is optional: .uk transfers have none (the owner changes the IPS tag instead).
+        // The code is optional: .uk transfers before 11 May 2027 have none (the owner changes the IPS tag instead).
         $this->order($domain, 'transfer', array_filter(['auth_info' => trim((string) $domain->getEpp())])
             + (count($hosts) >= 2 ? ['custom_transfer_nameservers' => 1, 'nameserver_list' => $this->nameserverList($hosts)] : ['custom_transfer_nameservers' => 0]));
 
@@ -262,7 +262,7 @@ class Registrar_Adapter_Opensrs extends Registrar_AdapterAbstract implements Reg
         $i = 1;
         foreach (is_array($info['nameserver_list'] ?? null) ? $info['nameserver_list'] : [] as $ns) {
             $host = strtolower(trim((string) (is_array($ns) ? ($ns['name'] ?? '') : '')));
-            if ($i <= 4 && $host !== '') {
+            if ($i <= 5 && $host !== '') {
                 $details->{'setNs' . $i++}($host);
             }
         }
@@ -281,7 +281,7 @@ class Registrar_Adapter_Opensrs extends Registrar_AdapterAbstract implements Reg
         $this->request('send_authcode', ['domain_name' => $domain->getName()]);
 
         // OpenSRS does not return the code here: it emails it to the domain's administrative contact.
-        return __trans('The registrar has emailed the transfer code to the domain\'s administrative contact.');
+        return self::EPP_EMAILED;
     }
 
     public function registerDomain(Registrar_Domain $domain): bool
@@ -363,17 +363,19 @@ class Registrar_Adapter_Opensrs extends Registrar_AdapterAbstract implements Reg
      */
     public function getTldPrices(array $tlds = []): array
     {
-        if ($tlds === []) {
-            $tlds = array_map(fn (string $tld) => '.' . $tld, explode(' ', trim(self::TLDS)));
+        $first = $tlds === [];
+        if ($first) {
+            // .com first: its register price is asked outside price()'s catch, as Enom's first step asks its TLD list, so a
+            // refused login ends the run with OpenSRS's text instead of a list priced at nothing.
+            $tlds = array_values(array_unique(['.com', ...array_map(fn (string $tld) => '.' . $tld, explode(' ', trim(self::TLDS)))]));
         }
         $tlds = array_values(array_diff($tlds, self::UNASKED));
-        // shortcut: one request at a time (15 per slice); send a slice's requests together if OpenSRS proves slow.
         $now = array_slice($tlds, 0, self::PRICE_SLICE);
         $prices = [];
         foreach ($now as $tld) {
             $row = [];
             foreach (['register' => 'new', 'renew' => 'renewal', 'transfer' => 'transfer'] as $action => $type) {
-                $row[$action] = $this->price($tld, $type);
+                $row[$action] = $this->price($tld, $type, $first && $type === 'new');
             }
             if ($row['register'] !== null || $row['renew'] !== null) {
                 $prices[$tld] = $row;
@@ -383,11 +385,15 @@ class Registrar_Adapter_Opensrs extends Registrar_AdapterAbstract implements Reg
         return ['currency' => 'USD', 'prices' => $prices, 'remaining' => array_slice($tlds, count($now))];
     }
 
-    private function price(string $tld, string $type): ?float
+    private function price(string $tld, string $type, bool $stop = false): ?float
     {
         try {
             $price = $this->request('get_price', ['domain' => 'clientfencepricecheck' . $tld, 'period' => 1, 'reg_type' => $type])['price'] ?? null;
-        } catch (Registrar_Exception) {
+        } catch (Registrar_Exception $e) {
+            if ($stop) {
+                throw $e;
+            }
+
             return null;
         }
 
@@ -524,7 +530,7 @@ class Registrar_Adapter_Opensrs extends Registrar_AdapterAbstract implements Reg
 
     private function hosts(Registrar_Domain $domain): array
     {
-        return array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()])));
+        return array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()])));
     }
 
     private function nameserverList(array $hosts): array

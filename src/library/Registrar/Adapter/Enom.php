@@ -15,7 +15,7 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 class Registrar_Adapter_Enom extends Registrar_AdapterAbstract implements Registrar_TldPrices, Registrar_TransferStatus
 {
     /** TLDs priced per getTldPrices() call: Enom prices one TLD and action per request. */
-    private const PRICE_SLICE = 5;
+    private const PRICE_SLICE = 1;
     private const LIVE_URL = 'https://reseller.enom.com/interface.asp';
     private const TEST_URL = 'https://resellertest.enom.com/interface.asp';
 
@@ -115,7 +115,7 @@ class Registrar_Adapter_Enom extends Registrar_AdapterAbstract implements Regist
             // No Enom auto-renewal: ClientFence renews on the paid invoice.
             'Renew' => 0,
             'Lock' => 1,
-        // The code is optional: .uk transfers have none (the owner changes the IPS tag instead).
+        // The code is optional: .uk transfers before 11 May 2027 have none (the owner changes the IPS tag instead).
         ] + array_filter(['AuthInfo1' => trim((string) $domain->getEpp())]) + $this->contacts($domain, ['Registrant']) + $this->eligibility($domain));
         $this->getLog()->info(sprintf('Enom transfer order %s for %s: %s', $reply->transferorder->transferorderid ?? '', $domain->getName(), $reply->transferorder->statusdesc ?? ''));
 
@@ -153,7 +153,7 @@ class Registrar_Adapter_Enom extends Registrar_AdapterAbstract implements Regist
         foreach ($info->services->entry ?? [] as $entry) {
             if ((string) $entry['name'] === 'dnsserver') {
                 foreach ($entry->configuration->dns ?? [] as $host) {
-                    if ($i <= 4 && trim((string) $host) !== '') {
+                    if ($i <= 5 && trim((string) $host) !== '') {
                         $details->{'setNs' . $i++}(strtolower(trim((string) $host)));
                     }
                 }
@@ -260,7 +260,6 @@ class Registrar_Adapter_Enom extends Registrar_AdapterAbstract implements Regist
                 }
             }
         }
-        // shortcut: one request at a time (15 per slice); send a slice's requests together if Enom proves slow.
         $now = array_slice($tlds, 0, self::PRICE_SLICE);
         $prices = [];
         foreach ($now as $tld) {
@@ -370,7 +369,7 @@ class Registrar_Adapter_Enom extends Registrar_AdapterAbstract implements Regist
 
     private function nameservers(Registrar_Domain $domain): array
     {
-        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()])));
+        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()])));
         if (count($hosts) < 2) {
             throw new Registrar_Exception('At least two name servers are required.');
         }

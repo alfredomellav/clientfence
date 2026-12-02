@@ -1,0 +1,146 @@
+/**
+ * This file contains the default CSS of the quote PDF template (default-quote.twig).
+ * You can copy and rename this file to 'custom-quote.css' and customize the CSS as you wish.
+ * The file will be loaded and inserted into the <style> tags for the PDF generation.
+ * The backend used for PDF generation is Dompdf, which has fairly limited CSS support, roughly CSS 2.1
+ */
+
+/* Noto Thai and Lao have no italic faces; use their upright glyphs for emphasized text. */
+
+@font-face {
+    font-family: "Noto Sans Thai";
+    font-style: normal;
+    font-weight: normal;
+    src: url("fonts/NotoSansThai-Regular.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans Thai";
+    font-style: italic;
+    font-weight: normal;
+    src: url("fonts/NotoSansThai-Regular.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans Thai";
+    font-style: normal;
+    font-weight: bold;
+    src: url("fonts/NotoSansThai-Bold.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans Thai";
+    font-style: italic;
+    font-weight: bold;
+    src: url("fonts/NotoSansThai-Bold.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans Lao";
+    font-style: normal;
+    font-weight: normal;
+    src: url("fonts/NotoSansLao-Regular.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans Lao";
+    font-style: italic;
+    font-weight: normal;
+    src: url("fonts/NotoSansLao-Regular.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans Lao";
+    font-style: normal;
+    font-weight: bold;
+    src: url("fonts/NotoSansLao-Bold.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Noto Sans Lao";
+    font-style: italic;
+    font-weight: bold;
+    src: url("fonts/NotoSansLao-Bold.ttf") format("truetype");
+}
+
+@page {
+    margin: 15mm;
+}
+
+/**
+ * The font family used heavily influences the character support for the PDF generator.
+ * Dompdf selects the first font containing each glyph. Keep DejaVu Sans first
+ * for mixed-language content, then prefer the locale-specific font when known.
+ */
+body {
+    font-family: "DejaVu Sans", "Noto Sans Thai", "Noto Sans Lao";
+}
+
+html[lang^="th"] body {
+    font-family: "Noto Sans Thai", "DejaVu Sans", "Noto Sans Lao";
+}
+
+html[lang^="lo"] body {
+    font-family: "Noto Sans Lao", "DejaVu Sans", "Noto Sans Thai";
+}
+
+body {
+    font-size: 9pt;
+    line-height: 1;
+}
+
+h1 {
+    font-size: 16pt;
+    margin: 0 0 6pt;
+}
+
+img.CompanyLogo {
+    height: 15mm;
+    margin-bottom: 3mm;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-bottom: 4pt;
+}
+
+td {
+    vertical-align: top;
+    padding: 1.5pt;
+}
+
+table.Parties td {
+    width: 50%;
+}
+
+table.Items td {
+    padding: 2.5pt 3pt;
+    border: 0.25mm solid #000;
+}
+
+tr.Head td {
+    background-color: #f2f4f7;
+    font-weight: bold;
+}
+
+tr.Total td {
+    font-weight: bold;
+}
+
+.end {
+    text-align: right;
+}
+
+.muted-text {
+    color: #666;
+    font-size: 8pt;
+}
+
+p.Subject {
+    font-size: 11pt;
+}
+
+table.Details {
+    margin-bottom: 9pt;
+}

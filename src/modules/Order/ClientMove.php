@@ -20,6 +20,9 @@ use Doctrine\DBAL\ParameterType;
  * unpaid invoice (its own line or a waiting upgrade's) or an active gateway subscription is refused until staff settle
  * it: an unpaid invoice of one client must not suspend the service of another. A saved card is the client's, not the
  * service's: renewals invoice the new owner, so the old client's card is never charged for them.
+ * onBeforeOrderClientMove fires before any write with id (the selected order), addon_ids (the add-on orders being moved),
+ * from_client_id and to_client_id.
+ * An extension can refuse the move by throwing an InformationException shown to staff.
  * Nothing is called on a server or registrar: a hosting account keeps its panel account, and the note says so.
  */
 final class ClientMove
@@ -58,6 +61,8 @@ final class ClientMove
                 }
             }
             self::refuse($db, $ids, $to);
+            // ClientFence core patch: extensions can refuse a service move before ownership changes.
+            $di['events_manager']->fire(['event' => 'onBeforeOrderClientMove', 'params' => ['id' => $orderId, 'addon_ids' => array_slice($ids, 1), 'from_client_id' => $fromId, 'to_client_id' => $clientId]]);
 
             $now = date('Y-m-d H:i:s');
             $in = [$ids];

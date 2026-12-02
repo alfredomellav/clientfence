@@ -42,6 +42,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
         $app->get('/clientfence/backups/cloud-connect', 'get_cloud_connect', [], static::class);
         $app->get('/' . CloudBackups::CALLBACK, 'get_cloud_callback', [], static::class);
         $app->get('/clientfence/setup', 'get_setup', [], static::class);
+        $app->get('/clientfence/pro', 'get_pro', [], static::class);
         $app->get('/clientfence/update/changed-files', 'get_changed_files', [], static::class);
         $app->get('/clientfence/import/plan-csv', 'get_import_plan_csv', [], static::class);
         $app->get('/clientfence/import/audit-csv', 'get_import_audit_csv', [], static::class);
@@ -144,6 +145,17 @@ class Admin implements \ClientFence\InjectionAwareInterface
                 'products' => (int) $db->fetchOne('SELECT COUNT(*) FROM product WHERE is_addon = 0'),
             ],
         ]);
+    }
+
+    /** The paid plans page (Pro.php): the licence key, its check and the paid modules. Super Administrators only. */
+    public function get_pro(\ClientFence\App $app): string
+    {
+        $this->di['is_admin_logged'];
+        if (!$this->isSuperAdmin()) {
+            throw new \ClientFence\InformationException('Only Super Administrators can manage ClientFence Pro.', null, 403);
+        }
+
+        return $app->render('mod_clientfence_pro', ['pro' => (new \ClientFence\Mod\Clientfence\Pro($this->di))->view()]);
     }
 
     /**
@@ -287,7 +299,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
         $system = Import::system(Import::settings($this->di));
 
         $this->sendCsv(Csv::name('plan', $system), static function ($out) use ($plan, $system): void {
-            Csv::plan($plan, $system, $out);
+            Csv::plan(Import::shown($plan), $system, $out);
         });
     }
 

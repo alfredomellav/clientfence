@@ -2,7 +2,7 @@
    whether each of the website's domains points to its server, for the website (A/AAAA) and for
    mail (MX), looked up in public DNS by Servicehosting/Panel/Dns.php. The API never throws; `error` renders a
    line of text. An account with several websites (one Enhance subscription) gets a picker; `website` is the
-   one shown, '' the account's own. #}
+   one shown, '' the account's own. A mail-only order (`mail_only`) shows the mail checks only. #}
 {% set dns = client.servicehosting_domains({ 'order_id': order_id, 'refresh': refresh ? 1 : 0, 'website': website|default('') }) %}
 
 {% set web_states = {
@@ -28,7 +28,7 @@
     <div class="card">
         <div class="card-header clientfence-email-head">
             <div class="me-auto">
-                <h2 class="mb-0">{{ 'Domains'|trans }}</h2>
+                <h2 class="mb-0">{{ mail_only ? 'Mail DNS'|trans : 'Domains'|trans }}</h2>
                 <div class="small text-secondary">{{ 'Checked :time in public DNS.'|trans({ ':time': dns.checked_at|date('H:i', 'UTC') ~ ' UTC' }) }}</div>
             </div>
             {% if dns.websites|default([])|length > 1 %}
@@ -56,10 +56,11 @@
                     <span class="badge text-bg-secondary">{{ kinds[item.kind] ?? item.kind }}</span>
                 </div>
                 <dl class="clientfence-hosting-site-stats">
-                    <div><dt>{{ 'Website'|trans }}</dt><dd><span class="badge {{ web.class }}">{{ web.label }}</span></dd></div>
+                    {% if not mail_only %}<div><dt>{{ 'Website'|trans }}</dt><dd><span class="badge {{ web.class }}">{{ web.label }}</span></dd></div>{% endif %}
                     <div><dt>{{ 'Mail'|trans }}</dt><dd><span class="badge {{ mail.class }}">{{ mail.label }}</span></dd></div>
                 </dl>
-                {% if item.web.status == 'cloudflare' %}
+                {% if mail_only %}
+                {% elseif item.web.status == 'cloudflare' %}
                     <p class="clientfence-dns-note">{{ 'Cloudflare hides the server behind it. In Cloudflare, the A record must point to :ip.'|trans({ ':ip': web_ips }) }}</p>
                 {% elseif item.web.status == 'elsewhere' %}
                     <p class="clientfence-dns-note">{{ 'The website is not served from your hosting. Point the A record to :ip.'|trans({ ':ip': web_ips }) }} {{ 'Now:'|trans }} <bdi dir="ltr">{{ item.web.addresses|join(', ') }}</bdi></p>

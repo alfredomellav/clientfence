@@ -280,6 +280,7 @@ body { font-family: var(--bf-font); }
   html.bf-collapsed { --bf-side-w: 76px; }
   html.bf-collapsed .bf-sidebar .bf-label,
   html.bf-collapsed .bf-sidebar .bf-brand-tag,
+  html.bf-collapsed .bf-sidebar .cf-mod-badge,
   html.bf-collapsed .bf-sidebar .bf-subnav { display: none; }
   html.bf-collapsed .bf-sidebar .bf-item { justify-content: center; padding: 0; position: relative; }
   html.bf-collapsed .bf-sidebar .bf-badge { position: absolute; top: 4px; inset-inline-end: 6px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; }
@@ -767,6 +768,8 @@ a.bf-file-name:hover .icon { color: inherit; }
 .bf-quote-qty { width: 5.5rem; }
 .bf-quote-price { width: 8rem; }
 .bf-quote-discount { width: 6rem; }
+/* Server Groups: the position of a server in its group (mod_servicehosting_index). */
+.cf-input-position { width: 7rem; }
 [data-bf-issue-for][hidden] { display: none; }
 .bf-bulk-products { max-height: 20rem; }
 
@@ -1007,6 +1010,7 @@ a.bf-file-name:hover .icon { color: inherit; }
   html.bf-collapsed .bf-sidebar:hover .bf-label,
   html.bf-collapsed .bf-sidebar:hover .bf-brand-tag { display: revert; }
   html.bf-collapsed .bf-sidebar:hover .bf-group[open] > .bf-subnav { display: flex; }
+  html.bf-collapsed .bf-sidebar:hover .cf-mod-badge { display: inline-flex; }
   html.bf-collapsed .bf-sidebar:hover .bf-item { justify-content: flex-start; padding: 0 12px; }
   html.bf-collapsed .bf-sidebar:hover .bf-badge { position: static; min-width: 22px; height: 22px; padding: 0 7px; font-size: 12px; }
   html.bf-collapsed .bf-sidebar:hover .bf-nav-title { height: auto; margin: 0; padding: 16px 12px 6px; background: none; }
@@ -1086,6 +1090,12 @@ a.bf-file-name:hover .icon { color: inherit; }
 .cf-inv-figure { font-family: var(--bf-font-h); font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
 .cf-tone-bad { color: var(--bf-bad); } .cf-tone-warn { color: var(--bf-warn); } .cf-tone-ok { color: var(--bf-ok); } .cf-tone-muted { color: var(--bf-ink); }
 .cf-inv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+/* The status chip in the invoice header (Paid, Unpaid...) and the status and priority chips in the staff ticket header: larger, same colours; a long one wraps. */
+.cf-status-lg > .badge { max-width: 100%; padding: 6px 14px; font-size: 18px; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; }
+.cf-status-lg ~ .badge { align-self: center; } /* the small chips beside it keep their height */
+@media (max-width: 575.98px) { .cf-status-lg > .badge { font-size: 16px; } }
+.cf-status-lg.cf-status-md > .badge { padding: 5px 12px; font-size: 16px; } /* the staff ticket header: a step smaller */
+@media (max-width: 575.98px) { .cf-status-lg.cf-status-md > .badge { font-size: 14px; } }
 .cf-inv-note { padding: 0 20px 14px; }
 .cf-inv-client { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-top: 1px solid var(--bf-line); }
 .cf-inv-who { display: flex; flex-direction: column; min-width: 0; }
@@ -1332,6 +1342,83 @@ a.bf-file-name:hover .icon { color: inherit; }
 .cf-hub-card:hover .bf-flip { translate: 3px 0; color: var(--bf-teal) !important; }
 [dir="rtl"] .cf-hub-card:hover .bf-flip { translate: -3px 0; }
 
+/* Pro: the Pro card first on the settings hub and the Pro page's top band, in their own colour (deep indigo to teal,
+   the same in light and dark) with white text, feature chips and a gold "Coming soon" badge; the Pro page's facts,
+   licence problem and live install steps. */
+.cf-pro-band {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 28px; padding: 20px 22px; border-radius: 16px;
+  background: radial-gradient(120% 140% at 100% 0%, rgba(45, 212, 191, .28), transparent 55%), linear-gradient(135deg, #1e1b4b 0%, #4c1d95 55%, #0f766e 100%);
+  color: #f5f3ff; box-shadow: 0 12px 32px -14px rgba(76, 29, 149, .55);
+}
+[data-bs-theme="dark"] .cf-pro-band { box-shadow: 0 0 0 1px rgba(167, 139, 250, .28); }
+.cf-pro-band .cf-pro-tile { width: 48px; height: 48px; border-radius: 14px; background: rgba(255, 255, 255, .14); color: #fde68a; }
+.cf-pro-band .cf-pro-tile .icon { width: 24px; height: 24px; }
+.cf-pro-title { margin: 0; font-family: var(--bf-font-h); font-size: 18px; font-weight: 800; color: inherit; }
+.cf-pro-hero .cf-pro-title { font-size: 22px; }
+.cf-pro-note { margin: 6px 0 0; font-size: 13px; color: rgba(245, 243, 255, .85); }
+.cf-pro-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.cf-pro-chips > li { padding: 3px 10px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 999px; background: rgba(255, 255, 255, .12); font-size: 12px; font-weight: 600; white-space: nowrap; }
+/* The Pro plans table: an info button after each feature; its tooltip looks like the dashboard's .bf-tip-box. */
+.cf-pro-price { display: block; margin-top: 4px; color: var(--bf-ink); font-size: 20px; font-weight: 800; line-height: 1.2; text-transform: none; letter-spacing: 0; }
+.cf-pro-price small { color: var(--bf-muted); font-size: 12px; font-weight: 500; }
+.cf-pro-tip { display: inline-flex; vertical-align: -2px; margin-inline-start: 6px; padding: 0; border: 0; background: none; color: var(--bf-muted); cursor: help; }
+.cf-pro-tip .icon { width: 16px; height: 16px; }
+.cf-pro-tip:is(:hover, :focus-visible) { color: var(--bf-brand); }
+.tooltip.cf-tip { --tblr-tooltip-max-width: 320px; --tblr-tooltip-bg: var(--bf-side); --tblr-tooltip-color: var(--bf-side-ink); --tblr-tooltip-padding-x: 14px; --tblr-tooltip-padding-y: 12px; --tblr-tooltip-border-radius: 12px; --tblr-tooltip-font-size: 12.5px; --tblr-tooltip-opacity: 1; }
+.tooltip.cf-tip .tooltip-inner { line-height: 1.5; text-align: start; box-shadow: 0 12px 32px rgba(10, 17, 29, .28); }
+[data-bs-theme="dark"] .tooltip.cf-tip { --tblr-tooltip-bg: #1d2b45; }
+.cf-pro-soon { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: #fbbf24; color: #3b2300; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.btn .cf-pro-soon { margin-inline-start: 6px; }
+.btn.cf-pro-open { border-color: #fff; background: #fff; color: #3b1d8f; font-weight: 700; }
+.btn.cf-pro-open:is(:hover, :focus-visible) { border-color: #ede9fe; background: #ede9fe; color: #2e1065; }
+.cf-pro-open .bf-flip { transition: translate .3s var(--bf-ease); }
+.cf-pro-open:hover .bf-flip { translate: 3px 0; }
+[dir="rtl"] .cf-pro-open:hover .bf-flip { translate: -3px 0; }
+/* With a licence: the Pro card at the head of the Billing group, its ribbon and tile in the Pro colours. */
+.cf-pro-ribbon { background: linear-gradient(135deg, #4c1d95 0%, #0f766e 100%); color: #fde68a; }
+/* A module's manifest "badge" (a short tag such as Pro) next to its name: the sidebar, Settings cards, Extensions,
+   Ctrl+K results and the footer. The Pro colours; the same in light and dark mode. */
+.cf-mod-badge {
+  flex: none; display: inline-flex; align-items: center; margin-inline-start: 6px; padding: 1px 7px;
+  border-radius: 999px; background: linear-gradient(135deg, #4c1d95 0%, #0f766e 100%); color: #fde68a;
+  box-shadow: inset 0 0 0 1px rgba(253, 230, 138, .3);
+  font-size: 10px; font-weight: 700; letter-spacing: .04em; line-height: 1.5; white-space: nowrap; vertical-align: middle;
+}
+.bf-item .cf-mod-badge { margin-inline-start: 0; }
+/* In the footer, close to the version it follows (the links keep a 14px gap). */
+.bf-footer .cf-mod-badge { margin-inline-start: -8px; }
+.bf-footer a.cf-mod-badge, .bf-footer a.cf-mod-badge:hover { color: #fde68a; text-decoration: none; }
+.cf-pro-hub-tile { background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 55%, #0f766e 100%); color: #fde68a; }
+.cf-pro-hub { border-color: color-mix(in srgb, #7c3aed 35%, var(--bf-line)); }
+.cf-pro-pill { padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .16); font-size: 13px; font-weight: 700; }
+.cf-pro-pill-ok { background: #bbf7d0; color: #14532d; }
+.cf-pro-pill-bad { background: #fecaca; color: #7f1d1d; }
+.cf-pro > .card { margin-bottom: 16px; }
+.cf-pro-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px 24px; margin: 0; }
+.cf-pro-facts dt { margin-bottom: 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--bf-muted); }
+.cf-pro-facts dd { margin: 0; font-weight: 600; }
+.cf-pro-problem { border-color: color-mix(in srgb, var(--bf-bad) 40%, var(--bf-line)); }
+.cf-pro-problem > .card-header { background: var(--bf-bad-soft); color: var(--bf-bad); }
+.cf-pro-key-input { flex: 1 1 240px; width: auto; }
+/* The plan names keep their own spelling and lead their column, the price under them (the theme's thead is small upper case). */
+.bf-body .table.cf-pro-plans > thead > tr > th { color: var(--bf-ink); font-family: var(--bf-font-h); font-size: 15px; font-weight: 800; text-transform: none; letter-spacing: normal; white-space: normal; }
+.cf-pro-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.cf-pro-steps > li { display: flex; align-items: center; gap: 10px; color: var(--bf-muted); }
+.cf-pro-steps > li:is(.is-run, .is-done) { color: var(--bf-ink); }
+.cf-pro-steps > li.is-bad { color: var(--bf-bad); font-weight: 600; }
+.cf-pro-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 2px solid var(--bf-line); border-radius: 999px; }
+.cf-pro-mark > * { display: none; }
+.cf-pro-mark .icon { width: 14px; height: 14px; }
+.cf-pro-mark > .cf-pro-mark-run { width: 20px; height: 20px; border-width: 2px; color: var(--bf-teal); }
+.is-run > .cf-pro-mark { border-color: transparent; }
+.is-done > .cf-pro-mark { border-color: var(--bf-ok); background: var(--bf-ok-soft); color: var(--bf-ok); }
+.is-bad > .cf-pro-mark { border-color: var(--bf-bad); background: var(--bf-bad-soft); color: var(--bf-bad); }
+.is-done > .cf-pro-mark > .cf-pro-mark-ok, .is-bad > .cf-pro-mark > .cf-pro-mark-bad, .is-run > .cf-pro-mark > .cf-pro-mark-run { display: inline-block; }
+@media (max-width: 575.98px) {
+  .cf-pro-band { padding: 16px; }
+  .btn.cf-pro-open { width: 100%; justify-content: center; }
+}
+
 /* Reports: the reports of a group as rows that tint and move in on hover. */
 .cf-rep-list > .bf-row:first-child { border-top: 0; }
 .cf-rep-list > .bf-row { transition: background-color .2s, padding .25s var(--bf-ease); }
@@ -1346,6 +1433,8 @@ a.bf-file-name:hover .icon { color: inherit; }
 [dir="rtl"] .cf-dom > .cf-inv-hero { background: radial-gradient(460px 180px at 100% 0%, color-mix(in srgb, var(--bf-teal) 14%, transparent), transparent 70%); }
 .cf-dom .cf-facts dd { overflow-wrap: anywhere; }
 .cf-dom .cf-inv-chips .badge { white-space: normal; text-align: start; }
+/* A DNS zone's records (Servicednshosting): the value keeps a readable width when a phone scrolls the table. */
+.cf-dns-value { min-width: 14rem; }
 
 /* Domain TLDs: prices in even figures, the allowed operations as chips. */
 .cf-tld-table td { font-variant-numeric: tabular-nums; }
@@ -1374,9 +1463,9 @@ a.bf-file-name:hover .icon { color: inherit; }
 .bf-body form .card-footer { background: linear-gradient(180deg, color-mix(in srgb, var(--bf-teal) 5%, transparent), transparent); }
 
 @media (prefers-reduced-motion: reduce) {
-  .cf-hub-card .bf-tile, .cf-hub-card .bf-flip, .cf-rep-list > .bf-row, .bf-body .nav-pills .nav-link { transition: none; }
+  .cf-hub-card .bf-tile, .cf-hub-card .bf-flip, .cf-rep-list > .bf-row, .bf-body .nav-pills .nav-link, .cf-pro-open .bf-flip { transition: none; }
   .cf-hub-card:hover .bf-tile { scale: none; }
-  .cf-hub-card:hover .bf-flip, [dir="rtl"] .cf-hub-card:hover .bf-flip { translate: none; }
+  .cf-hub-card:hover .bf-flip, [dir="rtl"] .cf-hub-card:hover .bf-flip, .cf-pro-open:hover .bf-flip, [dir="rtl"] .cf-pro-open:hover .bf-flip { translate: none; }
   .cf-rep-list > .bf-row:hover { padding-inline-start: 20px; }
 }
 
@@ -1920,3 +2009,5 @@ button.bf-health-count:hover { translate: 0 -2px; box-shadow: 0 10px 22px -14px 
 }
 .cf-update-welcome-icon .icon { width: 32px; height: 32px; stroke-width: 2.5; }
 @media (prefers-reduced-motion: reduce) { .cf-update-welcome { animation: none; } }
+/* Menus built from optional groups (the order page's More): no divider twice in a row or at the end. */
+.dropdown-divider + .dropdown-divider, .dropdown-menu > .dropdown-divider:last-child { display: none; }

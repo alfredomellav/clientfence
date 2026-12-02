@@ -71,10 +71,9 @@ final class Promotions
 
             // Invoice lines are net when prices include tax (Service::applyInclusiveTax()): so is the discount line.
             $invoiceService = $di['mod_service']('Invoice');
-            $taxRate = 0.0;
-            if ($invoiceService->pricesIncludeTax()) {
-                $taxRate = (float) $invoice->taxrate ?: (float) $di['mod_service']('Invoice', 'Tax')->getLocationTaxRate($client);
-            }
+            // With the invoice's own site's tax policy (ServiceTax::siteSettings()).
+            $taxRate = \ClientFence\Site::on($di, 'invoice', (int) $invoice->id, static fn (): float => $invoiceService->pricesIncludeTax((int) $invoice->client_id)
+                ? ((float) $invoice->taxrate ?: (float) $di['mod_service']('Invoice', 'Tax')->getLocationTaxRate($client)) : 0.0);
             $lines = round(array_sum(array_map(static fn (array $l): float => (float) $l['price'] * (float) $l['quantity'], $orderLines)), 2);
             // A prorated line (an add-on to its parent's due date) takes the same share of the discount, as at checkout;
             // a renewal line is the full price. The options keep their own share (getOrderPromoDiscount()).

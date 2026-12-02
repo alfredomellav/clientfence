@@ -166,6 +166,14 @@
                                 {% endfor %}
                             </select>
                         </div>
+                        {# ClientFence core patch: the client's site, only with a site module (Client\Api\Admin::create() `site`). #}
+                        {% set sites = admin.clientfence_sites %}
+                        {% if sites is not empty %}
+                        <div class="col-sm-6">
+                            <label class="form-label" for="new-client-site">{{ 'Site'|trans }}</label>
+                            {{ mf.selectbox('site', sites, request.site|default('primary'), 1, null, 'new-client-site') }}
+                        </div>
+                        {% endif %}
                     </div>
                 </section>
 

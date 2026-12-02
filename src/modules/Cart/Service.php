@@ -17,6 +17,7 @@ use ClientFence\Mod\Cart\Repository\CartProductRepository;
 use ClientFence\Mod\Cart\Repository\CartRepository;
 use ClientFence\Mod\Client\Entity\Client;
 use ClientFence\Mod\Currency\Entity\Currency;
+use ClientFence\Mod\Currency\Service as CurrencyService;
 use ClientFence\Mod\Order\Entity\Order;
 use ClientFence\Mod\Product\Entity\Product;
 use ClientFence\Mod\Product\Entity\Promo;
@@ -253,8 +254,8 @@ class Service implements InjectionAwareInterface
 
     /**
      * ClientFence: the currency the visitor's prices are shown in (fixed currency prices,
-     * Product/CurrencyPrices.php): the session cart's, else the signed-in client's; null for the
-     * default one. Creates no cart.
+     * Product/CurrencyPrices.php): the session cart's, else the signed-in client's, else the site's.
+     * Null uses the installation default. Creates no cart.
      */
     public function sessionCurrencyCode(): ?string
     {
@@ -271,7 +272,12 @@ class Service implements InjectionAwareInterface
             return null;
         }
 
-        return is_string($code) && $code !== '' ? $code : null;
+        if (is_string($code) && $code !== '') {
+            return $code;
+        }
+
+        // ClientFence core patch: the site default also applies to catalogue prices before a cart exists.
+        return CurrencyService::siteDefault($this->di, \ClientFence\Site::current($this->di))?->getCode();
     }
 
     // ClientFence core patch: the header counts cart items on every page, so a visitor without a cart gets no cart row.
@@ -300,6 +306,14 @@ class Service implements InjectionAwareInterface
                 }
             }
 
+            // ClientFence core patch: a site default only supplies a missing cart currency.
+            if ($cart->getCurrencyId() === null) {
+                $currency = CurrencyService::siteDefault($this->di, \ClientFence\Site::current($this->di));
+                if ($currency !== null) {
+                    $this->changeCartCurrency($cart, $currency);
+                }
+            }
+
             return $cart;
         }
 
@@ -308,15 +322,26 @@ class Service implements InjectionAwareInterface
         $currencyRepository = $currencyService->getCurrencyRepository();
 
         // Try to get client's currency if client is logged in
+        $code = null;
         $currency = null;
         $clientId = $this->di['session']->get('client_id');
         if ($clientId) {
-            $currency = $currencyService->getCurrencyByClientId((int) $clientId);
+            // ClientFence core patch: only the client's own currency; without one, the site's default below (as a guest).
+            $code = $currencyRepository->getClientCurrencyCode((int) $clientId);
+            $currency = $code !== null ? $currencyRepository->findOneByCode($code) : null;
         }
 
         // Fallback to default currency
         if (!$currency instanceof Currency) {
-            $currency = $currencyRepository->findDefault();
+            $currency = $code === null ? CurrencyService::siteDefault($this->di, \ClientFence\Site::current($this->di)) : null;
+            if ($currency === null) {
+                $currency = $currencyRepository->findDefault();
+                // ClientFence core patch: on a site that does not offer it, the first currency the site offers (ClientFence\Site::visible()).
+                $offered = \ClientFence\Site::visible($this->di, 'currency');
+                if ($offered !== null && !in_array($currency?->getCode(), $offered, true)) {
+                    $currency = array_values(array_filter(array_map(static fn (int|string $code): ?Currency => $currencyRepository->findOneByCode((string) $code), $offered)))[0] ?? $currency;
+                }
+            }
             if (!$currency instanceof Currency) {
                 throw new \ClientFence\Exception('Default currency not found');
             }
@@ -412,6 +437,30 @@ class Service implements InjectionAwareInterface
             }
         }
 
+        // ClientFence core patch: reject overlapping DNS hosting zones before checkout.
+        if ($product->getType() === \ClientFence\Mod\Product\Service::DNS && is_string($data['domain_name'] ?? null)) {
+            $incomingZone = rtrim(trim($data['domain_name']), '.');
+            // Stored zones are ASCII (Servicednshosting normalizeDomain), so a Unicode name is compared in that form; idn_to_ascii()
+            // refuses an empty name, which the module's own check then asks to fill in.
+            $incomingZone = $incomingZone === '' ? '' : strtolower((string) (idn_to_ascii($incomingZone, IDNA_NONTRANSITIONAL_TO_ASCII, INTL_IDNA_VARIANT_UTS46) ?: $incomingZone));
+            if ($incomingZone !== '') {
+                foreach ($this->findCartProducts($cart) as $item) {
+                    $itemConfig = json_decode($this->cartProductConfig($item) ?? '', true);
+                    if (!is_string($itemConfig['domain_name'] ?? null)) {
+                        continue;
+                    }
+
+                    $zone = strtolower(rtrim(trim($itemConfig['domain_name']), '.'));
+                    if ($zone === $incomingZone || str_ends_with($zone, '.' . $incomingZone) || str_ends_with($incomingZone, '.' . $zone)) {
+                        $existingProduct = $this->getProductService()->getProductRepository()->find((int) $this->cartProductProductId($item));
+                        if ($existingProduct?->getType() === \ClientFence\Mod\Product\Service::DNS) {
+                            throw new \ClientFence\InformationException('This domain is already in the cart.');
+                        }
+                    }
+                }
+            }
+        }
+
         $list = [];
         $list[] = [
             'product' => $product,
@@ -422,6 +471,9 @@ class Service implements InjectionAwareInterface
         if (method_exists($productService, 'getDomainProductFromConfig')) {
             $dc = $productService->getDomainProductFromConfig($product, $data);
             if (isset($dc['config']) && ($dc['product'] ?? null) instanceof Product) {
+                if (!$this->staffOrder && !\ClientFence\Site::shows($this->di, 'product_category', $dc['product']->getProductCategoryId())) {
+                    throw new \ClientFence\InformationException('Unable to complete order. One or more of the selected products are invalid.');
+                }
                 $list[] = $dc;
             }
         }
@@ -667,7 +719,11 @@ class Service implements InjectionAwareInterface
 
     public function applyPromo(Cart|\Model_Cart $cart, Promo $promo): bool
     {
+        // ClientFence core patch: visibility(promo) limits codes applied to a cart.
         $promoId = $promo->getId();
+        if (!\ClientFence\Site::shows($this->di, 'promo', $promoId)) {
+            throw new \ClientFence\InformationException('The promo code has expired or does not exist');
+        }
         $promoCode = $promo->getCode();
 
         if ($this->cartPromoId($cart) == $promoId) {
@@ -751,7 +807,7 @@ class Service implements InjectionAwareInterface
         if ($promoId) {
             $promo = $this->getProductService()->findPromoById($promoId);
             $promocode = $promo->getCode();
-            $promoRecurring = $promo->isRecurring();
+            $promoRecurring = \ClientFence\Site::shows($this->di, 'promo', $promoId) && $promo->isRecurring();
         } else {
             $promocode = null;
             $promoRecurring = $autoPromo?->isRecurring() ?? false;
@@ -874,15 +930,35 @@ class Service implements InjectionAwareInterface
         return $this->findCartProducts($model);
     }
 
+    public function cartCategoryGateways(Cart|\Model_Cart $cart, ?array $items = null): ?array
+    {
+        $items ??= array_map(fn ($line): array => ['product_id' => $this->cartProductProductId($line)] + $this->getItemConfig($line), $this->getCartProducts($cart));
+        $families = [];
+        $products = [];
+        foreach ($items as $item) {
+            $id = (int) ($item['product_id'] ?? 0);
+            if ($id === 0) {
+                continue;
+            }
+            $family = $item[self::CART_FAMILY_KEY] ?? null;
+            if (isset($item[self::CART_ADDON_FOR_KEY])) {
+                $id = (int) ($this->addonParent($item, $id)->product_id ?? $id);
+            } elseif (($family !== null ? isset($families[$family]) : isset($item['parent_id']) && in_array((int) $item['parent_id'], $products, true))
+                && $this->getProductService()->findProductById($id)->isAddon()) {
+                // ClientFence core patch: the bundled add-on's main product is already a cart line.
+                continue;
+            }
+            if ($family !== null) {
+                $families[$family] = true;
+            }
+            $products[] = $id;
+        }
+
+        return \ClientFence\Mod\Invoice\ServicePayGateway::categoryGateways($this->di, $products);
+    }
+
     public function checkoutCart(Cart|\Model_Cart $cart, Client|\Model_Client $client, $gateway_id = null): array
     {
-        // ClientFence core patch (CF-172): only a payment method the checkout offers, as invoice/choose_gateway checks.
-        if ($gateway_id !== null && $gateway_id !== '') {
-            $currency = (string) $this->toApiArray($cart, false, $client)['currency']['code'];
-            if (!in_array((int) $gateway_id, array_column(\ClientFence\Mod\Invoice\Receipts::paymentMethods($this->di, 0, $currency, true), 'id'), true)) {
-                throw new \ClientFence\InformationException('Payment method not found', null, 813);
-            }
-        }
         $promoId = $this->cartPromoId($cart);
         if ($promoId) {
             $promo = $this->getProductService()->findPromoById($promoId);
@@ -916,6 +992,8 @@ class Service implements InjectionAwareInterface
 
                 return [(float) $ca['total'], (string) $ca['currency']['code']];
             }),
+            // ClientFence core patch: and every order of a client without an active order, when Order Review is on (Order/Holds.php, forum #188).
+            \ClientFence\Mod\Order\Holds::newClient($this->di, $this->clientId($client)),
             \ClientFence\Mod\Client\IdDocuments::hold($this->di, $this->clientId($client)),
         );
 
@@ -948,7 +1026,7 @@ class Service implements InjectionAwareInterface
         }
 
         $result = [
-            'gateway_id' => $gateway_id,
+            'gateway_id' => $invoice instanceof \Model_Invoice && $invoice->gateway_id === null ? null : $gateway_id,
             'invoice_hash' => null,
             'order_id' => $order->getId(),
             'orders' => $orders,
@@ -1076,6 +1154,20 @@ class Service implements InjectionAwareInterface
             }
         }
         $currencyCode = $currency->getCode();
+        $allowed = $staff === null && $ca['total'] > 0 ? $this->cartCategoryGateways($cart, $ca['items']) : null;
+        $hasGateway = $staff === null && $gateway_id !== null && $gateway_id !== '';
+        $offered = [];
+        if ($hasGateway || $allowed !== null) {
+            $subscribable = array_filter($ca['items'], static fn (array $item): bool => !empty($item['period'])) !== [];
+            $offered = array_column(\ClientFence\Mod\Invoice\Receipts::paymentMethods($this->di, 0, $currencyCode, $subscribable, categoryGateways: $allowed), 'id');
+        }
+        $creditOnly = $allowed !== null && $offered === [];
+        // ClientFence core patch (CF-172): only a payment method the checkout offers, as invoice/choose_gateway checks.
+        $gatewayOffered = !$hasGateway || in_array((int) $gateway_id, $offered, true);
+        // ClientFence core patch: a cart in a currency the site does not offer orders only in the client's own (ClientFence\Site::visible()).
+        if ($staff === null && !\ClientFence\Site::shows($this->di, 'currency', $currencyCode) && $this->clientCurrency($client) !== $currencyCode) {
+            throw new \ClientFence\InformationException('Currency not found');
+        }
 
         $clientService = $this->di['mod_service']('client');
         $taxed = $clientService->isClientTaxable($client);
@@ -1083,6 +1175,9 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: without a code, the client's automatic promotion that toApiArray() found is used as a code would be.
         $promoProductService = $promoId || !empty($ca['auto_promo']) ? $this->getProductService() : null;
         $promo = $promoId ? $promoProductService?->findPromoById($promoId) : ($promoProductService?->findActivePromoByCode($ca['auto_promo']));
+        if ($staff === null && $promo instanceof Promo && !\ClientFence\Site::shows($this->di, 'promo', $promo->getId())) {
+            throw new \ClientFence\InformationException('The promo code has expired or does not exist');
+        }
         $autoPromo = $promoId ? null : $promo;
 
         $reservedOrderIds = [];
@@ -1105,7 +1200,7 @@ class Service implements InjectionAwareInterface
         $this->autoPromo = $autoPromo;
 
         try {
-            return $this->di['em']->wrapInTransaction(function () use ($ca, $cart, $client, $legacyClient, $currency, $currencyCode, $gateway_id, $taxed, $promo, $promoProductService, $staff, $hold, &$reservedOrderIds, &$reservedCount) {
+            return $this->di['em']->wrapInTransaction(function () use ($ca, $cart, $client, $legacyClient, $currency, $currencyCode, $gateway_id, $hasGateway, $gatewayOffered, $creditOnly, $taxed, $promo, $promoProductService, $staff, $hold, &$reservedOrderIds, &$reservedCount) {
                 if ($promo instanceof Promo) {
                     $this->assertClientAbleToUsePromoForUpdate($client, $promo);
                 }
@@ -1117,7 +1212,7 @@ class Service implements InjectionAwareInterface
                 $orders = [];
                 $invoice_items = [];
                 $firstPeriodOnly = [];
-                $invoiceModel = null;
+                $invoiceModel = $invoiceService = null;
                 $master_order = null;
                 $requestedProductQuantities = [];
                 $dnsZones = [];
@@ -1147,9 +1242,29 @@ class Service implements InjectionAwareInterface
                         $item['addon_for'] = (int) $addonFor->id;
                     }
 
-                    // ClientFence core patch: staff may order a disabled product, as with order/create (staffOrder()).
-                    if ($product->getStatus() !== 'enabled' && $staff === null) {
+                    // ClientFence core patch: a client's saved cart may predate a product or service module switch-off.
+                    // ClientFence core patch: or hold a product (add-ons too) the site does not offer (ClientFence\Site::visible()).
+                    if ($staff === null && ($product->getStatus() !== 'enabled'
+                        || \ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) || !\ClientFence\Site::shows($this->di, 'product', $product->getId())
+                        || !\ClientFence\Site::shows($this->di, 'product_category', $product->getProductCategoryId()))) {
                         throw new \ClientFence\InformationException('Unable to complete order. One or more of the selected products are invalid.');
+                    }
+
+                    // ClientFence core patch: visibility rechecks saved option and domain selections at checkout.
+                    if ($staff === null) {
+                        foreach ($item['option_lines'] ?? [] as $line) {
+                            if (!\ClientFence\Site::shows($this->di, 'option', $line['option_id'])
+                                || !\ClientFence\Site::shows($this->di, 'option_value', $line['value_id'])) {
+                                throw new \ClientFence\InformationException(__trans('An option in your cart is no longer offered.'));
+                            }
+                        }
+                        if ($item['type'] === 'domain' && in_array($item['action'] ?? null, ['register', 'transfer'], true)
+                            && \ClientFence\Site::visible($this->di, 'tld') !== null) {
+                            $tld = $this->di['mod_service']('servicedomain')->tldFindOneByTld($item[$item['action'] . '_tld']);
+                            if (!$tld instanceof \Model_Tld || !\ClientFence\Site::shows($this->di, 'tld', $tld->id)) {
+                                throw new \ClientFence\InformationException('TLD not found');
+                            }
+                        }
                     }
 
                     $requestedQty = $this->getRequestedQuantity($item);
@@ -1298,7 +1413,22 @@ class Service implements InjectionAwareInterface
                 if ($ca['total'] > 0 && ($staff === null || !empty($staff['invoice']))) { // crete invoice if order total > 0
                     $invoiceService = $this->di['mod_service']('Invoice');
                     // ClientFence core patch: catalog prices may include tax (Invoice\Service::applyInclusiveTax()).
-                    $invoiceModel = $invoiceService->prepareInvoice($legacyClient, ['client_id' => $this->clientId($client), 'items' => $invoice_items, 'gateway_id' => $gateway_id, 'prices_include_tax' => true]);
+                    $invoiceModel = $invoiceService->prepareInvoice($legacyClient, ['client_id' => $this->clientId($client), 'items' => $invoice_items, 'gateway_id' => $staff === null ? null : $gateway_id, 'prices_include_tax' => true]);
+                }
+                if (($creditOnly || $hasGateway)
+                    && ($invoiceModel === null || $invoiceService->getBalanceDue($invoiceModel) > max(0.0, $invoiceService->getFreeCredit($this->clientId($client))))) {
+                    if ($creditOnly) {
+                        throw new \ClientFence\InformationException(__trans('These products cannot be paid with the same payment method. Please order them separately.'));
+                    }
+                    if (!$gatewayOffered) {
+                        throw new \ClientFence\InformationException(__trans('Payment method not found'), null, 813);
+                    }
+                    if ($invoiceModel !== null) {
+                        $invoiceModel->gateway_id = $gateway_id;
+                        $this->di['db']->store($invoiceModel);
+                    }
+                }
+                if ($invoiceModel !== null) {
                     if (!empty($staff['quote'])) {
                         return [$master_order, $invoiceModel, []];
                     }
@@ -1425,7 +1555,10 @@ class Service implements InjectionAwareInterface
             throw new \ClientFence\InformationException('Add a product or a domain to the order.');
         }
         $currencyRepository = $this->di['mod_service']('currency')->getCurrencyRepository();
-        $currency = ($client->currency ? $currencyRepository->findOneByCode($client->currency) : null) ?? $currencyRepository->findDefault();
+        // ClientFence core patch: staff pricing uses the order site when the client has no currency.
+        $currency = ($client->currency
+            ? $currencyRepository->findOneByCode($client->currency)
+            : CurrencyService::siteDefault($this->di, \ClientFence\Site::current($this->di))) ?? $currencyRepository->findDefault();
         if (!$currency instanceof Currency) {
             throw new \ClientFence\Exception('Default currency not found.');
         }
@@ -1471,6 +1604,8 @@ class Service implements InjectionAwareInterface
                 $this->applyPromo($cart, $promo);
             }
             $quote = $this->toApiArray($cart, false, $client);
+            // ClientFence core patch: as onBeforeClientCheckout, extensions may refuse the staff order's cart (every line: linked domains and add-ons too).
+            $this->di['events_manager']->fire(['event' => 'onBeforeStaffCheckout', 'params' => ['cart_id' => $this->cartId($cart), 'client_id' => (int) $client->id]]);
             [, $invoice, $ids] = $this->createFromCart($client, $gatewayId, $cart, $staff ?? ['invoice' => true, 'quote' => true]);
             if ($staff !== null) {
                 $this->rm($cart);
@@ -1516,7 +1651,8 @@ class Service implements InjectionAwareInterface
                     'discount' => $cart['discount'] * $rate,
                     'tax' => $invoice instanceof \Model_Invoice ? $invoiceService->getTax($invoice) : 0.0,
                     'tax_name' => $invoice instanceof \Model_Invoice ? (string) $invoice->taxname : '',
-                    'tax_included' => $invoiceService->pricesIncludeTax(),
+                    // ClientFence core patch: the tax policy of the site the invoice is made on (Invoice\ServiceTax::siteSettings()).
+                    'tax_included' => $invoiceService->pricesIncludeTax((int) $client->id),
                     'total' => $total,
                     'credit' => $credit,
                     'fee' => $fee($total),
@@ -1815,7 +1951,7 @@ class Service implements InjectionAwareInterface
         $discount_setup = 0;
         $promo = $this->cartPromoId($cart) ? $this->getProductService()->findPromoById((int) $this->cartPromoId($cart)) : $this->autoPromo;
         $promoLine = false;
-        if ($promo instanceof Promo) {
+        if ($promo instanceof Promo && \ClientFence\Site::shows($this->di, 'promo', $promo->getId())) {
             $promoDiscount = $this->getItemPromoDiscount($cartProduct, $promo);
             $promoApplies = $this->getProductService()->isPromoApplicableToProductById(
                 (int) $this->cartProductProductId($cartProduct),

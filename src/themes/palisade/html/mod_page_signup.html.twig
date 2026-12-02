@@ -125,8 +125,9 @@
                 {% import "macro_functions.html.twig" as mf %}
                 <div class="mt-3">{{ mf.recaptcha }}</div>
                 {% set tos_mode = settings.signup_tos|default('none') %}
-                {% set terms_href = signup.terms_url ?: 'tos'|url %}
-                {% set privacy_href = signup.privacy_url ?: 'privacy-policy'|url %}
+                {# ClientFence core patch: else the Terms and Privacy Policy addresses of the site the page is on (ClientFence\Site::presentation()), else these pages. #}
+                {% set terms_href = signup.terms_url ?: guest.system_company.terms_url|default('tos'|url) %}
+                {% set privacy_href = signup.privacy_url ?: guest.system_company.privacy_url|default('privacy-policy'|url) %}
                 {% if tos_mode == 'explicit' %}
                     <div class="form-check mt-3" data-clientfence-signup-agree>
                         <input class="form-check-input" type="checkbox" id="su-agree" required>

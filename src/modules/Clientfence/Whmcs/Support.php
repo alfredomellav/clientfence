@@ -101,6 +101,7 @@ final class Support
         private readonly string $files,
         private readonly int $keepDays,
         private readonly string $now,
+        private string $system = 'WHMCS',
     ) {
     }
 
@@ -235,13 +236,18 @@ final class Support
         $existing = $email === '' ? false : $this->db->fetchOne('SELECT id FROM admin WHERE LOWER(email) = ?', [strtolower($email)]);
         if ($existing !== false) {
             $this->map->put('staff', $id, (int) $existing);
+            // The WHMCS signature fills an empty one, so replies of matched staff keep it.
+            $signature = self::cut($row['signature'] ?? '', 255);
+            if ($signature !== '') {
+                $this->db->executeStatement("UPDATE admin SET signature = ? WHERE id = ? AND COALESCE(signature, '') = ''", [$signature, (int) $existing]);
+            }
             $this->staffByName = null;
 
             return 1;
         }
         $superAdmin = (int) ($row['roleid'] ?? 0) === 1;
         $hash = (string) ($row['passwordhash'] ?? '');
-        $staffId = $this->newStaff($name !== '' ? $name : ($email !== '' ? $email : 'WHMCS admin ' . $id), $email !== '' ? $email : self::placeholderEmail('admin-' . $id), password_get_info($hash)['algo'] !== null ? $hash : null, $superAdmin, self::cut($row['signature'] ?? '', 255) ?: null, Accounts::date($row['created_at'] ?? null));
+        $staffId = $this->newStaff($name !== '' ? $name : ($email !== '' ? $email : $this->system . ' admin ' . $id), $email !== '' ? $email : self::placeholderEmail('admin-' . $id), password_get_info($hash)['algo'] !== null ? $hash : null, $superAdmin, self::cut($row['signature'] ?? '', 255) ?: null, Accounts::date($row['created_at'] ?? null));
         $this->map->put('staff', $id, $staffId);
         $this->staffByName = null;
         if (!$superAdmin && (int) ($row['roleid'] ?? 0) !== 3) {
@@ -432,7 +438,7 @@ final class Support
             array_unshift($names, trim((string) $cat['name']));
             $id = (int) $cat['parentid'];
         }
-        $this->db->insert('support_pr_category', ['title' => self::cut(implode(' / ', array_filter($names)) ?: 'WHMCS', 100), 'created_at' => $this->now, 'updated_at' => $this->now]);
+        $this->db->insert('support_pr_category', ['title' => self::cut(implode(' / ', array_filter($names)) ?: $this->system, 100), 'created_at' => $this->now, 'updated_at' => $this->now]);
         $categoryId = (int) $this->db->lastInsertId();
         $this->map->put('prcategory', $catId, $categoryId);
 
@@ -568,7 +574,7 @@ final class Support
             // A reply WHMCS took from an address that is not the client's (piped mail).
             if ($clientId !== null && (int) ($row['userid'] ?? 0) === 0 && (int) ($row['requestor_id'] ?? 0) === 0 && trim((string) ($row['email'] ?? '')) !== '') {
                 $sender = trim(trim((string) ($row['name'] ?? '')) . ' <' . trim((string) $row['email']) . '>');
-                $this->db->insert('support_ticket_message_unverified', ['message_id' => $messageId, 'ticket_id' => $ticketId, 'sender' => self::cut($sender, 255), 'reason' => 'Sent from an address that is not the client\'s (imported from WHMCS)', 'created_at' => $date]);
+                $this->db->insert('support_ticket_message_unverified', ['message_id' => $messageId, 'ticket_id' => $ticketId, 'sender' => self::cut($sender, 255), 'reason' => 'Sent from an address that is not the client\'s (imported from ' . $this->system . ')', 'created_at' => $date]);
             }
         }
         $rating = (int) ($row['rating'] ?? 0);
@@ -676,12 +682,12 @@ final class Support
             } else {
                 $folder = $this->files . '/' . $clientId;
                 if (!is_dir($folder) && !mkdir($folder, 0700, true) && !is_dir($folder)) {
-                    throw new \RuntimeException('The ticket files folder cannot be written.');
+                    throw new \ClientFence\InformationException('The ticket files folder cannot be written.');
                 }
                 if (file_put_contents($folder . '/' . $token, $content) !== strlen($content)) {
                     @unlink($folder . '/' . $token);
 
-                    throw new \RuntimeException('A ticket file could not be written.');
+                    throw new \ClientFence\InformationException('A ticket file could not be written.');
                 }
                 $this->written[] = $folder . '/' . $token;
                 chmod($folder . '/' . $token, 0600);

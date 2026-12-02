@@ -145,3 +145,20 @@ test('staff still see and manage a hidden category', function (): void {
     $api->kb_category_delete(['id' => 1]);
     expect(HiddenKbCategories::ids($di))->toBe([]);
 });
+
+test('on a site that offers some categories, clients and guests see only those and their articles', function (): void {
+    [$em, $di] = hiddenKbFixture();
+    HiddenKbCategories::save($di, 2, false);
+    $api = hiddenKbGuestApi($em, $di);
+    $di['request'] = Symfony\Component\HttpFoundation\Request::create('/kb');
+    // ClientFence\Site: site B offers the Staff category (2) only.
+    Tests\Helpers\offeringSite($di, ['kb_category' => [2]]);
+    $titles = static fn (array $list): array => array_map(static fn (object $item): string => $item->getTitle(), $list);
+
+    expect(HiddenKbCategories::notShown($di))->toBe([1])
+        ->and($titles($api->kb_category_get_list([])['list']))->toBe(['Staff'])
+        ->and($titles($api->kb_article_get_list([])['list']))->toBe(['Secret'])
+        ->and($api->kb_article_get(['slug' => 'secret'])['title'])->toBe('Secret')
+        ->and(fn () => $api->kb_article_get(['slug' => 'open']))->toThrow(InformationException::class, 'Article item not found')
+        ->and(fn () => $api->kb_category_get(['slug' => 'public']))->toThrow(InformationException::class, 'Knowledge Base category not found');
+});

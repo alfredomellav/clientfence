@@ -16,8 +16,8 @@ use Doctrine\DBAL\Connection;
  * - quantity: one value priced per unit, between a minimum and a maximum (0: no maximum).
  * Every value has a setup and a recurring price per billing period, in the default currency as the
  * product prices (FOSSBilling converts them for other currencies); a one-time or free product uses
- * the "once" prices. A hidden option or value is not offered on new orders but stays on the
- * services that have it.
+ * the "once" prices; a site's own value prices replace them (CurrencyPrices::site()). A hidden
+ * option or value is not offered on new orders but stays on the services that have it.
  *
  * A choice (cart item config `options`) maps an option id to a value id (select, radio), 0 or 1
  * (yesno) or a number (quantity). resolve() checks it and prices it; the product's price is its own
@@ -298,11 +298,14 @@ final class Options
 
     /**
      * The options of a product, in group and position order, each with its values. Without
-     * $withHidden, hidden options and values are left out (the order form).
+     * $withHidden, hidden options and values are left out (the order form), including choices
+     * restricted by visibility(option) or visibility(option_value). The prices are those of `$site`
+     * (default: Site::current()) in `$currency` (null: the default one), as default-currency
+     * equivalents (CurrencyPrices::site()).
      *
      * @return list<array<string, mixed>>
      */
-    public static function forProduct(\Pimple\Container $di, int $productId, bool $withHidden = false): array
+    public static function forProduct(\Pimple\Container $di, int $productId, bool $withHidden = false, ?string $currency = null, ?\ClientFence\Site $site = null): array
     {
         if (!self::ready($di)) {
             return [];
@@ -310,7 +313,37 @@ final class Options
         $db = self::db($di);
         $groups = array_map('intval', $db->fetchFirstColumn('SELECT group_id FROM product_option_group_product WHERE product_id = ? ORDER BY group_id', [$productId]));
 
-        return $groups === [] ? [] : self::optionsOf($db, $groups, $withHidden);
+        $options = $groups === [] ? [] : self::optionsOf($db, $groups, $withHidden);
+        if (\ClientFence\Site::active($di)) {
+            // The period code of each price column ('a' is 1Y, not its alias 12M).
+            $periods = array_flip(array_reverse(self::PERIOD_KEYS)) + ['once' => 'once'];
+            foreach ($options as $o => $option) {
+                foreach ($option['values'] as $v => $value) {
+                    foreach ($value['prices'] as $key => $row) {
+                        foreach ($row as $field => $price) {
+                            $options[$o]['values'][$v]['prices'][$key][$field] = CurrencyPrices::site($di, $site, 'option_value', (int) $value['id'], $periods[$key], $field, $currency, $productId) ?? $price;
+                        }
+                    }
+                }
+            }
+        }
+        if ($withHidden) {
+            return $options;
+        }
+
+        // visibility(option) and visibility(option_value) limit choices on the order form.
+        $offered = [];
+        foreach ($options as $option) {
+            if (!\ClientFence\Site::shows($di, 'option', $option['id'])) {
+                continue;
+            }
+            $option['values'] = array_values(array_filter($option['values'], fn (array $value): bool => \ClientFence\Site::shows($di, 'option_value', $value['id'])));
+            if ($option['values'] !== []) {
+                $offered[] = $option;
+            }
+        }
+
+        return $offered;
     }
 
     /**
@@ -319,19 +352,23 @@ final class Options
      * first offered value, "no", or the minimum quantity. Hidden options and values are refused
      * unless $keep holds the same choice (a service that already has it) or $staff is set.
      *
+     * Priced as forProduct() prices for `$currency` and `$site`.
+     *
      * @param array<int|string, mixed> $choice option id => value id, 0/1 or a quantity
      * @param array<int|string, mixed> $keep   the choice the service has now
      *
      * @return array{choice: array<int, int>, lines: list<array<string, mixed>>, price: float, setup_price: float}
      */
-    public static function resolve(\Pimple\Container $di, int $productId, array $choice, string $period, array $keep = [], bool $staff = false): array
+    public static function resolve(\Pimple\Container $di, int $productId, array $choice, string $period, array $keep = [], bool $staff = false, ?string $currency = null, ?\ClientFence\Site $site = null): array
     {
         $key = $period === 'once' ? 'once' : (self::PERIOD_KEYS[$period] ?? null);
         if ($key === null) {
             throw new InformationException('Unknown billing period :period', [':period' => $period]);
         }
         $result = ['choice' => [], 'lines' => [], 'price' => 0.0, 'setup_price' => 0.0];
-        $options = self::forProduct($di, $productId, true);
+        $options = self::forProduct($di, $productId, true, $currency, $site);
+        // A site's price in another currency is an unrounded default-currency equivalent (CurrencyPrices::site()).
+        $places = \ClientFence\Site::active($di) ? 8 : 2;
         $known = array_column($options, null, 'id');
         foreach (array_keys($choice) as $optionId) {
             if (!isset($known[(int) $optionId])) {
@@ -347,10 +384,11 @@ final class Options
             // quantity option can always be switched off.
             $allowedHidden = fn (mixed $value): bool => $staff || ($kept !== null && (int) $kept === (int) $value)
                 || (in_array($option['type'], ['yesno', 'quantity'], true) && (int) $value === 0 && (int) $option['qty_min'] === 0);
-            if ($option['hidden'] && $given === null && $kept === null) {
+            $optionHidden = $option['hidden'] || (!$staff && !\ClientFence\Site::shows($di, 'option', $optionId));
+            if ($optionHidden && $given === null && $kept === null) {
                 continue;
             }
-            if ($option['hidden'] && !$allowedHidden($given ?? $kept)) {
+            if ($optionHidden && !$allowedHidden($given ?? $kept)) {
                 if ($given !== null) {
                     throw new InformationException(':option is no longer offered.', [':option' => $option['title']]);
                 }
@@ -362,7 +400,7 @@ final class Options
 
             if ($option['type'] === 'select' || $option['type'] === 'radio') {
                 if ($given === null || $given === '') {
-                    $first = array_values(array_filter($option['values'], fn (array $v): bool => !$v['hidden']))[0] ?? null;
+                    $first = array_values(array_filter($option['values'], fn (array $v): bool => !$v['hidden'] && ($staff || \ClientFence\Site::shows($di, 'option_value', $v['id']))))[0] ?? null;
                     if ($first === null) {
                         continue;
                     }
@@ -372,7 +410,7 @@ final class Options
                 if ($value === null || (!is_int($given) && !ctype_digit((string) $given))) {
                     throw new InformationException('Choose a value for :option.', [':option' => $option['title']]);
                 }
-                if ($value['hidden'] && !$allowedHidden($given)) {
+                if (($value['hidden'] || (!$staff && !\ClientFence\Site::shows($di, 'option_value', $value['id']))) && !$allowedHidden($given)) {
                     throw new InformationException(':value is no longer offered.', [':value' => $value['title']]);
                 }
                 $qty = 1;
@@ -395,6 +433,12 @@ final class Options
                         throw new InformationException(':option must be between :min and :max.', [':option' => $option['title'], ':min' => (int) $option['qty_min'], ':max' => $max]);
                     }
                 }
+                if (!$staff && !\ClientFence\Site::shows($di, 'option_value', $value['id']) && !$allowedHidden($qty)) {
+                    if ($given === null) {
+                        continue;
+                    }
+                    throw new InformationException(':value is no longer offered.', [':value' => $value['title']]);
+                }
                 $chosen = $qty;
             }
 
@@ -402,8 +446,8 @@ final class Options
             if ($qty === 0) {
                 continue;
             }
-            $price = round((float) $value['prices'][$key]['price'] * $qty, 2);
-            $setup = round((float) $value['prices'][$key]['setup_price'] * $qty, 2);
+            $price = round((float) $value['prices'][$key]['price'] * $qty, $places);
+            $setup = round((float) $value['prices'][$key]['setup_price'] * $qty, $places);
             $result['lines'][] = [
                 'option_id' => $optionId,
                 'code' => $option['code'],
@@ -420,8 +464,8 @@ final class Options
             $result['price'] += $price;
             $result['setup_price'] += $setup;
         }
-        $result['price'] = round($result['price'], 2);
-        $result['setup_price'] = round($result['setup_price'], 2);
+        $result['price'] = round($result['price'], $places);
+        $result['setup_price'] = round($result['setup_price'], $places);
 
         return $result;
     }

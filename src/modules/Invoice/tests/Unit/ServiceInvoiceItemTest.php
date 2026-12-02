@@ -14,8 +14,11 @@ use ClientFence\Mod\Client\Service as ClientService;
 use ClientFence\Mod\Invoice\Service as InvoiceService;
 use ClientFence\Mod\Invoice\ServiceInvoiceItem;
 use ClientFence\Mod\Order\Service as OrderService;
+use ClientFence\Mod\Product\Service as ProductService;
 
 use function Tests\Helpers\container;
+use function Tests\Helpers\model;
+use function Tests\Helpers\moduleService;
 
 test('gets dependency injection container', function (): void {
     $service = new ServiceInvoiceItem();
@@ -540,6 +543,58 @@ test('deleting a promotion discount line gives its reserved use back, and the or
 
     expect($service->remove($line))->toBeTrue();
 })->with(['the order\'s first use' => [true, 0.0], 'a renewal\'s' => [false, 0.0], 'a checkout free setup in the setup line' => [true, 20.0]]);
+
+test('shows the paid period on renewal invoice lines', function (string $task, string $expectedTitle, array $domain = []): void {
+    $invoice = model(Model_Invoice::class, ['id' => 10]);
+    $client = model(Model_Client::class, ['id' => 7, 'lang' => 'en_US']);
+    $order = model(Model_ClientOrder::class, [
+        'id' => 22,
+        'client_id' => 7,
+        'title' => 'example.it',
+        'period' => '2Y',
+        'expires_at' => '2026-12-01 00:00:00',
+        'activated_at' => '2025-12-01 00:00:00',
+        'quantity' => 1,
+        'service_type' => $domain ? 'domain' : 'custom',
+        'service_id' => $domain ? 5 : null,
+    ]);
+    $item = model(Model_InvoiceItem::class);
+
+    $di = container();
+    if ($domain) {
+        $dbal = Mockery::mock(Doctrine\DBAL\Connection::class);
+        $dbal->allows('fetchAssociative')->with('SELECT sld, tld FROM service_domain WHERE id = ?', [5])->andReturn($domain);
+        $di['dbal'] = $dbal;
+    }
+    $db = $di['db'];
+    $db->allows('load')->with('Client', 7)->andReturn($client);
+    $db->allows('dispense')->with('InvoiceItem')->andReturn($item);
+    $db->expects('store')->with($item)->andReturnUsing(function (Model_InvoiceItem $stored) use ($expectedTitle): int {
+        expect($stored->title)->toBe($expectedTitle);
+
+        return 1;
+    });
+    $orderService = Mockery::mock(OrderService::class);
+    $orderService->allows('setUnpaidInvoice');
+    $orderService->allows('orderActivatedAt')->with($order)->andReturn($order->activated_at);
+    $orderService->allows('prorataDay')->with($order)->andReturn(0);
+    $orderService->allows('periodEnd')->with('1Y', strtotime($order->expires_at), $order->activated_at, 1, 0)
+        ->andReturn(strtotime('2027-12-01 00:00:00'));
+    $clientService = Mockery::mock(ClientService::class);
+    $clientService->allows('isClientTaxable')->andReturn(false);
+    $productService = Mockery::mock(ProductService::class);
+    $productService->allows(['getRenewalPromoAdjustment' => null, 'getAutoRenewalPromoAdjustment' => null]);
+    $di['mod_service'] = $di->protect(moduleService(['order' => $orderService, 'client' => $clientService, 'product' => $productService]));
+    $service = new ServiceInvoiceItem();
+    $service->setDi($di);
+
+    $service->generateFromOrder($invoice, $order, $task, 10.0, ['period' => '1Y']);
+})->with([
+    'renewal' => [Model_InvoiceItem::TASK_RENEW, 'example.it (Dec 1, 2026 - Nov 30, 2027)'],
+    'activation' => [Model_InvoiceItem::TASK_ACTIVATE, 'example.it'],
+    // Forum #196: a domain ordered as a registration renews as a renewal.
+    'domain renewal' => [Model_InvoiceItem::TASK_RENEW, 'Domain example.it renewal (Dec 1, 2026 - Nov 30, 2027)', ['sld' => 'example', 'tld' => '.it']],
+]);
 
 test('generates for add funds', function (): void {
     $service = new ServiceInvoiceItem();

@@ -32,6 +32,10 @@ class QueuedEmail implements ApiArrayInterface, TimestampInterface
     public const STATUS_FAILED = 'failed';
     public const STATUS_UNSENT = 'unsent';
 
+    // ClientFence core patch: keep unavailable-site mail outside the normal send attempt limit.
+    public const STATUS_SITE_WAIT = 'site_wait';
+    public const STATUS_TEMPLATE_WAIT = 'template_wait';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: Types::INTEGER)]

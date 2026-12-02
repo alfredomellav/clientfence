@@ -1,3 +1,5 @@
+{# ClientFence core patch: an empty list without paging data (a staff member kept to some sites) shows one empty page. #}
+{% set list = { total: 0, pages: 0, page: 1, per_page: 25 }|merge(list) %}
 {% set pageParam = page_param|default('page') %}
 {% set perPageParam = per_page_param|default('per_page') %}
 {% set defaultPerPage = default_per_page|default(list.per_page) %}

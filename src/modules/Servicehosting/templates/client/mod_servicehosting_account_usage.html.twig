@@ -134,3 +134,5 @@
         {% endif %}
     </div>
 {% endif %}
+{# ClientFence: extensions add to the usage page here (outside the panel's success and error branches). #}
+{{ render_widgets('client.servicehosting.account.usage.after', { 'order_id': order_id }) }}

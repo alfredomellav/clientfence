@@ -55,10 +55,10 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
                 'region' => ['select', ['label' => __trans('Region:'), 'description' => __trans('The region of your PayTabs account (the address of your PayTabs dashboard).'), 'multiOptions' => [
                     'ARE' => 'United Arab Emirates', 'SAU' => 'Saudi Arabia', 'OMN' => 'Oman', 'JOR' => 'Jordan', 'EGY' => 'Egypt', 'IRQ' => 'Iraq', 'KWT' => 'Kuwait', 'QAT' => 'Qatar', 'MAR' => 'Morocco', 'GLOBAL' => 'Global',
                 ]]],
-                'profile_id' => ['text', ['label' => __trans('Live profile ID:'), 'description' => __trans('PayTabs: Profile. The server key: Developers, Key management (an API key).')]],
-                'server_key' => ['password', ['label' => __trans('Live server key:'), 'secret' => true]],
-                'test_profile_id' => ['text', ['label' => __trans('Test profile ID:')]],
-                'test_server_key' => ['password', ['label' => __trans('Test server key:'), 'secret' => true]],
+                'profile_id' => ['text', ['label' => __trans('Live profile ID:'), 'description' => __trans('PayTabs: Profile. The server key: Developers, Key management (an API key).'), 'required_when' => ['enabled' => true, 'test_mode' => false]]],
+                'server_key' => ['password', ['label' => __trans('Live server key:'), 'secret' => true, 'required_when' => ['enabled' => true, 'test_mode' => false]]],
+                'test_profile_id' => ['text', ['label' => __trans('Test profile ID:'), 'required_when' => ['enabled' => true, 'test_mode' => true]]],
+                'test_server_key' => ['password', ['label' => __trans('Test server key:'), 'secret' => true, 'required_when' => ['enabled' => true, 'test_mode' => true]]],
                 'pay_saved' => ['radio', ['label' => __trans('Pay with the saved card:'), 'description' => __trans('On the invoice page, a client with a saved card can pay at once without going to PayTabs.'), 'multiOptions' => $onOff]],
                 'pay_once' => ['radio', ['label' => __trans('Pay once without saving the card:'), 'description' => __trans('Clients can also pay an invoice with a card without setting up automatic payments.'), 'multiOptions' => $onOff]],
                 'save_only' => ['radio', ['label' => __trans('Set up on the Payment methods page:'), 'description' => __trans('Clients can save a card on their Payment methods page without paying an invoice (PayTabs checks the card without charging it).'), 'multiOptions' => $onOff]],
@@ -152,7 +152,8 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
      */
     public function checkout(Model_Invoice $invoice, bool $save): string
     {
-        $back = ClientFence\Site::current($this->di)->url . 'ipn.php?' . http_build_query(['gateway_id' => $this->gatewayId(), 'invoice_id' => (int) $invoice->id]);
+        // PayTabs' callback is a server notice: the portal URL, like every payment notice (ServicePayGateway::getCallbackUrl()).
+        $back = SYSTEM_URL . 'ipn.php?' . http_build_query(['gateway_id' => $this->gatewayId(), 'invoice_id' => (int) $invoice->id]);
         $cart = $this->cart($invoice, ($save ? 'save' : 'pay') . time());
 
         return $this->startPage($cart + [
@@ -174,7 +175,7 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
         return $this->startPage([
             'tran_type' => 'register',
             'cart_id' => $cartId,
-            'cart_description' => mb_substr(__trans('Card for automatic payments to :company', [':company' => (string) ($this->di['mod_service']('system')->getParamValue('company_name') ?: 'us')]), 0, 128),
+            'cart_description' => mb_substr(__trans('Card for automatic payments to :company', [':company' => (string) (($this->di['mod_service']('system')->getCompany()['name'] ?? '') ?: 'us')]), 0, 128),
             'cart_currency' => $this->convertTo() ?: (string) $this->di['mod_service']('Currency')->getCurrencyByClientId($clientId)->getCode(),
             'cart_amount' => 0,
             'tokenise' => 2,

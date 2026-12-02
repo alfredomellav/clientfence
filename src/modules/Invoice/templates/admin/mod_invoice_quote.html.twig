@@ -11,7 +11,7 @@
 {% set for_client = quote ? quote.client_id is not null : request.client_id|default('') != '' %}
 {% set client_id = quote ? quote.client_id : request.client_id|default('') %}
 {% set items = quote ? quote.items : [{ 'description': '', 'quantity': 1, 'price': '', 'discount': 0, 'taxed': false }] %}
-{% set title = quote ? 'Quote #%id%'|trans({ '%id%': quote.id }) : 'New Quote'|trans %}
+{% set title = quote ? 'Quote #%id%'|trans({ '%id%': quote.number }) : 'New Quote'|trans %}
 
 {% block meta_title %}{{ title }}{% endblock %}
 
@@ -52,7 +52,7 @@
                         {% if quote.sent_at %} · {{ 'Sent %date%'|trans({ '%date%': quote.sent_at|date('Y-m-d') }) }}{% endif %}
                         {% if quote.accepted_at %} · {{ 'Accepted %date%'|trans({ '%date%': quote.accepted_at|date('Y-m-d') }) }}{% endif %}
                         {% if quote.declined_at %} · {{ 'Declined %date%'|trans({ '%date%': quote.declined_at|date('Y-m-d') }) }}{% endif %}
-                        {% if quote.invoice_id %} · <a href="{{ ('invoice/manage/' ~ quote.invoice_id)|url }}">{{ 'Invoice #%id%'|trans({ '%id%': quote.invoice_id }) }}</a>{% endif %}
+                        {% if quote.invoice_number %} · <a href="{{ ('invoice/manage/' ~ quote.invoice_id)|url }}">{{ 'Invoice #%id%'|trans({ '%id%': quote.invoice_number }) }}</a>{% endif %}
                     </div>
                 </div>
                 <div class="cf-inv-chips">
@@ -79,7 +79,7 @@
     {% if quote and quote.open %}
         <div class="card-body py-2 border-top">
             <span class="text-secondary">{{ 'Link for the client (opens without signing in):'|trans }}</span>
-            <code class="user-select-all">{{ ('quote/' ~ quote.hash)|url(area: 'client') }}</code>
+            <code class="user-select-all">{{ quote.url }}</code>
         </div>
     {% endif %}
 </div>

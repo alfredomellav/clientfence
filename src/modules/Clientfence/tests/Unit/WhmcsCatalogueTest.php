@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 use ClientFence\Mod\Clientfence\Whmcs\Catalogue;
 use ClientFence\Mod\Clientfence\Whmcs\Cipher;
+use ClientFence\Mod\Clientfence\Whmcs\Import;
 use ClientFence\Mod\Clientfence\Whmcs\Map;
 use ClientFence\Mod\Clientfence\Whmcs\Money;
 use ClientFence\Mod\Clientfence\Whmcs\Services;
@@ -41,7 +42,7 @@ function whmcsCatalogueSource(): Connection
         'CREATE TABLE tblconfiguration (setting TEXT, value TEXT)',
         'CREATE TABLE tblcurrencies (id INTEGER PRIMARY KEY, code TEXT, rate REAL, "default" INTEGER)',
         'CREATE TABLE tblproductgroups (id INTEGER PRIMARY KEY, name TEXT, slug TEXT, headline TEXT, tagline TEXT, hidden INTEGER DEFAULT 0, "order" INTEGER DEFAULT 0)',
-        "CREATE TABLE tblservers (id INTEGER PRIMARY KEY, name TEXT, ipaddress TEXT, assignedips TEXT, hostname TEXT, statusaddress TEXT, nameserver1 TEXT, nameserver2 TEXT, nameserver3 TEXT, nameserver4 TEXT, maxaccounts INTEGER, type TEXT, username TEXT, password TEXT, accesshash TEXT, secure TEXT, port TEXT, active INTEGER, disabled INTEGER DEFAULT 0)",
+        "CREATE TABLE tblservers (id INTEGER PRIMARY KEY, name TEXT, ipaddress TEXT, assignedips TEXT, hostname TEXT, statusaddress TEXT, nameserver1 TEXT, nameserver2 TEXT, nameserver3 TEXT, nameserver4 TEXT, nameserver5 TEXT, maxaccounts INTEGER, type TEXT, username TEXT, password TEXT, accesshash TEXT, secure TEXT, port TEXT, active INTEGER, disabled INTEGER DEFAULT 0)",
         'CREATE TABLE tblservergroups (id INTEGER PRIMARY KEY, name TEXT, filltype INTEGER)',
         'CREATE TABLE tblservergroupsrel (id INTEGER PRIMARY KEY, groupid INTEGER, serverid INTEGER)',
         "CREATE TABLE tblproducts (id INTEGER PRIMARY KEY, type TEXT, gid INTEGER, name TEXT, slug TEXT DEFAULT '', description TEXT, hidden INTEGER DEFAULT 0, stockcontrol INTEGER DEFAULT 0, qty INTEGER DEFAULT 0, proratabilling INTEGER DEFAULT 0, paytype TEXT, allowqty INTEGER DEFAULT 0, autosetup TEXT DEFAULT '', servertype TEXT DEFAULT '', servergroup INTEGER DEFAULT 0, configoption1 TEXT DEFAULT '', freedomain TEXT DEFAULT '', freedomainpaymentterms TEXT DEFAULT '', freedomaintlds TEXT DEFAULT '', recurringcycles INTEGER DEFAULT 0, autoterminatedays INTEGER DEFAULT 0, overagesenabled INTEGER DEFAULT 0, \"order\" INTEGER DEFAULT 0, retired INTEGER DEFAULT 0)",
@@ -61,7 +62,7 @@ function whmcsCatalogueSource(): Connection
     $db->insert('tblproductgroups', ['id' => 2, 'name' => 'Secret deals', 'hidden' => 1]);
 
     $cipher = Cipher::withKey(WHMCS_CATALOGUE_KEY);
-    $db->insert('tblservers', ['id' => 1, 'name' => 'cp1', 'ipaddress' => '203.0.113.5', 'assignedips' => "203.0.113.6\nnot-an-ip", 'hostname' => 'cp1.host.test', 'nameserver1' => 'ns1.host.test', 'type' => 'cpanel', 'username' => 'root', 'password' => $cipher->encrypt('server-pass', 'iv-of-the-server-01'), 'accesshash' => 'whm-token', 'secure' => 'on', 'port' => '', 'active' => 1, 'maxaccounts' => 200]);
+    $db->insert('tblservers', ['id' => 1, 'name' => 'cp1', 'ipaddress' => '203.0.113.5', 'assignedips' => "203.0.113.6\nnot-an-ip", 'hostname' => 'cp1.host.test', 'nameserver1' => 'ns1.host.test', 'nameserver5' => 'ns5.host.test', 'type' => 'cpanel', 'username' => 'root', 'password' => $cipher->encrypt('server-pass', 'iv-of-the-server-01'), 'accesshash' => 'whm-token', 'secure' => 'on', 'port' => '', 'active' => 1, 'maxaccounts' => 200]);
     $db->insert('tblservers', ['id' => 2, 'name' => 'odd', 'ipaddress' => '203.0.113.9', 'type' => 'virtualmin', 'username' => 'x', 'password' => '', 'accesshash' => '', 'secure' => '', 'port' => '', 'active' => 1]);
     $db->insert('tblservergroups', ['id' => 1, 'name' => 'cPanel', 'filltype' => 1]);
     $db->insert('tblservergroupsrel', ['groupid' => 1, 'serverid' => 1]);
@@ -117,10 +118,11 @@ function whmcsCatalogueTarget(): Connection
     $payment = implode(', ', array_map(fn (string $k): string => "{$k}_price REAL DEFAULT 0, {$k}_setup_price REAL DEFAULT 0, {$k}_enabled INTEGER DEFAULT 1", ['w', 'm', 'q', 'b', 'a', 'bia', 'tria']));
     foreach ([
         'CREATE TABLE currency (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, is_default INTEGER DEFAULT 0, conversion_rate REAL DEFAULT 1)',
-        'CREATE TABLE product_category (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, description TEXT, icon_url TEXT, created_at TEXT, updated_at TEXT)',
+        'CREATE TABLE product_category (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, slug TEXT UNIQUE, description TEXT, icon_url TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE product (id INTEGER PRIMARY KEY AUTOINCREMENT, product_category_id INTEGER, product_payment_id INTEGER, form_id INTEGER, title TEXT, slug TEXT UNIQUE, description TEXT, unit TEXT, active INTEGER, status TEXT, hidden INTEGER, is_addon INTEGER, setup TEXT, addons TEXT, icon_url TEXT, allow_quantity_select INTEGER, stock_control INTEGER, quantity_in_stock INTEGER, plugin TEXT, plugin_config TEXT, upgrades TEXT, priority INTEGER, config TEXT, created_at TEXT, updated_at TEXT, type TEXT)',
         "CREATE TABLE product_payment (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT, once_price REAL DEFAULT 0, once_setup_price REAL DEFAULT 0, {$payment})",
-        'CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, ip TEXT, hostname TEXT, assigned_ips TEXT, status_url TEXT, active INTEGER, max_accounts INTEGER, ns1 TEXT, ns2 TEXT, ns3 TEXT, ns4 TEXT, manager TEXT, username TEXT, password TEXT, accesshash TEXT, password_length INTEGER, port TEXT, config TEXT, secure INTEGER, created_at TEXT, updated_at TEXT)',
+        'CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, ip TEXT, hostname TEXT, assigned_ips TEXT, status_url TEXT, active INTEGER, max_accounts INTEGER, ns1 TEXT, ns2 TEXT, ns3 TEXT, ns4 TEXT, ns5 TEXT, manager TEXT, username TEXT, password TEXT, accesshash TEXT, password_length INTEGER, port TEXT, config TEXT, secure INTEGER, created_at TEXT, updated_at TEXT)',
+        'CREATE TABLE service_hosting_server_group (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, fill_type TEXT, servers TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE service_hosting_hp (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, quota TEXT, bandwidth TEXT, max_ftp TEXT, max_sql TEXT, max_pop TEXT, max_sub TEXT, max_park TEXT, max_addon TEXT, config TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE form (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, style TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE form_field (id INTEGER PRIMARY KEY AUTOINCREMENT, form_id INTEGER, name TEXT, label TEXT, hide_label INTEGER, description TEXT, type TEXT, default_value TEXT, required INTEGER, hidden INTEGER, readonly INTEGER, is_unique INTEGER, prefix TEXT, suffix TEXT, options TEXT, show_initial TEXT, show_middle TEXT, show_prefix TEXT, show_suffix TEXT, text_size INTEGER, created_at TEXT, updated_at TEXT)',
@@ -150,8 +152,8 @@ function whmcsCatalogueTarget(): Connection
     return $db;
 }
 
-/** Runs every catalogue step to the end in batches of $batch, as Run::work does. */
-function whmcsCatalogueAll(Connection $source, Connection $target, ?Cipher $cipher, int $batch = 2): Catalogue
+/** Runs every catalogue step to the end in batches of $batch, as Run::work does, with staff's product $choices. */
+function whmcsCatalogueAll(Connection $source, Connection $target, ?Cipher $cipher, int $batch = 2, array $choices = []): Catalogue
 {
     $catalogue = new Catalogue(
         new Source($source),
@@ -162,6 +164,7 @@ function whmcsCatalogueAll(Connection $source, Connection $target, ?Cipher $ciph
         static fn (string $manager): array => $manager === 'Whm' ? ['username', 'password', 'accesshash'] : ['password', 'accesshash'],
         ['Custom', 'Resellerclub', 'Dynadot'],
         '2026-10-19 00:00:00',
+        $choices,
     );
     foreach (array_keys(Catalogue::STEPS) as $step) {
         $after = 0;
@@ -191,6 +194,17 @@ test('long import map keys fit the source id column and can be read back', funct
         ->and(strlen((string) $target->fetchOne('SELECT source_id FROM ' . Map::TABLE . ' WHERE entity = ?', ['customaddon'])))->toBeLessThanOrEqual(64);
 });
 
+test('imported categories get unique store links, with an ID for titles without a slug', function (): void {
+    $source = whmcsCatalogueSource();
+    $source->insert('tblproductgroups', ['id' => 3, 'name' => '!!!']);
+    $target = whmcsCatalogueTarget();
+    $target->update('product_category', ['slug' => 'hosting'], ['id' => 1]);
+    $catalogue = new Catalogue(new Source($source), $target, new Map($target), null, static fn (string $v): string => $v, static fn (string $m): array => [], [], '2026-10-19 00:00:00');
+    $catalogue->batch('categories', 0, 3);
+
+    expect($target->fetchFirstColumn('SELECT slug FROM product_category WHERE id > 1 ORDER BY id'))->toBe(['hosting-2', 'secret-deals', 'category-4']);
+});
+
 test('groups, servers (switched off, keys kept encrypted) and hosting products', function (): void {
     $target = whmcsCatalogueTarget();
     whmcsCatalogueAll(whmcsCatalogueSource(), $target, Cipher::withKey(WHMCS_CATALOGUE_KEY));
@@ -202,7 +216,7 @@ test('groups, servers (switched off, keys kept encrypted) and hosting products',
     expect($servers)->toHaveCount(1)
         ->and($servers[0])->toMatchArray([
             'name' => 'cp1', 'ip' => '203.0.113.5', 'hostname' => 'cp1.host.test', 'manager' => 'Whm', 'active' => 0, 'secure' => 1, 'port' => null,
-            'username' => 'sealed:root', 'password' => 'sealed:server-pass', 'accesshash' => 'sealed:whm-token', 'ns1' => 'ns1.host.test', 'max_accounts' => 200,
+            'username' => 'sealed:root', 'password' => 'sealed:server-pass', 'accesshash' => 'sealed:whm-token', 'ns1' => 'ns1.host.test', 'ns5' => 'ns5.host.test', 'max_accounts' => 200,
         ])
         ->and(json_decode((string) $servers[0]['assigned_ips'], true))->toBe(['203.0.113.6']);
 
@@ -345,6 +359,100 @@ test('without the WHMCS key a server keeps no password; a second run imports not
         ->and($second->warnings())->toBe([]);
 });
 
+test('a product without a WHMCS server group is hosting on its module\'s default server, else the first one (CF-260)', function (): void {
+    $source = whmcsCatalogueSource();
+    $server = static fn (int $id, string $name, string $type, int $active, int $disabled = 0) => $source->insert('tblservers', ['id' => $id, 'name' => $name, 'ipaddress' => '203.0.113.' . $id, 'type' => $type, 'username' => 'u', 'password' => '', 'accesshash' => 'token', 'secure' => 'on', 'port' => '', 'active' => $active, 'disabled' => $disabled]);
+    // Enhance: the default (active = 1) is the second one; a disabled "default" is passed over.
+    $server(10, 'enh1', 'enhance', 0);
+    $server(11, 'enh2', 'enhance', 1);
+    $server(12, 'enh-old', 'enhance', 1, 1);
+    // Plesk: two servers, none the default; the first is disabled in WHMCS, so the enabled one is taken.
+    $server(20, 'plesk2', 'plesk', 0, 1);
+    $server(21, 'plesk1', 'plesk', 0);
+    // cPanel: the default is cp2, but a product in a server group stays on its group's server.
+    $source->update('tblservers', ['active' => 0], ['id' => 1]);
+    $server(30, 'cp2', 'cpanel', 1);
+    $product = static fn (int $id, string $name, string $module) => $source->insert('tblproducts', ['id' => $id, 'type' => 'hostingaccount', 'gid' => 1, 'name' => $name, 'paytype' => 'free', 'servertype' => $module, 'servergroup' => 0, 'configoption1' => $name . '_pkg']);
+    $product(10, 'Enhance plan', 'enhance');
+    $product(11, 'Plesk plan', 'plesk');
+    $product(12, 'DA plan', 'directadmin');
+    $product(13, 'cPanel no group', 'cpanel');
+
+    $target = whmcsCatalogueTarget();
+    $catalogue = whmcsCatalogueAll($source, $target, Cipher::withKey(WHMCS_CATALOGUE_KEY));
+    $serverOf = static fn (string $title): ?int => json_decode((string) whmcsProductByTitle($target, $title)['config'], true)['server_id'] ?? null;
+    $imported = static fn (string $name): int => (int) $target->fetchOne('SELECT id FROM service_hosting_server WHERE name = ?', [$name]);
+
+    expect(whmcsProductByTitle($target, 'Enhance plan')['type'])->toBe('hosting')
+        ->and($serverOf('Enhance plan'))->toBe($imported('enh2'))
+        ->and(whmcsProductByTitle($target, 'Plesk plan')['type'])->toBe('hosting')
+        ->and($serverOf('Plesk plan'))->toBe($imported('plesk1'))
+        ->and($serverOf('cPanel no group'))->toBe($imported('cp2'))
+        ->and($serverOf('Starter'))->toBe($imported('cp1'))
+        ->and(whmcsProductByTitle($target, 'DA plan')['type'])->toBe('custom');
+
+    $warnings = implode("\n", $catalogue->warnings());
+    expect($warnings)->toContain('Product "Plesk plan" has no WHMCS server group and its module has no default server in WHMCS; ClientFence places new accounts on the first of its 2 servers.')
+        ->toContain('Product "DA plan" (directadmin) has no WHMCS server group and no imported server of its module: it is a custom product')
+        ->not->toContain('Product "Enhance plan" has no WHMCS server group');
+});
+
+test('products in the same WHMCS server group share an imported group', function (int $fillType, string $expectedFillType): void {
+    $source = whmcsCatalogueSource();
+    $source->update('tblservergroups', ['filltype' => $fillType], ['id' => 1]);
+    $source->update('tblservers', ['active' => 0], ['id' => 1]);
+    $source->insert('tblservers', ['id' => 3, 'name' => 'cp2', 'type' => 'cpanel', 'active' => 1, 'maxaccounts' => 100]);
+    $source->insert('tblservers', ['id' => 4, 'name' => 'cp3', 'type' => 'cpanel', 'active' => 0]);
+    $source->insert('tblservers', ['id' => 5, 'name' => 'cp4', 'type' => 'cpanel', 'maxaccounts' => 100, 'disabled' => 1]);
+    $source->insert('tblservergroupsrel', ['groupid' => 1, 'serverid' => 3]);
+    $source->insert('tblservergroupsrel', ['groupid' => 1, 'serverid' => 4]);
+    $source->insert('tblservergroupsrel', ['groupid' => 1, 'serverid' => 5]);
+    $source->insert('tblproducts', ['id' => 5, 'type' => 'hostingaccount', 'gid' => 1, 'name' => 'Plus', 'paytype' => 'free', 'servertype' => 'cpanel', 'servergroup' => 1]);
+
+    $target = whmcsCatalogueTarget();
+    $catalogue = whmcsCatalogueAll($source, $target, Cipher::withKey(WHMCS_CATALOGUE_KEY));
+    $groups = $target->fetchAllAssociative('SELECT * FROM service_hosting_server_group');
+    $servers = $target->fetchAllKeyValue('SELECT name, id FROM service_hosting_server');
+
+    expect($groups)->toHaveCount(1);
+    $config = ['server_group_id' => (int) $groups[0]['id'], 'server_id' => (int) $servers['cp1']];
+    expect($groups[0])->toMatchArray(['name' => 'cPanel', 'fill_type' => $expectedFillType])
+        ->and(json_decode((string) $groups[0]['servers'], true))->toBe([(int) $servers['cp2'], (int) $servers['cp1']])
+        ->and((new Map($target))->get('servergroup', '1:Whm'))->toBe($config['server_group_id'])
+        ->and(json_decode((string) whmcsProductByTitle($target, 'Starter')['config'], true))->toMatchArray($config)
+        ->and(json_decode((string) whmcsProductByTitle($target, 'Plus')['config'], true))->toMatchArray($config);
+
+    expect(implode("\n", $catalogue->warnings()))
+        ->toContain('Product "Starter": server cp3 of its WHMCS server group has no maximum number of accounts, so it is not in the ClientFence server group; set one and add it.')
+        ->not->toContain('ClientFence places new accounts on the first one.');
+    expect(array_filter($catalogue->warnings(), fn (string $warning): bool => str_contains($warning, 'server cp3 of its WHMCS server group has no maximum number of accounts')))->toHaveCount(1);
+    $disabledWarnings = array_filter($catalogue->warnings(), fn (string $warning): bool => str_contains($warning, 'server cp4 is disabled in WHMCS'));
+    expect(array_values($disabledWarnings))->toBe(['Product "Starter": server cp4 is disabled in WHMCS, so it is not in the ClientFence server group.']);
+})->with([
+    'least full' => [1, 'least'],
+    'fill in order' => [2, 'fill'],
+]);
+
+test('products in a mixed WHMCS server group use groups for their own managers', function (): void {
+    $source = whmcsCatalogueSource();
+    foreach ([[3, 'cp2', 'cpanel'], [4, 'da1', 'directadmin'], [5, 'da2', 'directadmin']] as [$id, $name, $type]) {
+        $source->insert('tblservers', ['id' => $id, 'name' => $name, 'type' => $type, 'maxaccounts' => 100]);
+        $source->insert('tblservergroupsrel', ['groupid' => 1, 'serverid' => $id]);
+    }
+    $source->insert('tblproducts', ['id' => 5, 'type' => 'hostingaccount', 'gid' => 1, 'name' => 'DA plan', 'paytype' => 'free', 'servertype' => 'directadmin', 'servergroup' => 1]);
+
+    $target = whmcsCatalogueTarget();
+    whmcsCatalogueAll($source, $target, Cipher::withKey(WHMCS_CATALOGUE_KEY));
+    $groups = $target->fetchAllKeyValue('SELECT id, servers FROM service_hosting_server_group');
+    $servers = $target->fetchAllKeyValue('SELECT name, id FROM service_hosting_server');
+    $cpConfig = json_decode((string) whmcsProductByTitle($target, 'Starter')['config'], true);
+    $daConfig = json_decode((string) whmcsProductByTitle($target, 'DA plan')['config'], true);
+
+    expect($groups)->toHaveCount(2)
+        ->and(json_decode((string) $groups[$cpConfig['server_group_id']], true))->toEqualCanonicalizing([(int) $servers['cp1'], (int) $servers['cp2']])
+        ->and(json_decode((string) $groups[$daConfig['server_group_id']], true))->toEqualCanonicalizing([(int) $servers['da1'], (int) $servers['da2']]);
+});
+
 test('WHMCS custom field types map to order form fields', function (): void {
     expect(Catalogue::fieldType(['fieldtype' => 'tickbox', 'fieldname' => 'Agree']))->toBe(['checkbox', '{"Agree":"on"}'])
         ->and(Catalogue::fieldType(['fieldtype' => 'dropdown', 'fieldoptions' => 'One, Two']))->toBe(['select', '{"One":"One","Two":"Two"}'])
@@ -483,6 +591,254 @@ function whmcsOrderOf(Connection $db, string $entity, int $whmcsId): array
 
     return $orderId === null ? [] : ($db->fetchAssociative('SELECT * FROM client_order WHERE id = ?', [$orderId]) ?: []);
 }
+
+test('a product staff make hosting imports on that server and plan, and its services as hosting accounts (CF-183)', function (): void {
+    $source = whmcsServicesSource();
+    // As a snapshot writes them: no server module, so the import alone makes custom products.
+    $source->insert('tblproducts', ['id' => 20, 'type' => 'other', 'gid' => 1, 'name' => 'Cloud plan', 'paytype' => 'free']);
+    $source->insert('tblproducts', ['id' => 21, 'type' => 'other', 'gid' => 1, 'name' => 'Consulting', 'paytype' => 'free']);
+    $source->insert('tblhosting', ['id' => 20, 'userid' => 1, 'packageid' => 20, 'regdate' => '2025-06-01', 'domain' => 'site.com', 'amount' => 5, 'billingcycle' => 'Monthly', 'nextduedate' => '2026-12-01', 'domainstatus' => 'Active']);
+    $source->insert('tblhosting', ['id' => 21, 'userid' => 1, 'packageid' => 21, 'regdate' => '2025-06-01', 'amount' => 50, 'billingcycle' => 'Monthly', 'nextduedate' => '2026-12-01', 'domainstatus' => 'Active']);
+    $target = whmcsServicesTarget();
+    // A server and plan set up in ClientFence before the import.
+    $target->insert('service_hosting_server', ['name' => 'live1', 'ip' => '198.51.100.7', 'manager' => 'Enhance', 'active' => 1]);
+    $live = (int) $target->lastInsertId();
+    $target->insert('service_hosting_hp', ['name' => 'Gold', 'config' => '{}']);
+    $gold = (int) $target->lastInsertId();
+
+    $catalogue = whmcsCatalogueAll($source, $target, Cipher::withKey(WHMCS_CATALOGUE_KEY), choices: ['20' => ['name' => Catalogue::nameCheck('Cloud plan'), 'server' => 'c' . $live, 'plan' => 'Gold']]);
+    $warnings = implode("\n", [...$catalogue->warnings(), ...whmcsServicesAll($source, $target)->warnings()]);
+    $cloud = whmcsProductByTitle($target, 'Cloud plan');
+    $order = whmcsOrderOf($target, 'service', 20);
+
+    expect($cloud['type'])->toBe('hosting')
+        ->and(json_decode((string) $cloud['config'], true))->toMatchArray(['server_id' => $live, 'hosting_plan_id' => $gold])
+        ->and((int) $target->fetchOne("SELECT COUNT(*) FROM service_hosting_hp WHERE name = 'Gold'"))->toBe(1)
+        ->and($order)->toMatchArray(['service_type' => 'hosting', 'title' => 'Cloud plan for site.com', 'status' => 'active'])
+        // Linked as WHMCS hosting is, never provisioned: no username, so a warning names it.
+        ->and($target->fetchAssociative('SELECT * FROM service_hosting WHERE id = ?', [$order['service_id']]))->toMatchArray([
+            'service_hosting_server_id' => $live, 'service_hosting_hp_id' => $gold, 'sld' => 'site', 'tld' => '.com', 'ip' => '198.51.100.7', 'username' => null,
+        ])
+        ->and($warnings)->toContain('Service #20 (site.com) is a hosting account without a username')
+        // A product without a choice stays as the import makes it.
+        ->and(whmcsProductByTitle($target, 'Consulting')['type'])->toBe('custom')
+        ->and(whmcsOrderOf($target, 'service', 21)['service_type'])->toBe('custom');
+});
+
+test('a WHMCS product with a server group keeps its automatic result unless staff change it (CF-183)', function (): void {
+    $choices = [
+        '1' => ['name' => Catalogue::nameCheck('Starter'), 'server' => 'custom', 'plan' => ''],
+        // Its name no longer matches (the source was read again): the choice is passed over.
+        '3' => ['name' => Catalogue::nameCheck('Another product'), 'server' => 's1', 'plan' => 'x'],
+        // A chosen server the import brings, with a new plan of that package.
+        '4' => ['name' => Catalogue::nameCheck('Starter'), 'server' => 's1', 'plan' => 'free_pkg'],
+    ];
+    $auto = whmcsCatalogueTarget();
+    whmcsCatalogueAll(whmcsCatalogueSource(), $auto, Cipher::withKey(WHMCS_CATALOGUE_KEY));
+    $chosen = whmcsCatalogueTarget();
+    whmcsCatalogueAll(whmcsCatalogueSource(), $chosen, Cipher::withKey(WHMCS_CATALOGUE_KEY), choices: $choices);
+    $types = static fn (Connection $db): array => $db->fetchFirstColumn("SELECT type FROM product WHERE title IN ('Starter', 'Setup service') AND is_addon = 0 ORDER BY id");
+    $cp1 = (int) $chosen->fetchOne("SELECT id FROM service_hosting_server WHERE name = 'cp1'");
+
+    expect($types($auto))->toBe(['hosting', 'custom', 'custom'])
+        ->and($types($chosen))->toBe(['custom', 'custom', 'hosting'])
+        ->and(json_decode((string) $chosen->fetchOne('SELECT config FROM product WHERE title = ? AND type = ?', ['Starter', 'hosting']), true))->toMatchArray([
+            'server_id' => $cp1, 'hosting_plan_id' => (int) $chosen->fetchOne("SELECT id FROM service_hosting_hp WHERE name = 'free_pkg'"),
+        ])
+        ->and(json_decode((string) $chosen->fetchOne("SELECT config FROM service_hosting_hp WHERE name = 'free_pkg'"), true))->toBe(['package' => 'free_pkg']);
+});
+
+test('the plan lists each product with its services and what it becomes without a choice (CF-183)', function (): void {
+    $source = whmcsServicesSource();
+    $source->insert('tblproducts', ['id' => 20, 'type' => 'other', 'gid' => 1, 'name' => 'Cloud plan', 'paytype' => 'free']);
+    $source->insert('tblproducts', ['id' => 21, 'type' => 'hostingaccount', 'gid' => 1, 'name' => 'DA plan', 'paytype' => 'free', 'servertype' => 'directadmin', 'servergroup' => 1]);
+    $preview = Catalogue::preview(new Source($source));
+    $products = array_column($preview['products'], null, 'id');
+
+    expect($preview['servers'])->toBe([['id' => 1, 'name' => 'cp1', 'manager' => 'Whm']])
+        ->and($products[1])->toMatchArray(['name' => 'Starter', 'services' => 4, 'kind' => 'hosting', 'server' => 'cp1', 'plan' => 'starter_pkg', 'reason' => ''])
+        ->and($products[2])->toMatchArray(['kind' => 'license', 'services' => 1])
+        ->and($products[3])->toMatchArray(['kind' => 'custom', 'reason' => 'module', 'module' => 'mymodule', 'services' => 3])
+        ->and($products[20])->toMatchArray(['kind' => 'custom', 'reason' => 'none', 'services' => 0, 'plan' => 'Cloud plan'])
+        ->and($products[21])->toMatchArray(['kind' => 'custom', 'reason' => 'group']);
+});
+
+test('a plan entered next to Automatic is the plan of the product the import makes hosting (CF-183)', function (): void {
+    $target = whmcsCatalogueTarget();
+    whmcsCatalogueAll(whmcsCatalogueSource(), $target, Cipher::withKey(WHMCS_CATALOGUE_KEY), choices: ['1' => ['name' => Catalogue::nameCheck('Starter'), 'server' => '', 'plan' => 'big_pkg']]);
+    $config = json_decode((string) $target->fetchOne("SELECT config FROM product WHERE title = 'Starter' AND type = 'hosting'"), true);
+
+    expect($config)->toMatchArray([
+        'server_id' => (int) $target->fetchOne("SELECT id FROM service_hosting_server WHERE name = 'cp1'"),
+        'hosting_plan_id' => (int) $target->fetchOne("SELECT id FROM service_hosting_hp WHERE name = 'big_pkg'"),
+    ])->and($target->fetchFirstColumn('SELECT name FROM service_hosting_hp'))->toBe(['big_pkg']);
+});
+
+/** A DI with the state table and a ClientFence server (7, live1) and plan (Gold), and a product preview. */
+function whmcsChoicesDi(): array
+{
+    $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE mod_clientfence_state (name TEXT PRIMARY KEY, value TEXT, updated_at TEXT)');
+    $db->executeStatement('CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, name TEXT, manager TEXT)');
+    $db->executeStatement('CREATE TABLE service_hosting_hp (id INTEGER PRIMARY KEY, name TEXT)');
+    $db->insert('service_hosting_server', ['id' => 7, 'name' => 'live1', 'manager' => 'Enhance']);
+    $db->insert('service_hosting_hp', ['id' => 1, 'name' => 'Gold']);
+    $di = new Pimple\Container();
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->shouldReceive('getConnection')->andReturn($db);
+    $di['em'] = $em;
+    $preview = ['products' => [['id' => 20, 'name' => 'Cloud plan', 'kind' => 'custom'], ['id' => 21, 'name' => 'Consulting', 'kind' => 'custom'], ['id' => 22, 'name' => 'Starter', 'kind' => 'hosting'], ['id' => 23, 'name' => 'App licence', 'kind' => 'license']], 'servers' => [['id' => 1, 'name' => 'cp1', 'manager' => 'Whm']]];
+
+    return [$di, $db, $preview];
+}
+
+test('staff choices are listed with the products, and only servers from the list are taken (CF-183)', function (): void {
+    [$di, $db, $preview] = whmcsChoicesDi();
+    $check = Catalogue::nameCheck(...);
+    $here = Import::sourceKey(Import::DEFAULTS);
+    $db->insert('mod_clientfence_state', ['name' => Import::PRODUCTS, 'value' => json_encode(['source' => $here, 'choices' => ['20' => ['name' => Catalogue::nameCheck('Cloud plan'), 'server' => 'c7', 'plan' => 'Gold'], '21' => ['name' => Catalogue::nameCheck('Renamed'), 'server' => 'custom', 'plan' => '']]])]);
+
+    // Choices made on another database (an open tab, or a save racing a settings change) are not used.
+    $other = Import::sourceKey(['database' => 'other'] + Import::DEFAULTS);
+    expect(Import::choicesFor($di, $other))->toBe([])
+        ->and(Import::choicesFor($di, null))->toBe([])
+        ->and(array_column(Import::productList($di, $preview, $other)['products'], 'choice')[0])->toBe(['server' => '', 'plan' => ''])
+        ->and(array_keys(Import::choicesFor($di, $here)))->toBe([20, 21]);
+
+    $list = Import::productList($di, $preview, $here);
+    expect(array_column($list['products'], 'choice'))->toBe([['server' => 'c7', 'plan' => 'Gold'], ['server' => '', 'plan' => ''], ['server' => '', 'plan' => ''], ['server' => '', 'plan' => '']])
+        ->and($list['clientfence_servers'])->toBe([['id' => 7, 'name' => 'live1', 'manager' => 'Enhance']])
+        ->and($list['plans'])->toBe(['Gold'])
+        // Only what staff changed is kept; a plan next to Automatic is a change; a licence product stays.
+        ->and(Import::choose($di, $preview, ['products' => [20 => ['server' => 'c7', 'plan' => 'Gold', 'check' => $check('Cloud plan')], 21 => ['server' => '', 'plan' => ''], 22 => ['server' => '', 'plan' => 'big_pkg', 'check' => $check('Starter')], 23 => ['server' => 'custom']]]))->toBe([
+            '20' => ['name' => Catalogue::nameCheck('Cloud plan'), 'server' => 'c7', 'plan' => 'Gold'],
+            '22' => ['name' => Catalogue::nameCheck('Starter'), 'server' => '', 'plan' => 'big_pkg'],
+        ])
+        ->and(fn () => Import::choose($di, $preview, ['products' => [20 => ['server' => 'c8', 'check' => $check('Cloud plan')]]]))->toThrow(ClientFence\InformationException::class, 'Cloud plan')
+        ->and(fn () => Import::choose($di, $preview, ['products' => [21 => ['server' => 's2', 'check' => $check('Consulting')]]]))->toThrow(ClientFence\InformationException::class, 'Consulting')
+        // The form showed another product under that id (the source was read again since): refused.
+        ->and(fn () => Import::choose($di, $preview, ['products' => [20 => ['server' => 'custom', 'check' => $check('Old product')]]]))->toThrow(ClientFence\InformationException::class, 'The products changed since the list was shown')
+        ->and(fn () => Import::choose($di, $preview, ['products' => [20 => ['server' => 'custom']]]))->toThrow(ClientFence\InformationException::class, 'The products changed since the list was shown')
+        ->and($list['products'][0]['check'])->toBe($check('Cloud plan'))
+        // A plan name is kept as typed: " Gold" is another plan than "Gold".
+        ->and(Import::choose($di, $preview, ['products' => [20 => ['server' => 'c7', 'plan' => ' Gold', 'check' => $check('Cloud plan')], 21 => ['server' => '', 'plan' => '   ', 'check' => $check('Consulting')]]]))->toBe([
+            '20' => ['name' => $check('Cloud plan'), 'server' => 'c7', 'plan' => ' Gold'],
+        ]);
+
+    // Once the import has started the source is not read again, and nothing changes.
+    $db->insert('mod_clientfence_state', ['name' => ClientFence\Mod\Clientfence\Whmcs\Run::STATE, 'value' => '{"steps":{}}']);
+    expect(Import::products($di)['locked'])->toBeTrue()
+        ->and(fn () => Import::saveProducts($di, ['products' => [20 => ['server' => 'custom']]]))->toThrow(ClientFence\InformationException::class, 'The import has started');
+});
+
+test('a source with hundreds of products keeps a small plan, and choices too long for the state row are refused (CF-183)', function (): void {
+    $source = whmcsServicesSource();
+    $long = str_repeat('Hosting product with a long name ', 7);
+    for ($id = 100; $id < 1100; ++$id) {
+        $source->insert('tblproducts', ['id' => $id, 'type' => 'hostingaccount', 'gid' => 1, 'name' => $long . $id, 'paytype' => 'free', 'servertype' => 'cpanel', 'servergroup' => 1, 'configoption1' => $long . $id]);
+    }
+    // The state row is a TEXT column (64 KB): the plan must fit whatever the catalogue.
+    expect(strlen((string) json_encode(ClientFence\Mod\Clientfence\Whmcs\Inventory::plan(new Source($source)), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)))->toBeLessThan(65535);
+
+    [$di, , ] = whmcsChoicesDi();
+    $preview = ['products' => array_map(static fn (int $id): array => ['id' => $id, 'name' => 'P' . $id, 'kind' => 'custom'], range(1, 1000)), 'servers' => []];
+    $custom = array_map(static fn (int $id): array => ['server' => 'custom', 'check' => Catalogue::nameCheck('P' . $id)], array_combine(range(1, 1000), range(1, 1000)));
+    $plans = array_map(static fn (array $row): array => ['server' => 'c7', 'plan' => str_repeat('p', 255)] + $row, $custom);
+    expect(strlen((string) json_encode(Import::choose($di, $preview, ['products' => $custom]))))->toBeLessThan(65535)
+        ->and(fn () => Import::choose($di, $preview, ['products' => $plans]))->toThrow(ClientFence\InformationException::class, 'too long to save');
+});
+
+test('a save waits for the import lock: none while a run holds it (CF-183)', function (): void {
+    $db = Mockery::mock(Connection::class);
+    $db->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\MySQLPlatform());
+    $db->shouldReceive('fetchOne')->with("SELECT GET_LOCK('clientfence_whmcs_import', 0)")->andReturn(0);
+    $di = new Pimple\Container();
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->shouldReceive('getConnection')->andReturn($db);
+    $di['em'] = $em;
+
+    expect(fn () => Import::saveProducts($di, ['products' => []]))->toThrow(ClientFence\InformationException::class, 'The import is already running');
+});
+
+test('product choices are kept only for the same source (CF-183)', function (): void {
+    $whmcs = ['host' => 'db1.example.test', 'port' => 3306, 'database' => 'whmcs'] + Import::DEFAULTS;
+
+    expect(Import::sameSource($whmcs, ['password' => 'new'] + $whmcs))->toBeTrue()
+        ->and(Import::sameSource($whmcs, ['database' => 'whmcs_old'] + $whmcs))->toBeFalse()
+        ->and(Import::sameSource($whmcs, ['host' => 'db2.example.test'] + $whmcs))->toBeFalse()
+        ->and(Import::sameSource($whmcs, ['port' => 3307] + $whmcs))->toBeFalse()
+        ->and(Import::sameSource($whmcs, ['fossbilling' => 1] + $whmcs))->toBeFalse();
+
+    [$di, $db] = whmcsChoicesDi();
+    $db->insert('mod_clientfence_state', ['name' => Import::PRODUCTS, 'value' => '{}']);
+    $kept = static fn (): bool => $db->fetchOne('SELECT 1 FROM mod_clientfence_state WHERE name = ?', [Import::PRODUCTS]) !== false;
+    // A started run whose connection staff fix keeps them: they cannot be made again.
+    $db->insert('mod_clientfence_state', ['name' => ClientFence\Mod\Clientfence\Whmcs\Run::STATE, 'value' => '{"steps":{}}']);
+    Import::forgetChoices($di, $whmcs, ['host' => 'db2.example.test'] + $whmcs);
+    expect($kept())->toBeTrue();
+    // Before the import starts, another source drops them; the same one keeps them.
+    $db->delete('mod_clientfence_state', ['name' => ClientFence\Mod\Clientfence\Whmcs\Run::STATE]);
+    Import::forgetChoices($di, $whmcs, ['password' => 'new'] + $whmcs);
+    expect($kept())->toBeTrue();
+    Import::forgetChoices($di, $whmcs, ['host' => 'db2.example.test'] + $whmcs);
+    expect($kept())->toBeFalse();
+});
+
+test('a resumed import passes over a server added in the source after the servers step (CF-183)', function (): void {
+    $source = whmcsCatalogueSource();
+    $source->insert('tblservers', ['id' => 10, 'name' => 'enh1', 'ipaddress' => '203.0.113.10', 'type' => 'enhance', 'username' => 'u', 'password' => '', 'accesshash' => 'token', 'secure' => 'on', 'port' => '', 'active' => 0]);
+    $source->insert('tblproducts', ['id' => 10, 'type' => 'hostingaccount', 'gid' => 1, 'name' => 'Enhance plan', 'paytype' => 'free', 'servertype' => 'enhance', 'servergroup' => 0, 'configoption1' => 'enh_pkg']);
+    $target = whmcsCatalogueTarget();
+    $catalogue = new Catalogue(new Source($source), $target, new Map($target), null, static fn (string $v): string => $v, static fn (string $m): array => [], ['Custom'], '2026-10-19 00:00:00');
+    foreach (['categories', 'servers'] as $step) {
+        $catalogue->batch($step, 0, 100);
+    }
+    // Made WHMCS's default after the servers step ran: never imported.
+    $source->insert('tblservers', ['id' => 11, 'name' => 'enh2', 'ipaddress' => '203.0.113.11', 'type' => 'enhance', 'username' => 'u', 'password' => '', 'accesshash' => 'token', 'secure' => 'on', 'port' => '', 'active' => 1]);
+    $catalogue->batch('products', 0, 100);
+    $product = whmcsProductByTitle($target, 'Enhance plan');
+
+    expect($product['type'])->toBe('hosting')
+        ->and(json_decode((string) $product['config'], true)['server_id'])->toBe((int) $target->fetchOne("SELECT id FROM service_hosting_server WHERE name = 'enh1'"));
+});
+
+test('a plan name staff enter picks the plan of exactly that name, whatever the collation (CF-183)', function (): void {
+    $target = whmcsCatalogueTarget();
+    // As MySQL's collation: = compares without case.
+    $target->executeStatement('DROP TABLE service_hosting_hp');
+    $target->executeStatement('CREATE TABLE service_hosting_hp (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT COLLATE NOCASE, config TEXT, created_at TEXT, updated_at TEXT)');
+    $target->insert('service_hosting_hp', ['name' => 'gold', 'config' => '{}']);
+    $target->insert('service_hosting_hp', ['name' => 'Gold', 'config' => '{}']);
+    whmcsCatalogueAll(whmcsCatalogueSource(), $target, Cipher::withKey(WHMCS_CATALOGUE_KEY), choices: ['4' => ['name' => Catalogue::nameCheck('Starter'), 'server' => 's1', 'plan' => 'Gold']]);
+    $config = json_decode((string) $target->fetchOne("SELECT config FROM product WHERE title = 'Starter' AND type = 'hosting' AND id = (SELECT MAX(id) FROM product WHERE title = 'Starter')"), true);
+
+    expect($config['hosting_plan_id'])->toBe((int) $target->fetchOne("SELECT id FROM service_hosting_hp WHERE name = 'Gold' COLLATE BINARY"));
+});
+
+test('an imported server whose source module changed since is not a product\'s automatic server (CF-183)', function (): void {
+    $source = whmcsCatalogueSource();
+    $source->insert('tblproducts', ['id' => 10, 'type' => 'hostingaccount', 'gid' => 1, 'name' => 'Plesk plan', 'paytype' => 'free', 'servertype' => 'plesk', 'servergroup' => 0, 'configoption1' => 'plesk_pkg']);
+    $target = whmcsCatalogueTarget();
+    $catalogue = new Catalogue(new Source($source), $target, new Map($target), null, static fn (string $v): string => $v, static fn (string $m): array => [], ['Custom'], '2026-10-19 00:00:00');
+    foreach (['categories', 'servers'] as $step) {
+        $catalogue->batch($step, 0, 100);
+    }
+    // cp1 was imported as a WHM server, then made a Plesk server in WHMCS.
+    $source->update('tblservers', ['type' => 'plesk'], ['id' => 1]);
+    $catalogue->batch('products', 0, 100);
+
+    expect(whmcsProductByTitle($target, 'Plesk plan')['type'])->toBe('custom');
+});
+
+test('a plan name chosen with spaces picks that plan, not the one without them (CF-183)', function (): void {
+    $target = whmcsCatalogueTarget();
+    $target->insert('service_hosting_hp', ['name' => 'Gold', 'config' => '{}']);
+    $target->insert('service_hosting_hp', ['name' => ' Gold', 'config' => '{}']);
+    whmcsCatalogueAll(whmcsCatalogueSource(), $target, Cipher::withKey(WHMCS_CATALOGUE_KEY), choices: ['4' => ['name' => Catalogue::nameCheck('Starter'), 'server' => 's1', 'plan' => ' Gold']]);
+    $config = json_decode((string) $target->fetchOne("SELECT config FROM product WHERE id = (SELECT MAX(id) FROM product WHERE title = 'Starter')"), true);
+
+    expect($config['hosting_plan_id'])->toBe((int) $target->fetchOne("SELECT id FROM service_hosting_hp WHERE name = ' Gold'"));
+});
 
 test('services become orders with their hosting account, licence or custom service', function (): void {
     $source = whmcsServicesSource();
@@ -687,7 +1043,8 @@ function whmcsMoneySource(): Connection
     $db->insert('tblcredit', ['id' => 3, 'clientid' => 3, 'date' => '2026-09-01', 'description' => 'Not imported', 'amount' => 5]);
 
     $db->insert('tblbillingnotes', ['id' => 1, 'note_type' => 'credit', 'custom_number' => '7', 'client_id' => 1, 'date_issued' => '2026-06-10 00:00:00', 'subtotal' => 20, 'total' => 20, 'status' => 'closed', 'notes' => 'Refund of consulting']);
-    $db->insert('tblbillingnoteitems', ['billingnote_id' => 1, 'description' => 'Refund for invoice 102', 'amount' => 20]);
+    $db->insert('tblbillingnoteitems', ['billingnote_id' => 1, 'description' => 'Refund for invoice 102', 'amount' => 25]);
+    $db->insert('tblbillingnoteitems', ['billingnote_id' => 1, 'description' => 'Offset', 'amount' => -5]);
     $db->insert('tblbillingnotes', ['id' => 2, 'note_type' => 'credit', 'client_id' => 1, 'date_issued' => '2026-10-01 00:00:00', 'subtotal' => 3, 'total' => 3, 'status' => 'draft']);
     $db->insert('tblbillingnotes', ['id' => 3, 'note_type' => 'debit', 'client_id' => 2, 'date_issued' => '2026-10-02 00:00:00', 'subtotal' => 40, 'total' => 40, 'status' => 'closed']);
     $db->insert('tblbillingnoteitems', ['billingnote_id' => 3, 'description' => 'Extra work', 'amount' => 40]);
@@ -797,6 +1154,8 @@ test('invoices keep their ids, numbers and lines; unpaid ones renew their orders
 
 test('transactions, the credit log, balances and credit notes', function (): void {
     $source = whmcsMoneySource();
+    $source->update('tblbillingnotes', ['subtotal' => 19.99, 'total' => 24.19, 'taxrate' => 21], ['id' => 1]);
+    $source->update('tblbillingnoteitems', ['taxed' => 1], ['billingnote_id' => 1]);
     $target = whmcsMoneyTarget();
     whmcsCatalogueAll($source, $target, Cipher::withKey(WHMCS_CATALOGUE_KEY));
     whmcsServicesAll($source, $target);
@@ -820,12 +1179,16 @@ test('transactions, the credit log, balances and credit notes', function (): voi
         ['client_id' => 2, 'type' => 'default', 'rel_id' => null, 'amount' => 50.0, 'description' => 'Opening balance from WHMCS'],
     ]);
 
-    // A credit note is a refund invoice with negative lines in the credit note series; a debit note an invoice.
+    // A credit note is a refund invoice in the credit note series; a debit note is an invoice.
     $credit = $target->fetchAssociative("SELECT * FROM invoice WHERE serie = 'CN-'");
     // (a document: the refund already counts on invoice 15)
     expect($credit)->toMatchArray(['client_id' => 1, 'nr' => '7', 'status' => 'refunded', 'paid_at' => '2026-06-10 00:00:00', 'base_income' => null])
         ->and($credit['notes'])->toContain('Refund of consulting')
-        ->and($target->fetchAllAssociative('SELECT title, price, status FROM invoice_item WHERE invoice_id = ?', [$credit['id']]))->toBe([['title' => 'Refund for invoice 102', 'price' => -20.0, 'status' => 'executed']])
+        ->and($target->fetchAllAssociative('SELECT title, price, status, taxed FROM invoice_item WHERE invoice_id = ? ORDER BY id', [$credit['id']]))->toBe([
+            ['title' => 'Refund for invoice 102', 'price' => -25.0, 'status' => 'executed', 'taxed' => 1],
+            ['title' => 'Offset', 'price' => 5.0, 'status' => 'executed', 'taxed' => 1],
+            ['title' => Money::ROUNDING_TITLE, 'price' => 0.01, 'status' => 'executed', 'taxed' => 0],
+        ])
         ->and($target->fetchOne("SELECT value FROM setting WHERE param = 'invoice_cn_starting_number'"))->toBe('8')
         ->and($target->fetchOne("SELECT COUNT(*) FROM invoice WHERE notes LIKE 'Credit note #2%'"))->toBe(0)
         ->and($target->fetchAssociative("SELECT client_id, serie, nr, status FROM invoice WHERE notes LIKE 'Debit note%'"))->toBe(['client_id' => 2, 'serie' => '', 'nr' => '105', 'status' => 'paid'])
@@ -837,6 +1200,20 @@ test('transactions, the credit log, balances and credit notes', function (): voi
     expect((int) $target->fetchOne('SELECT COUNT(*) FROM invoice'))->toBe(9)
         ->and((int) $target->fetchOne('SELECT COUNT(*) FROM "transaction"'))->toBe(7)
         ->and((int) $target->fetchOne('SELECT COUNT(*) FROM client_balance'))->toBe(3);
+});
+
+test('credit note text names the source system', function (): void {
+    $source = whmcsMoneySource();
+    $source->update('tblbillingnotes', ['total' => 19.99], ['id' => 1]);
+
+    foreach (['WHMCS' => [], 'HostFact' => ['system' => 'HostFact']] as $system => $arguments) {
+        $target = whmcsMoneyTarget();
+        $money = new Money(new Source($source), $target, new Map($target), '2026-10-19 00:00:00', ...$arguments);
+        $money->batch('notes', 0, 1);
+
+        expect($target->fetchOne('SELECT notes FROM invoice'))->toBe("Credit note 7 from {$system}. Refund of consulting")
+            ->and($target->fetchOne('SELECT title FROM invoice_item ORDER BY id DESC LIMIT 1'))->toBe("Rounding to the {$system} total");
+    }
 });
 
 test('WHMCS invoice numbers split into series and number', function (): void {

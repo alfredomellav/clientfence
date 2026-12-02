@@ -28,6 +28,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @optional string $ns2 - 2 Nameserver hostname, ie: ns2.mydomain.com
      * @optional string $ns3 - 3 Nameserver hostname, ie: ns3.mydomain.com
      * @optional string $ns4 - 4 Nameserver hostname, ie: ns4.mydomain.com
+     * @optional string $ns5 - 5 Nameserver hostname, ie: ns5.mydomain.com
      * @optional int $period - domain registration years
      * @optional bool $privacy - flag to define if domain privacy protection is enabled/disabled
      * @optional bool $locked - flag to define if domain is locked or not
@@ -51,6 +52,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      *
      * @optional string $ns3 - 3 Nameserver hostname, ie: ns3.mydomain.com
      * @optional string $ns4 - 4 Nameserver hostname, ie: ns4.mydomain.com
+     * @optional string $ns5 - 5 Nameserver hostname, ie: ns5.mydomain.com
      *
      * @return bool
      */
@@ -132,7 +134,9 @@ class Admin extends \ClientFence\Api\AbstractApi
     /**
      * Get domain transfer code.
      *
-     * @return bool
+     * @optional bool $details - return ['code', 'emailed'] instead of the code
+     *
+     * @return string|array{code: string, emailed: bool}
      */
     #[RequiredParams(['order_id' => 'Order ID is missing'])]
     public function get_transfer_code($data)
@@ -141,7 +145,7 @@ class Admin extends \ClientFence\Api\AbstractApi
 
         $s = $this->_getService($data);
 
-        return $this->getService()->getTransferCode($s);
+        return $this->getService()->getTransferCode($s, filter_var($data['details'] ?? false, FILTER_VALIDATE_BOOLEAN));
     }
 
     /**
@@ -506,6 +510,24 @@ class Admin extends \ClientFence\Api\AbstractApi
         $model = $this->getDi()['db']->getExistingModelById('TldRegistrar', $data['id'], 'Registrar not found');
 
         return $this->getService()->registrarUpdate($model, $data);
+    }
+
+    /** ClientFence core patch: tests a registrar's saved settings with one availability check of a name nobody owns. */
+    #[RequiredParams(['id' => 'Registrar ID is missing'])]
+    public function registrar_test_connection($data): array
+    {
+        $this->checkPermissions('servicedomain', 'manage_registrars');
+
+        $registrar = $this->getDi()['db']->getExistingModelById('TldRegistrar', $data['id'], 'Registrar not found');
+        $adapter = $this->getService()->registrarGetRegistrarAdapter($registrar);
+        // A TLD this registrar sells: some (Nominet) answer only for their own TLDs.
+        $tld = $this->getDi()['dbal']->fetchOne('SELECT tld FROM tld WHERE tld_registrar_id = ? ORDER BY active DESC, id LIMIT 1', [$registrar->id]) ?: '.com';
+        $domain = (new \Registrar_Domain())->setSld('cf-test-' . bin2hex(random_bytes(16)))->setTld($tld);
+
+        $start = hrtime(true);
+        $adapter->isDomainAvailable($domain);
+
+        return ['ok' => true, 'seconds' => round((hrtime(true) - $start) / 1e9, 1)];
     }
 
     /**

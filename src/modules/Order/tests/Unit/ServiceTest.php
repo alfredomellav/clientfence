@@ -146,8 +146,8 @@ test('batch order serialization does not expose admin-only client details', func
     }
 });
 
-test('order serialization exposes provisioning passwords only to staff', function (string $who): void {
-    $config = ['password' => 'hosting-secret', 'domain' => 'example.test'];
+test('order serialization exposes provisioning passwords and "Already set up" values only to staff', function (string $who): void {
+    $config = ['password' => 'hosting-secret', 'domain' => 'example.test', 'import_fields' => 'form answer', '_import_fields' => ['api_key' => 'staff-entered']];
     $row = [
         'id' => 11, 'client_id' => 7, 'product_id' => 3, 'title' => 'Hosting',
         'config' => json_encode($config), 'price' => 10, 'quantity' => 1,
@@ -189,7 +189,7 @@ test('order serialization exposes provisioning passwords only to staff', functio
 
     $service = new Service();
     $service->setDi($di);
-    $expected = $who === 'client' ? ['domain' => 'example.test'] : $config;
+    $expected = $who === 'client' ? ['domain' => 'example.test', 'import_fields' => 'form answer'] : $config;
 
     expect($service->toApiArray($order, true, $identity)['config'])->toBe($expected)
         ->and($service->getBatchForApi([11], $identity)[0]['config'])->toBe($expected);
@@ -1633,6 +1633,27 @@ test('createOrder throws when out of stock', function (): void {
         ->toThrow(ClientFence\Exception::class, 'Product 1 is out of stock.');
 });
 
+// A product type of one unit per order (ServiceTypes "single_unit") is ordered once whatever quantity staff send.
+test('createOrder takes a single-unit product once whatever quantity staff send', function (): void {
+    $modelClient = createEntity(ClientFence\Mod\Client\Entity\Client::class, ['currency' => 'USD']);
+    $modelProduct = orderServiceCreateProductEntity(1, 'dnshosting');
+    $currencyRepositoryMock = Mockery::mock(ClientFence\Mod\Currency\Repository\CurrencyRepository::class);
+    $currencyRepositoryMock->shouldReceive('findOneByCode')->andReturn(Mockery::mock(ClientFence\Mod\Currency\Entity\Currency::class)->shouldIgnoreMissing());
+    $currencyServiceMock = Mockery::mock(ClientFence\Mod\Currency\Service::class);
+    $currencyServiceMock->shouldReceive('getCurrencyRepository')->andReturn($currencyRepositoryMock);
+    // The stock check sees the quantity the order gets; refusing it ends the test there.
+    $cartServiceMock = Mockery::mock(ClientFence\Mod\Cart\Service::class);
+    $cartServiceMock->shouldReceive('isStockAvailable')->once()->with($modelProduct, 1)->andReturn(false);
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (string $name): ?object => ['currency' => $currencyServiceMock, 'cart' => $cartServiceMock][$name] ?? null);
+    $di['events_manager'] = Mockery::mock(\ClientFence\EventManager::class)->shouldIgnoreMissing();
+    $svc = new Service();
+    $svc->setDi($di);
+
+    expect(fn () => $svc->createOrder($modelClient, $modelProduct, ['quantity' => 3]))
+        ->toThrow(ClientFence\Exception::class, 'Product 1 is out of stock.');
+});
+
 // CF-239: the single staff order checks the registrant details as the order form does (it activated a domain the registrar refused).
 test('createOrder of a domain registration or transfer checks the client\'s registrant details', function (string $action): void {
     $modelClient = createEntity(ClientFence\Mod\Client\Entity\Client::class, ['currency' => 'USD']);
@@ -1780,13 +1801,13 @@ test('createOrder throws when parent order not found', function (): void {
         ->toThrow(ClientFence\Exception::class, 'Parent order 1 was not found');
 });
 
-test('createOrder creates order', function (?string $clientCurrency, array $extra): void {
+test('createOrder creates order', function (?string $clientCurrency, array $extra, ?string $brandCurrency = null): void {
     $modelClient = createEntity(ClientFence\Mod\Client\Entity\Client::class, ['currency' => $clientCurrency]);
 
     $modelProduct = orderServiceCreateProductEntity(1, 'custom');
 
     $currencyModel = Mockery::mock(ClientFence\Mod\Currency\Entity\Currency::class)->shouldIgnoreMissing();
-    $currencyModel->shouldReceive('getCode')->andReturn('USD');
+    $currencyModel->shouldReceive('getCode')->andReturn($brandCurrency ?? 'USD');
 
     $currencyRepositoryMock = Mockery::mock(ClientFence\Mod\Currency\Repository\CurrencyRepository::class);
     $currencyRepositoryMock->shouldReceive('findOneByCode')->atLeast()->once()->andReturn($currencyModel);
@@ -1849,7 +1870,24 @@ test('createOrder creates order', function (?string $clientCurrency, array $extr
     $periodMock->shouldReceive('getCode')->atLeast()->once()->andReturn('1Y');
 
     $di = container();
-    $di['mod_service'] = $di->protect(function ($serviceName) use ($currencyServiceMock, $cartServiceMock, $productServiceMock, $pricingServiceMock) {
+    if ($brandCurrency !== null) {
+        $di['site'] = new \ClientFence\Site('https://shop.example.test/', 'shop.example.test', 'shop/brand');
+        $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+        $di['mod'] = $di->protect(fn (): object => Mockery::mock(['cannotRun' => null]));
+    }
+    $di['mod_service'] = $di->protect(function ($serviceName) use ($currencyServiceMock, $cartServiceMock, $productServiceMock, $pricingServiceMock, $brandCurrency) {
+        if ($serviceName === 'shop') {
+            return new class($brandCurrency) {
+                public function __construct(private readonly string $code)
+                {
+                }
+
+                public function siteDefaultCurrency(\ClientFence\Site $site): string
+                {
+                    return $this->code;
+                }
+            };
+        }
         if ($serviceName == 'currency') {
             return $currencyServiceMock;
         }
@@ -1875,10 +1913,11 @@ test('createOrder creates order', function (?string $clientCurrency, array $extr
 
     expect($result)->toEqual($newId);
     // A client without a currency takes the order's (adding funds needs one).
-    expect($modelClient->getCurrency())->toBe('USD');
+    expect($modelClient->getCurrency())->toBe($brandCurrency ?? 'USD');
 })->with([
     'client currency' => ['USD', []],
     'no client currency' => [null, ['currency' => 'USD']],
+    'brand default currency without a request or client currency' => [null, [], 'EUR'],
 ]);
 
 test('createOrder refuses a currency other than the client\'s', function (): void {

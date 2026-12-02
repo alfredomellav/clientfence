@@ -154,3 +154,26 @@ test('clients and guests read a help desk\'s name in the page language, else the
     expect(ClientFence\Translate::with('de_DE', fn (): array => HiddenHelpdesks::visiblePairs($di, [1 => 'General', 2 => 'Billing'])))->toBe([1 => 'General', 2 => 'Buchhaltung'])
         ->and(ClientFence\Translate::with('fr_FR', fn (): array => HiddenHelpdesks::visiblePairs($di, [1 => 'General', 2 => 'Billing'])))->toBe([1 => 'General', 2 => 'Billing']);
 });
+
+test('on a site that offers some help desks, clients and guests see and open tickets only there; a guest\'s default is the site\'s first', function (): void {
+    $di = hiddenHelpdesksContainer();
+    HiddenHelpdesks::save($di, 1, true);
+    $sent = [];
+    $guest = hiddenHelpdesksApi(ClientFence\Mod\Support\Api\Guest::class, $di, static function (array $data) use (&$sent): string {
+        $sent[] = $data['support_helpdesk_id'] ?? null;
+
+        return 'hash';
+    });
+    $client = hiddenHelpdesksApi(ClientFence\Mod\Support\Api\Client::class, $di);
+    // ClientFence\Site: site B offers help desks 1 (hidden from clients) and 3.
+    Tests\Helpers\offeringSite($di, ['helpdesk' => [1, 3]]);
+    $ticket = ['name' => 'Guest', 'email' => 'guest@mail.test', 'subject' => 'Hello', 'content' => 'Hello there'];
+
+    expect($guest->helpdesk_get_pairs())->toBe([3 => 'Internal'])
+        ->and($client->helpdesk_get_pairs())->toBe([3 => 'Internal'])
+        ->and($guest->ticket_create($ticket))->toBe('hash')
+        ->and($sent)->toBe([3])
+        ->and(fn () => $guest->ticket_create($ticket + ['support_helpdesk_id' => 2]))->toThrow(InformationException::class, 'Helpdesk invalid')
+        ->and($client->ticket_create(['support_helpdesk_id' => 3, 'subject' => 'Hello', 'content' => 'Hello there']))->toBe(103)
+        ->and(fn () => $client->ticket_create(['support_helpdesk_id' => 2, 'subject' => 'Hello', 'content' => 'Hello there']))->toThrow(InformationException::class, 'Helpdesk invalid');
+});

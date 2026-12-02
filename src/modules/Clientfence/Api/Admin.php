@@ -13,6 +13,7 @@ use ClientFence\Mod\Clientfence\DatabaseMaintenance;
 use ClientFence\Mod\Clientfence\Customized;
 use ClientFence\Mod\Clientfence\Health;
 use ClientFence\Mod\Clientfence\Notifications;
+use ClientFence\Mod\Clientfence\Pro;
 use ClientFence\Mod\Clientfence\SecuritySettings;
 use ClientFence\Mod\Clientfence\Service;
 use ClientFence\Mod\Clientfence\SettingsIndex;
@@ -23,6 +24,7 @@ use ClientFence\Mod\Clientfence\Whmcs\Import as WhmcsImport;
 use ClientFence\Mod\Clientfence\Whmcs\Run as WhmcsRun;
 use ClientFence\InformationException;
 use ClientFence\Mod\Order\FraudCheck;
+use ClientFence\Site;
 
 class Admin extends \ClientFence\Api\AbstractApi
 {
@@ -51,15 +53,16 @@ class Admin extends \ClientFence\Api\AbstractApi
             }
         };
         $out = ['domains_expiring' => null, 'invoices_overdue' => null, 'cron_last' => null, 'email_queue' => null];
+        $site = self::staffSites($di);
         if ($can('order', 'view')) {
             $out['domains_expiring'] = (int) $db->fetchOne(
                 "SELECT COUNT(*) FROM service_domain d JOIN client_order o ON o.service_type = 'domain' AND o.service_id = d.id
-                 WHERE o.status = 'active' AND d.expires_at BETWEEN NOW() AND NOW() + INTERVAL 30 DAY"
+                 WHERE o.status = 'active' AND d.expires_at BETWEEN NOW() AND NOW() + INTERVAL 30 DAY" . $site('order', 'o')
             );
         }
         if ($can('invoice', 'view')) {
             // Not an unpaid Mass Pay invoice: the invoices it lists are counted (Invoice/MassPay.php).
-            $out['invoices_overdue'] = (int) $db->fetchOne("SELECT COUNT(*) FROM invoice WHERE status = 'unpaid' AND due_at < NOW() AND NOT " . \ClientFence\Mod\Invoice\MassPay::sql('invoice.id'));
+            $out['invoices_overdue'] = (int) $db->fetchOne("SELECT COUNT(*) FROM invoice WHERE status = 'unpaid' AND due_at < NOW() AND NOT " . \ClientFence\Mod\Invoice\MassPay::sql('invoice.id') . $site('invoice', 'invoice'));
         }
         if ($can('system', 'manage_settings')) {
             $last = $di['mod_service']('system')->getParamValue('last_cron_exec');
@@ -79,6 +82,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * up to its figure. Needs the Statistics view permission, as FOSSBilling's own stats calls,
      * and for a count the view permission of its module, as the dashboard offers it.
      *
+     * @optional string $site - Limit the hourly figures to the selected site within the staff member's view scope.
      * @return array<int, array{0: int, 1: float|int}>
      */
     public function dashboard_today($data): array
@@ -90,18 +94,25 @@ class Admin extends \ClientFence\Api\AbstractApi
         if ($metric !== 'income' && !isset($counts[$metric])) {
             throw new InformationException('Unknown metric.');
         }
-        $db = $this->getDi()['em']->getConnection();
+        $di = $this->getDi();
+        // ClientFence core patch: the hourly chart must match the selected site's daily figures.
+        $site = self::staffSites($di, Site::staffFilter($di, $data['site'] ?? null));
+        $db = $di['em']->getConnection();
+        $params = [];
         if ($metric === 'income') {
+            $siteSql = $site('invoice', 'invoice', $params);
             $rows = $db->fetchAllKeyValue(
                 "SELECT HOUR(paid_at) AS h, COALESCE(SUM(base_income), 0) - COALESCE(SUM(base_refund), 0)
                    FROM invoice
-                  WHERE approved = 1 AND (status = 'paid' OR status = 'refunded') AND DATE(paid_at) = CURDATE()
-                  GROUP BY h"
+                  WHERE approved = 1 AND (status = 'paid' OR status = 'refunded') AND DATE(paid_at) = CURDATE()" . $siteSql . '
+                  GROUP BY h',
+                $params
             );
         } else {
             [$table, $module] = $counts[$metric];
             $this->checkPermissions($module, 'view');
-            $rows = $db->fetchAllKeyValue("SELECT HOUR(created_at) AS h, COUNT(1) FROM `{$table}` WHERE DATE(created_at) = CURDATE() GROUP BY h");
+            $siteSql = $site((string) array_search($table, Site::RECORDS, true), $table, $params);
+            $rows = $db->fetchAllKeyValue("SELECT HOUR(created_at) AS h, COUNT(1) FROM `{$table}` WHERE DATE(created_at) = CURDATE(){$siteSql} GROUP BY h", $params);
         }
         $midnight = (int) strtotime('today');
         $last = max(1, (int) date('G'));
@@ -143,6 +154,21 @@ class Admin extends \ClientFence\Api\AbstractApi
         ]);
     }
 
+    /** SQL suffix for the dashboard's site scope, with bindings returned through the third argument. */
+    private static function staffSites(\Pimple\Container $di, ?array $siteFilter = null): \Closure
+    {
+        // ClientFence core patch: dashboard aggregates must resolve record sites the same way as Stats.
+        return static function (string $type, string $alias, ?array &$params = null) use ($di, $siteFilter): string {
+            [$sql, $params] = match (true) {
+                !array_key_exists('key', $siteFilter ?? []) => [Site::staffSql($di, $type, $alias), []],
+                $type === 'client' => Site::where($di, $siteFilter, "NULLIF({$alias}.site, '')", null),
+                default => Site::where($di, $siteFilter, "{$alias}.site", "(SELECT cf_sc.site FROM client cf_sc WHERE cf_sc.id = {$alias}.client_id)"),
+            };
+
+            return $sql === null ? '' : ' AND ' . $sql;
+        };
+    }
+
     /**
      * The all-time footer of the dashboard's four key figures (the totals themselves come from
      * stats_get_summary and stats_get_summary_income). Needs the Statistics view permission, as
@@ -157,16 +183,23 @@ class Admin extends \ClientFence\Api\AbstractApi
      *   the months of its period (yearly ÷ 12, quarterly ÷ 3…); orders that renew for nothing
      *   count 0. `mrr_orders`: the orders that count.
      *
+     * @optional string $site - Limit the totals to the selected site within the staff member's view scope.
      * @return array{active_clients: int, pending_orders: int, unpaid: float, mrr: float, mrr_orders: int}
      */
-    public function dashboard_totals(): array
+    public function dashboard_totals($data = []): array
     {
         $this->checkPermissions('stats', 'view');
         $di = $this->getDi();
+        // ClientFence core patch: the footer totals must use the same site as the dashboard charts.
+        $site = self::staffSites($di, Site::staffFilter($di, $data['site'] ?? null));
         $db = $di['em']->getConnection();
         $currencyService = $di['mod_service']('currency');
 
         $unpaid = 0.0;
+        $invoiceParams = $clientParams = [];
+        /** @var array<string, mixed> $orderParams filled by reference by $site() */
+        $orderParams = [];
+        $invoiceSite = $site('invoice', 'i', $invoiceParams);
         // Per invoice as Invoice\Service::getTotalWithTax: items price × quantity, plus the
         // invoice's tax rate on the taxed items, rounded to cents. Not an unpaid Mass Pay invoice: its invoices are counted.
         $owed = $db->fetchAllKeyValue(
@@ -177,9 +210,10 @@ class Admin extends \ClientFence\Api\AbstractApi
                                  THEN ROUND(CAST(SUM(CASE WHEN ii.taxed THEN ii.price * ii.quantity ELSE 0 END) AS DECIMAL(20, 2)) * CAST(i.taxrate AS DECIMAL(20, 10)) / 100, 2) + CAST(i.tax_adjust AS DECIMAL(20, 2))
                                  ELSE 0 END AS tax
                        FROM invoice i JOIN invoice_item ii ON ii.invoice_id = i.id
-                      WHERE i.status = 'unpaid' AND NOT " . \ClientFence\Mod\Invoice\MassPay::sql('i.id') . '
+                      WHERE i.status = 'unpaid' AND NOT " . \ClientFence\Mod\Invoice\MassPay::sql('i.id') . $invoiceSite . '
                       GROUP BY i.id, i.currency, i.taxrate, i.tax_adjust) t
-              GROUP BY t.currency'
+              GROUP BY t.currency',
+            $invoiceParams
         );
         foreach ($owed as $code => $amount) {
             $unpaid += $currencyService->toBaseCurrency((string) $code, (float) $amount);
@@ -188,11 +222,12 @@ class Admin extends \ClientFence\Api\AbstractApi
         $productService = $di['mod_service']('product');
         $mrr = 0.0;
         $counted = 0;
+        $orderSite = $site('order', 'client_order', $orderParams);
         $orders = $di['db']->find(
             'ClientOrder',
             "status = 'active' AND invoice_option = 'issue-invoice' AND period IS NOT NULL AND period <> '' AND expires_at IS NOT NULL
-             AND NOT EXISTS (SELECT 1 FROM client_order_meta m WHERE m.client_order_id = client_order.id AND m.name = ? AND m.value = '1')",
-            [\ClientFence\Mod\Order\Service::META_CANCEL_AT_PERIOD_END]
+             AND NOT EXISTS (SELECT 1 FROM client_order_meta m WHERE m.client_order_id = client_order.id AND m.name = ? AND m.value = '1')" . str_replace(':cf_site', '?', $orderSite),
+            [\ClientFence\Mod\Order\Service::META_CANCEL_AT_PERIOD_END, ...array_values($orderParams)]
         );
         foreach ($orders as $order) {
             try {
@@ -202,7 +237,8 @@ class Admin extends \ClientFence\Api\AbstractApi
                 if ($product->getType() === \ClientFence\Mod\Product\Service::DOMAIN) {
                     // As Invoice\Service::generateForOrder: the TLD's renewal price in the order's currency
                     // (with its fixed prices, Product/CurrencyPrices.php).
-                    $line = $productService->inCurrency((string) $order->currency)->getProductRenewalLineConfig($product, json_decode($order->config ?? '', true) ?? []);
+                    // The renewal price of the order's own site (CurrencyPrices::orderSite()).
+                    $line = $productService->inCurrency((string) $order->currency, \ClientFence\Mod\Product\CurrencyPrices::orderSite($di, (int) $order->id))->getProductRenewalLineConfig($product, json_decode($order->config ?? '', true) ?? []);
                     $price = $productService->hasFreeDomainRenewal((int) $order->id) ? 0.0 : (float) $line['price'] * (float) $currencyService->getCurrencyRepository()->getRateByCode($order->currency);
                     $quantity = (float) $line['quantity'];
                 }
@@ -219,9 +255,11 @@ class Admin extends \ClientFence\Api\AbstractApi
             }
         }
 
+        $clientSite = $site('client', 'client', $clientParams);
+
         return [
-            'active_clients' => (int) $db->fetchOne("SELECT COUNT(*) FROM client WHERE status = 'active'"),
-            'pending_orders' => (int) $db->fetchOne("SELECT COUNT(*) FROM client_order WHERE status = 'pending_setup'"),
+            'active_clients' => (int) $db->fetchOne("SELECT COUNT(*) FROM client WHERE status = 'active'" . $clientSite, $clientParams),
+            'pending_orders' => (int) $db->fetchOne("SELECT COUNT(*) FROM client_order WHERE status = 'pending_setup'" . $orderSite, $orderParams),
             'unpaid' => round($unpaid, 2),
             'mrr' => round($mrr, 2),
             'mrr_orders' => $counted,
@@ -243,7 +281,7 @@ class Admin extends \ClientFence\Api\AbstractApi
         $config = $di['mod']('order')->getConfig();
         $hideAddons = !(isset($config['show_addons']) && $config['show_addons']);
         $ids = $di['em']->getConnection()->fetchFirstColumn(
-            'SELECT id FROM client_order' . ($hideAddons ? ' WHERE group_master = 1' : '') . ' ORDER BY created_at DESC, id DESC LIMIT 5'
+            'SELECT id FROM client_order WHERE 1 = 1' . ($hideAddons ? ' AND group_master = 1' : '') . self::staffSites($di)('order', 'client_order') . ' ORDER BY created_at DESC, id DESC LIMIT 5'
         );
 
         return $di['mod_service']('order')->getBatchForApi(array_map('intval', $ids), $this->getIdentity());
@@ -262,7 +300,7 @@ class Admin extends \ClientFence\Api\AbstractApi
         $di = $this->getDi();
         $service = $di['mod_service']('invoice');
         $out = [];
-        foreach ($di['em']->getConnection()->fetchFirstColumn('SELECT id FROM invoice ORDER BY created_at DESC, id DESC LIMIT 5') as $id) {
+        foreach ($di['em']->getConnection()->fetchFirstColumn('SELECT id FROM invoice WHERE 1 = 1' . self::staffSites($di)('invoice', 'invoice') . ' ORDER BY created_at DESC, id DESC LIMIT 5') as $id) {
             $out[] = $service->toApiArray($di['db']->getExistingModelById('Invoice', (int) $id, 'Invoice not found'), true, $this->getIdentity());
         }
 
@@ -307,12 +345,13 @@ class Admin extends \ClientFence\Api\AbstractApi
         }
         $seen = implode(' UNION ALL ', $sources);
         $since = static fn (int $seconds): array => array_fill(0, count($sources), date('Y-m-d H:i:s', time() - $seconds));
-        $out['active_hour'] = (int) $db->fetchOne("SELECT COUNT(DISTINCT s.client_id) FROM ({$seen}) s JOIN client c ON c.id = s.client_id", $since(3600));
+        $site = self::staffSites($di)('client', 'c');
+        $out['active_hour'] = (int) $db->fetchOne("SELECT COUNT(DISTINCT s.client_id) FROM ({$seen}) s JOIN client c ON c.id = s.client_id WHERE 1 = 1{$site}", $since(3600));
         $rows = $db->fetchAllAssociative(
             "SELECT t.client_id, t.ip, t.at, c.first_name, c.last_name, c.company
                FROM (SELECT s.client_id, s.ip, s.at, ROW_NUMBER() OVER (PARTITION BY s.client_id ORDER BY s.at DESC) AS n FROM ({$seen}) s) t
                JOIN client c ON c.id = t.client_id
-              WHERE t.n = 1
+              WHERE t.n = 1{$site}
               ORDER BY t.at DESC, t.client_id DESC
               LIMIT 6",
             $since(30 * 86400)
@@ -328,6 +367,32 @@ class Admin extends \ClientFence\Api\AbstractApi
         }
 
         return $out;
+    }
+
+    /**
+     * The sites of the staff list filters: ClientFence\Site::PRIMARY, then each site module's sites (stored key =>
+     * name; ClientFence\Site::names()). Empty without a site module, so no filter is shown.
+     */
+    public function sites(): array
+    {
+        $names = \ClientFence\Site::names($this->getDi());
+
+        return $names === [] ? [] : [\ClientFence\Site::PRIMARY => __trans('Primary site')] + $names;
+    }
+
+    /**
+     * The sites staff can make an order or a ticket on for client `client_id` (stored key => name;
+     * ClientFence\Site::namesFor()). Empty without a site module, and for staff who can make neither (the
+     * New Client Ticket popup asks on every admin page, so this never throws).
+     */
+    public function client_sites(array $data): array
+    {
+        $staff = $this->getDi()['mod_service']('Staff');
+        if (!$staff->hasPermission($this->getIdentity(), 'order', 'manage') && !$staff->hasPermission($this->getIdentity(), 'support', 'manage_tickets')) {
+            return [];
+        }
+
+        return \ClientFence\Site::namesFor($this->getDi(), (int) ($data['client_id'] ?? 0));
     }
 
     /**
@@ -531,7 +596,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     }
 
     /**
-     * Saves sign-in security: `pin` (off, staff, clients, both), `pin_when` (every, new), `history`, `countries_on` and `countries`
+     * Saves sign-in security: `pin` (off, staff, clients, both), `pin_when` (every, new), `history`, `failed_alert`, `countries_on` and `countries`
      * (ISO codes) for staff sign-in. Turning the staff PIN on answers {confirm: true, email} and
      * sends a PIN to this admin; the same save with `confirm_pin` finishes it.
      */
@@ -725,12 +790,55 @@ class Admin extends \ClientFence\Api\AbstractApi
         return WhmcsImport::fetchPaymenter($this->getDi(), 8.0, (string) ($data['restart'] ?? '0') === '1');
     }
 
+    /** Saves and tests hostfact_url and hostfact_key. An empty key keeps the saved one. */
+    public function whmcs_import_hostfact_save($data): array
+    {
+        $this->requireSuperAdmin('Only Super Administrators can import from WHMCS.');
+        $result = WhmcsImport::saveHostfact($this->getDi(), (array) $data);
+        $this->getDi()['logger']->info('ClientFence: HostFact import details saved (%d clients)', $result['clients']);
+
+        return $result;
+    }
+
+    /** Reads HostFact for a few seconds. restart = 1 reads it again from the start. */
+    public function whmcs_import_hostfact_fetch($data): array
+    {
+        $this->requireSuperAdmin('Only Super Administrators can import from WHMCS.');
+
+        return WhmcsImport::fetchHostfact($this->getDi(), 8.0, (string) ($data['restart'] ?? '0') === '1');
+    }
+
     /** Reads WHMCS (read only) and stores the import plan: what WHMCS holds and what happens to it. */
     public function whmcs_import_plan(): array
     {
         $this->requireSuperAdmin('Only Super Administrators can import from WHMCS.');
 
         return WhmcsImport::plan($this->getDi());
+    }
+
+    /**
+     * The plan's Products list (Whmcs/Import.php products()): each product with its services, what the
+     * import makes of it and staff's choice; the servers and hosting plans it may go to.
+     */
+    public function whmcs_import_products(): array
+    {
+        $this->requireSuperAdmin('Only Super Administrators can import from WHMCS.');
+
+        return WhmcsImport::products($this->getDi());
+    }
+
+    /**
+     * Saves what each product becomes: products[<id>][server] ('' automatic, custom, s<id> a server the
+     * import brings, c<id> one in ClientFence) and products[<id>][plan] (a hosting plan name). Before the
+     * import starts only.
+     */
+    public function whmcs_import_products_save($data): bool
+    {
+        $this->requireSuperAdmin('Only Super Administrators can import from WHMCS.');
+        $count = WhmcsImport::saveProducts($this->getDi(), (array) $data);
+        $this->getDi()['logger']->info('ClientFence: import product choices saved (%d products changed)', $count);
+
+        return true;
     }
 
     /**
@@ -1215,6 +1323,75 @@ class Admin extends \ClientFence\Api\AbstractApi
         Setup::finish($this->getDi());
 
         return true;
+    }
+
+    // ----- paid plans (Pro.php; Super Administrators only) ------------------------------------
+
+    /** What the Pro page shows: the licence, its last check, the modules and their allowances. */
+    public function pro_get(): array
+    {
+        $this->proAllowed();
+
+        return (new Pro($this->getDi()))->view();
+    }
+
+    /** The installed Pro release while the licence runs, or null, for every staff member (the footer); no remote call. */
+    public function pro_version(): ?string
+    {
+        return (new Pro($this->getDi()))->activeVersion();
+    }
+
+    /** Saves a licence `key` once the licensing server answers Active for it (Save and install, Change key). */
+    public function pro_key_save($data): array
+    {
+        $this->proAllowed();
+        $state = (new Pro($this->getDi()))->saveKey((string) ($data['key'] ?? ''));
+        $this->getDi()['logger']->info('ClientFence: a licence key for the paid plans was saved');
+
+        return $state;
+    }
+
+    /** Check now: asks the licensing server about the saved key. */
+    public function pro_check(): array
+    {
+        $this->proAllowed();
+
+        return (new Pro($this->getDi()))->check();
+    }
+
+    /** Installs or updates the paid modules (the page follows it with pro_install_progress). */
+    public function pro_install(): array
+    {
+        $this->proAllowed();
+        $installed = (new Pro($this->getDi()))->install();
+        $this->getDi()['logger']->info('ClientFence: paid modules %s installed', $installed['version']);
+
+        return $installed;
+    }
+
+    /** The running install's step (1 to 5; 6 is done) and its error. */
+    public function pro_install_progress(): array
+    {
+        $this->proAllowed();
+
+        return (new Pro($this->getDi()))->progress();
+    }
+
+    /** Remove key and Pro: the paid modules are switched off and their files removed; their data stays. */
+    public function pro_remove(): bool
+    {
+        $this->proAllowed();
+        (new Pro($this->getDi()))->remove();
+        $this->getDi()['logger']->info('ClientFence: the licence key and the paid modules were removed');
+
+        return true;
+    }
+
+    private function proAllowed(): void
+    {
+        if (!$this->canArrangeDashboard()) {
+            throw new InformationException('Only Super Administrators can manage ClientFence Pro.');
+        }
     }
 
     private function setupAllowed(): void

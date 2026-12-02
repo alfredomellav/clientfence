@@ -1,7 +1,8 @@
 /**
  * Store page (mod_order_index.html.twig): category tabs, the billing-cycle switch that updates
  * every card (price, "per", monthly price, Select link) and its "Save up to" badges, and the
- * "Show all features" buttons.
+ * "Show all features" buttons. A category link (/order/category/<slug>) opens on its tab (data-open-category), and each tab
+ * puts its own link in the address bar so it can be shared.
  */
 import { MONTHS, cycleTexts, fill, moneyFormatter, readJson } from './store-utils.js';
 
@@ -19,7 +20,7 @@ export default function initStore(root) {
     }
   };
   let cycle = root.dataset.cycle || '';
-  let category = '';
+  let category = [...root.querySelectorAll('.bf-tab')].some((tab) => tab.dataset.category === root.dataset.openCategory) ? root.dataset.openCategory : '';
 
   const render = () => {
     cards.forEach((card) => {
@@ -81,6 +82,9 @@ export default function initStore(root) {
     root.querySelectorAll('[data-category-note]').forEach((note) => {
       note.hidden = note.dataset.categoryNote !== category;
     });
+    root.querySelectorAll('[data-category-head]').forEach((head) => {
+      head.hidden = head.dataset.categoryHead !== category;
+    });
     root.querySelectorAll('.bf-tab').forEach((tab) => {
       const on = tab.dataset.category === category;
       tab.classList.toggle('is-on', on);
@@ -100,6 +104,10 @@ export default function initStore(root) {
     } else if (tab) {
       category = tab.dataset.category;
       render();
+      const link = tab.dataset.slug ? root.dataset.categoryUrl + encodeURIComponent(tab.dataset.slug) : root.dataset.storeUrl;
+      if (link) {
+        window.history.replaceState(null, '', link);
+      }
     } else if (showAll) {
       const list = showAll.previousElementSibling;
       const open = showAll.getAttribute('aria-expanded') !== 'true';

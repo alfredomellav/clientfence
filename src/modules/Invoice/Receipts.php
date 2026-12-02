@@ -55,9 +55,10 @@ class Receipts
      * to before tax (the cart page): a taxed fee adds its tax at the client's rate. fee_terms: the method's
      * {percent, fixed, taxable} for this client.
      */
-    public static function paymentMethods(\Pimple\Container $di, float $amount, string $currency, bool $subscribable = false, ?\Model_Invoice $invoice = null, ?float $taxed = null): array
+    public static function paymentMethods(\Pimple\Container $di, float $amount, string $currency, bool $subscribable = false, ?\Model_Invoice $invoice = null, ?float $taxed = null, ?array $categoryGateways = null): array
     {
         $gatewayService = $di['mod_service']('Invoice', 'PayGateway');
+        $categoryGateways = $invoice === null ? $categoryGateways : ServicePayGateway::invoiceCategoryGateways($di, $invoice);
         $methods = [];
         $clientId = $invoice !== null ? (int) $invoice->client_id : ((int) ($di['session']->get('client_id') ?? 0) ?: null);
         $amount = $invoice !== null ? GatewayFees::base($di, $invoice) : $amount;
@@ -65,10 +66,13 @@ class Receipts
         $deposit = $invoice !== null && $di['mod_service']('Invoice')->isInvoiceTypeDeposit($invoice) && !MassPay::is($di, (int) $invoice->id);
         $client = $invoice === null && $taxed !== null && $clientId !== null ? $di['db']->load('Client', $clientId) : null;
         $rate = $client instanceof \Model_Client && $client->id ? (float) $di['mod_service']('Invoice', 'Tax')->getTaxRateForClient($client) : 0.0;
+        // Only the methods the invoice's site offers; before it exists, the site a signed-in client's new invoice goes on, else the current one (ClientFence\Site::visible()).
+        $site = $invoice !== null ? \ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id) : ($clientId !== null ? \ClientFence\Site::forNew($di, $clientId) : null);
         // ClientFence (GitHub #43): in the order set on Payment Gateways; the first one is picked by default.
         foreach ($di['db']->find('PayGateway', 'enabled = 1 ORDER BY position, id') as $gateway) {
-            if (!in_array($currency, $gatewayService->getAcceptedCurrencies($gateway), true)
-                || !($gateway->allow_single || ($subscribable && $gateway->allow_recurrent))) {
+            if (($categoryGateways !== null && !in_array((int) $gateway->id, $categoryGateways, true))
+                || !in_array($currency, $gatewayService->getAcceptedCurrencies($gateway), true)
+                || !($gateway->allow_single || ($subscribable && $gateway->allow_recurrent)) || !\ClientFence\Site::shows($di, 'gateway', (int) $gateway->id, $site)) {
                 continue;
             }
             $class = $gatewayService->getAdapterClassName($gateway);
@@ -147,7 +151,8 @@ class Receipts
             // An issued invoice only (approved = 1): a draft is not the client's yet.
             ? $di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1', [$hash, $clientId])
             : null;
-        if (!$invoice instanceof \Model_Invoice) {
+        // On a site that keeps its records apart, that site's invoices only (ClientFence\Site::recordScope()).
+        if (!$invoice instanceof \Model_Invoice || !\ClientFence\Site::recordInScope($di, 'invoice', (int) $invoice->id)) {
             throw new InformationException('Invoice not found');
         }
         if ($invoice->status !== \Model_Invoice::STATUS_UNPAID) {
@@ -158,13 +163,15 @@ class Receipts
     }
 
     /**
-     * An enabled manual payment method (Custom or built on it) by id; throws otherwise.
+     * An enabled manual payment method (Custom or built on it) by id, for $invoice one its site offers
+     * (ClientFence\Site::visible()); throws otherwise.
      */
-    public static function manualGateway(\Pimple\Container $di, int $gatewayId): \Model_PayGateway
+    public static function manualGateway(\Pimple\Container $di, int $gatewayId, ?\Model_Invoice $invoice = null): \Model_PayGateway
     {
         $gateway = $di['db']->findOne('PayGateway', 'id = ? AND enabled = 1', [$gatewayId]);
         if (!$gateway instanceof \Model_PayGateway
-            || !is_a($di['mod_service']('Invoice', 'PayGateway')->getAdapterClassName($gateway), \Payment_Adapter_Custom::class, true)) {
+            || !is_a($di['mod_service']('Invoice', 'PayGateway')->getAdapterClassName($gateway), \Payment_Adapter_Custom::class, true)
+            || ($invoice !== null && !\ClientFence\Site::shows($di, 'gateway', $gatewayId, \ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id)))) {
             throw new InformationException('Choose a payment method that takes transfers.');
         }
 
@@ -250,6 +257,11 @@ class Receipts
         try {
             $invoiceArray = $di['mod_service']('Invoice')->toApiArray($invoice);
             $number = (string) ($invoiceArray['serie_nr'] ?? $invoice->id);
+            $ref = '#' . $number;
+            // Keep the # before the invoice number in right-to-left text.
+            if (\ClientFence\Twig\Extension\RtlDateExtension::isRtl(\Locale::getDefault())) {
+                $ref = "\u{2066}" . $ref . "\u{2069}";
+            }
             $amount = number_format((float) $invoiceArray['total'], 2) . ' ' . $invoice->currency;
             $link = $di['url']->link('receipt/' . $id);
             $support = $di['mod_service']('support');
@@ -260,10 +272,13 @@ class Receipts
                 throw new \ClientFence\Exception('No help desk for payment receipts.');
             }
             $ticketId = $support->ticketCreateForClient($client, $helpdesk, [
-                'subject' => 'Payment receipt: invoice #' . $number,
+                'subject' => __trans('Payment receipt: invoice :number', [':number' => $ref]),
                 'support_helpdesk_id' => $helpdesk->getId(),
-                'content' => "I paid invoice #{$number} ({$amount}) by {$gateway->name}. The receipt is attached.\n\n"
-                    . "Receipt: [{$name}]({$link})",
+                'content' => __trans('I paid invoice :number (:amount) by :gateway. The receipt is attached.', [
+                    ':number' => $ref,
+                    ':amount' => $amount,
+                    ':gateway' => $gateway->name,
+                ]) . "\n\n" . __trans('Receipt') . ": [{$name}]({$link})",
             ]);
         } catch (\Throwable $e) {
             @unlink($dir . '/' . $id . '.bin');

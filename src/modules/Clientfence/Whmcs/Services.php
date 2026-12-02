@@ -70,6 +70,7 @@ final class Services
         private readonly Map $map,
         private readonly Catalogue $catalogue,
         private readonly string $now,
+        private string $system = 'WHMCS',
     ) {
     }
 
@@ -323,6 +324,11 @@ final class Services
         if ($sld === '' && $status !== 'canceled') {
             $this->warn(sprintf('%s is a hosting account without a domain: enter its domain on the order before its server is switched on.', $name));
         }
+        // Servicehosting's renewal refuses an account without a username (never created on the server).
+        $username = self::cut($row['username'] ?? '', 255);
+        if ($username === '' && in_array($status, ['active', 'suspended'], true)) {
+            $this->warn(sprintf('%s is a hosting account without a username: link it to its account on the server before it renews, or the renewal fails.', $name));
+        }
         if (!$this->map->has('skipped', 'notice:hostingpasswords')) {
             $this->map->put('skipped', 'notice:hostingpasswords', 0);
             $this->warn('Hosting account passwords were not imported: ClientFence does not store them. Clients and staff set a new one from the hosting account page when needed.');
@@ -334,7 +340,7 @@ final class Services
             'sld' => $sld === '' ? null : $sld,
             'tld' => $tld === '' ? null : $tld,
             'ip' => self::cut($ip, 45) ?: null,
-            'username' => self::cut($row['username'] ?? '', 255) ?: null,
+            'username' => $username ?: null,
             'pass' => self::PASSWORD_PLACEHOLDER,
             'reseller' => !empty($productConfig['reseller']) ? 1 : 0,
             'created_at' => $this->now, 'updated_at' => $this->now,
@@ -638,7 +644,7 @@ final class Services
         $request = $this->cancelRequest($cancelId);
         $reason = match ($status) {
             'suspended' => trim((string) ($row['suspendreason'] ?? '')) ?: null,
-            'canceled' => trim(sprintf('%s in WHMCS%s', ucwords($whmcsStatus) ?: 'Ended', $request === null || $request['reason'] === '' ? '' : ': ' . $request['reason'])),
+            'canceled' => trim(sprintf('%s in %s%s', ucwords($whmcsStatus) ?: 'Ended', $this->system, $request === null || $request['reason'] === '' ? '' : ': ' . $request['reason'])),
             default => null,
         };
         $values['config'] = json_encode($values['config'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -668,7 +674,7 @@ final class Services
         $orderId = (int) $this->db->lastInsertId();
         $this->db->insert('client_order_status', [
             'client_order_id' => $orderId, 'status' => $status,
-            'notes' => sprintf('Imported from WHMCS (%s, status %s)', $name, (string) ($row['domainstatus'] ?? $row['status'] ?? '')),
+            'notes' => sprintf('Imported from %s (%s, status %s)', $this->system, $name, (string) ($row['domainstatus'] ?? $row['status'] ?? '')),
             'created_at' => $this->now, 'updated_at' => $this->now,
         ]);
         $subscription = trim((string) ($row['subscriptionid'] ?? ''));
@@ -683,7 +689,7 @@ final class Services
             \ClientFence\Mod\Order\CancelRequests::insert(
                 $this->db, $orderId, (int) $values['client_id'],
                 strcasecmp($request['type'], 'Immediate') === 0 ? \ClientFence\Mod\Order\CancelRequests::IMMEDIATE : \ClientFence\Mod\Order\CancelRequests::END_OF_PERIOD,
-                $request['reason'] === '' ? 'Cancellation requested in WHMCS' : $request['reason'], $request['date'] ?? $this->now,
+                $request['reason'] === '' ? 'Cancellation requested in ' . $this->system : $request['reason'], $request['date'] ?? $this->now,
             );
             $this->warn(sprintf('%s has a cancellation request (%s): it waits in Orders > Cancellation Requests.', $name, $request['type'] ?: 'no type'));
         }

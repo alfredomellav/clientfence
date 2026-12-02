@@ -21,6 +21,7 @@ class Client extends \ClientFence\Api\AbstractApi
      *
      * @optional string $ns3 - 3 Nameserver hostname, ie: ns3.mydomain.com
      * @optional string $ns4 - 4 Nameserver hostname, ie: ns4.mydomain.com
+     * @optional string $ns5 - 5 Nameserver hostname, ie: ns5.mydomain.com
      *
      * @return true
      */
@@ -89,13 +90,15 @@ class Client extends \ClientFence\Api\AbstractApi
     /**
      * Retrieve domain transfer code.
      *
-     * @return string - transfer code
+     * @optional bool $details - return ['code', 'emailed'] instead of the code
+     *
+     * @return string|array{code: string, emailed: bool}
      */
     public function get_transfer_code($data)
     {
         $s = $this->_getService($data);
 
-        return $this->getService()->getTransferCode($s);
+        return $this->getService()->getTransferCode($s, filter_var($data['details'] ?? false, FILTER_VALIDATE_BOOLEAN));
     }
 
     /**

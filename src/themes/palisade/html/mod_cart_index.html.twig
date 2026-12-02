@@ -39,7 +39,9 @@
     {# The invoice's taxed lines before tax, for the tax of a taxed payment fee (checkout.js does the same). #}
     {% set taxed = inclusive ? (tax.rate > 0 ? (total * 100 / (100 + tax.rate))|round(2) : 0) : total %}
     {# ClientFence core patch: a cart with a recurring item can start a subscription, so recurring-only gateways are offered too, as checkout accepts them. #}
-    {% set methods = client and due > 0 and not from_balance ? guest.invoice_payment_methods({ amount: due, currency: cur.code, taxed: taxed, subscribable: cart.items|filter(i => i.period|default(false))|length > 0 ? 1 : 0 }) : [] %}
+    {# ClientFence core patch: only the methods every product category in the cart allows (cart), as checkout accepts; none in common is said, as checkout says it. #}
+    {% set methods = client and due > 0 and not from_balance ? guest.invoice_payment_methods({ amount: due, currency: cur.code, taxed: taxed, cart: 1, subscribable: cart.items|filter(i => i.period|default(false))|length > 0 ? 1 : 0 }) : [] %}
+    {% set methods_apart = client and due > 0 and not from_balance and not methods and guest.invoice_payment_methods({ amount: due, currency: cur.code, subscribable: cart.items|filter(i => i.period|default(false))|length > 0 ? 1 : 0 }) is not empty %}
     {% set back = 'cart' %}
     <script nonce="{{ csp_nonce }}" type="application/json" data-bf-cart-data>{{ {
         urls: { invoice: 'invoice'|url, banklink: 'invoice/banklink'|url, service: 'order/service/manage'|url },
@@ -102,10 +104,14 @@
                 {% endif %}
             </section>
 
-            {% if methods %}
+            {% if methods or methods_apart %}
                 <section class="card bf-card bf-section" aria-labelledby="bf-h-pay">
                     <h2 id="bf-h-pay">{{ 'Payment method'|trans }}</h2>
-                    {{ include('partials/pay_methods.html.twig', { methods: methods, context: 'checkout', amount: due, currency: cur.code }) }}
+                    {% if methods %}
+                        {{ include('partials/pay_methods.html.twig', { methods: methods, context: 'checkout', amount: due, currency: cur.code }) }}
+                    {% else %}
+                        <p class="mb-0 bf-hint">{{ 'These products cannot be paid with the same payment method. Please order them separately.'|trans }}</p>
+                    {% endif %}
                 </section>
             {% endif %}
         </div>
@@ -145,12 +151,14 @@
                     </form>
                 {% endif %}
 
+                {# ClientFence core patch: the Terms and Privacy Policy addresses of the site the page is on (ClientFence\Site::presentation()), else these pages. #}
+                {% set terms_href = guest.system_company.terms_url|default('tos'|url) %}{% set privacy_href = guest.system_company.privacy_url|default('privacy-policy'|url) %}
                 {% if client %}
                     <form class="d-flex flex-column gap-2" data-bf-cart-checkout novalidate>
                         {% if settings.checkout_tos|default('0') == 'explicit' %}
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" id="bf-tos" required>
-                                <label class="form-check-label" for="bf-tos">{{ 'I agree to the'|trans }} <a href="{{ 'tos'|url }}" target="_blank">{{ 'Terms of Service'|trans }}</a> {{ 'and'|trans }} <a href="{{ 'privacy-policy'|url }}" target="_blank">{{ 'Privacy Policy'|trans }}</a>.</label>
+                                <label class="form-check-label" for="bf-tos">{{ 'I agree to the'|trans }} <a href="{{ terms_href }}" target="_blank">{{ 'Terms of Service'|trans }}</a> {{ 'and'|trans }} <a href="{{ privacy_href }}" target="_blank">{{ 'Privacy Policy'|trans }}</a>.</label>
                             </div>
                         {% endif %}
                         {# ClientFence: the button's amount is what the chosen method takes, its gateway fee included (Receipts::paymentMethods() total). #}
@@ -163,7 +171,7 @@
                     <a class="btn btn-primary bf-pay-btn d-inline-flex align-items-center justify-content-center" href="{{ 'login'|url({ back: '/cart' }) }}">{{ 'Sign in to continue'|trans }}</a>
                 {% endif %}
                 {% if settings.checkout_tos|default('0') == 'implicit' %}
-                    <span class="bf-hint bf-small">{{ 'By completing your order, you agree to our'|trans }} <a href="{{ 'tos'|url }}" target="_blank">{{ 'Terms of Service'|trans }}</a> {{ 'and'|trans }} <a href="{{ 'privacy-policy'|url }}" target="_blank">{{ 'Privacy Policy'|trans }}</a>.</span>
+                    <span class="bf-hint bf-small">{{ 'By completing your order, you agree to our'|trans }} <a href="{{ terms_href }}" target="_blank">{{ 'Terms of Service'|trans }}</a> {{ 'and'|trans }} <a href="{{ privacy_href }}" target="_blank">{{ 'Privacy Policy'|trans }}</a>.</span>
                 {% endif %}
             </div>
         </aside>

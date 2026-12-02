@@ -21,10 +21,13 @@ class ProductCategoryRepository extends EntityRepository
     /**
      * @return array<int, string|null>
      */
-    public function getPairs(): array
+    public function getPairs(bool $excludeHidden = false): array
     {
-        $rows = $this->createQueryBuilder('c')
-            ->select('c.id, c.title')
+        $query = $this->createQueryBuilder('c')->select('c.id, c.title');
+        if ($excludeHidden) {
+            $query->andWhere('c.hidden = false');
+        }
+        $rows = $query
             ->orderBy('c.id', 'ASC')
             ->getQuery()
             ->getArrayResult();
@@ -37,7 +40,10 @@ class ProductCategoryRepository extends EntityRepository
         return $pairs;
     }
 
-    public function getEnabledVisibleSearchQueryBuilder(): QueryBuilder
+    /**
+     * @param list<int>|null $visibleIds ClientFence core patch: only categories with one of these products (ClientFence\Site::visible())
+     */
+    public function getEnabledVisibleSearchQueryBuilder(?array $visibleIds = null, ?array $categoryIds = null, bool $excludeHidden = false): QueryBuilder
     {
         // Arbitrary joins are treated as additional roots by Doctrine's paginator, which adds
         // their identifiers to the SELECT and breaks this aggregate under ONLY_FULL_GROUP_BY.
@@ -46,6 +52,7 @@ class ProductCategoryRepository extends EntityRepository
                 ->select('1')
                 ->from(Product::class, 'p'),
             'p',
+            $visibleIds,
         );
 
         $maximumPriority = $this->applyEnabledVisibleProductFilters(
@@ -53,9 +60,21 @@ class ProductCategoryRepository extends EntityRepository
                 ->select('MAX(priorityProduct.priority)')
                 ->from(Product::class, 'priorityProduct'),
             'priorityProduct',
+            $visibleIds,
         );
 
         $queryBuilder = $this->createQueryBuilder('c');
+        // ClientFence core patch: hidden categories stay reachable by their direct links.
+        if ($excludeHidden) {
+            $queryBuilder->andWhere('c.hidden = false');
+        }
+        // ClientFence core patch: visibility(product_category) limits category pagination.
+        if ($categoryIds !== null) {
+            $queryBuilder->andWhere('c.id IN (:categoryIds)')->setParameter('categoryIds', $categoryIds ?: [0]);
+        }
+        if ($visibleIds !== null) {
+            $queryBuilder->setParameter('visibleIds', $visibleIds ?: [0]);
+        }
 
         return $queryBuilder
             ->andWhere($queryBuilder->expr()->exists($productFilter->getDQL()))
@@ -66,13 +85,16 @@ class ProductCategoryRepository extends EntityRepository
             ->orderBy('maxPriority', 'ASC');
     }
 
-    private function applyEnabledVisibleProductFilters(QueryBuilder $queryBuilder, string $alias): QueryBuilder
+    private function applyEnabledVisibleProductFilters(QueryBuilder $queryBuilder, string $alias, ?array $visibleIds = null): QueryBuilder
     {
-        return $queryBuilder
+        $queryBuilder
             ->andWhere(sprintf('%s.productCategoryId = c.id', $alias))
             ->andWhere(sprintf('%s.status = :status', $alias))
             ->andWhere(sprintf('%s.hidden = :hidden', $alias))
             ->andWhere(sprintf('%s.isAddon = :isAddon', $alias));
+
+        // ClientFence core patch: the site's products only (ClientFence\Site::visible()).
+        return $visibleIds === null ? $queryBuilder : $queryBuilder->andWhere(sprintf('%s.id IN (:visibleIds)', $alias));
     }
 
     public function findById(int $id): ?ProductCategory

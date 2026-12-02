@@ -23,11 +23,17 @@ class Guest extends \ClientFence\Api\AbstractApi
      * Get paginated list of products.
      *
      * @return array
+     * ClientFence core patch: visibility(product_category) limits store products and groups.
      */
     public function get_list($data)
     {
         $data['status'] = 'enabled';
+        // ClientFence core patch: switching off a module leaves its products' status as saved.
+        $data['exclude_types'] = \ClientFence\ServiceTypes::switchedOff($this->getDi());
         $data['show_hidden'] = false;
+        // ClientFence core patch: only the products this site offers (ClientFence\Site::visible()).
+        $data['visible_ids'] = \ClientFence\Site::visible($this->getDi(), 'product');
+        $data['visible_category_ids'] = \ClientFence\Site::visible($this->getDi(), 'product_category');
 
         return $this->pricedService()->getPaginatedProducts($data);
     }
@@ -43,7 +49,12 @@ class Guest extends \ClientFence\Api\AbstractApi
         $data['active_only'] = true;
         // ClientFence core patch: only what the store shows, as get_list (enabled, not hidden).
         $data['status'] = 'enabled';
+        // ClientFence core patch: the store pairs follow the store list's service module availability.
+        $data['exclude_types'] = \ClientFence\ServiceTypes::switchedOff($this->getDi());
         $data['show_hidden'] = false;
+        // ClientFence core patch: the store pairs follow the site's products as the store list does.
+        $data['visible_ids'] = \ClientFence\Site::visible($this->getDi(), 'product');
+        $data['visible_category_ids'] = \ClientFence\Site::visible($this->getDi(), 'product_category');
         $service = $this->getService();
 
         return $service->getPairs($data);
@@ -88,8 +99,28 @@ class Guest extends \ClientFence\Api\AbstractApi
     public function category_get_list($data)
     {
         $data['status'] = 'enabled';
+        // ClientFence core patch: only the categories with a product this site offers (ClientFence\Site::visible()).
+        $data['visible_ids'] = \ClientFence\Site::visible($this->getDi(), 'product');
+        $data['visible_category_ids'] = \ClientFence\Site::visible($this->getDi(), 'product_category');
 
-        return $this->pricedService()->getPaginatedProductCategories($data);
+        return $this->pricedService()->getPaginatedProductCategories($data, excludeHidden: true);
+    }
+
+    /**
+     * ClientFence core patch: a category's direct link remains available when hidden.
+     *
+     * @required string $slug - category link name
+     */
+    public function category_get($data): array
+    {
+        $service = $this->pricedService();
+        $slug = $data['slug'] ?? null;
+        $category = is_string($slug) ? $service->findProductCategoryBySlug($slug) : null;
+        if ($category === null || !\ClientFence\Site::shows($this->getDi(), 'product_category', $category->getId())) {
+            throw new \ClientFence\InformationException(__trans('Category not found'), null, 404);
+        }
+
+        return $service->toProductCategoryApiArray($category);
     }
 
     /**
@@ -99,7 +130,10 @@ class Guest extends \ClientFence\Api\AbstractApi
      */
     public function category_get_pairs($data)
     {
-        return $this->getService()->getProductCategoryPairs($data);
+        $pairs = $this->getService()->getProductCategoryPairs($data, excludeHidden: true);
+        $visible = \ClientFence\Site::visible($this->getDi(), 'product_category');
+
+        return $visible === null ? $pairs : array_intersect_key($pairs, array_flip($visible));
     }
 
     /**
@@ -108,20 +142,26 @@ class Guest extends \ClientFence\Api\AbstractApi
      */
     private function pricedService(): \ClientFence\Mod\Product\Service
     {
+        return $this->getService()->inCurrency($this->visitorCurrency());
+    }
+
+    /** ClientFence: the visitor's currency (the cart's), null for the default one. */
+    private function visitorCurrency(): ?string
+    {
         try {
             $cart = $this->getDi()['mod_service']('cart');
-            $currency = $cart instanceof \ClientFence\Mod\Cart\Service ? $cart->sessionCurrencyCode() : null;
         } catch (\Throwable) {
-            $currency = null;
+            $cart = null;
         }
 
-        return $this->getService()->inCurrency($currency);
+        // ClientFence core patch: a failed site currency choice must reach the catalogue caller.
+        return $cart instanceof \ClientFence\Mod\Cart\Service ? $cart->sessionCurrencyCode() : null;
     }
 
     /**
      * ClientFence core patch: configurable options (Product/Options.php). The options an active product
      * offers on the order form, with their values and prices in the default currency (keys per
-     * Options::PRICE_KEYS). `product_id`.
+     * Options::PRICE_KEYS; a site's own prices as their equivalents). `product_id`.
      */
     public function options($data): array
     {
@@ -130,6 +170,7 @@ class Guest extends \ClientFence\Api\AbstractApi
             throw new \ClientFence\InformationException('Product not found');
         }
 
-        return \ClientFence\Mod\Product\Options::forProduct($this->getDi(), (int) $model->getId());
+        // ClientFence core patch: the site's own option prices, in the visitor's currency as the cart bills them.
+        return \ClientFence\Mod\Product\Options::forProduct($this->getDi(), (int) $model->getId(), currency: $this->visitorCurrency());
     }
 }

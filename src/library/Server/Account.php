@@ -22,6 +22,7 @@ class Server_Account
     private ?string $ns_2 = null;
     private ?string $ns_3 = null;
     private ?string $ns_4 = null;
+    private ?string $ns_5 = null;
     private ?string $note = null;
     // ClientFence core patch: a stored panel subscription keeps lifecycle actions on their hosting service.
     private ?string $panelOrgId = null;
@@ -359,6 +360,18 @@ class Server_Account
     public function setNs4(?string $ns4): static
     {
         $this->ns_4 = $ns4;
+
+        return $this;
+    }
+
+    public function getNs5(): ?string
+    {
+        return $this->ns_5;
+    }
+
+    public function setNs5(?string $ns5): static
+    {
+        $this->ns_5 = $ns5;
 
         return $this;
     }

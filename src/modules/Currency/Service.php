@@ -55,6 +55,37 @@ class Service implements InjectionAwareInterface
         return $this->currencyRepository;
     }
 
+    /**
+     * Site modules may offer siteDefaultCurrency(\ClientFence\Site $site): ?string for work without a currency.
+     * Null keeps the caller's default. A failed or invalid answer, or a site offering no currencies, blocks new pricing.
+     */
+    public static function siteDefault(\Pimple\Container $di, \ClientFence\Site $site): ?Currency
+    {
+        $offered = \ClientFence\Site::visible($di, 'currency', $site);
+        // ClientFence core patch: new prices must not use a different currency when the site default fails.
+        try {
+            // @phpstan-ignore method.notFound (capability() returns only a service that has the method)
+            $code = \ClientFence\Site::capability($di, $site->key, 'siteDefaultCurrency')?->siteDefaultCurrency($site);
+        } catch (\Throwable $e) {
+            $di['logger']->warning(sprintf('Could not select a currency for %s: %s', $site->host, $e->getMessage()));
+            throw new InformationException('Currency selection is unavailable on this site.');
+        }
+
+        if ($offered !== []) {
+            if ($code === null) {
+                return null;
+            }
+            if (is_string($code) && preg_match('/^[A-Z]{3}\z/', $code) === 1 && ($offered === null || in_array($code, $offered, true))) {
+                $currency = $di['mod_service']('currency')->getCurrencyRepository()->findOneByCode($code);
+                if ($currency instanceof Currency) {
+                    return $currency;
+                }
+            }
+        }
+
+        throw new InformationException('Currency selection is unavailable on this site.');
+    }
+
     public function getModulePermissions(): array
     {
         return [

@@ -59,33 +59,48 @@ class Service implements InjectionAwareInterface
     protected ?ProductOrderRepository $productOrderRepository = null;
     /** ClientFence: the currency of inCurrency() (null: the default currency). */
     private ?string $priceCurrency = null;
+    // ClientFence core patch: site prices (CurrencyPrices::site()) are asked in the currency asked for, on inCurrency()'s site.
+    private ?string $askedCurrency = null;
+    private ?\ClientFence\Site $priceSite = null;
 
     /**
      * ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php). This service with
      * product and TLD prices in $currency: its fixed prices as their default-currency equivalents,
      * the rest unchanged. Callers convert at the rate as before; null or a currency without fixed
-     * prices returns the service as it is.
+     * prices returns the service as it is. With a site module, the prices of `$site` (null:
+     * Site::current() when priced; an order's: CurrencyPrices::orderSite()) come first.
      */
-    public function inCurrency(?string $currency): static
+    public function inCurrency(?string $currency, ?\ClientFence\Site $site = null): static
     {
-        $currency = $currency !== null && $currency !== '' && CurrencyPrices::rate($this->getDbalConnection(), $currency) !== null ? strtoupper($currency) : null;
-        if ($currency === $this->priceCurrency) {
+        $asked = $currency !== null && $currency !== '' ? strtoupper($currency) : null;
+        $currency = $asked !== null && CurrencyPrices::rate($this->getDbalConnection(), $asked) !== null ? $asked : null;
+        // Only a site module prices a currency without fixed prices: without one the service stays as it is.
+        $asked = $currency ?? ($this->di !== null && \ClientFence\Site::active($this->di) ? $asked : null);
+        if ($currency === $this->priceCurrency && $asked === $this->askedCurrency && $site === $this->priceSite) {
             return $this;
         }
         $copy = clone $this;
         $copy->priceCurrency = $currency;
+        $copy->askedCurrency = $asked;
+        $copy->priceSite = $site;
 
         return $copy;
     }
 
-    /** ClientFence: a default-currency amount, or the fixed price of inCurrency()'s currency (CurrencyPrices.php). */
+    /** ClientFence: whether prices go through CurrencyPrices: fixed prices of inCurrency()'s currency, or a site module's. */
+    private function exactPrices(): bool
+    {
+        return $this->priceCurrency !== null || ($this->di !== null && \ClientFence\Site::active($this->di));
+    }
+
+    /** ClientFence: a default-currency amount, or the site's or fixed price of inCurrency()'s currency (CurrencyPrices.php). */
     private function currencyBase(string $kind, int $refId, string $period, string $field, float $base): float
     {
-        if ($this->priceCurrency === null) {
+        if (!$this->exactPrices()) {
             return $base;
         }
 
-        return CurrencyPrices::base($this->getDbalConnection(), $kind, $refId, $this->priceCurrency, $period, $field, $base);
+        return CurrencyPrices::priced($this->getDbalConnection(), $this->di, $this->priceSite, $kind, $refId, $this->askedCurrency, $period, $field, $base);
     }
 
     /** ClientFence: a TLD's price for an action (register, renew, transfer), per year, in inCurrency()'s terms. */
@@ -250,7 +265,8 @@ class Service implements InjectionAwareInterface
             'icon_url' => $model->getIconUrl(),
 
             // stock control
-            'allow_quantity_select' => $model->isAllowQuantitySelect(),
+            // ClientFence core patch: no quantity field for a product type of one unit per order (ServiceTypes).
+            'allow_quantity_select' => $model->isAllowQuantitySelect() && !\ClientFence\ServiceTypes::singleUnit($this->di, $model->getType()),
 
             // Exposed publicly so the order form can be fetched during guest checkout.
             'form_id' => $model->getFormId(),
@@ -400,7 +416,10 @@ class Service implements InjectionAwareInterface
             }
 
             $addon = $this->getAddonById((int) $addonId);
-            if (!$addon instanceof Product || $addon->getStatus() !== 'enabled' || !in_array((int) $addonId, $validAddons)) {
+            // ClientFence core patch: selected add-ons bypass the active product finders.
+            // ClientFence core patch: nor one the site does not offer (ClientFence\Site::visible()).
+            if (!$addon instanceof Product || $addon->getStatus() !== 'enabled' || !in_array((int) $addonId, $validAddons)
+                || \ClientFence\ServiceTypes::isSwitchedOff($this->di, $addon->getType()) || !\ClientFence\Site::shows($this->di, 'product', (int) $addonId) || !\ClientFence\Site::shows($this->di, 'product_category', $addon->getProductCategoryId())) {
                 throw new \ClientFence\InformationException('One or more of your selected add-ons are invalid for the associated product.');
             }
 
@@ -421,7 +440,7 @@ class Service implements InjectionAwareInterface
 
         // ClientFence core patch: staff Add New Order keys ("Already set up", "Start date") never come from a client's cart; no form field name starts with _.
         if (!$staff) {
-            unset($config['import'], $config['_start_date']);
+            unset($config['import'], $config['_start_date'], $config['_import_fields']);
         }
 
         // Strip client-supplied keys the product-type service hasn't declared
@@ -492,9 +511,10 @@ class Service implements InjectionAwareInterface
     {
         $pricing = $this->getDomainPricingRepository()->getActivePricingByTld();
         // ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php).
-        if ($this->priceCurrency !== null) {
+        if ($this->exactPrices()) {
             foreach ($pricing as $key => $tld) {
-                $pricing[$key] = CurrencyPrices::tld($this->getDbalConnection(), $this->priceCurrency, $tld);
+                // ClientFence core patch: a site's own TLD prices are shown as they are billed.
+                $pricing[$key] = CurrencyPrices::tld($this->getDbalConnection(), $this->askedCurrency, $tld, $this->di, $this->priceSite);
             }
         }
 
@@ -511,7 +531,8 @@ class Service implements InjectionAwareInterface
             $productPayment = $this->getProductPaymentById((int) $product->getProductPaymentId());
 
             // ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php).
-            return CurrencyPrices::pricing($this->getDbalConnection(), (int) $product->getId(), $this->priceCurrency, $this->toProductPaymentApiArray($productPayment));
+            // ClientFence core patch: a site's own product prices are shown as they are billed.
+            return CurrencyPrices::pricing($this->getDbalConnection(), (int) $product->getId(), $this->askedCurrency, $this->toProductPaymentApiArray($productPayment), $this->di, $this->priceSite);
         }
 
         throw new \ClientFence\Exception('Product pricing could not be determined.');
@@ -806,14 +827,15 @@ class Service implements InjectionAwareInterface
     /**
      * @return mixed[]
      */
-    public function getProductCategoryPairs(array $data = []): array
+    public function getProductCategoryPairs(array $data = [], bool $excludeHidden = false): array
     {
-        return $this->getProductCategoryRepository()->getPairs();
+        return $this->getProductCategoryRepository()->getPairs($excludeHidden);
     }
 
-    public function updateCategory(ProductCategory $productCategory, $title = null, $description = null, $icon_url = null): bool
+    public function updateCategory(ProductCategory $productCategory, $title = null, $description = null, $icon_url = null, array $store = []): bool
     {
         $this->validateIconUrl($icon_url);
+        $this->applyCategoryStoreFields($productCategory, $store);
 
         // ClientFence core patch (0.8.9 port): omitted category fields retain their saved values.
         if ($title !== null) {
@@ -826,14 +848,14 @@ class Service implements InjectionAwareInterface
             $productCategory->setDescription($description);
         }
         $productCategory->setUpdatedAt(new \DateTime());
-        $this->di['em']->flush();
+        $this->flushCategory();
 
         $this->di['logger']->info('Updated product category #%s', $productCategory->getId());
 
         return true;
     }
 
-    public function createCategory($title, $description = null, $icon_url = null): ?int
+    public function createCategory($title, $description = null, $icon_url = null, array $store = []): ?int
     {
         $this->validateIconUrl($icon_url);
 
@@ -841,13 +863,78 @@ class Service implements InjectionAwareInterface
             ->setTitle($title)
             ->setDescription($description)
             ->setIconUrl($icon_url);
+        $this->applyCategoryStoreFields($model, $store);
+        if ($model->getSlug() === null) {
+            $base = $this->di['tools']->slug($title);
+            if ($base !== '') {
+                $model->setSlug(self::availableCategorySlug($this->di['em']->getConnection(), $base));
+            }
+        }
         $this->di['em']->persist($model);
-        $this->di['em']->flush();
+        $this->flushCategory();
         $id = $model->getId();
+
+        if ($model->getSlug() === null) {
+            $model->setSlug(self::availableCategorySlug($this->di['em']->getConnection(), 'category-' . $id));
+            $this->flushCategory();
+        }
 
         $this->di['logger']->info('Created new product category #%s', $id);
 
         return $id;
+    }
+
+    // ClientFence core patch: category links use the same slug allocation during migration and creation.
+    public static function availableCategorySlug(\Doctrine\DBAL\Connection $db, string $base): string
+    {
+        $slug = $base;
+        for ($suffix = 2; $db->fetchOne('SELECT 1 FROM product_category WHERE slug = ?', [$slug]) !== false; ++$suffix) {
+            $slug = $base . '-' . $suffix;
+        }
+
+        return $slug;
+    }
+
+    private function applyCategoryStoreFields(ProductCategory $category, array $data): void
+    {
+        if (array_key_exists('slug', $data) && ($category->getId() !== null || !in_array($data['slug'], [null, ''], true))) {
+            $slug = $data['slug'];
+            if (!is_string($slug) || strlen($slug) > 255 || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*\z/', $slug)) {
+                throw new \ClientFence\InformationException(__trans('Use up to 255 lowercase letters or digits separated by single hyphens for the category link.'));
+            }
+            $category->setSlug($slug);
+        }
+        if (array_key_exists('hidden', $data)) {
+            $category->setHidden((bool) $data['hidden']);
+        }
+        if (array_key_exists('gateways', $data)) {
+            $category->setGateways($this->categoryGatewayIds((array) ($data['gateways'] ?? [])));
+        }
+        foreach (Translations::categoryStoreFields($data) as $field => $value) {
+            match ($field) {
+                'headline' => $category->setHeadline($value),
+                'tagline' => $category->setTagline($value),
+                'features' => $category->setFeatures($value),
+            };
+        }
+    }
+
+    private function flushCategory(): void
+    {
+        try {
+            $this->di['em']->flush();
+        } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException) {
+            throw new \ClientFence\InformationException(__trans('This category link is already in use.'));
+        }
+    }
+
+    private function categoryGatewayIds(array $gateways): array
+    {
+        $ids = array_values(array_filter($gateways, static fn (mixed $id): bool => (is_int($id) || is_string($id)) && filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false));
+
+        return $ids === [] ? [] : array_map(intval(...), $this->di['dbal']->fetchFirstColumn(
+            'SELECT id FROM pay_gateway WHERE id IN (?) ORDER BY id', [$ids], [\Doctrine\DBAL\ArrayParameterType::INTEGER],
+        ));
     }
 
     public function removeProductCategory(ProductCategory $category): bool
@@ -873,9 +960,15 @@ class Service implements InjectionAwareInterface
 
     public function toProductCategoryApiArray(ProductCategory $model, $deep = true, $identity = null): array
     {
+        $isStaff = $identity instanceof Admin || $identity instanceof \Model_Admin;
         $min_price = 0;
         $products = [];
         $pr = $this->getCategoryProducts($model);
+        // ClientFence core patch: the staff category page counts products from this serializer.
+        if (!$isStaff) {
+            // ClientFence core patch: and only the products the site offers (ClientFence\Site::visible()).
+            $pr = array_filter($pr, fn (Product $product): bool => !\ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) && \ClientFence\Site::shows($this->di, 'product', $product->getId()) && \ClientFence\Site::shows($this->di, 'product_category', $product->getProductCategoryId()));
+        }
 
         $type = null; // identified by first product in category
         foreach ($pr as $p) {
@@ -897,6 +990,11 @@ class Service implements InjectionAwareInterface
             'id' => $model->getId(),
             'title' => $model->getTitle(),
             'description' => $model->getDescription(),
+            'slug' => $model->getSlug(),
+            'hidden' => $model->isHidden(),
+            'headline' => $model->getHeadline(),
+            'tagline' => $model->getTagline(),
+            'features' => $model->getFeatures(),
             'icon_url' => $model->getIconUrl(),
             'created_at' => $this->formatDateTimeValue($model->getCreatedAt()),
             'updated_at' => $this->formatDateTimeValue($model->getUpdatedAt()),
@@ -906,7 +1004,7 @@ class Service implements InjectionAwareInterface
         ];
 
         // ClientFence core patch: clients and guests read the category's texts in the page language (Product/Translations.php).
-        return $identity instanceof Admin || $identity instanceof \Model_Admin ? $result : Translations::overlay($this->di, 'category', $result);
+        return $isStaff ? $result + ['gateways' => $model->getGateways()] : Translations::overlay($this->di, 'category', $result);
     }
 
     /**
@@ -914,7 +1012,11 @@ class Service implements InjectionAwareInterface
      */
     public function findOneActiveById($id): ?Product
     {
-        return $this->getProductRepository()->findActiveById((int) $id);
+        // ClientFence core patch: cart adds by ID require the product's service module to be on.
+        $product = $this->getProductRepository()->findActiveById((int) $id);
+
+        // ClientFence core patch: and a product the site offers (ClientFence\Site::visible()); only clients and guests look products up here.
+        return $product !== null && (\ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) || !\ClientFence\Site::shows($this->di, 'product', $product->getId()) || !\ClientFence\Site::shows($this->di, 'product_category', $product->getProductCategoryId())) ? null : $product;
     }
 
     /**
@@ -922,13 +1024,17 @@ class Service implements InjectionAwareInterface
      */
     public function findOneActiveBySlug($slug): ?Product
     {
-        return $this->getProductRepository()->findActiveBySlug((string) $slug);
+        // ClientFence core patch: direct store links also require the product's service module to be on.
+        $product = $this->getProductRepository()->findActiveBySlug((string) $slug);
+
+        // ClientFence core patch: a store link of a product the site does not offer is not found (ClientFence\Site::visible()).
+        return $product !== null && (\ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) || !\ClientFence\Site::shows($this->di, 'product', $product->getId()) || !\ClientFence\Site::shows($this->di, 'product_category', $product->getProductCategoryId())) ? null : $product;
     }
 
-    public function getPaginatedProductCategories(array $data, $identity = null): array
+    public function getPaginatedProductCategories(array $data, $identity = null, bool $excludeHidden = false): array
     {
         return $this->di['pager']->paginateMappedQuery(
-            $this->getProductCategorySearchQueryBuilder($data),
+            $this->getProductCategorySearchQueryBuilder($data, $excludeHidden),
             PaginationOptions::fromArray($data),
             fn (ProductCategory $category): array => $this->toProductCategoryApiArray($category, true, $identity),
         );
@@ -938,7 +1044,8 @@ class Service implements InjectionAwareInterface
     {
         // ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php): the lowest
         // price as the pricing in that currency has it.
-        if ($this->priceCurrency !== null) {
+        // ClientFence core patch: also a site's own prices (CurrencyPrices::site()).
+        if ($this->exactPrices()) {
             return $this->startingFromPricing($model);
         }
 
@@ -971,6 +1078,16 @@ class Service implements InjectionAwareInterface
     {
         // ClientFence core patch: the client's upgrade list shows the names in the page language (Product/Translations.php).
         $pairs = $this->getUpgradablePairs($this->findProductById($productId));
+        // ClientFence core patch: only products the site offers (ClientFence\Site::visible()).
+        $pairs = array_filter($pairs, fn (int|string $id): bool => \ClientFence\Site::shows($this->di, 'product', (int) $id), ARRAY_FILTER_USE_KEY);
+        $categories = \ClientFence\Site::visible($this->di, 'product_category');
+        if ($categories !== null && $pairs !== []) {
+            foreach ($this->getProductRepository()->findByIds(array_map(intval(...), array_keys($pairs))) as $candidate) {
+                if (!in_array($candidate->getProductCategoryId(), $categories, true)) {
+                    unset($pairs[$candidate->getId()]);
+                }
+            }
+        }
         foreach ($pairs as $id => $title) {
             $pairs[$id] = Translations::text($this->di, 'product', (int) $id, 'title', $title);
         }
@@ -1030,9 +1147,15 @@ class Service implements InjectionAwareInterface
         return $this->getProductRepository()->findEnabledVisibleByCategoryId((int) $model->getId());
     }
 
-    public function getProductCategorySearchQueryBuilder(array $data): QueryBuilder
+    public function getProductCategorySearchQueryBuilder(array $data, bool $excludeHidden = false): QueryBuilder
     {
-        return $this->getProductCategoryRepository()->getEnabledVisibleSearchQueryBuilder();
+        // ClientFence core patch: the site's products (visible_ids, ClientFence\Site::visible()).
+        return $this->getProductCategoryRepository()->getEnabledVisibleSearchQueryBuilder(isset($data['visible_ids']) && is_array($data['visible_ids']) ? array_map(intval(...), $data['visible_ids']) : null, $data['visible_category_ids'] ?? null, $excludeHidden);
+    }
+
+    public function findProductCategoryBySlug(string $slug): ?ProductCategory
+    {
+        return $this->getProductCategoryRepository()->findOneBy(['slug' => $slug]);
     }
 
     public function findProductCategoryById(int $id): ProductCategory
@@ -1261,6 +1384,11 @@ class Service implements InjectionAwareInterface
     {
         $addons = [];
         foreach ($this->getProductAddons($model, $isAdmin) as $addon) {
+            // ClientFence core patch: the store offers no add-on its cart would refuse (a switched-off or paused type).
+            // ClientFence core patch: nor one the site does not offer (ClientFence\Site::visible()).
+            if (!$isAdmin && (\ClientFence\ServiceTypes::isSwitchedOff($this->di, $addon->getType()) || !\ClientFence\Site::shows($this->di, 'product', $addon->getId()) || !\ClientFence\Site::shows($this->di, 'product_category', $addon->getProductCategoryId()))) {
+                continue;
+            }
             $d = $this->toAddonArray($addon, true, $isAdmin);
             $addons[] = $d;
         }
@@ -1388,7 +1516,8 @@ class Service implements InjectionAwareInterface
     {
         $productPayment = $this->getProductPaymentById((int) $model->getProductPaymentId());
         // ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php).
-        $pricing = CurrencyPrices::pricing($this->getDbalConnection(), (int) $model->getId(), $this->priceCurrency, $this->toProductPaymentApiArray($productPayment));
+        // ClientFence core patch: a site's own add-on prices are shown as they are billed.
+        $pricing = CurrencyPrices::pricing($this->getDbalConnection(), (int) $model->getId(), $this->askedCurrency, $this->toProductPaymentApiArray($productPayment), $this->di, $this->priceSite);
         $config = json_decode($model->getConfig() ?? '', true) ?? [];
 
         $result = [
@@ -1491,9 +1620,12 @@ class Service implements InjectionAwareInterface
         return $promoId;
     }
 
+    /** ClientFence core patch: visibility(promo) limits new applications, including code lookups. */
     public function findActivePromoByCode($code): ?Promo
     {
-        return $this->getPromoRepository()->findActiveByCode((string) $code);
+        $promo = $this->getPromoRepository()->findActiveByCode((string) $code);
+
+        return $promo !== null && \ClientFence\Site::shows($this->di, 'promo', $promo->getId()) ? $promo : null;
     }
 
     public function findPromoById(int $id): Promo
@@ -1568,13 +1700,17 @@ class Service implements InjectionAwareInterface
      *
      * @param list<array{product_id: int, config: array, setup?: float, options_setup?: float, order?: array{price: float, quantity: float, rate: float}}> $lines
      * @param bool                                                                                                                  $recurringOnly renewals: only a recurring one
+     * @param \ClientFence\Site|null $renewalSite the resolved order site, even for staff-made renewals
      */
-    public function findAutoPromo(Client|\Model_Client $client, array $lines, bool $recurringOnly = false): ?Promo
+    public function findAutoPromo(Client|\Model_Client $client, array $lines, bool $recurringOnly = false, ?\ClientFence\Site $renewalSite = null): ?Promo
     {
         $best = null;
         $bestDiscount = 0.0;
+        $offered = \ClientFence\Site::visible($this->di, 'promo', $renewalSite, forRenewal: $renewalSite !== null);
         foreach ($this->getPromoRepository()->findBy(['active' => true, 'autoApply' => true] + ($recurringOnly ? ['recurring' => true] : []), ['id' => 'ASC']) as $promo) {
-            if (!$this->isPromoAvailableForClientGroup($promo, $client) || !$this->canClientUsePromo($client, $promo)
+            // ClientFence core patch: visibility(promo) also limits automatic promotions.
+            if (($offered !== null && !in_array($promo->getId(), $offered, true))
+                || !$this->isPromoAvailableForClientGroup($promo, $client) || !$this->canClientUsePromo($client, $promo)
                 || ($promo->isOncePerClient() && $this->di['dbal']->fetchOne('SELECT 1 FROM promo_redemption WHERE promo_id = ? AND client_id = ? AND status <> ?', [$promo->getId(), $client instanceof Client ? $client->getId() : $client->id, PromoRedemption::STATUS_RELEASED]))) {
                 continue;
             }
@@ -1608,6 +1744,7 @@ class Service implements InjectionAwareInterface
      * ClientFence core patch: the renewal of an order with no recurring promotion gets the client's recurring automatic
      * promotion, as a WHMCS group discount comes off every invoice. It is then recorded on the order like a code, so the
      * next renewals carry it (getRenewalPromoAdjustment()). Returns the same shape as getRenewalPromoAdjustment();
+     * The order’s stored site determines visibility, including for staff-made invoices. An unavailable site adds no promo.
      * $preview only returns the discount, with no use counted and nothing stored (a page showing the next renewal).
      *
      * @return array{promo: Promo, discount_amount: float, title?: string, currency?: string, phase?: string}|null
@@ -1617,6 +1754,14 @@ class Service implements InjectionAwareInterface
         if ($order->promo_recurring || !$order->product_id) {
             return null;
         }
+        // ClientFence core patch: an unavailable order site cannot inherit primary-site promotion eligibility.
+        try {
+            $site = \ClientFence\Site::active($this->di) || $order->site
+                ? \ClientFence\Site::forRecordStrict($this->di, 'order', (int) $order->id)
+                : \ClientFence\Site::primary();
+        } catch (\ClientFence\SiteUnavailableException) {
+            return null;
+        }
         $product = $this->findProductById((int) $order->product_id);
         $config = json_decode((string) $order->config, true) ?: [];
         if ($product->getType() !== self::DOMAIN && !isset($config['period']) && $order->period) {
@@ -1624,7 +1769,11 @@ class Service implements InjectionAwareInterface
         }
         $currency = (string) $order->currency;
         $rate = (float) $this->di['mod_service']('Currency')->getCurrencyRepository()->getRateByCode($currency);
-        $promo = $this->findAutoPromo($client, [['product_id' => (int) $order->product_id, 'config' => $config, 'order' => ['price' => $price, 'quantity' => $quantity, 'rate' => $rate]]], true);
+        $promo = \ClientFence\Site::within(
+            $this->di,
+            $site,
+            fn (): ?Promo => $this->findAutoPromo($client, [['product_id' => (int) $order->product_id, 'config' => $config, 'order' => ['price' => $price, 'quantity' => $quantity, 'rate' => $rate]]], true, $site),
+        );
         if ($promo === null) {
             return null;
         }
@@ -1856,7 +2005,8 @@ class Service implements InjectionAwareInterface
             $config = json_decode($configValue ?? '', true) ?? [];
             // ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php): a percentage of
             // the TLD's renewal price in the order's currency.
-            $discountAmount = $this->inCurrency($currency)->getRenewalProductDiscount($product, $promo, $config);
+            // ClientFence core patch: the TLD's renewal price of the order's site (CurrencyPrices::orderSite()).
+            $discountAmount = $this->inCurrency($currency, CurrencyPrices::orderSite($this->di, (int) ($order instanceof Order ? $order->getId() : $order->id)))->getRenewalProductDiscount($product, $promo, $config);
 
             $currencyService = $this->di['mod_service']('Currency');
             $currencyRepository = $currencyService->getCurrencyRepository();
@@ -2145,7 +2295,8 @@ class Service implements InjectionAwareInterface
         if ($options !== null) {
             // ClientFence: a fixed currency price (CurrencyPrices.php) is an unrounded default-currency
             // equivalent; rounding it to cents here would miss the fixed price after conversion.
-            $places = $this->priceCurrency === null ? 2 : 8;
+            // ClientFence core patch: a site's price in another currency is an unrounded equivalent too.
+            $places = $this->exactPrices() ? 8 : 2;
             $line['price'] = round($line['price'] + $options['price'], $places);
             $line['setup_price'] = round($line['setup_price'] + $options['setup_price'], $places);
             $line['options_price'] = $options['price'];
@@ -2178,7 +2329,8 @@ class Service implements InjectionAwareInterface
         if (!isset($config['options']) || !is_array($config['options'])) {
             return null;
         }
-        $resolved = \ClientFence\Mod\Product\Options::resolve($this->di, (int) $product->getId(), $config['options'], $this->optionsPeriod($product, $config));
+        // ClientFence core patch: option values at the site's own prices, in the currency asked for.
+        $resolved = \ClientFence\Mod\Product\Options::resolve($this->di, (int) $product->getId(), $config['options'], $this->optionsPeriod($product, $config), currency: $this->askedCurrency, site: $this->priceSite);
 
         return ['price' => $resolved['price'], 'setup_price' => $resolved['setup_price'], 'lines' => $resolved['lines']];
     }
@@ -2249,7 +2401,8 @@ class Service implements InjectionAwareInterface
 
         // ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php) via inCurrency().
         if ($pp->getType() == ProductPayment::ONCE) {
-            return $this->priceCurrency === null ? $pp->getOncePrice() : $this->currencyBase('product', (int) $product->getId(), 'once', 'price', (float) $pp->getOncePrice());
+            // ClientFence core patch: a site's own price (CurrencyPrices::site()) is billed as shown.
+            return $this->exactPrices() ? $this->currencyBase('product', (int) $product->getId(), 'once', 'price', (float) $pp->getOncePrice()) : $pp->getOncePrice();
         }
 
         if ($pp->getType() == ProductPayment::RECURRENT) {
@@ -2260,7 +2413,7 @@ class Service implements InjectionAwareInterface
             $period = new \ClientFence\Period((string) $config['period']);
             $key = $this->getProductPaymentPeriodKey($period);
 
-            return $this->priceCurrency === null ? $pp->getPeriodPrice($key) : $this->currencyBase('product', (int) $product->getId(), self::periodOfKey($key), 'price', (float) $pp->getPeriodPrice($key));
+            return $this->exactPrices() ? $this->currencyBase('product', (int) $product->getId(), self::periodOfKey($key), 'price', (float) $pp->getPeriodPrice($key)) : $pp->getPeriodPrice($key);
         }
 
         throw new \ClientFence\Exception('Unknown Period selected for price');

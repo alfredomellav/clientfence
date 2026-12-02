@@ -721,7 +721,7 @@ test('credits a subscription first charge once without repaying a settled invoic
     setPrivateProperty($this->adapter, 'stripe', $stripe);
 
     $payments = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-    $payments->executeStatement('CREATE TABLE payment (id INTEGER PRIMARY KEY, txn_id TEXT, status TEXT)');
+    $payments->executeStatement('CREATE TABLE payment (id INTEGER PRIMARY KEY, txn_id TEXT, status TEXT, updated_at TEXT)');
     $di = container();
     $di['db']->shouldReceive('findOne')->with('Transaction', Mockery::any(), Mockery::any())->andReturnUsing(function ($table, string $where, array $bindings) use ($payments): ?Model_Transaction {
         $row = $payments->fetchAssociative('SELECT * FROM payment WHERE ' . $where, array_combine(array_map(static fn (string $key): string => ltrim($key, ':'), array_keys($bindings)), $bindings));
@@ -738,7 +738,7 @@ test('credits a subscription first charge once without repaying a settled invoic
     $di['db']->shouldReceive('findOne')->with('Invoice', 'id = :id', [':id' => 96])->andReturn($invoice);
     $di['db']->shouldReceive('getExistingModelById')->with('Invoice', 96)->andReturn($invoice);
     $di['db']->shouldReceive('store')->andReturnUsing(function (Model_Transaction $tx) use ($payments): int {
-        $payments->executeStatement('INSERT OR REPLACE INTO payment (id, txn_id, status) VALUES (?, ?, ?)', [$tx->id, $tx->txn_id, $tx->status]);
+        $payments->executeStatement('INSERT OR REPLACE INTO payment (id, txn_id, status, updated_at) VALUES (?, ?, ?, ?)', [$tx->id, $tx->txn_id, $tx->status, $tx->updated_at]);
 
         return $tx->id;
     });
@@ -2998,6 +2998,199 @@ test('records a renewal against its renewal invoice when the subscription origin
     expect(invokePrivateMethod($this->adapter, 'handleInvoicePaymentSucceeded', [$api, $tx, (object) ['data' => (object) ['object' => $payload]], 1]))->toBeTrue()
         ->and($tx->invoice_id)->toBe(43);
 })->with([false, true]);
+
+// CF-291: the row keeps its claim when stored, and is processed before the Stripe invoice's lock is released, so a second
+// event for that invoice (invoice.paid after invoice.payment_succeeded) finds the payment done.
+test('a subscription payment is stored as claimed and processed before its Stripe invoice lock is released', function (): void {
+    $tx = buildTransaction();
+    $tx->id = 101;
+    $tx->status = Model_Transaction::STATUS_RECEIVED;
+    $original = new Model_Invoice();
+    $original->loadBean(new DummyBean());
+    $original->id = 42;
+    $original->status = Model_Invoice::STATUS_PAID;
+    $renewal = new Model_Invoice();
+    $renewal->loadBean(new DummyBean());
+    $renewal->id = 43;
+    $invoice = (object) ['id' => 'in_renewal', 'subscription' => 'sub_abc', 'billing_reason' => 'subscription_cycle', 'amount_paid' => 1000, 'currency' => 'usd'];
+    $stripe = Mockery::mock(StripeClient::class);
+    $stripe->subscriptions = Mockery::mock();
+    $stripe->subscriptions->shouldReceive('retrieve')->once()->with('sub_abc', [])->andReturn((object) [
+        'id' => 'sub_abc', 'metadata' => (object) ['invoice_id' => '42', 'client_id' => '7'],
+    ]);
+    setPrivateProperty($this->adapter, 'stripe', $stripe);
+    $steps = [];
+    $di = container();
+    $lockName = 'fb:stripe:' . substr(hash('sha256', '1:in_renewal'), 0, 54);
+    $di['dbal']->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(:lock_name, 10)', ['lock_name' => $lockName])->andReturn(1);
+    $di['dbal']->shouldReceive('fetchOne')->once()->with('SELECT RELEASE_LOCK(:lock_name)', ['lock_name' => $lockName])->andReturnUsing(function () use (&$steps): int {
+        $steps[] = 'lock released';
+
+        return 1;
+    });
+    $di['db']->shouldReceive('findOne')->with('Invoice', 'id = :id', [':id' => 42])->andReturn($original);
+    $di['db']->shouldReceive('store')->with($tx)->andReturnUsing(function (Model_Transaction $stored) use (&$steps): int {
+        $steps[] = $stored->status;
+
+        return 101;
+    });
+    $transactionService = Mockery::mock();
+    $transactionService->shouldReceive('claimForProcessing')->once()->with(101)->andReturnTrue();
+    $invoiceService = Mockery::mock();
+    $invoiceService->shouldReceive('generateRenewalInvoiceForSubscriptionPayment')->once()->with('sub_abc', 7)->andReturn($renewal);
+    $invoiceService->shouldReceive('isInvoiceTypeDeposit')->with($renewal)->andReturnFalse();
+    $invoiceService->shouldReceive('payInvoiceWithCredits')->once()->with($renewal);
+    $di['mod_service'] = $di->protect(fn ($module, $service = null) => $service === 'Transaction' ? $transactionService : $invoiceService);
+    $this->adapter->setDi($di);
+    $api = Mockery::mock();
+    $api->shouldReceive('client_balance_add_funds')->once();
+
+    expect(invokePrivateMethod($this->adapter, 'handleInvoicePaymentSucceeded', [$api, $tx, (object) ['data' => (object) ['object' => $invoice]], 1]))->toBeTrue()
+        // Received, claimed, linked to its renewal invoice before paying it, then processed.
+        ->and($steps)->toBe([Model_Transaction::STATUS_RECEIVED, Model_Transaction::STATUS_PROCESSING, Model_Transaction::STATUS_PROCESSING, Model_Transaction::STATUS_PROCESSED, 'lock released']);
+});
+
+// CF-291: a processing claim older than claimForProcessing() allows is a stopped worker's: a fresh delivery of the Stripe
+// invoice's payment records it; a recent claim still drops the fresh delivery as a duplicate.
+test('a stale processing claim on a Stripe invoice does not block a fresh delivery; a recent one does', function (int $age, bool $recorded): void {
+    $payments = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $payments->executeStatement('CREATE TABLE payment (id INTEGER PRIMARY KEY, txn_id TEXT, status TEXT, updated_at TEXT)');
+    $payments->insert('payment', ['id' => 100, 'txn_id' => 'in_renewal', 'status' => Model_Transaction::STATUS_PROCESSING, 'updated_at' => date('Y-m-d H:i:s', time() - $age)]);
+    $tx = buildTransaction();
+    $tx->id = 101;
+    $tx->status = Model_Transaction::STATUS_RECEIVED;
+    $original = new Model_Invoice();
+    $original->loadBean(new DummyBean());
+    $original->id = 42;
+    $original->status = Model_Invoice::STATUS_PAID;
+    $renewal = new Model_Invoice();
+    $renewal->loadBean(new DummyBean());
+    $renewal->id = 43;
+    $invoice = (object) ['id' => 'in_renewal', 'subscription' => 'sub_abc', 'billing_reason' => 'subscription_cycle', 'amount_paid' => 1000, 'currency' => 'usd'];
+    $stripe = Mockery::mock(StripeClient::class);
+    $stripe->subscriptions = Mockery::mock();
+    $stripe->subscriptions->shouldReceive('retrieve')->times($recorded ? 1 : 0)->with('sub_abc', [])->andReturn((object) [
+        'id' => 'sub_abc', 'metadata' => (object) ['invoice_id' => '42', 'client_id' => '7'],
+    ]);
+    setPrivateProperty($this->adapter, 'stripe', $stripe);
+    $di = container();
+    $di['db']->shouldReceive('findOne')->with('Transaction', Mockery::any(), Mockery::any())->andReturnUsing(function ($table, string $where, array $bindings) use ($payments): ?Model_Transaction {
+        $row = $payments->fetchAssociative('SELECT * FROM payment WHERE ' . $where, array_combine(array_map(static fn (string $key): string => ltrim($key, ':'), array_keys($bindings)), $bindings));
+
+        return $row === false ? null : buildTransaction();
+    });
+    $di['db']->shouldReceive('findOne')->with('Invoice', 'id = :id', [':id' => 42])->andReturn($original);
+    expectPaymentIntentLock($di['dbal'], 'in_renewal', 1);
+    $transactionService = Mockery::mock();
+    $transactionService->shouldReceive('claimForProcessing')->times($recorded ? 1 : 0)->with(101)->andReturnTrue();
+    $invoiceService = Mockery::mock();
+    $invoiceService->shouldReceive('generateRenewalInvoiceForSubscriptionPayment')->times($recorded ? 1 : 0)->with('sub_abc', 7)->andReturn($renewal);
+    $invoiceService->shouldReceive('isInvoiceTypeDeposit')->with($renewal)->andReturnFalse();
+    $invoiceService->shouldReceive('payInvoiceWithCredits')->times($recorded ? 1 : 0)->with($renewal);
+    $di['mod_service'] = $di->protect(fn ($module, $service = null) => $service === 'Transaction' ? $transactionService : $invoiceService);
+    $this->adapter->setDi($di);
+    $api = Mockery::mock();
+    $api->shouldReceive('client_balance_add_funds')->times($recorded ? 1 : 0);
+
+    expect(invokePrivateMethod($this->adapter, 'handleInvoicePaymentSucceeded', [$api, $tx, (object) ['data' => (object) ['object' => $invoice]], 1]))->toBe($recorded);
+})->with([
+    'a stopped worker\'s claim' => [600, true],
+    'a claim in progress' => [60, false],
+]);
+
+// CF-291: a run that stopped after paying the renewal invoice (its row linked to it, its claim now stale) is finished by the
+// next delivery: no second credit, no second renewal invoice, and the payment is processed.
+test('a recovered stale claim whose renewal invoice is already paid makes no second invoice and stores processed', function (): void {
+    $dbal = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $dbal->getNativeConnection()->sqliteCreateFunction('GET_LOCK', fn (): int => 1, 2);
+    $dbal->getNativeConnection()->sqliteCreateFunction('RELEASE_LOCK', fn (): int => 1, 1);
+    $dbal->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, txn_id TEXT, gateway_id INTEGER, invoice_id INTEGER, status TEXT, updated_at TEXT)');
+    $dbal->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT)');
+    $dbal->executeStatement('CREATE TABLE client_balance (id INTEGER PRIMARY KEY, type TEXT, rel_id TEXT, amount REAL)');
+    $dbal->insert('invoice', ['id' => 42, 'status' => Model_Invoice::STATUS_PAID]);
+    $dbal->insert('invoice', ['id' => 43, 'status' => Model_Invoice::STATUS_PAID]);
+    // Row 100 credited the payment and paid renewal invoice 43, then its worker stopped ten minutes ago.
+    $dbal->insert('"transaction"', ['id' => 100, 'txn_id' => 'in_renewal', 'gateway_id' => 1, 'invoice_id' => 43, 'status' => Model_Transaction::STATUS_PROCESSING, 'updated_at' => date('Y-m-d H:i:s', time() - 600)]);
+    $dbal->insert('client_balance', ['type' => 'transaction', 'rel_id' => '100', 'amount' => 10]);
+    $tx = buildTransaction();
+    $tx->id = 101;
+    $tx->gateway_id = 1;
+    $tx->status = Model_Transaction::STATUS_RECEIVED;
+    $original = new Model_Invoice();
+    $original->loadBean(new DummyBean());
+    $original->id = 42;
+    $original->status = Model_Invoice::STATUS_PAID;
+    $invoice = (object) ['id' => 'in_renewal', 'subscription' => 'sub_abc', 'billing_reason' => 'subscription_cycle', 'amount_paid' => 1000, 'currency' => 'usd'];
+    $stripe = Mockery::mock(StripeClient::class);
+    $stripe->subscriptions = Mockery::mock();
+    $stripe->subscriptions->shouldReceive('retrieve')->once()->with('sub_abc', [])->andReturn((object) [
+        'id' => 'sub_abc', 'metadata' => (object) ['invoice_id' => '42', 'client_id' => '7'],
+    ]);
+    setPrivateProperty($this->adapter, 'stripe', $stripe);
+    $di = container();
+    $di['dbal'] = $dbal;
+    $di['db']->shouldReceive('findOne')->with('Transaction', Mockery::any(), Mockery::any())->andReturnUsing(function ($table, string $where, array $bindings) use ($dbal): ?Model_Transaction {
+        $row = $dbal->fetchAssociative('SELECT * FROM "transaction" WHERE ' . $where, array_combine(array_map(static fn (string $key): string => ltrim($key, ':'), array_keys($bindings)), $bindings));
+
+        return $row === false ? null : buildTransaction();
+    });
+    $di['db']->shouldReceive('findOne')->with('Invoice', 'id = :id', [':id' => 42])->andReturn($original);
+    $di['db']->shouldReceive('store')->with($tx)->andReturnUsing(function (Model_Transaction $stored) use ($dbal): int {
+        $dbal->executeStatement('INSERT OR REPLACE INTO "transaction" (id, txn_id, gateway_id, invoice_id, status, updated_at) VALUES (?, ?, ?, ?, ?, ?)', [$stored->id, $stored->txn_id, $stored->gateway_id, $stored->invoice_id, $stored->status, $stored->updated_at]);
+
+        return 101;
+    });
+    $transactionService = Mockery::mock();
+    $transactionService->shouldReceive('claimForProcessing')->once()->with(101)->andReturnTrue();
+    $invoiceService = Mockery::mock();
+    $invoiceService->shouldNotReceive('generateRenewalInvoiceForSubscriptionPayment');
+    $invoiceService->shouldNotReceive('payInvoiceWithCredits');
+    $di['mod_service'] = $di->protect(fn ($module, $service = null) => $service === 'Transaction' ? $transactionService : $invoiceService);
+    $this->adapter->setDi($di);
+    $api = Mockery::mock();
+    $api->shouldNotReceive('client_balance_add_funds');
+    $api->shouldNotReceive('invoice_batch_pay_with_credits');
+
+    expect(invokePrivateMethod($this->adapter, 'handleInvoicePaymentSucceeded', [$api, $tx, (object) ['data' => (object) ['object' => $invoice]], 1]))->toBeTrue()
+        ->and($tx->invoice_id)->toBe(43)
+        ->and($dbal->fetchAssociative('SELECT invoice_id, status FROM "transaction" WHERE id = 101'))->toBe(['invoice_id' => 43, 'status' => Model_Transaction::STATUS_PROCESSED])
+        ->and((int) $dbal->fetchOne('SELECT COUNT(*) FROM invoice'))->toBe(2);
+});
+
+test('a renewal payment for an order whose site cannot serve now stays as account credit: no invoice is made or paid', function (): void {
+    $tx = buildTransaction();
+    $tx->id = 101;
+    $original = new Model_Invoice();
+    $original->loadBean(new DummyBean());
+    $original->id = 42;
+    $original->status = Model_Invoice::STATUS_PAID;
+    $invoice = (object) ['id' => 'in_renewal', 'subscription' => 'sub_abc', 'billing_reason' => 'subscription_cycle', 'amount_paid' => 1000, 'currency' => 'usd'];
+    $stripe = Mockery::mock(StripeClient::class);
+    $stripe->subscriptions = Mockery::mock();
+    $stripe->subscriptions->shouldReceive('retrieve')->once()->with('sub_abc', [])->andReturn((object) [
+        'id' => 'sub_abc', 'metadata' => (object) ['invoice_id' => '42', 'client_id' => '7'],
+    ]);
+    setPrivateProperty($this->adapter, 'stripe', $stripe);
+    $di = container();
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['db']->shouldReceive('findOne')->with('Invoice', 'id = :id', [':id' => 42])->andReturn($original);
+    expectPaymentIntentLock($di['dbal'], 'in_renewal', 1);
+    $transactionService = Mockery::mock();
+    $transactionService->shouldReceive('claimForProcessing')->once()->with(101)->andReturnTrue();
+    $invoiceService = Mockery::mock();
+    $invoiceService->shouldReceive('generateRenewalInvoiceForSubscriptionPayment')->once()->with('sub_abc', 7)->andThrow(new ClientFence\SiteUnavailableException('Order #5 is not renewed while its site cannot serve'));
+    $invoiceService->shouldNotReceive('payInvoiceWithCredits');
+    $di['mod_service'] = $di->protect(fn ($module, $service = null) => $service === 'Transaction' ? $transactionService : $invoiceService);
+    $this->adapter->setDi($di);
+    $api = Mockery::mock();
+    $api->shouldReceive('client_balance_add_funds')->once()->with(Mockery::on(fn ($data) => $data['amount'] === 10.0));
+    // The payment stays on the paid first invoice; the other unpaid invoices stay unpaid until that order renews.
+    $api->shouldNotReceive('invoice_batch_pay_with_credits');
+
+    expect(invokePrivateMethod($this->adapter, 'handleInvoicePaymentSucceeded', [$api, $tx, (object) ['data' => (object) ['object' => $invoice]], 1]))->toBeTrue()
+        ->and($tx->invoice_id)->toBe(42)
+        ->and(array_column($di['logger']->calls, 'method'))->toContain('warning');
+});
 
 describe('saved cards', function (): void {
     beforeEach(function (): void {

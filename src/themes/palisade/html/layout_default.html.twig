@@ -235,6 +235,8 @@
         </main>
 
         {{ include('partials/footer.html.twig') }}
+        {# ClientFence core patch: the "Powered by ClientFence" line shows with or without the footer. #}
+        {{ include('partials/powered_by.html.twig') }}
     </div>
 </div>
 {% if settings.footer_to_top_enabled|default('0') %}

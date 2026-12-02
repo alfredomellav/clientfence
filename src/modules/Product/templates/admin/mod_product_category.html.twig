@@ -74,6 +74,66 @@
                         </div>
                         {{ include('mod_product_translations.html.twig', { part: 'description', kind: 'category', item: category }) }}
                     </div>
+                    {# ClientFence core patch: the category's store link, Hidden, store texts and allowed payment methods. #}
+                    <div class="col-lg-6">
+                        <label class="form-label" for="cf-category-slug">{{ 'Link'|trans }}</label>
+                        <input class="form-control" type="text" id="cf-category-slug" name="slug" value="{{ category.slug }}" dir="ltr" maxlength="255" pattern="[a-z0-9]+(-[a-z0-9]+)*" required>
+                        {% set store_base = 'order/category'|url(area: 'client') ~ '/' %}
+                        <div class="form-hint d-flex flex-wrap align-items-center gap-2 mt-2">
+                            <a class="text-break" id="cf-category-url" href="{{ store_base ~ category.slug }}" target="_blank" rel="noopener" dir="ltr" data-base="{{ store_base }}">{{ store_base ~ category.slug }}</a>
+                            <button class="btn btn-sm clipboard-copy" type="button" data-clipboard-target="#cf-category-url" title="{{ 'Copy'|trans }}">
+                                <svg class="icon"><use href="#copy" /></svg>{{ 'Copy'|trans }}
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <input type="hidden" name="hidden" value="0">
+                        <label class="form-label d-block">{{ 'Visibility'|trans }}</label>
+                        <label class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="hidden" value="1"{% if category.hidden %} checked{% endif %}>
+                            <span class="form-check-label">{{ 'Hidden'|trans }}</span>
+                        </label>
+                        <div class="form-hint">{{ 'Hidden from the store; still opens by its link'|trans }}</div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div data-cf-text-pane="">
+                            <label class="form-label" for="cf-category-headline">{{ 'Headline'|trans }}</label>
+                            <input class="form-control" type="text" id="cf-category-headline" name="headline" value="{{ category.headline }}" maxlength="255">
+                        </div>
+                        {{ include('mod_product_translations.html.twig', { part: 'headline', kind: 'category', item: category }) }}
+                    </div>
+                    <div class="col-lg-6">
+                        <div data-cf-text-pane="">
+                            <label class="form-label" for="cf-category-tagline">{{ 'Tagline'|trans }}</label>
+                            <input class="form-control" type="text" id="cf-category-tagline" name="tagline" value="{{ category.tagline }}" maxlength="255">
+                        </div>
+                        {{ include('mod_product_translations.html.twig', { part: 'tagline', kind: 'category', item: category }) }}
+                    </div>
+                    <div class="col-12">
+                        <div data-cf-text-pane="">
+                            <label class="form-label">{{ 'Features'|trans }}</label>
+                            {# ClientFence core patch: the category's features list editor (mod_product_translations.html.twig). #}
+                            {% import 'mod_product_translations.html.twig' as cft %}
+                            {{ cft.features('features', category.features, [], '') }}
+                        </div>
+                        {{ include('mod_product_translations.html.twig', { part: 'features', kind: 'category', item: category }) }}
+                    </div>
+                    {# ClientFence core patch: staff who cannot see payment methods send none, so the saved ones stay. #}
+                    {% if has_permission('invoice') %}
+                    <div class="col-12">
+                        <input type="hidden" name="gateways[]" value="">
+                        <label class="form-label">{{ 'Payment methods'|trans }}</label>
+                        <div class="d-flex flex-wrap gap-3">
+                            {% for id, name in admin.invoice_gateway_get_pairs %}
+                                <label class="form-check mb-0">
+                                    <input class="form-check-input" type="checkbox" name="gateways[]" value="{{ id }}"{% if id in category.gateways|default([]) %} checked{% endif %}>
+                                    <span class="form-check-label">{{ name }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                        <div class="form-hint">{{ 'None ticked: every payment method'|trans }}</div>
+                    </div>
+                    {% endif %}
                 </div>
                 <input type="hidden" name="id" value="{{ category.id }}">
             {% endblock %}
@@ -93,3 +153,39 @@
 {% endblock %}
 
 {% block head %}{{ wysiwyg('.editor-textarea') }}{% endblock %}
+
+{% block js %}
+<script nonce="{{ csp_nonce }}">
+    // ClientFence core patch: the link shown follows the Link field; features are added, removed and moved in place (each list in the form, the default one and one per language).
+    (function () {
+        const slug = document.getElementById('cf-category-slug');
+        const url = document.getElementById('cf-category-url');
+        slug.addEventListener('input', function () {
+            url.textContent = url.href = url.dataset.base + slug.value;
+        });
+        slug.form.addEventListener('click', function (e) {
+            const list = e.target.closest('[data-cf-features]');
+            if (!list) {
+                return;
+            }
+            if (e.target.closest('[data-cf-feature-add]')) {
+                const row = list.querySelector('template').content.firstElementChild.cloneNode(true);
+                list.querySelector('[data-cf-feature-rows]').append(row);
+                row.querySelector('input').focus();
+                return;
+            }
+            const row = e.target.closest('[data-cf-feature]');
+            const move = e.target.closest('[data-cf-feature-move]');
+            if (e.target.closest('[data-cf-feature-remove]')) {
+                row.remove();
+            } else if (move && move.dataset.cfFeatureMove === 'up') {
+                row.previousElementSibling?.before(row);
+                move.focus();
+            } else if (move) {
+                row.nextElementSibling?.after(row);
+                move.focus();
+            }
+        });
+    })();
+</script>
+{% endblock %}

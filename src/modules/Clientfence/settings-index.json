@@ -1329,6 +1329,18 @@
         "mod": "order",
         "tab": "tab-index",
         "kind": "section",
+        "label": "Order Review"
+    },
+    {
+        "mod": "order",
+        "tab": "tab-index",
+        "kind": "field",
+        "label": "Hold all orders from new clients"
+    },
+    {
+        "mod": "order",
+        "tab": "tab-index",
+        "kind": "section",
         "label": "Upgrades and Downgrades"
     },
     {
@@ -1546,6 +1558,18 @@
         "tab": "tab-signin",
         "kind": "field",
         "label": "Allow staff to reset a forgotten password by email"
+    },
+    {
+        "mod": "security",
+        "tab": "tab-signin",
+        "kind": "section",
+        "label": "Failed staff sign-in email"
+    },
+    {
+        "mod": "security",
+        "tab": "tab-signin",
+        "kind": "field",
+        "label": "Email the Super Administrators when a staff sign-in fails"
     },
     {
         "mod": "security",
@@ -2751,6 +2775,24 @@
         "mod": "system",
         "tab": "tab-whmcs",
         "kind": "section",
+        "label": "Import from HostFact"
+    },
+    {
+        "mod": "system",
+        "tab": "tab-whmcs",
+        "kind": "field",
+        "label": "HostFact URL"
+    },
+    {
+        "mod": "system",
+        "tab": "tab-whmcs",
+        "kind": "field",
+        "label": "HostFact API key"
+    },
+    {
+        "mod": "system",
+        "tab": "tab-whmcs",
+        "kind": "section",
         "label": "WHMCS database"
     },
     {
@@ -2800,5 +2842,376 @@
         "tab": "",
         "kind": "section",
         "label": "Admin Area Themes"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "",
+        "kind": "section",
+        "label": "Domain Management",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-tlds",
+        "kind": "tab",
+        "label": "Top Level Domains",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-registrars",
+        "kind": "tab",
+        "label": "Registrars",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-nameservers",
+        "kind": "tab",
+        "label": "Nameservers",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-contacts",
+        "kind": "tab",
+        "label": "Contacts",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-sync",
+        "kind": "tab",
+        "label": "Sync",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-tlds",
+        "kind": "field",
+        "label": "Pinned TLDs",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-tlds",
+        "kind": "field",
+        "label": "Active",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-nameservers",
+        "kind": "field",
+        "label": "Nameserver 1",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-nameservers",
+        "kind": "field",
+        "label": "Nameserver 2",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-nameservers",
+        "kind": "field",
+        "label": "Nameserver 3",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-nameservers",
+        "kind": "field",
+        "label": "Nameserver 4",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-nameservers",
+        "kind": "field",
+        "label": "Nameserver 5",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-contacts",
+        "kind": "field",
+        "label": "First Name",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-contacts",
+        "kind": "field",
+        "label": "Last Name",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-contacts",
+        "kind": "field",
+        "label": "Company",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-contacts",
+        "kind": "field",
+        "label": "Email",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-contacts",
+        "kind": "field",
+        "label": "Address Line 1",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-contacts",
+        "kind": "field",
+        "label": "Address Line 2",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-contacts",
+        "kind": "field",
+        "label": "City",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-contacts",
+        "kind": "field",
+        "label": "State",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-contacts",
+        "kind": "field",
+        "label": "Zip",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-contacts",
+        "kind": "field",
+        "label": "Country",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-contacts",
+        "kind": "field",
+        "label": "Phone Country Code",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-contacts",
+        "kind": "field",
+        "label": "Phone Number",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-sync",
+        "kind": "field",
+        "label": "Sync expiry dates every day",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicedomain",
+        "tab": "tab-sync",
+        "kind": "field",
+        "label": "Track transfers until they complete",
+        "address": "servicedomain"
+    },
+    {
+        "mod": "servicehosting",
+        "tab": "",
+        "kind": "section",
+        "label": "Hosting Plans and Servers",
+        "address": "servicehosting"
+    },
+    {
+        "mod": "servicehosting",
+        "tab": "tab-servers",
+        "kind": "tab",
+        "label": "Hosting Servers",
+        "address": "servicehosting"
+    },
+    {
+        "mod": "servicehosting",
+        "tab": "tab-plans",
+        "kind": "tab",
+        "label": "Hosting Plans",
+        "address": "servicehosting"
+    },
+    {
+        "mod": "servicehosting",
+        "tab": "tab-groups",
+        "kind": "tab",
+        "label": "Server Groups",
+        "address": "servicehosting"
+    },
+    {
+        "mod": "servicehosting",
+        "tab": "tab-plans",
+        "kind": "field",
+        "label": "Server",
+        "address": "servicehosting"
+    },
+    {
+        "mod": "servicehosting",
+        "tab": "tab-plans",
+        "kind": "field",
+        "label": "Hosting plans that already match a panel plan",
+        "address": "servicehosting"
+    },
+    {
+        "mod": "servicehosting",
+        "tab": "tab-plans",
+        "kind": "field",
+        "label": "Leave unchanged",
+        "address": "servicehosting"
+    },
+    {
+        "mod": "servicehosting",
+        "tab": "tab-plans",
+        "kind": "field",
+        "label": "Update name and limits",
+        "address": "servicehosting"
+    },
+    {
+        "mod": "invoice",
+        "tab": "",
+        "kind": "section",
+        "label": "Tax",
+        "address": "invoice/tax"
+    },
+    {
+        "mod": "invoice",
+        "tab": "tab-index",
+        "kind": "tab",
+        "label": "Tax Rules",
+        "address": "invoice/tax"
+    },
+    {
+        "mod": "invoice",
+        "tab": "tab-settings",
+        "kind": "tab",
+        "label": "Tax Settings",
+        "address": "invoice/tax"
+    },
+    {
+        "mod": "invoice",
+        "tab": "tab-settings",
+        "kind": "field",
+        "label": "Enable Tax Support",
+        "address": "invoice/tax"
+    },
+    {
+        "mod": "invoice",
+        "tab": "tab-settings",
+        "kind": "field",
+        "label": "Prices include tax",
+        "address": "invoice/tax"
+    },
+    {
+        "mod": "invoice",
+        "tab": "tab-settings",
+        "kind": "field",
+        "label": "Tax lines staff add to invoices",
+        "address": "invoice/tax"
+    },
+    {
+        "mod": "invoice",
+        "tab": "tab-settings",
+        "kind": "field",
+        "label": "Check EU VAT numbers with VIES",
+        "address": "invoice/tax"
+    },
+    {
+        "mod": "invoice",
+        "tab": "tab-settings",
+        "kind": "field",
+        "label": "Make valid businesses outside my country tax exempt",
+        "address": "invoice/tax"
+    },
+    {
+        "mod": "invoice",
+        "tab": "tab-settings",
+        "kind": "field",
+        "label": "Your country (tax home)",
+        "address": "invoice/tax"
+    },
+    {
+        "mod": "invoice",
+        "tab": "",
+        "kind": "section",
+        "label": "Payment Gateways",
+        "address": "invoice/gateways"
+    },
+    {
+        "mod": "invoice",
+        "tab": "tab-index",
+        "kind": "tab",
+        "label": "Payment Gateways",
+        "address": "invoice/gateways"
+    },
+    {
+        "mod": "system",
+        "tab": "",
+        "kind": "section",
+        "label": "ClientFence Updates",
+        "address": "system/update"
+    },
+    {
+        "mod": "system",
+        "tab": "",
+        "kind": "section",
+        "label": "There Is No Update Available",
+        "address": "system/update"
+    },
+    {
+        "mod": "system",
+        "tab": "",
+        "kind": "field",
+        "label": "I have saved my changed files.",
+        "address": "system/update"
+    },
+    {
+        "mod": "system",
+        "tab": "",
+        "kind": "field",
+        "label": "I have backed up the ClientFence files and database.",
+        "address": "system/update"
+    },
+    {
+        "mod": "system",
+        "tab": "",
+        "kind": "field",
+        "label": "Check for new ClientFence releases every day",
+        "address": "system/update"
+    },
+    {
+        "mod": "system",
+        "tab": "",
+        "kind": "field",
+        "label": "Get beta releases",
+        "address": "system/update"
+    },
+    {
+        "mod": "system",
+        "tab": "",
+        "kind": "section",
+        "label": "Database & Configuration Patches",
+        "address": "system/update"
     }
 ]

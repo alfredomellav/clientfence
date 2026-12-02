@@ -50,12 +50,18 @@ final class Branding
     public static function get(\Pimple\Container $di): array
     {
         // Per site too: the stylesheet's address is on the site of the page or email (ClientFence\Site::within()).
-        $key = spl_object_hash($di) . \ClientFence\Site::current($di)->url;
+        $key = spl_object_id($di) . \ClientFence\Site::current($di)->url;
         if (isset(self::$cache[$key])) {
             return self::$cache[$key];
         }
         try {
-            $rows = $di['em']->getConnection()->fetchAllKeyValue('SELECT param, value FROM setting WHERE param IN (?, ?, ?)', [self::COLOR, self::LOGIN_STYLE, self::CSS]);
+            // ClientFence core patch: company details already load these settings into the request cache.
+            $system = $di['mod_service']('system');
+            $rows = [
+                self::COLOR => $system->getParamValue(self::COLOR),
+                self::LOGIN_STYLE => $system->getParamValue(self::LOGIN_STYLE),
+                self::CSS => $system->getParamValue(self::CSS),
+            ];
         } catch (\Throwable) {
             $rows = [];
         }

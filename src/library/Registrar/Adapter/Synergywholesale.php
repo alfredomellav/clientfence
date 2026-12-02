@@ -176,7 +176,7 @@ class Registrar_Adapter_Synergywholesale extends Registrar_AdapterAbstract imple
         $details->setLocked(($info->domain_status ?? '') === 'clientTransferProhibited');
         $details->setPrivacyEnabled(($info->idProtect ?? '') === 'Enabled');
         $details->setEpp((string) ($info->domainPassword ?? $domain->getEpp()));
-        foreach (array_slice(array_values((array) ($info->nameServers ?? [])), 0, 4) as $i => $host) {
+        foreach (array_slice(array_values((array) ($info->nameServers ?? [])), 0, 5) as $i => $host) {
             $details->{'setNs' . ($i + 1)}(strtolower((string) $host));
         }
         // The API returns contacts with their own call; keep ClientFence's copy.
@@ -342,7 +342,7 @@ class Registrar_Adapter_Synergywholesale extends Registrar_AdapterAbstract imple
 
     private function nameservers(Registrar_Domain $domain): array
     {
-        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()])));
+        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()])));
         if (count($hosts) < 2) {
             throw new Registrar_Exception('At least two name servers are required.');
         }

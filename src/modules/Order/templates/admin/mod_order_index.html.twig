@@ -179,6 +179,16 @@
                                     {{ mf.selectbox('invoice_option', admin.order_get_invoice_options, request.invoice_option, 0, 'All Invoice Options'|trans) }}
                                 </div>
                             </div>
+                            {# ClientFence core patch: the site filter, only with a site module (ClientFence\Site::names()). #}
+                            {% set sites = admin.clientfence_sites %}
+                            {% if sites is not empty %}
+                            <div class="col-md-6 col-xl-4">
+                                <div>
+                                    <label class="form-label text-muted small mb-1" for="filter-order-site">{{ 'Site'|trans }}</label>
+                                    {{ mf.selectbox('site', sites, request.site, 0, 'All sites'|trans, 'filter-order-site') }}
+                                </div>
+                            </div>
+                            {% endif %}
                             <div class="col-md-6 col-xl-4">
                                 <div>
                                     <label class="form-label text-muted small mb-1" for="creation_date">{{ 'Creation Date'|trans }}</label>
@@ -246,6 +256,8 @@
                                 </td>
                                 <td>
                                     <a href='{{ "order/manage/#{order.id}"|url }}'>{{ order.title }}</a>
+                                    {# ClientFence core patch: the order's site, only with a site module (ClientFence\Site::named()). #}
+                                    {% if order.site_name is defined %}<span class="badge bg-secondary-lt ms-1">{{ order.site_name }}</span>{% endif %}
                                 </td>
                                 <td class="text-center">{{ order.period|period_title }}</td>
                                 <td class="text-end">{{ order.total|format_currency(order.currency ?? default_currency) }}</td>
@@ -364,8 +376,8 @@
                                 {% if hold.invoice_id %}<div class="small"><a href="{{ ('invoice/manage/' ~ hold.invoice_id)|url }}">{{ 'Invoice #:id'|trans({ ':id': hold.invoice_id }) }}</a></div>{% endif %}
                             </td>
                             {# ClientFence: a checkout held by several checks names the others in its note as [reason] (Order\Holds::combine()). #}
-                            {% set hold_reasons = { 'network': 'Hosting network'|trans, 'fraud': 'Fraud check'|trans, 'id_document': 'ID document'|trans } %}
-                            <td class="text-wrap">{{ hold_reasons[hold.reason]|default(hold.reason) }}{% if hold.note %}: {{ hold.note|replace({ '[network]': '· ' ~ hold_reasons.network ~ ':', '[fraud]': '· ' ~ hold_reasons.fraud ~ ':', '[id_document]': '· ' ~ hold_reasons.id_document }) }}{% endif %}</td>
+                            {% set hold_reasons = { 'network': 'Hosting network'|trans, 'fraud': 'Fraud check'|trans, 'new_client': 'New client'|trans, 'id_document': 'ID document'|trans } %}
+                            <td class="text-wrap">{{ hold_reasons[hold.reason]|default(hold.reason) }}{% if hold.note %}: {{ hold.note|replace({ '[network]': '· ' ~ hold_reasons.network ~ ':', '[fraud]': '· ' ~ hold_reasons.fraud ~ ':', '[new_client]': '· ' ~ hold_reasons.new_client, '[id_document]': '· ' ~ hold_reasons.id_document }) }}{% endif %}</td>
                             <td class="text-nowrap">
                                 <a class="btn btn-primary btn-sm" {{ fb_api_link({href: 'order/hold_approve'|api_url(query: {id: hold.id}), modal: {type: 'confirm', title: 'Approve the order?'|trans, content: 'The invoice is issued to the client (paid from their credit when it covers it) and setup carries on.'|trans}, reload: true}) }}>{{ 'Approve'|trans }}</a>
                                 <a class="btn btn-secondary btn-sm" {{ fb_api_link({href: 'order/hold_refuse'|api_url(query: {id: hold.id}), modal: {type: 'confirm', title: 'Refuse the order?'|trans, content: 'The orders and their invoice are cancelled.'|trans}, reload: true}) }}>{{ 'Refuse'|trans }}</a>

@@ -714,12 +714,12 @@ test('getCompany gives the name and address lines of a language, each empty one 
         ->and($pick('xx-bad/locale'))->toBe($plain);
 });
 
-test('getCompany gives the signature, legal texts and invoice title of a language too (forum #181)', function (): void {
+test('getCompany gives the signature, legal texts, invoice title and tax number label of a language too (forum #181)', function (): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $db->executeStatement('CREATE TABLE setting (id INTEGER PRIMARY KEY, param TEXT, value TEXT, created_at TEXT, updated_at TEXT)');
     foreach ([
-        'company_signature' => 'The team', 'company_tos' => 'Terms', 'company_privacy_policy' => 'Privacy', 'company_note' => 'About', 'invoice_title' => 'Tax Invoice',
-        'company_signature_de_de' => 'Das Team', 'company_tos_de_de' => 'AGB', 'company_privacy_policy_de_de' => '', 'invoice_title_de_de' => 'Steuerrechnung',
+        'company_signature' => 'The team', 'company_tos' => 'Terms', 'company_privacy_policy' => 'Privacy', 'company_note' => 'About', 'invoice_title' => 'Tax Invoice', 'invoice_tax_label' => 'ABN',
+        'company_signature_de_de' => 'Das Team', 'company_tos_de_de' => 'AGB', 'company_privacy_policy_de_de' => '', 'invoice_title_de_de' => 'Steuerrechnung', 'invoice_tax_label_de_de' => 'USt-IdNr.',
     ] as $param => $value) {
         $db->insert('setting', ['param' => $param, 'value' => $value]);
     }
@@ -728,11 +728,11 @@ test('getCompany gives the signature, legal texts and invoice title of a languag
     $service = new Service();
     $service->setDi($di);
 
-    $pick = fn (?string $locale): array => array_intersect_key($service->getCompany($locale), array_flip(['signature', 'tos', 'privacy_policy', 'note', 'invoice_title']));
+    $pick = fn (?string $locale): array => array_intersect_key($service->getCompany($locale), array_flip(['signature', 'tos', 'privacy_policy', 'note', 'invoice_title', 'tax_label']));
 
-    expect($pick('de_DE'))->toBe(['signature' => 'Das Team', 'note' => 'About', 'privacy_policy' => 'Privacy', 'tos' => 'AGB', 'invoice_title' => 'Steuerrechnung'])
+    expect($pick('de_DE'))->toBe(['signature' => 'Das Team', 'note' => 'About', 'privacy_policy' => 'Privacy', 'tos' => 'AGB', 'invoice_title' => 'Steuerrechnung', 'tax_label' => 'USt-IdNr.'])
         // Staff pages (no language) and a language without versions get the default texts.
-        ->and($pick(null))->toBe(['signature' => 'The team', 'note' => 'About', 'privacy_policy' => 'Privacy', 'tos' => 'Terms', 'invoice_title' => 'Tax Invoice'])
+        ->and($pick(null))->toBe(['signature' => 'The team', 'note' => 'About', 'privacy_policy' => 'Privacy', 'tos' => 'Terms', 'invoice_title' => 'Tax Invoice', 'tax_label' => 'ABN'])
         ->and($pick('fr_FR'))->toBe($pick(null));
 });
 

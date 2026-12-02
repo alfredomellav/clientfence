@@ -143,7 +143,7 @@ class Registrar_Adapter_Namesilo extends Registrar_AdapterAbstract implements Re
 
     public function transferDomain(Registrar_Domain $domain): bool
     {
-        // The code is optional: .uk transfers have none (the owner changes the IPS tag instead).
+        // The code is optional: .uk transfers before 11 May 2027 have none (the owner changes the IPS tag instead).
         $this->ordered($domain, $this->request('transferDomain', ['domain' => $domain->getName()] + array_filter(['auth' => trim((string) $domain->getEpp())]) + ['private' => $domain->getPrivacyEnabled() ? 1 : 0, 'auto_renew' => (int) $this->config['auto_renew']]
             + $this->contact($domain->getContactRegistrar()) + $this->eligibility($domain) + $this->payment()));
 
@@ -177,7 +177,7 @@ class Registrar_Adapter_Namesilo extends Registrar_AdapterAbstract implements Re
         $details->setEpp($domain->getEpp());
         $i = 1;
         foreach ($info->nameservers->nameserver ?? [] as $host) {
-            if ($i <= 4 && trim((string) $host) !== '') {
+            if ($i <= 5 && trim((string) $host) !== '') {
                 $details->{'setNs' . $i++}(strtolower(trim((string) $host)));
             }
         }
@@ -196,7 +196,7 @@ class Registrar_Adapter_Namesilo extends Registrar_AdapterAbstract implements Re
         $this->request('retrieveAuthCode', ['domain' => $domain->getName()]);
 
         // NameSilo does not return the code: it emails it to the domain's administrative contact.
-        return __trans('The registrar has emailed the transfer code to the domain\'s administrative contact.');
+        return self::EPP_EMAILED;
     }
 
     public function registerDomain(Registrar_Domain $domain): bool
@@ -344,7 +344,7 @@ class Registrar_Adapter_Namesilo extends Registrar_AdapterAbstract implements Re
 
     private function nameservers(Registrar_Domain $domain): array
     {
-        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()])));
+        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()])));
         if (count($hosts) < 2) {
             throw new Registrar_Exception('At least two name servers are required.');
         }

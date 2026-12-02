@@ -69,6 +69,13 @@
                                            value="{{ request.ns4|default(service.ns4) }}">
                                 </div>
                             </div>
+                            <div class="mb-3 row">
+                                <div class="col-md-6">
+                                    <label for="ns5" class="form-label">{{ 'Nameserver 5'|trans }}</label>
+                                    <input class="form-control" type="text" name="ns5" id="ns5"
+                                           value="{{ request.ns5|default(service.ns5) }}">
+                                </div>
+                            </div>
                             <input type="hidden" name="order_id" value="{{ order.id }}">
                             <button class="btn btn-primary" type="submit">{{ 'Update'|trans }}</button>
                         </div>
@@ -213,7 +220,7 @@
                     <span class="clientfence-hosting-tile-icon" aria-hidden="true"><svg class="icon icon-sm"><use href="#key"/></svg></span>
                     <div>
                         <h3 class="h6 mb-1">{{ 'Domain Secret'|trans }}</h3>
-                        <span class="small text-secondary">{{ 'Most domain names (except a few top-level domains like .EU and .UK) have a Domain Secret Key/Authorization Code (EPP Code) associated with them. This code is typically required when transferring the domain to a new registrar.'|trans }}</span>
+                        <span class="small text-secondary">{{ 'Most domain names (except a few top-level domains like .EU) have a Domain Secret Key/Authorization Code (EPP Code) associated with them. This code is typically required when transferring the domain to a new registrar.'|trans }}</span>
                     </div>
                 </div>
                 {% if service.ticket_mode|default(false) and service.transfer_code|default('') %}
@@ -294,9 +301,11 @@
             document.getElementById('get-epp').addEventListener('click', function(event) {
                 event.preventDefault();
 
-                ClientFence.api.client.post('servicedomain/get_transfer_code', { order_id: {{ order.id }} },
+                ClientFence.api.client.post('servicedomain/get_transfer_code', { order_id: {{ order.id }}, details: 1 },
                     done((result) => {
-                        ClientFence.message('Domain transfer code is: ' + result);
+                        ClientFence.message(result.emailed
+                            ? {{ 'The registrar has emailed the transfer code to the domain contact.'|trans|json_encode|raw }}
+                            : {{ 'Domain transfer code is: :code'|trans|json_encode|raw }}.replace(':code', () => result.code));
                     }));
             });
 

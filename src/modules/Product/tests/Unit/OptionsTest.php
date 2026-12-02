@@ -24,6 +24,8 @@ use ClientFence\Mod\Product\Service;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 
+use function Tests\Helpers\sitePrices;
+
 function optionsDb(): Connection
 {
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
@@ -318,4 +320,25 @@ test('a promotion leaves the options out unless it covers them', function (): vo
 
     // Without options a fixed amount is FOSSBilling's: not capped.
     expect($service->getProductDiscount(optionsProduct(12), $fixed, ['period' => '1M']))->toBe(15.0);
+});
+
+test('a site\'s option value prices are shown on the order form and billed alike', function (): void {
+    ['di' => $di, 'db' => $db, 'ram' => $ram] = optionsCatalog();
+    $db->executeStatement('CREATE TABLE currency (id INTEGER PRIMARY KEY, code TEXT NOT NULL, conversion_rate REAL NOT NULL, is_default INTEGER NOT NULL DEFAULT 0)');
+    $db->insert('currency', ['code' => 'USD', 'conversion_rate' => 1, 'is_default' => 1]);
+    $db->insert('currency', ['code' => 'EUR', 'conversion_rate' => 0.92]);
+    ClientFence\Mod\Product\CurrencyPrices::reset();
+    $di['dbal'] = $db;
+    $fourGb = optionsValue($di, $ram, '4 GB');
+    $shop = sitePrices($di, fn (string $resource, int $id, string $period, string $field, string $currency): ?float => [$resource, $id, $period, $field, $currency] === ['option_value', $fourGb, '1M', 'price', 'EUR'] ? 4.6 : null);
+
+    $shown = array_column(array_column(Options::forProduct($di, 10, currency: 'EUR'), null, 'id')[$ram]['values'], null, 'id')[$fourGb]['prices'];
+    $billed = Options::resolve($di, 10, [$ram => $fourGb], '1M', currency: 'EUR');
+
+    expect(round($shown['m']['price'] * 0.92, 2))->toBe(4.6)
+        ->and(round($billed['lines'][0]['price'] * 0.92, 2))->toBe(4.6)
+        // No site price: the core's own.
+        ->and($shown['m']['setup_price'])->toBe(2.0)
+        ->and($shown['a']['price'])->toBe(50.0)
+        ->and(in_array(['option_value', $fourGb, '1Y', 'price', 'EUR', 'shop/b'], $shop->asked, true))->toBeTrue();
 });

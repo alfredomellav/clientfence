@@ -71,6 +71,11 @@ function autopayWorld(array $replies, array $config = []): object
             {
                 return 'Example Hosting';
             }
+
+            public function getCompany(): array
+            {
+                return ['name' => 'Example Hosting'];
+            }
         },
         'Currency' => new class {
             public function getBaseCurrencyRate(string $code): float

@@ -34,7 +34,7 @@ class Client extends \ClientFence\Api\AbstractApi
         $data['approved'] = true;
 
         // ClientFence core patch: the cheaper count query getSearchQuery() gives.
-        [$sql, $params, $countSql] = $this->getService()->getSearchQuery($data);
+        [$sql, $params, $countSql] = $this->getService()->getSearchQuery($data, true);
         $pager = $this->getDi()['pager']->getPaginatedResultSet($sql, $params, PaginationOptions::fromArray($data), $countSql);
 
         foreach ($pager['list'] as $key => $item) {
@@ -58,7 +58,8 @@ class Client extends \ClientFence\Api\AbstractApi
         $identity = $this->getIdentity();
         // ClientFence core patch: a draft (not yet issued) is not shown to the client, as WHMCS hides drafts.
         $model = $this->getDi()['db']->findOne('Invoice', 'hash = :hash AND client_id = :client_id AND approved = 1', ['hash' => $data['hash'], 'client_id' => $identity->id]);
-        if (!$model) {
+        // ClientFence core patch: on a site that keeps its records apart, that site's invoices only (ClientFence\Site::recordScope()).
+        if (!$model || !\ClientFence\Site::recordInScope($this->getDi(), 'invoice', (int) $model->id)) {
             throw new \ClientFence\InformationException('Invoice was not found');
         }
 
@@ -74,7 +75,7 @@ class Client extends \ClientFence\Api\AbstractApi
     public function apply_credit($data)
     {
         $model = $this->getDi()['db']->findOne('Invoice', 'hash = :hash AND client_id = :client_id AND approved = 1', ['hash' => $data['hash'], 'client_id' => $this->getIdentity()->id]);
-        if (!$model instanceof \Model_Invoice) {
+        if (!$model instanceof \Model_Invoice || !\ClientFence\Site::recordInScope($this->getDi(), 'invoice', (int) $model->id)) {
             throw new \ClientFence\InformationException('Invoice was not found');
         }
 
@@ -90,6 +91,12 @@ class Client extends \ClientFence\Api\AbstractApi
     public function mass_pay($data)
     {
         return MassPay::create($this->getDi(), $this->getIdentity(), (array) ($data['ids'] ?? []), !empty($data['all']))->hash;
+    }
+
+    /** ClientFence: whether the invoice list offers Pay all on the site the client is on (Invoice/MassPay.php). */
+    public function mass_pay_here(): bool
+    {
+        return MassPay::payAllHere($this->getDi(), (int) $this->getIdentity()->id);
     }
 
     /**
@@ -192,7 +199,7 @@ class Client extends \ClientFence\Api\AbstractApi
         $data['client_id'] = $this->getIdentity()->id;
         $data['status'] = 'processed';
         $transactionService = $this->getDi()['mod_service']('Invoice', 'Transaction');
-        [$sql, $params] = $transactionService->getSearchQuery($data);
+        [$sql, $params] = $transactionService->getSearchQuery($data, true);
 
         $pager = $this->getDi()['pager']->getPaginatedResultSet($sql, $params, PaginationOptions::fromArray($data));
 
@@ -216,7 +223,7 @@ class Client extends \ClientFence\Api\AbstractApi
      */
     public function statement($data): array
     {
-        return \ClientFence\Mod\Invoice\Statement::build($this->getDi(), (int) $this->getIdentity()->id, trim((string) ($data['from'] ?? '')), trim((string) ($data['to'] ?? '')));
+        return \ClientFence\Mod\Invoice\Statement::build($this->getDi(), (int) $this->getIdentity()->id, trim((string) ($data['from'] ?? '')), trim((string) ($data['to'] ?? '')), true);
     }
 
     /**
@@ -252,7 +259,9 @@ class Client extends \ClientFence\Api\AbstractApi
         $di = $this->getDi();
         try {
             $invoice = Receipts::clientUnpaidInvoice($di, (int) $this->getIdentity()->id, (string) ($data['hash'] ?? ''));
-            $gateway = Receipts::manualGateway($di, (int) ($data['gateway_id'] ?? 0));
+            // ClientFence core patch: a method the invoice's site offers only (ClientFence\Site::visible()).
+            \ClientFence\Mod\Invoice\ServicePayGateway::assertInvoiceGateway($di, $invoice, (int) ($data['gateway_id'] ?? 0));
+            $gateway = Receipts::manualGateway($di, (int) ($data['gateway_id'] ?? 0), $invoice);
         } catch (\ClientFence\InformationException) {
             // Not this client's unpaid invoice, or not a manual method: nothing to show.
             return '';
@@ -272,7 +281,10 @@ class Client extends \ClientFence\Api\AbstractApi
         $di = $this->getDi();
         $client = $this->getIdentity();
         $invoice = Receipts::clientUnpaidInvoice($di, (int) $client->id, (string) ($data['hash'] ?? ''));
-        $gateway = Receipts::manualGateway($di, (int) ($data['gateway_id'] ?? 0));
+        $gatewayId = (int) ($data['gateway_id'] ?? 0);
+        // ClientFence core patch: a receipt only for a method the invoice's site and product categories allow.
+        \ClientFence\Mod\Invoice\ServicePayGateway::assertInvoiceGateway($di, $invoice, $gatewayId);
+        $gateway = Receipts::manualGateway($di, $gatewayId, $invoice);
 
         return Receipts::send($di, $client, $invoice, $gateway, $di['request']->files->get('receipt'));
     }
@@ -361,7 +373,7 @@ class Client extends \ClientFence\Api\AbstractApi
             throw new \ClientFence\InformationException('You cannot pay this invoice with a saved PayPal account.');
         }
         // ClientFence core patch: these payments take only an issued invoice (approved = 1): a draft is not the client's yet.
-        $invoice = $di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID])
+        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
             ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
         $result = SavedCards::charge($di, $invoice, $adapter, true, true);
 
@@ -402,7 +414,7 @@ class Client extends \ClientFence\Api\AbstractApi
         if (($user !== null && !$user['owner']) || !$adapter->option('pay_saved') || $adapter->savedCard($clientId) === null) {
             throw new \ClientFence\InformationException('You cannot pay this invoice with a saved PayPal account.');
         }
-        $invoice = $di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID])
+        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
             ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
         $result = SavedCards::charge($di, $invoice, $adapter, true, true);
 
@@ -440,7 +452,7 @@ class Client extends \ClientFence\Api\AbstractApi
         if (($user !== null && !$user['owner']) || !$adapter->option('pay_saved') || $adapter->savedCard($clientId) === null) {
             throw new \ClientFence\InformationException('You cannot pay this invoice with a saved card.');
         }
-        $invoice = $di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID])
+        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
             ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
         $result = SavedCards::charge($di, $invoice, $adapter, true, true);
 
@@ -478,7 +490,7 @@ class Client extends \ClientFence\Api\AbstractApi
         if (($user !== null && !$user['owner']) || !$adapter->option('pay_saved') || $adapter->savedCard($clientId) === null) {
             throw new \ClientFence\InformationException('You cannot pay this invoice with a saved card.');
         }
-        $invoice = $di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID])
+        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
             ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
         $result = SavedCards::charge($di, $invoice, $adapter, true, true);
 
@@ -516,7 +528,7 @@ class Client extends \ClientFence\Api\AbstractApi
         if (($user !== null && !$user['owner']) || !$adapter->option('pay_saved') || $adapter->savedCard($clientId) === null) {
             throw new \ClientFence\InformationException('You cannot pay this invoice by Direct Debit.');
         }
-        $invoice = $di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID])
+        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
             ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
         $result = SavedCards::charge($di, $invoice, $adapter, true, true);
 
@@ -554,7 +566,7 @@ class Client extends \ClientFence\Api\AbstractApi
         if (($user !== null && !$user['owner']) || !$adapter->option('pay_saved') || $adapter->savedCard($clientId) === null) {
             throw new \ClientFence\InformationException('You cannot pay this invoice with a saved card.');
         }
-        $invoice = $di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID])
+        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
             ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
         $result = SavedCards::charge($di, $invoice, $adapter, true, true);
 
@@ -571,7 +583,7 @@ class Client extends \ClientFence\Api\AbstractApi
         if ($user !== null && !$user['owner']) {
             throw new \ClientFence\InformationException('Only the account owner can save a payment method.');
         }
-        $invoice = $di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID])
+        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
             ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
         $gateway = $di['db']->findOne('PayGateway', 'id = ? AND gateway = ? AND enabled = 1', [(int) $data['gateway_id'], 'Stripe']);
         $adapter = $gateway instanceof \Model_PayGateway ? $di['mod_service']('Invoice', 'PayGateway')->getPaymentAdapter($gateway) : null;
@@ -649,5 +661,11 @@ class Client extends \ClientFence\Api\AbstractApi
     private function cardAdapter(): \Payment_Adapter_Stripe
     {
         return SavedCards::stripe($this->getDi()) ?? throw new \ClientFence\InformationException('Saved cards are not available.');
+    }
+
+    /** ClientFence core patch: the invoice, or null when the site keeps its records apart and it is another site's (ClientFence\Site::recordScope()). */
+    private function inScope(mixed $invoice): ?\Model_Invoice
+    {
+        return $invoice instanceof \Model_Invoice && \ClientFence\Site::recordInScope($this->getDi(), 'invoice', (int) $invoice->id) ? $invoice : null;
     }
 }

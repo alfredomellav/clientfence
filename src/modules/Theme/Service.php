@@ -390,7 +390,9 @@ class Service implements InjectionAwareInterface
     {
         // Cache the raw database value (use empty string instead of null to mark as cached)
         self::$clientThemeCache ??= $this->di['db']->getCell("SELECT value FROM setting WHERE param = 'theme' ") ?? '';
-        $theme = self::$clientThemeCache;
+        // ClientFence core patch: the client theme of the site the page is for (ClientFence\Site::presentation()), never an admin theme.
+        $siteTheme = \ClientFence\Site::presentation($this->di)['theme'] ?? null;
+        $theme = $siteTheme === null ? self::$clientThemeCache : (str_contains($siteTheme, 'admin') ? '' : $siteTheme);
 
         // ClientFence core patch: a missing client theme folder falls back to palisade, as the admin area falls back to admin_default.
         return $this->isTheme($theme) ? $theme : 'palisade';

@@ -17,6 +17,7 @@ use ClientFence\Twig\TwigLoader;
 use Composer\InstalledVersions;
 use DiceBear\Avatar;
 use DiceBear\Style;
+use ClientFence\Twig\Markdown\ClientFenceMarkdown;
 use Symfony\Component\Filesystem\Path;
 use Twig\Attribute\AsTwigFilter;
 use Twig\Attribute\AsTwigFunction;
@@ -28,6 +29,7 @@ class ClientFenceExtension
     private array $cacheBusters = [];
     private ?Style $avatarStyle = null;
     private array $avatarDataUris = [];
+    private ?ClientFenceMarkdown $ticketMarkdown = null;
 
     public function __construct(private ?\Pimple\Container $di)
     {
@@ -164,6 +166,12 @@ class ClientFenceExtension
         return null;
     }
 
+    #[AsTwigFunction('staff_site_limited')]
+    public function staffSiteLimited(): bool
+    {
+        return \ClientFence\Site::staffSites($this->di, 'view') !== null;
+    }
+
     #[AsTwigFunction('has_permission')]
     public function hasPermission(string $module, ?string $permission = null): bool
     {
@@ -183,6 +191,17 @@ class ClientFenceExtension
     public function serviceType(?string $type): array
     {
         return \ClientFence\ServiceTypes::declared($this->di, $type);
+    }
+
+    /**
+     * ClientFence core patch: whether the client area shows its "Powered by ClientFence" line (partials/powered_by.html.twig).
+     * Fires onBeforeClientPoweredBy (no parameters) once per request; a listener hides the line with
+     * $event->setReturnValue(false). A failing listener is logged and leaves the line shown.
+     */
+    #[AsTwigFunction('powered_by_shown')]
+    public function poweredByShown(): bool
+    {
+        return \ClientFence\RequestCache::remember($this->di, 'powered_by_shown', fn (): bool => $this->di['events_manager']->fire(['event' => 'onBeforeClientPoweredBy', 'isolated' => true]) !== false);
     }
 
     #[AsTwigFunction('antispam_honeypot')]
@@ -489,6 +508,16 @@ class ClientFenceExtension
         $escape = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
         return strtr($escape(_gettext($text)), array_map($escape, $values) + $html);
+    }
+
+    /**
+     * ClientFence core patch: a ticket message as Markdown where every single line break shows, as WHMCS
+     * keeps the lines of a reply (markdown_to_html joins them into one paragraph).
+     */
+    #[AsTwigFilter('ticket_to_html', isSafe: ['html'])]
+    public function ticketToHtml(?string $text): string
+    {
+        return ($this->ticketMarkdown ??= new ClientFenceMarkdown($this->di, hardBreaks: true))->convert((string) $text);
     }
 
     #[AsTwigFilter('truncate')]

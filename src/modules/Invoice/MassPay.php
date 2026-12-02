@@ -17,6 +17,8 @@ declare(strict_types=1);
  *   and each invoice is paid from credit without its own fee line, as credit always pays (Service::applyCredit());
  * - an invoice paid, cancelled or changed after grouping gets at most what it still owes, and the rest stays account
  *   credit (settle()); starting to pay a grouped invoice whose invoices changed is refused (check()).
+ * One payment is for one site: the invoices grouped are all on one site (Pay all: the site the client is on), and the
+ * grouped invoice is on it too (ClientFence\Site).
  * An unpaid grouped invoice sets no credit aside (an Add funds invoice), gets no reminders or saved-card charge and is not
  * on the statement; the invoices keep their own. Refund and Reverse payment treat it as Add funds: refused once its credit
  * has paid the invoices.
@@ -69,42 +71,75 @@ final class MassPay
     }
 
     /**
-     * The grouped invoice of the client's invoices $ids, or of every one that can be grouped ($all): the client's own
-     * unpaid issued invoices in their account currency, not Add funds, without a payment clearing, at least two. A second
-     * click gets the unpaid grouped invoice already made for the same invoices and amounts.
+     * The grouped invoice of the client's invoices $ids, or of every one that can be grouped on the site the client is on
+     * ($all): the client's own unpaid issued invoices in their account currency, not Add funds, without a payment clearing,
+     * at least two. A second click gets the unpaid grouped invoice already made for the same invoices and amounts.
      */
     public static function create(\Pimple\Container $di, \Model_Client $client, array $ids, bool $all = false): \Model_Invoice
     {
         $db = $di['dbal'];
+        $scope = \ClientFence\Site::scopeSql($di, 'm.site', 'm.client_id');
         if ($all) {
             $ids = $db->fetchFirstColumn("SELECT id FROM invoice WHERE client_id = ? AND status = 'unpaid' AND approved = 1 ORDER BY id", [(int) $client->id]);
         }
         $lines = [];
+        $allowed = null;
         foreach (array_unique(array_map('intval', $ids)) as $id) {
-            $row = $db->fetchAssociative('SELECT id, serie, nr, status, approved, currency FROM invoice WHERE id = ? AND client_id = ?', [$id, (int) $client->id]);
+            $row = $db->fetchAssociative('SELECT id, serie, nr, status, approved, currency, ' . \ClientFence\Site::keySql($di, 'site', '(SELECT c.site FROM client c WHERE c.id = invoice.client_id)') . ' AS site FROM invoice WHERE id = ? AND client_id = ?', [$id, (int) $client->id]);
+            // On a site that keeps its records apart, that site's invoices only (ClientFence\Site::recordScope()).
+            if ($row !== false && !\ClientFence\Site::inScope($di, $row['site'])) {
+                if ($all) {
+                    continue;
+                }
+                $row = false;
+            }
             if ($row === false) {
                 throw new InformationException('Invoice was not found');
             }
-            $groupable = $row['status'] === \Model_Invoice::STATUS_UNPAID && (int) $row['approved'] === 1
+            // Pay all pays the invoices of the site the client is on; the others stay for their own site. Compared as
+            // resolved sites: a stored key whose module is off resolves to the primary site, where its client now is.
+            $site = self::siteOf($di, $row['site']);
+            if ($all && $site !== \ClientFence\Site::current($di)->key) {
+                continue;
+            }
+            $groupable = $site !== false && $row['status'] === \Model_Invoice::STATUS_UNPAID && (int) $row['approved'] === 1
                 && (string) $client->currency !== '' && strtoupper((string) $row['currency']) === strtoupper((string) $client->currency)
                 && $db->fetchOne("SELECT 1 FROM invoice_item WHERE invoice_id = ? AND type = 'deposit'", [$id]) === false
                 && PendingPayments::forInvoice($di, $id) === null;
             // What it owes now: part payments and applied credit taken off, without its own gateway fee.
-            $due = $groupable ? GatewayFees::base($di, $di['db']->getExistingModelById('Invoice', $id, 'Invoice not found')) : 0.0;
-            if ($due > 0) {
-                $lines[$id] = ['amount' => $due, 'number' => Statement::number($db, $row)];
-            } elseif (!$all) {
+            if ($groupable) {
+                $invoice = $di['db']->getExistingModelById('Invoice', $id, 'Invoice not found');
+                $due = GatewayFees::base($di, $invoice);
+                if ($due > 0) {
+                    $lines[$id] = ['amount' => $due, 'number' => Statement::number($db, $row), 'site' => $site];
+                    $gateways = ServicePayGateway::invoiceCategoryGateways($di, $invoice);
+                    if ($gateways !== null) {
+                        $allowed = $allowed === null ? $gateways : array_intersect($allowed, $gateways);
+                    }
+
+                    continue;
+                }
+            }
+            if (!$all) {
                 throw new InformationException('Invoice :number cannot be paid together with other invoices.', [':number' => Statement::number($db, $row)]);
             }
         }
         if (count($lines) < 2) {
             throw new InformationException('Choose at least two unpaid invoices to pay together.');
         }
+        // One payment is for one site: its invoice is on the site of the invoices it pays (ClientFence\Site::on()).
+        if (count(array_unique(array_map(static fn (array $line): string => (string) $line['site'], $lines))) > 1) {
+            throw new InformationException('These invoices are from different sites: pay the invoices of one site together.');
+        }
+        if ($allowed === []) {
+            throw new InformationException(__trans('These invoices have no payment method in common. Please pay them separately.'));
+        }
         ksort($lines);
         $amounts = array_map(static fn (array $line): float => $line['amount'], $lines);
 
-        return Tools::withLock($di, 'cf:mass-pay:client:' . (int) $client->id, static fn (): \Model_Invoice => $db->transactional(static function () use ($di, $db, $client, $lines, $amounts): \Model_Invoice {
-            foreach ($db->fetchFirstColumn("SELECT m.id FROM invoice m WHERE m.client_id = ? AND m.status = 'unpaid' AND " . self::sql('m.id') . ' ORDER BY m.id DESC', [(int) $client->id]) as $groupId) {
+        return Tools::withLock($di, 'cf:mass-pay:client:' . (int) $client->id, static fn (): \Model_Invoice => \ClientFence\Site::on($di, 'invoice', (int) array_key_first($lines), static fn (): \Model_Invoice => $db->transactional(static function () use ($di, $db, $client, $lines, $amounts, $scope): \Model_Invoice {
+            foreach ($db->fetchFirstColumn("SELECT m.id FROM invoice m WHERE m.client_id = ? AND m.status = 'unpaid' AND " . self::sql('m.id')
+                . ($scope === null ? '' : ' AND ' . $scope[0]) . ' ORDER BY m.id DESC', [(int) $client->id, ...($scope[1] ?? [])]) as $groupId) {
                 $existing = self::lines($di, (int) $groupId);
                 ksort($existing);
                 if ($existing === $amounts) {
@@ -129,7 +164,25 @@ final class MassPay
             $di['events_manager']->fire(['event' => 'onAfterNewInvoice', 'params' => ['id' => (int) $invoice->id], 'isolated' => true]);
 
             return $invoice;
-        }));
+        })));
+    }
+
+    /**
+     * Whether Pay all has at least two unpaid invoices on the site the client is on (create()'s site rule), so the invoice
+     * list offers it. Without a site module it is not asked: the list offers it from two unpaid invoices, as before.
+     */
+    public static function payAllHere(\Pimple\Container $di, int $clientId): bool
+    {
+        if (!\ClientFence\Site::active($di)) {
+            return true;
+        }
+        $here = \ClientFence\Site::current($di)->key;
+        // On a site that keeps its records apart, that site's invoices only (ClientFence\Site::recordScope()).
+        $scope = \ClientFence\Site::scopeSql($di, 'i.site', 'i.client_id');
+        $keys = $di['dbal']->fetchFirstColumn('SELECT ' . \ClientFence\Site::keySql($di, 'i.site', 'c.site') . " FROM invoice i LEFT JOIN client c ON c.id = i.client_id WHERE i.client_id = ? AND i.status = 'unpaid' AND i.approved = 1
+             AND NOT EXISTS (SELECT 1 FROM invoice_item d WHERE d.invoice_id = i.id AND d.type = 'deposit')" . ($scope === null ? '' : ' AND ' . $scope[0]), [$clientId, ...($scope[1] ?? [])]);
+
+        return count(array_filter($keys, static fn (?string $key): bool => self::siteOf($di, $key) === $here)) > 1;
     }
 
     /** Refuses to start paying a grouped invoice whose invoices were paid or changed since: the client chooses them again. */
@@ -149,7 +202,7 @@ final class MassPay
 
     /**
      * Once the grouped invoice is paid and its payment is on the client's balance (Service::markAsPaid() for gateways and
-     * creditDepositBalanceIfNeeded() for Mark as paid call this): applies each line to its invoice while that one is still unpaid,
+     * markAsPaidByAdminLocked() for Mark as paid call this): applies each line to its invoice while that one is still unpaid,
      * at most what it owes without its fee, and pays it from the credit. What is left stays account credit. Runs once.
      */
     public static function settle(\Pimple\Container $di, \Model_Invoice $invoice): void
@@ -203,6 +256,16 @@ final class MassPay
         }
         if ($notes !== []) {
             $service->addNote($invoice, 'Mass payment applied to invoices ' . implode(', ', $notes) . '.');
+        }
+    }
+
+    /** The site key an invoice is paid on; false while its site is lapsed or retired: its invoices wait (owner 2026-11-29). */
+    private static function siteOf(\Pimple\Container $di, ?string $key): string|false|null
+    {
+        try {
+            return \ClientFence\Site::byKeyStrict($di, $key)->key;
+        } catch (\ClientFence\SiteUnavailableException) {
+            return false;
         }
     }
 }

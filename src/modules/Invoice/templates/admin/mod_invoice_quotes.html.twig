@@ -50,7 +50,7 @@
             <tbody>
                 {% for quote in quotes.list %}
                     <tr>
-                        <td><a href="{{ ('invoice/quote/' ~ quote.id)|url }}">{{ quote.id }}</a></td>
+                        <td><a href="{{ ('invoice/quote/' ~ quote.id)|url }}">{{ quote.number }}</a></td>
                         <td class="text-wrap" dir="auto"><a href="{{ ('invoice/quote/' ~ quote.id)|url }}">{{ quote.subject }}</a></td>
                         <td>
                             {% if quote.recipient.deleted %}
@@ -64,7 +64,7 @@
                         <td class="text-end">{{ quote.total|format_currency(quote.currency) }}</td>
                         <td>
                             <span class="badge {{ badges[quote.stage]|default('bg-secondary-lt') }}">{{ quote.stage_title }}</span>
-                            {% if quote.invoice_id %}<a class="ms-1" href="{{ ('invoice/manage/' ~ quote.invoice_id)|url }}">{{ 'Invoice'|trans }}</a>{% endif %}
+                            {% if quote.invoice_number %}<a class="ms-1" href="{{ ('invoice/manage/' ~ quote.invoice_id)|url }}">{{ 'Invoice'|trans }}</a>{% endif %}
                         </td>
                         <td class="{{ quote.open and quote.expired ? 'text-danger' : 'text-secondary' }}">{{ quote.valid_until ?: '-' }}</td>
                         <td class="text-secondary">{{ quote.created_at|date('Y-m-d') }}</td>

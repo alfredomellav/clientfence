@@ -379,17 +379,22 @@ class Service implements InjectionAwareInterface
     /** A zone, or its parent or child, held by another order that is not cancelled (a shared name server answers from the most specific zone). */
     private function assertDomainFree(string $domain, int $orderId = 0): void
     {
+        // A domain ending the store sells (.co.uk) is no zone of one client.
+        if ($this->di['dbal']->fetchOne('SELECT 1 FROM tld WHERE tld IN (?, ?)', ['.' . $domain, $domain]) !== false) {
+            throw new InformationException('Enter your full domain name, such as example.com, not only its ending.');
+        }
         $labels = explode('.', $domain);
         $parents = array_map(static fn (int $i): string => implode('.', array_slice($labels, $i)), range(0, count($labels) - 2));
+        $setupStatuses = [Order::STATUS_PENDING_SETUP, Order::STATUS_FAILED_SETUP];
         $taken = $this->di['dbal']->fetchOne(
-            'SELECT z.id FROM service_dnshosting z JOIN client_order o ON o.id = z.order_id WHERE o.status <> ? AND z.order_id <> ? AND (z.domain_name IN (?) OR z.domain_name LIKE ?)',
-            [Order::STATUS_CANCELED, $orderId, $parents, '%.' . $domain],
-            [ParameterType::STRING, ParameterType::INTEGER, ArrayParameterType::STRING, ParameterType::STRING],
+            'SELECT z.id FROM service_dnshosting z JOIN client_order o ON o.id = z.order_id WHERE o.status <> ? AND z.order_id <> ? AND (o.status NOT IN (?) OR o.unpaid_invoice_id IS NULL OR z.zone_id IS NOT NULL) AND (z.domain_name IN (?) OR z.domain_name LIKE ?)',
+            [Order::STATUS_CANCELED, $orderId, $setupStatuses, $parents, '%.' . $domain],
+            [ParameterType::STRING, ParameterType::INTEGER, ArrayParameterType::STRING, ArrayParameterType::STRING, ParameterType::STRING],
         );
         // Orders not set up yet have no zone row: their domain is in the order config.
         $pending = $this->di['dbal']->fetchFirstColumn(
-            'SELECT config FROM client_order WHERE service_type = ? AND status IN (?) AND id <> ?',
-            [\ClientFence\Mod\Product\Service::DNS, [Order::STATUS_PENDING_SETUP, Order::STATUS_FAILED_SETUP], $orderId],
+            'SELECT config FROM client_order WHERE service_type = ? AND status IN (?) AND unpaid_invoice_id IS NULL AND id <> ?',
+            [\ClientFence\Mod\Product\Service::DNS, $setupStatuses, $orderId],
             [ParameterType::STRING, ArrayParameterType::STRING, ParameterType::INTEGER],
         );
         foreach ($pending as $config) {
@@ -404,7 +409,8 @@ class Service implements InjectionAwareInterface
     private function normalizeDomain(mixed $input, bool $target = false): string
     {
         $name = is_string($input) ? rtrim(trim($input), '.') : '';
-        $domain = $name === '' ? false : idn_to_ascii($name, IDNA_NONTRANSITIONAL_TO_ASCII, INTL_IDNA_VARIANT_UTS46);
+        // IDNA turns a trailing ideographic full stop into a dot, after the trim above.
+        $domain = $name === '' ? false : rtrim((string) idn_to_ascii($name, IDNA_NONTRANSITIONAL_TO_ASCII, INTL_IDNA_VARIANT_UTS46), '.');
         // A record target may hold underscores (selector1._domainkey...), which a host name may not.
         if (!is_string($domain) || !str_contains($domain, '.') || !filter_var($target ? str_replace('_', 'x', $domain) : $domain, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)
             || filter_var($domain, FILTER_VALIDATE_IP)) {
@@ -471,7 +477,7 @@ class Service implements InjectionAwareInterface
         } elseif (in_array($type, ['A', 'AAAA'], true)) {
             $value = trim($value);
             if (!filter_var($value, FILTER_VALIDATE_IP, $type === 'A' ? FILTER_FLAG_IPV4 : FILTER_FLAG_IPV6)) {
-                throw new InformationException('Enter a valid IP address for a :type record.', [':type' => $type]);
+                throw new InformationException('Enter a valid IP address for the :type record.', [':type' => $type]);
             }
             $value = inet_ntop(inet_pton($value));
         } elseif (in_array($type, ['TXT', 'SPF'], true)) {

@@ -373,6 +373,46 @@ test('getAdminNavigation drops a group left without entries and keeps one anothe
     }
 })->with(['Announcements fills it' => [true], 'nothing left' => [false]]);
 
+test('getAdminNavigation puts an added module\'s manifest badge on its entries, not on the core group', function (): void {
+    $service = new Service();
+    $core = new class {
+        public function fetchNavigation(): array
+        {
+            return ['group' => ['location' => 'system', 'index' => 900, 'label' => 'System', 'class' => 'settings'], 'subpages' => [['location' => 'system', 'label' => 'Settings', 'uri' => '/admin/system', 'index' => 1, 'class' => '']]];
+        }
+    };
+    $added = new class {
+        public function fetchNavigation(): array
+        {
+            return ['subpages' => [['location' => 'system', 'label' => 'Brands', 'uri' => '/admin/brands', 'index' => 2, 'class' => '']]];
+        }
+    };
+    $mods = [];
+    foreach (['system' => $core, 'example' => $added] as $name => $controller) {
+        $mods[$name] = Mockery::mock(ClientFence\Module::class);
+        $mods[$name]->shouldReceive('getAdminController')->andReturn($controller);
+        $mods[$name]->shouldReceive('cannotRun')->andReturn(null);
+    }
+    $mods['example']->shouldReceive('getManifest')->andReturn(['badge' => 'Pro']);
+    $mods['extension'] = Mockery::mock(ClientFence\Module::class);
+    $mods['extension']->shouldReceive('getCoreModules')->andReturn(['system']);
+    $staff = Mockery::mock(ClientFence\Mod\Staff\Service::class);
+    $staff->shouldReceive('hasPermission')->andReturn(true);
+    $extensionRepository = Mockery::mock(ExtensionRepository::class);
+    $extensionRepository->shouldReceive('findInstalledNamesByType')->andReturn(['example']);
+
+    $di = container();
+    $di['mod'] = $di->protect(fn ($name) => $mods[$name]);
+    $di['mod_service'] = $di->protect(fn () => $staff);
+    $di['tools'] = new ClientFence\Tools();
+    $di['em'] = extensionBuildEm($extensionRepository);
+    $service->setDi($di);
+
+    $nav = $service->getAdminNavigation(new Model_Admin());
+    expect(isset($nav['system']['badge']))->toBeFalse()
+        ->and(array_column($nav['system']['subpages'], 'badge', 'label'))->toBe(['Brands' => 'Pro']);
+});
+
 test('findExtension finds an extension', function (): void {
     $service = new Service();
     $ext = extensionCreateEntity(1);
@@ -629,6 +669,36 @@ test('uninstall uninstalls an extension', function (): void {
 
     $result = $serviceMock->uninstall('mod', 'Oldextension');
     expect($result)->toBeTrue();
+});
+
+test('uninstall refuses an inactive service module while orders of its type exist', function (): void {
+    $modMock = Mockery::mock(ClientFence\Module::class);
+    $modMock->shouldReceive('getCoreModules')->andReturn([]);
+    $modMock->shouldReceive('cannotRun')->andReturn(null);
+    $modMock->shouldReceive('uninstall')->never();
+
+    $staffService = Mockery::mock(ClientFence\Mod\Staff\Service::class);
+    $staffService->shouldReceive('checkPermissionsAndThrowException')->once();
+
+    $extensionRepository = Mockery::mock(ExtensionRepository::class);
+    $extensionRepository->shouldReceive('existsActiveByTypeAndName')->with('mod', 'Serviceapikey')->andReturn(false);
+
+    $dbal = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $dbal->shouldReceive('fetchOne')->once()
+        ->with('SELECT 1 FROM client_order WHERE service_type = ? LIMIT 1', ['apikey'])
+        ->andReturn(1);
+
+    $di = container();
+    $di['em'] = extensionBuildEm($extensionRepository);
+    $di['mod'] = $di->protect(fn (): Mockery\MockInterface => $modMock);
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $staffService);
+    $di['dbal'] = $dbal;
+
+    $service = new Service();
+    $service->setDi($di);
+
+    expect(fn (): bool => $service->uninstall('mod', 'Serviceapikey'))
+        ->toThrow(ClientFence\InformationException::class, 'Orders of this product type still exist. Delete them before uninstalling the module.');
 });
 
 test('getExtensionPath rejects unsafe extension IDs', function (string $type, string $id): void {

@@ -298,3 +298,25 @@ test('a form\'s texts are the default one and the versions it sent for languages
     expect(i18n::postedTexts($data, 'reply'))->toBe(['reply' => "Hello\nthere", 'reply_de_de' => 'Hallo', 'reply_fr_fr' => ''])
         ->and(i18n::postedTexts([], 'message'))->toBe(['message' => '']);
 });
+
+test('a visitor who has chosen no language gets the default language of the request\'s site when it is switched on; a chosen one wins', function (): void {
+    $other = array_values(array_diff(i18n::getLocales(), ['en_US']))[0] ?? null;
+    if ($other === null) {
+        $this->markTestSkipped('Only en_US is installed.');
+    }
+    $request = function (?string $siteLocale, ?string $cookie = null): Request {
+        $request = Request::create('/');
+        $request->attributes->set(i18n::SITE_LOCALE, $siteLocale);
+        if ($cookie !== null) {
+            $request->cookies->set(CookieNames::LOCALE, $cookie);
+        }
+
+        return $request;
+    };
+
+    // Without browser detection (Request::create() sends an Accept-Language header, which comes before the default).
+    expect(i18n::getActiveLocale($request($other), false))->toBe($other)
+        ->and(i18n::getActiveLocale($request(null), false))->toBe('en_US')
+        ->and(i18n::getActiveLocale($request('xx_XX'), false))->toBe('en_US')
+        ->and(i18n::getActiveLocale($request($other, 'en_US'), false))->toBe('en_US');
+});

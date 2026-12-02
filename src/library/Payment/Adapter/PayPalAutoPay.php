@@ -52,12 +52,12 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
             'description' => __trans('PayPal billing agreements: clients agree once and their invoices are then paid from their PayPal account automatically. Needs the NVP/SOAP API details of a PayPal business account with Reference Transactions turned on (ask PayPal to turn them on).'),
             'logo' => ['logo' => 'paypal.png', 'height' => '25px', 'width' => '85px'],
             'form' => [
-                'api_username' => ['text', ['label' => __trans('Live API username:'), 'description' => __trans('PayPal: Account Settings, Website payments, API access, NVP/SOAP API integration (Classic), API signature.')]],
-                'api_password' => ['password', ['label' => __trans('Live API password:'), 'secret' => true]],
-                'api_signature' => ['password', ['label' => __trans('Live API signature:'), 'secret' => true]],
-                'test_api_username' => ['text', ['label' => __trans('Sandbox API username:'), 'description' => __trans('developer.paypal.com: Sandbox accounts, your business account, API Credentials.')]],
-                'test_api_password' => ['password', ['label' => __trans('Sandbox API password:'), 'secret' => true]],
-                'test_api_signature' => ['password', ['label' => __trans('Sandbox API signature:'), 'secret' => true]],
+                'api_username' => ['text', ['label' => __trans('Live API username:'), 'description' => __trans('PayPal: Account Settings, Website payments, API access, NVP/SOAP API integration (Classic), API signature.'), 'required_when' => ['enabled' => true, 'test_mode' => false]]],
+                'api_password' => ['password', ['label' => __trans('Live API password:'), 'secret' => true, 'required_when' => ['enabled' => true, 'test_mode' => false]]],
+                'api_signature' => ['password', ['label' => __trans('Live API signature:'), 'secret' => true, 'required_when' => ['enabled' => true, 'test_mode' => false]]],
+                'test_api_username' => ['text', ['label' => __trans('Sandbox API username:'), 'description' => __trans('developer.paypal.com: Sandbox accounts, your business account, API Credentials.'), 'required_when' => ['enabled' => true, 'test_mode' => true]]],
+                'test_api_password' => ['password', ['label' => __trans('Sandbox API password:'), 'secret' => true, 'required_when' => ['enabled' => true, 'test_mode' => true]]],
+                'test_api_signature' => ['password', ['label' => __trans('Sandbox API signature:'), 'secret' => true, 'required_when' => ['enabled' => true, 'test_mode' => true]]],
                 'pay_saved' => ['radio', ['label' => __trans('Pay with the saved agreement:'), 'description' => __trans('On the invoice page, a client with a billing agreement can pay at once without going to PayPal.'), 'multiOptions' => $onOff]],
                 'pay_once' => ['radio', ['label' => __trans('Pay once without an agreement:'), 'description' => __trans('Clients can also pay an invoice with PayPal without setting up automatic payments.'), 'multiOptions' => $onOff]],
                 'save_only' => ['radio', ['label' => __trans('Set up on the Payment methods page:'), 'description' => __trans('Clients can set up automatic payments on their Payment methods page without paying an invoice.'), 'multiOptions' => $onOff]],
@@ -509,7 +509,7 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
     {
         return [
             'L_BILLINGTYPE0' => 'MerchantInitiatedBilling',
-            'L_BILLINGAGREEMENTDESCRIPTION0' => mb_substr(__trans('Automatic payments to :company', [':company' => (string) ($this->di['mod_service']('system')->getParamValue('company_name') ?: 'us')]), 0, 127),
+            'L_BILLINGAGREEMENTDESCRIPTION0' => mb_substr(__trans('Automatic payments to :company', [':company' => (string) (($this->di['mod_service']('system')->getCompany()['name'] ?? '') ?: 'us')]), 0, 127),
         ];
     }
 
@@ -542,7 +542,8 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
 
     private function notifyUrl(int $invoiceId): string
     {
-        return ClientFence\Site::current($this->di)->url . 'ipn.php?' . http_build_query(['gateway_id' => $this->gatewayId(), 'invoice_id' => $invoiceId]);
+        // A server notice: the portal URL, like every payment notice (ServicePayGateway::getCallbackUrl()).
+        return SYSTEM_URL . 'ipn.php?' . http_build_query(['gateway_id' => $this->gatewayId(), 'invoice_id' => $invoiceId]);
     }
 
     /** PayPal's NVP API: the reply's fields. No answer (or not one PayPal could make) throws Payment_Exception. */

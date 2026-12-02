@@ -36,9 +36,9 @@
                         : (quote.stage == 'dead' ? ['bf-chip-muted', 'Withdrawn'|trans]
                         : (quote.expired ? ['bf-chip-muted', 'Expired'|trans] : ['bf-chip-warn', 'Awaiting your answer'|trans]))) %}
                     <tr>
-                        <td><a href="{{ ('quote/' ~ quote.hash)|url }}"><bdi>#{{ quote.id }}</bdi></a></td>
+                        <td><a href="{{ ('quote/' ~ quote.hash)|url }}"><bdi>#{{ quote.number }}</bdi></a></td>
                         <td dir="auto"><a href="{{ ('quote/' ~ quote.hash)|url }}">{{ quote.subject }}</a></td>
-                        <td class="text-end"><strong dir="ltr">{{ quote.total|format_currency(quote.currency, {}, 'en_US') }}</strong></td>
+                        <td class="text-end"><strong dir="ltr">{{ quote.total|format_currency(quote.currency) }}</strong></td>
                         <td><span class="bf-chip {{ chip[0] }}">{{ chip[1] }}</span></td>
                         <td class="text-muted">{{ quote.valid_until ? quote.valid_until|format_date : '-' }}</td>
                     </tr>

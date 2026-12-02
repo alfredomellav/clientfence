@@ -24,6 +24,28 @@ final class UpdateBackup
     /** Folder names make() gives: update-<from>-to-<to>-<Ymd-His>. Only these are pruned. */
     private const DIR_PATTERN = '/\Aupdate-[A-Za-z0-9._-]+-to-[A-Za-z0-9._-]+-\d{8}-\d{6}\z/';
 
+    /** Runs $rollback when PHP stops (a fatal error) before the returned closure is called: catch blocks never see a fatal. */
+    public static function rollbackOnFatal(\Closure $rollback): \Closure
+    {
+        // A host can disable the function; the update then runs as before, without this rollback.
+        if (function_exists('register_shutdown_function')) {
+            register_shutdown_function(static function () use (&$rollback): void {
+                try {
+                    // @phpstan-ignore notIdentical.alwaysTrue (the disarm closure below sets it to null by reference)
+                    if ($rollback !== null) {
+                        $rollback();
+                    }
+                } catch (\Throwable $e) {
+                    error_log('Update shutdown rollback failed: ' . $e->getMessage());
+                }
+            });
+        }
+
+        return static function () use (&$rollback): void {
+            $rollback = null;
+        };
+    }
+
     /**
      * @return array{dir: string, database: string, files: string, replaced: int, added: list<string>}
      */

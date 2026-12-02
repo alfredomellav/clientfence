@@ -72,17 +72,20 @@ class PostRepository extends EntityRepository
     }
 
     // ClientFence core patch (ext news): clients see active posts past their publish date and not expired.
-    public function getVisibleQueryBuilder(array $data): QueryBuilder
+    // ClientFence core patch: $ids, the posts the site offers (ClientFence\Site::visible(); null: all).
+    public function getVisibleQueryBuilder(array $data, ?array $ids = null): QueryBuilder
     {
-        return $this->getSearchQueryBuilder(['status' => Post::STATUS_ACTIVE] + $data)
+        $qb = $this->getSearchQueryBuilder(['status' => Post::STATUS_ACTIVE] + $data)
             ->andWhere('p.publishAt IS NULL OR p.publishAt <= :now')
             ->andWhere('p.expiresAt IS NULL OR p.expiresAt > :now')
             ->setParameter('now', new \DateTime());
+
+        return $ids === null ? $qb : $qb->andWhere('p.id IN (:siteIds)')->setParameter('siteIds', $ids ?: [0]);
     }
 
-    public function findOneVisible(string $field, int|string $value): ?Post
+    public function findOneVisible(string $field, int|string $value, ?array $ids = null): ?Post
     {
-        return $this->getVisibleQueryBuilder([])
+        return $this->getVisibleQueryBuilder([], $ids)
             ->andWhere("p.{$field} = :value")
             ->setParameter('value', $value)
             ->setMaxResults(1)

@@ -180,7 +180,7 @@ class Registrar_Adapter_Centralnicreseller extends Registrar_AdapterAbstract imp
         $details->setLocked(($p['TRANSFERLOCK'][0] ?? '') === '1');
         $details->setPrivacyEnabled(($p['X-WHOIS-PRIVACY'][0] ?? '') === '1');
         $details->setEpp($domain->getEpp());
-        foreach (array_slice($p['NAMESERVER'] ?? [], 0, 4) as $i => $host) {
+        foreach (array_slice($p['NAMESERVER'] ?? [], 0, 5) as $i => $host) {
             // A glue entry reads "ns1.example.com 192.0.2.1".
             $details->{'setNs' . ($i + 1)}(strtolower(strtok(trim($host), ' ') ?: ''));
         }
@@ -209,7 +209,7 @@ class Registrar_Adapter_Centralnicreseller extends Registrar_AdapterAbstract imp
         }
 
         if (!isset($r['PROPERTY']['AUTH'][0])) {
-            return __trans('The registrar has emailed the transfer code to the domain\'s registrant.');
+            return self::EPP_EMAILED;
         }
         if ($r['PROPERTY']['AUTH'][0] === '') {
             throw new Registrar_Exception('The transfer code could not be retrieved automatically. Please contact support to receive it.');
@@ -454,7 +454,7 @@ class Registrar_Adapter_Centralnicreseller extends Registrar_AdapterAbstract imp
 
     private function nameservers(Registrar_Domain $domain, bool $required = true): array
     {
-        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()])));
+        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()])));
         if ($required && count($hosts) < 2) {
             throw new Registrar_Exception('At least two name servers are required.');
         }

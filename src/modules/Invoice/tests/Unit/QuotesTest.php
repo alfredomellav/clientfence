@@ -18,11 +18,11 @@ function quotesDb(): Connection
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     foreach ([
         'CREATE TABLE currency (code TEXT PRIMARY KEY, is_default INTEGER)',
-        'CREATE TABLE client (id INTEGER PRIMARY KEY, first_name TEXT, last_name TEXT, company TEXT, email TEXT, country TEXT, state TEXT, currency TEXT, lang TEXT, email_approved INTEGER DEFAULT 0)',
+        'CREATE TABLE client (id INTEGER PRIMARY KEY, first_name TEXT, last_name TEXT, company TEXT, email TEXT, email_scope TEXT NOT NULL DEFAULT \'\', site TEXT, country TEXT, state TEXT, currency TEXT, lang TEXT, email_approved INTEGER DEFAULT 0)',
         'CREATE TABLE tax (id INTEGER PRIMARY KEY, name TEXT, taxrate REAL, country TEXT, state TEXT)',
         'CREATE TABLE admin (id INTEGER PRIMARY KEY, name TEXT)',
-        'CREATE TABLE invoice (id INTEGER PRIMARY KEY, hash TEXT, taxname TEXT, taxrate REAL, tax_adjust REAL DEFAULT 0)',
-        'CREATE TABLE invoice_quote (id INTEGER PRIMARY KEY AUTOINCREMENT, hash TEXT NOT NULL UNIQUE, client_id INTEGER, first_name TEXT NOT NULL DEFAULT \'\', last_name TEXT NOT NULL DEFAULT \'\', company TEXT NOT NULL DEFAULT \'\', email TEXT NOT NULL DEFAULT \'\', country TEXT NOT NULL DEFAULT \'\', currency TEXT NOT NULL, subject TEXT NOT NULL, stage TEXT NOT NULL DEFAULT \'draft\', valid_until TEXT, proposal TEXT NOT NULL, customer_notes TEXT NOT NULL, admin_notes TEXT NOT NULL, taxname TEXT NOT NULL DEFAULT \'\', taxrate REAL NOT NULL DEFAULT 0, invoice_id INTEGER, created_by INTEGER, sent_at TEXT, accepted_at TEXT, declined_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, site TEXT)',
+        'CREATE TABLE invoice (id INTEGER PRIMARY KEY, hash TEXT, serie TEXT, nr TEXT, taxname TEXT, taxrate REAL, tax_adjust REAL DEFAULT 0)',
+        'CREATE TABLE invoice_quote (id INTEGER PRIMARY KEY AUTOINCREMENT, hash TEXT NOT NULL UNIQUE, client_id INTEGER, first_name TEXT NOT NULL DEFAULT \'\', last_name TEXT NOT NULL DEFAULT \'\', company TEXT NOT NULL DEFAULT \'\', email TEXT NOT NULL DEFAULT \'\', country TEXT NOT NULL DEFAULT \'\', currency TEXT NOT NULL, subject TEXT NOT NULL, stage TEXT NOT NULL DEFAULT \'draft\', valid_until TEXT, proposal TEXT NOT NULL, customer_notes TEXT NOT NULL, admin_notes TEXT NOT NULL, taxname TEXT NOT NULL DEFAULT \'\', taxrate REAL NOT NULL DEFAULT 0, invoice_id INTEGER, created_by INTEGER, sent_at TEXT, accepted_at TEXT, declined_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, site TEXT, serie TEXT, nr INTEGER)',
         'CREATE TABLE invoice_quote_item (id INTEGER PRIMARY KEY AUTOINCREMENT, quote_id INTEGER NOT NULL, position INTEGER NOT NULL DEFAULT 0, description TEXT NOT NULL, quantity INTEGER NOT NULL DEFAULT 1, price REAL NOT NULL DEFAULT 0, discount REAL NOT NULL DEFAULT 0, taxed INTEGER NOT NULL DEFAULT 0)',
     ] as $sql) {
         $db->executeStatement($sql);
@@ -152,7 +152,7 @@ function quotesContainer(Connection $db, float $clientTax = 0.0): array
                 $invoice = new Model_Invoice();
                 $invoice->loadBean(new Tests\Helpers\DummyBean());
                 $invoice->id = 50 + count($this->log['invoices']);
-                $this->db->insert('invoice', ['id' => $invoice->id, 'hash' => 'inv' . $invoice->id, 'taxname' => 'Current VAT', 'taxrate' => $this->currentTax]);
+                $this->db->insert('invoice', ['id' => $invoice->id, 'hash' => 'inv' . $invoice->id, 'serie' => 'CF', 'nr' => '12', 'taxname' => 'Current VAT', 'taxrate' => $this->currentTax]);
                 $invoice->client_id = $client->id;
                 $invoice->taxname = 'Current VAT';
                 $invoice->taxrate = $this->currentTax;
@@ -354,10 +354,148 @@ test('accepting makes the invoice with the discounted lines and emails it after'
         ->and($log['welcome'])->toBe([])
         ->and($quote['stage'])->toBe('accepted')
         ->and($quote['invoice_id'])->toBe(50)
+        // Shown by the number the invoice prints (the invoice number padding, 5 by default), not its row id.
+        ->and($quote['invoice_number'])->toBe('CF00012')
         ->and($quote['open'])->toBeFalse();
 
     expect(fn () => Quotes::accept($di, $id, 'client'))->toThrow(InformationException::class, 'This quote is already accepted.')
         ->and($log['invoices'])->toHaveCount(1);
+});
+
+test('an accepted quote\'s invoice is on the quote\'s site, also when staff accept it on the primary site (ClientFence\\Site)', function (): void {
+    $db = quotesDb();
+    [$di, $log] = quotesContainer($db);
+    $id = Quotes::save($di, quotesForm());
+    $db->update('invoice_quote', ['site' => 'shop/b'], ['id' => $id]);
+    $di['dbal'] = $db;
+    // The site module "shop" serves site B.
+    $services = $di['mod_service'];
+    $invoices = new class($services('invoice'), $di) {
+        public array $sites = [];
+
+        public function __construct(private readonly object $invoices, private readonly Pimple\Container $di)
+        {
+        }
+
+        public function prepareInvoice(Model_Client $client, array $data): Model_Invoice
+        {
+            $this->sites[] = ClientFence\Site::current($this->di)->key;
+
+            return $this->invoices->prepareInvoice($client, $data);
+        }
+
+        public function approveInvoice(Model_Invoice $invoice, array $data): bool
+        {
+            return $this->invoices->approveInvoice($invoice, $data);
+        }
+    };
+    $shop = new class {
+        public function siteByKey(string $key): ?ClientFence\Site
+        {
+            return $key === 'b' ? new ClientFence\Site('https://b.example.test/', 'b.example.test', 'b') : null;
+        }
+
+        public function getCoreAndActiveModules(): array
+        {
+            return ['shop'];
+        }
+    };
+    $di['mod_service'] = $di->protect(fn (string $mod, string $sub = ''): object => match (strtolower($mod)) {
+        'extension', 'shop' => $shop,
+        'invoice' => $invoices,
+        default => $services($mod, $sub),
+    });
+    $di['mod'] = $di->protect(fn (string $mod): object => new class {
+        public function getConfig(): array
+        {
+            return ['default_country' => 'EG'];
+        }
+
+        public function hasManifest(): bool
+        {
+            return true;
+        }
+
+        public function getManifest(): array
+        {
+            return ['sites' => true];
+        }
+
+        public function cannotRun(): ?array
+        {
+            return null;
+        }
+    });
+
+    expect(Quotes::accept($di, $id, 'staff'))->toBe(50)
+        ->and($invoices->sites)->toBe(['shop/b'])
+        ->and(ClientFence\Site::current($di)->key)->toBeNull();
+});
+
+test('a quote of a site with its own series takes the series\' next number once and shows it wherever its number is (ClientFence\\NumberSeries)', function (): void {
+    $db = quotesDb();
+    $db->executeStatement('CREATE TABLE invoice_number_counter (prefix TEXT PRIMARY KEY, next_nr INTEGER NOT NULL, updated_at TEXT NOT NULL)');
+    $db->update('client', ['site' => 'shop/b'], ['id' => 1]);
+    [$di, $log] = quotesContainer($db);
+    $di['dbal'] = $db;
+    // The site module "shop" serves site B, whose quotes are numbered BQ-1, BQ-2, ...
+    $services = $di['mod_service'];
+    $shop = new class {
+        public function siteByKey(string $key): ?ClientFence\Site
+        {
+            return $key === 'b' ? new ClientFence\Site('https://b.example.test/', 'b.example.test', 'b') : null;
+        }
+
+        public function numberSeries(string $key): ?ClientFence\NumberSeries
+        {
+            return $key === 'b' ? new ClientFence\NumberSeries('B-', 1, 'BP-', 1, 'BCN-', 1, 'BQ-', 1) : null;
+        }
+
+        public function getCoreAndActiveModules(): array
+        {
+            return ['shop'];
+        }
+    };
+    $di['mod_service'] = $di->protect(fn (string $mod, string $sub = ''): object => in_array(strtolower($mod), ['extension', 'shop'], true) ? $shop : $services($mod, $sub));
+    $di['mod'] = $di->protect(fn (string $mod): object => new class {
+        public function getConfig(): array
+        {
+            return ['default_country' => 'EG'];
+        }
+
+        public function hasManifest(): bool
+        {
+            return true;
+        }
+
+        public function getManifest(): array
+        {
+            return ['sites' => true];
+        }
+
+        public function cannotRun(): ?array
+        {
+            return null;
+        }
+    });
+    $first = Quotes::save($di, quotesForm());
+    $second = Quotes::save($di, quotesForm(['subject' => 'Website']));
+    // A prospect's quote is on the primary site: numbered by the core, it shows its id.
+    $prospect = Quotes::save($di, array_merge(quotesForm(), ['client_id' => 0, 'first_name' => 'Carol', 'last_name' => 'Day', 'email' => 'carol@example.com']));
+    // Saving it again keeps its number.
+    Quotes::save($di, quotesForm(['id' => $first, 'subject' => 'Security hardening and fixes']));
+
+    Quotes::send($di, $first);
+    Quotes::accept($di, $first, 'staff');
+
+    expect([Quotes::get($di, $first)['number'], Quotes::get($di, $second)['number']])->toBe(['BQ-1', 'BQ-2'])
+        ->and(array_column(Quotes::getList($di, ['search' => 'BQ-2'])['list'], 'id'))->toBe([$second])
+        ->and(array_column(Quotes::getList($di, ['search' => '#BQ-1'])['list'], 'id'))->toBe([$first])
+        ->and($log['emails'][0]['quote']['number'])->toBe('BQ-1')
+        ->and($log['emails'][0]['attachment']['name'])->toBe('quote-BQ-1.pdf')
+        ->and($log['invoices'][0]['text_1'])->toBe('Quote #BQ-1: Security hardening and fixes')
+        ->and(Quotes::get($di, $prospect)['number'])->toBe((string) $prospect)
+        ->and($db->fetchAllKeyValue('SELECT prefix, next_nr FROM invoice_number_counter'))->toBe(['BQ-' => 3]);
 });
 
 test('accepting a quote preserves its saved tax after the current rule changes', function (): void {
@@ -406,6 +544,72 @@ test('a prospect who accepts by the link gets an account with a confirmed email 
         ->and($log['welcome'])->toBe([(int) $client['id']])
         ->and($log['invoices'][0]['client_id'])->toBe((int) $client['id'])
         ->and(Quotes::get($di, $id)['client_id'])->toBe((int) $client['id']);
+});
+
+test('staff accepting a branded prospect quote creates the client on the quote site', function (): void {
+    $db = quotesDb();
+    [$di] = quotesContainer($db);
+    $di['dbal'] = $db;
+    $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+    $di['mod'] = $di->protect(fn (): object => Mockery::mock(['cannotRun' => null]));
+    $shop = new class {
+        public function siteByKey(string $key): \ClientFence\Site
+        {
+            return new \ClientFence\Site('https://shop.example.test/', 'shop.example.test', $key);
+        }
+    };
+    $services = $di['mod_service'];
+    $client = Mockery::mock();
+    $client->allows('adminCreateClient')->andReturnUsing(function (array $data) use ($di, $services): int {
+        $id = $services('client')->adminCreateClient($data);
+        \ClientFence\Site::stamp($di, 'client', $id);
+
+        return $id;
+    });
+    $client->allows('sendAdminCreatedWelcomeEmailForClient');
+    $di['mod_service'] = $di->protect(fn (string $module): object => match (strtolower($module)) {
+        'shop' => $shop,
+        'client' => $client,
+        default => $services($module),
+    });
+
+    $id = Quotes::save($di, ['client_id' => 0, 'first_name' => 'Bob', 'email' => 'bob@example.com', 'country' => 'EG'] + quotesForm());
+    $db->update('invoice_quote', ['site' => 'shop/brand'], ['id' => $id]);
+
+    Quotes::accept($di, $id, 'staff');
+
+    expect($db->fetchOne('SELECT site FROM client WHERE email = ?', ['bob@example.com']))->toBe('shop/brand');
+});
+
+test('a prospect quote without a currency on a brand gets the brand default currency', function (): void {
+    $db = quotesDb();
+    [$di] = quotesContainer($db);
+    $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+    $di['mod'] = $di->protect(fn (): object => Mockery::mock(['cannotRun' => null]));
+    $shop = new class {
+        public function siteByKey(string $key): \ClientFence\Site
+        {
+            return new \ClientFence\Site('https://shop.example.test/', 'shop.example.test', $key);
+        }
+
+        public function siteDefaultCurrency(\ClientFence\Site $site): ?string
+        {
+            return $site->key === null ? null : 'EGP';
+        }
+    };
+    $repository = Mockery::mock(ClientFence\Mod\Currency\Repository\CurrencyRepository::class);
+    $repository->allows('findOneByCode')->with('EGP')->andReturn(Mockery::mock(ClientFence\Mod\Currency\Entity\Currency::class, ['getCode' => 'EGP']));
+    $currency = Mockery::mock(ClientFence\Mod\Currency\Service::class, ['getCurrencyRepository' => $repository]);
+    $services = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $module): object => match (strtolower($module)) {
+        'shop' => $shop,
+        'currency' => $currency,
+        default => $services($module),
+    });
+
+    $id = \ClientFence\Site::onKey($di, 'shop/brand', fn (): int => Quotes::save($di, ['client_id' => 0, 'first_name' => 'Bob', 'email' => 'bob@example.com', 'country' => 'EG'] + quotesForm()));
+
+    expect($db->fetchOne('SELECT currency FROM invoice_quote WHERE id = ?', [$id]))->toBe('EGP');
 });
 
 test('a prospect whose email got an account in the meantime is quoted to that client', function (): void {
@@ -493,6 +697,54 @@ test('a link finds its quote only by the full hash; the client area lists sent q
         ->and(Quotes::findByHash($di, strtoupper($hash)))->toBeNull()
         ->and(array_column(Quotes::forClient($di, 1), 'id'))->toBe([$sent])
         ->and($draft)->toBeLessThan($sent);
+});
+
+test('a quote from site B carries its terms and public link when read from the primary site', function (): void {
+    $db = quotesDb();
+    $db->executeStatement('CREATE TABLE setting (param TEXT, value TEXT)');
+    foreach (array_diff(array_keys(ClientFence\Mod\Clientfence\Service::tables()), ['invoice_quote', 'invoice_quote_item']) as $table) {
+        $db->executeStatement("CREATE TABLE {$table} (id INTEGER)");
+    }
+    [$di] = quotesContainer($db);
+    $id = Quotes::save($di, quotesForm(['stage' => 'delivered']));
+    $db->update('invoice_quote', ['site' => 'shop/b'], ['id' => $id]);
+    $hash = Quotes::get($di, $id)['hash'];
+    $di['dbal'] = $db;
+    $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+    $di['mod'] = $di->protect(fn (): object => Mockery::mock(['cannotRun' => null]));
+    $di['session'] = Mockery::mock(['get' => null]);
+    $url = new ClientFence\Url();
+    $url->setDi($di);
+    $di['url'] = $url;
+    $system = new ClientFence\Mod\System\Service();
+    $system->setDi($di);
+    $shop = new class {
+        public function siteByKey(string $key): ClientFence\Site
+        {
+            return new ClientFence\Site('https://b.example.test/', 'b.example.test', $key);
+        }
+
+        public function sitePresentation(ClientFence\Site $site): array
+        {
+            return ['terms_url' => 'https://b.example.test/legal/terms'];
+        }
+    };
+    $services = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $mod, string $sub = ''): object => match (strtolower($mod)) {
+        'shop' => $shop,
+        'system' => $system,
+        'staff' => Mockery::mock(['checkPermissionsAndThrowException' => null]),
+        default => $services($mod, $sub),
+    });
+
+    $guest = new ClientFence\Mod\Invoice\Api\Guest();
+    $admin = new ClientFence\Mod\Invoice\Api\Admin();
+    foreach ([$guest, $admin] as $api) {
+        $api->setDi($di);
+    }
+
+    expect($guest->quote_get(['hash' => $hash])['terms_url'])->toBe('https://b.example.test/legal/terms')
+        ->and($admin->quote_get(['id' => $id])['url'])->toBe('https://b.example.test/quote/' . $hash);
 });
 
 test('the quote page answers: the client it is for accepts as the client, others by the link; staff are told', function (): void {
@@ -600,4 +852,105 @@ test('quote tax is counted on the taxed subtotal, as the invoice made from it', 
     // Per unit it would be 3 x 0.06 = 0.18; the invoice counts round(0.99 x 19%) = 0.19.
     expect($totals['tax'])->toBe(0.19)
         ->and($totals['total'])->toBe(11.18);
+});
+
+
+test('staff select the site for a new invoice or quote and an edit keeps the quote site', function (): void {
+    $db = quotesDb();
+    $db->executeStatement('ALTER TABLE invoice ADD COLUMN site TEXT');
+    $db->executeStatement('ALTER TABLE invoice ADD COLUMN client_id INTEGER');
+    $db->update('client', ['site' => 'shop/b'], ['id' => 1]);
+    foreach (array_keys(\ClientFence\Mod\Clientfence\Service::tables()) as $table) {
+        $db->executeStatement("CREATE TABLE IF NOT EXISTS {$table} (id INTEGER PRIMARY KEY)");
+    }
+
+    [$di] = quotesContainer($db);
+    $di['dbal'] = $db;
+    $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+    $di['mod'] = $di->protect(fn (): object => Mockery::mock(['cannotRun' => null]));
+    $shop = new class {
+        public function siteByKey(string $key): ?\ClientFence\Site
+        {
+            return in_array($key, ['b', 'other'], true) ? new \ClientFence\Site("https://{$key}.example.test/", "{$key}.example.test", $key) : null;
+        }
+
+        public function clientSiteAccess(int $clientId, \ClientFence\Site $site, string $operation): ?bool
+        {
+            return $operation === 'staff' && $site->key === 'shop/other' ? false : null;
+        }
+    };
+    $services = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $module, string $sub = ''): object => match (strtolower($module)) {
+        'shop' => $shop,
+        'staff' => Mockery::mock(['checkPermissionsAndThrowException' => null]),
+        default => $services($module, $sub),
+    });
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $client->id = 1;
+    $di['db'] = Mockery::mock(['getExistingModelById' => $client, 'load' => $client]);
+    $invoices = Mockery::mock(\ClientFence\Mod\Invoice\Service::class);
+    $invoices->allows('prepareInvoice')->andReturnUsing(function (Model_Client $client) use ($di, $db): Model_Invoice {
+        $db->insert('invoice', ['client_id' => $client->id]);
+        $invoice = new Model_Invoice();
+        $invoice->loadBean(new Tests\Helpers\DummyBean());
+        $invoice->id = (int) $db->lastInsertId();
+        \ClientFence\Site::stamp($di, 'invoice', $invoice->id);
+
+        return $invoice;
+    });
+    $admin = new Model_Admin();
+    $admin->loadBean(new Tests\Helpers\DummyBean());
+    $admin->id = 7;
+    $api = new \ClientFence\Mod\Invoice\Api\Admin();
+    $api->setDi($di);
+    $api->setIdentity($admin);
+    $api->setService($invoices);
+
+    $invoice = $api->prepare(['client_id' => 1, 'site' => \ClientFence\Site::PRIMARY]);
+    $quote = $api->quote_save(quotesForm(['site' => 'shop/b']));
+    $prospect = ['client_id' => 0, 'first_name' => 'Bob', 'email' => 'bob@example.com', 'country' => 'EG'] + quotesForm();
+    $prospectId = $api->quote_save(['site' => 'shop/other'] + $prospect);
+    $db->update('invoice_quote', ['site' => null], ['id' => $quote]);
+    $api->quote_save(['id' => $quote, 'site' => \ClientFence\Site::PRIMARY] + $prospect);
+    $derived = \ClientFence\Site::on($di, 'invoice', $invoice, fn (): int => $invoices->prepareInvoice($client, [])->id);
+
+    expect(\ClientFence\Site::storedKey($di, 'invoice', $invoice))->toBeNull()
+        ->and(\ClientFence\Site::storedKey($di, 'invoice', $derived))->toBeNull()
+        ->and(\ClientFence\Site::storedKey($di, 'quote', $quote))->toBe('shop/b')
+        ->and(\ClientFence\Site::storedKey($di, 'quote', $prospectId))->toBe('shop/other')
+        ->and(fn () => $api->prepare(['client_id' => 1, 'site' => 'shop/other']))->toThrow(InformationException::class, 'The client cannot use this site.')
+        ->and(fn () => $api->quote_save(quotesForm(['site' => 'shop/other'])))->toThrow(InformationException::class, 'The client cannot use this site.')
+        ->and(fn () => $api->quote_save(['site' => 'shop/gone', 'email' => 'alice@example.com'] + $prospect))->toThrow(InformationException::class, 'This site is not available.');
+});
+
+test('a brand prospect whose email has an account only in the shared pool of accounts gets an account of its own in the brand\'s pool', function (): void {
+    $db = quotesDb();
+    [$di, $log] = quotesContainer($db);
+    // Site::stamp() and Site::on() read and write the quote's site with it.
+    $di['dbal'] = $db;
+    $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+    $di['mod'] = $di->protect(fn (): object => Mockery::mock(['cannotRun' => null]));
+    $shop = new class {
+        public function siteByKey(string $key): \ClientFence\Site
+        {
+            return new \ClientFence\Site('https://shop.example.test/', 'shop.example.test', $key);
+        }
+
+        public function clientEmailScope(\ClientFence\Site $site): ?string
+        {
+            return $site->key === 'shop/brand' ? 'brand' : null;
+        }
+    };
+    $services = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $module): object => strtolower($module) === 'shop' ? $shop : $services($module));
+    // Alice (#1) has an account in the shared pool; the quote is on a brand with accounts of its own.
+    $id = \ClientFence\Site::onKey($di, 'shop/brand', fn (): int => Quotes::save($di, array_merge(quotesForm(), ['client_id' => 0, 'first_name' => 'Alice', 'email' => 'alice@example.com', 'country' => 'EG'])));
+    $db->update('invoice_quote', ['site' => 'shop/brand'], ['id' => $id]);
+
+    Quotes::accept($di, $id, 'staff');
+
+    expect($log['invoices'][0]['client_id'])->not->toBe(1)
+        ->and($log['welcome'])->toBe([$log['invoices'][0]['client_id']])
+        ->and($db->fetchOne('SELECT COUNT(*) FROM client'))->toBe(2);
 });

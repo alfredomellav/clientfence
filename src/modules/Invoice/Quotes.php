@@ -106,6 +106,11 @@ final class Quotes
                 ]);
                 $id = (int) $db->lastInsertId();
                 \ClientFence\Site::stamp($di, 'invoice_quote', $id);
+                // A quote of a site with its own series takes its number with it, once (ClientFence\NumberSeries).
+                $series = \ClientFence\NumberSeries::of($di, 'quote', $id);
+                if ($series !== null) {
+                    $db->update('invoice_quote', ['serie' => $series->quote, 'nr' => \ClientFence\NumberSeries::take($db, $series->quote, $series->quoteNext)], ['id' => $id]);
+                }
             } else {
                 // ClientFence core patch: the stage is read again under the row lock acceptance takes. An acceptance
                 // that landed after the check above was reopened (lines rewritten, accepted again: a second
@@ -121,6 +126,10 @@ final class Quotes
                 // recipient see and accept the quote (or confirm a prospect account with the new email).
                 if ((int) $current['client_id'] !== (int) $row['client_id'] || strtolower((string) $current['email']) !== $row['email']) {
                     $row['hash'] = bin2hex(random_bytes(20));
+                }
+                // ClientFence core patch: an edited legacy quote keeps its original site when its client changes.
+                if ($current['site'] === null && (int) $current['client_id'] !== (int) $row['client_id'] && \ClientFence\Site::active($di)) {
+                    $row['site'] = \ClientFence\Site::storedKey($di, 'quote', $id) ?? '';
                 }
                 $db->update('invoice_quote', $row, ['id' => $id]);
                 $db->delete('invoice_quote_item', ['quote_id' => $id]);
@@ -169,7 +178,7 @@ final class Quotes
     }
 
     /**
-     * Quotes for the staff list, newest first: `stage`, `client_id` and `search` (number, subject,
+     * Quotes for the staff list, newest first: `stage`, `client_id` and `search` (id or number, subject,
      * name, company or email) filter it.
      *
      * @return array{list: list<array<string, mixed>>, total: int, page: int, per_page: int, pages: int}
@@ -188,13 +197,19 @@ final class Quotes
             $where[] = 'q.client_id = ?';
             $params[] = (int) $filters['client_id'];
         }
+        // ClientFence core patch: the staff list keeps to the sites the staff member may view (ClientFence\Site::staffSql()).
+        if (($site = \ClientFence\Site::staffSql($di, 'quote', 'q')) !== null) {
+            $where[] = $site;
+        }
         $search = trim((string) ($filters['search'] ?? ''));
         if ($search !== '') {
             $like = '%' . addcslashes($search, '%_\\') . '%';
             $platform = $db->getDatabasePlatform();
-            $where[] = '(q.id = ? OR q.subject LIKE ? OR q.email LIKE ? OR q.company LIKE ? OR ' . $platform->getConcatExpression('q.first_name', "' '", 'q.last_name') . ' LIKE ?'
+            // A site's number (serie and nr, NULL for the others) as printed: BQ-12 is serie BQ-, nr 12.
+            preg_match('/^(.*?)0*(\d+)$/', ltrim($search, '#'), $printed);
+            $where[] = '(q.id = ? OR (q.serie = ? AND q.nr = ?) OR q.subject LIKE ? OR q.email LIKE ? OR q.company LIKE ? OR ' . $platform->getConcatExpression('q.first_name', "' '", 'q.last_name') . ' LIKE ?'
                 . ' OR c.email LIKE ? OR c.company LIKE ? OR ' . $platform->getConcatExpression('c.first_name', "' '", 'c.last_name') . ' LIKE ?)';
-            array_push($params, ctype_digit(ltrim($search, '#')) ? (int) ltrim($search, '#') : 0, $like, $like, $like, $like, $like, $like, $like);
+            array_push($params, ctype_digit(ltrim($search, '#')) ? (int) ltrim($search, '#') : 0, $printed[1] ?? '', (int) ($printed[2] ?? 0), $like, $like, $like, $like, $like, $like, $like);
         }
         $sqlWhere = implode(' AND ', $where);
         $total = (int) $db->fetchOne('SELECT COUNT(*) FROM invoice_quote q LEFT JOIN client c ON c.id = q.client_id WHERE ' . $sqlWhere, $params);
@@ -216,13 +231,15 @@ final class Quotes
     }
 
     /**
-     * The quotes of a client for the client area: sent ones (not drafts), newest first.
+     * The quotes of a client for the client area: sent ones (not drafts), newest first; on a site
+     * that keeps its records apart, that site's only (ClientFence\Site::recordScope()).
      *
      * @return list<array<string, mixed>>
      */
     public static function forClient(\Pimple\Container $di, int $clientId): array
     {
-        $rows = self::db($di)->fetchAllAssociative("SELECT * FROM invoice_quote WHERE client_id = ? AND stage <> 'draft' ORDER BY id DESC", [$clientId]);
+        $scope = \ClientFence\Site::scopeSql($di, 'site', 'invoice_quote.client_id');
+        $rows = self::db($di)->fetchAllAssociative("SELECT * FROM invoice_quote WHERE client_id = ? AND stage <> 'draft'" . ($scope === null ? '' : ' AND ' . $scope[0]) . ' ORDER BY id DESC', [$clientId, ...($scope[1] ?? [])]);
 
         return array_map(static fn (array $row): array => self::forViewer(self::toArray($di, $row)), $rows);
     }
@@ -274,7 +291,7 @@ final class Quotes
         }
         $di['mod_service']('email')->sendTemplate($email);
         if ($quote['client_id'] !== null) {
-            \ClientFence\Mod\Clientfence\Notifications::client($di, (int) $quote['client_id'], 'quote_sent', ['number' => '#' . $id], 'invoice/quotes');
+            \ClientFence\Mod\Clientfence\Notifications::client($di, (int) $quote['client_id'], 'quote_sent', ['number' => '#' . $quote['number']], 'invoice/quotes', record: ['quote', $id]);
         }
         self::db($di)->update('invoice_quote', [
             'stage' => $quote['stage'] === 'draft' ? 'delivered' : $quote['stage'],
@@ -311,8 +328,11 @@ final class Quotes
             if ($quote['items'] === []) {
                 throw new InformationException('Add at least one line to the quote.');
             }
-            $newAccount = $quote['client_id'] === null && $db->fetchOne('SELECT id FROM client WHERE email = ?', [$quote['recipient']['email']]) === false;
-            $clientId = $quote['client_id'] ?? self::accountFor($di, $quote, $by === 'link');
+            $newAccount = false;
+            // ClientFence core patch: a prospect's account belongs to the quote's site.
+            $clientId = $quote['client_id'] ?? \ClientFence\Site::on($di, 'quote', $id, static function () use ($di, $quote, $by, &$newAccount): int {
+                return self::accountFor($di, $quote, $by === 'link', $newAccount);
+            });
             $client = $di['db']->load('Client', $clientId);
             if (!$client instanceof \Model_Client) {
                 throw new InformationException('Client not found');
@@ -326,8 +346,9 @@ final class Quotes
             }
 
             $invoiceService = $di['mod_service']('invoice');
-            $invoice = $invoiceService->prepareInvoice($client, [
-                'text_1' => __trans('Quote #:id: :subject', [':id' => $id, ':subject' => $quote['subject']]),
+            // On the quote's site (ClientFence\Site::on()).
+            $invoice = \ClientFence\Site::on($di, 'quote', $id, static fn (): \Model_Invoice => $invoiceService->prepareInvoice($client, [
+                'text_1' => __trans('Quote #:id: :subject', [':id' => $quote['number'], ':subject' => $quote['subject']]),
                 'items' => array_map(static fn (array $item): array => [
                     'title' => $item['description'],
                     'price' => $item['unit_price'],
@@ -335,7 +356,7 @@ final class Quotes
                     'taxed' => $item['taxed'],
                     'type' => \Model_InvoiceItem::TYPE_CUSTOM,
                 ], $quote['items']),
-            ]);
+            ]));
             $invoice->taxname = $quote['taxname'];
             $invoice->taxrate = $quote['taxrate'];
             $di['db']->store($invoice);
@@ -362,7 +383,7 @@ final class Quotes
         }
         $invoiceService->approveInvoice($invoice, ['id' => $invoice->id]);
         if ($by !== 'staff') {
-            \ClientFence\Mod\Clientfence\Notifications::staff($di, 'quote_accepted', ['number' => '#' . $id], 'invoice/quote/' . $id, 'invoice');
+            \ClientFence\Mod\Clientfence\Notifications::staff($di, 'quote_accepted', ['number' => '#' . $quote['number']], 'invoice/quote/' . $id, 'invoice');
         }
         $di['logger']->info('Quote #%s accepted (%s): invoice #%s', $id, $by, $invoice->id);
 
@@ -393,9 +414,9 @@ final class Quotes
         $quote = self::get($di, $quote['id']);
         if ($quote['client_id'] !== null) {
             \ClientFence\Mod\Client\Users::activity($di, [$quote['client_id']], sprintf(
-                '%s quote #%d (%s) %s, from %s',
+                '%s quote #%s (%s) %s, from %s',
                 $accept ? 'Accepted' : 'Declined',
-                $quote['id'],
+                $quote['number'],
                 $quote['subject'],
                 $by === 'client' ? 'signed in' : 'by the quote link',
                 $ip
@@ -508,7 +529,7 @@ final class Quotes
                 throw new InformationException('Client not found');
             }
 
-            return ['client_id' => $clientId, 'first_name' => '', 'last_name' => '', 'company' => '', 'email' => '', 'country' => '', 'currency' => self::currency($db, (string) $currency)];
+            return ['client_id' => $clientId, 'first_name' => '', 'last_name' => '', 'company' => '', 'email' => '', 'country' => '', 'currency' => self::currency($di, (string) $currency, \ClientFence\Site::forNew($di, $clientId))];
         }
 
         $first = trim((string) ($data['first_name'] ?? ''));
@@ -526,7 +547,10 @@ final class Quotes
         if ($email === '' || mb_strlen($email) > 255 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             throw new InformationException('Enter a valid email for the prospect.');
         }
-        $existing = $db->fetchOne('SELECT id FROM client WHERE email = ?', [$email]);
+        // ClientFence core patch: the prospect's account would be in the pool of accounts of the quote's site; on the
+        // primary site no two accounts it picks by email may share it (ClientFence\Site::emailTakenBy()).
+        $site = \ClientFence\Site::current($di);
+        $existing = \ClientFence\Site::emailTakenBy($di, $db, $email, \ClientFence\Site::emailScope($di, $site), $site->key) ?? false;
         if ($existing !== false) {
             throw new InformationException('Client #:id has this email: choose that client instead.', [':id' => $existing]);
         }
@@ -542,15 +566,21 @@ final class Quotes
             'company' => $company,
             'email' => $email,
             'country' => $country,
-            'currency' => self::currency($db, strtoupper(trim((string) ($data['currency'] ?? '')))),
+            'currency' => self::currency($di, strtoupper(trim((string) ($data['currency'] ?? ''))), \ClientFence\Site::current($di)),
         ];
     }
 
-    /** A currency the portal has, else its default one. */
-    private static function currency(Connection $db, string $code): string
+    /** A currency the portal has, else the site's default one, else the portal's. */
+    private static function currency(\Pimple\Container $di, string $code, \ClientFence\Site $site): string
     {
+        $db = self::db($di);
         if ($code !== '' && $db->fetchOne('SELECT code FROM currency WHERE code = ?', [$code]) !== false) {
             return $code;
+        }
+        // ClientFence core patch: a quote without a currency uses the default of the site it is made on.
+        $siteDefault = \ClientFence\Mod\Currency\Service::siteDefault($di, $site);
+        if ($siteDefault !== null) {
+            return $siteDefault->getCode();
         }
         $default = $db->fetchOne('SELECT code FROM currency ORDER BY is_default DESC, code');
 
@@ -627,11 +657,18 @@ final class Quotes
 
             return [(string) $title, $rate];
         }
-        if (!$di['mod_service']('system')->getParamValue('tax_enabled', false)) {
+        // The quote's site's own tax policy, when it has one (ServiceTax::siteSettings()).
+        $site = ServiceTax::siteSettings($di, 0);
+        if (!($site['enabled'] ?? $di['mod_service']('system')->getParamValue('tax_enabled', false))) {
             return ['', 0.0];
         }
         if ($country === '') {
             $country = (string) ($di['mod']('system')->getConfig()['default_country'] ?? '');
+        }
+        if ($site !== null) {
+            $rule = ServiceTax::ruleFor($site['rules'], $country, null);
+
+            return $rule === null ? ['', 0.0] : [(string) $rule['name'], (float) $rule['rate']];
         }
         $db = self::db($di);
         $rule = $country !== '' ? $db->fetchAssociative("SELECT name, taxrate FROM tax WHERE country = ? AND (state IS NULL OR state = '') LIMIT 1", [$country]) : false;
@@ -643,18 +680,20 @@ final class Quotes
     }
 
     /**
-     * The account for a prospect who accepts: the client that has the email by now, else a new one
-     * made as staff make clients (accept() then sends FOSSBilling's welcome email with the link to
-     * set a password).
+     * The account for a prospect who accepts: the client that has the email by now in the pool of
+     * accounts of the quote's site, else a new one made as staff make clients (`$made`: accept() then
+     * sends FOSSBilling's welcome email with the link to set a password).
      */
-    private static function accountFor(\Pimple\Container $di, array $quote, bool $emailShown): int
+    private static function accountFor(\Pimple\Container $di, array $quote, bool $emailShown, bool &$made): int
     {
         $db = self::db($di);
         $email = (string) $quote['recipient']['email'];
-        $existing = $db->fetchOne('SELECT id FROM client WHERE email = ?', [$email]);
+        // ClientFence core patch: the prospect's account is picked in the pool of accounts of the quote's site.
+        $existing = $db->fetchOne('SELECT id FROM client WHERE email = ? AND email_scope = ?', [$email, \ClientFence\Site::emailScope($di)]);
         if ($existing !== false) {
             return (int) $existing;
         }
+        $made = true;
         $clientId = $di['mod_service']('client')->adminCreateClient([
             'email' => $email,
             'first_name' => $quote['recipient']['first_name'],
@@ -688,9 +727,13 @@ final class Quotes
         // A quote whose client was deleted before deleting a client took its quotes: it opens, but cannot be accepted.
         $deleted = $clientId !== null && $client === false;
         $totals = self::totals($items, (float) $row['taxrate']);
+        // The invoice it made, by the number the invoice prints.
+        $invoice = $row['invoice_id'] !== null ? $db->fetchAssociative('SELECT id, serie, nr FROM invoice WHERE id = ?', [(int) $row['invoice_id']]) : false;
 
         return [
             'id' => (int) $row['id'],
+            // The number shown: a site's own (NumberSeries), else the id.
+            'number' => isset($row['nr']) ? $row['serie'] . $row['nr'] : (string) $row['id'],
             'hash' => (string) $row['hash'],
             'client_id' => $clientId,
             'recipient' => [
@@ -716,6 +759,7 @@ final class Quotes
             'taxname' => (string) $row['taxname'],
             'taxrate' => (float) $row['taxrate'],
             'invoice_id' => $row['invoice_id'] !== null ? (int) $row['invoice_id'] : null,
+            'invoice_number' => $invoice === false ? null : Statement::number($db, $invoice),
             'sent_at' => $row['sent_at'],
             'accepted_at' => $row['accepted_at'],
             'declined_at' => $row['declined_at'],

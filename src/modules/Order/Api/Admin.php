@@ -65,6 +65,8 @@ class Admin extends \ClientFence\Api\AbstractApi
         $orderConfig = $this->getDi()['mod']('order')->getConfig();
         $data['hide_addons'] = (isset($orderConfig['show_addons']) && $orderConfig['show_addons']) ? 0 : 1;
 
+        // ClientFence core patch: the site filter (ClientFence\Site, only with a site module; never the caller's own value).
+        $data[\ClientFence\Site::FILTER] = \ClientFence\Site::staffFilter($this->getDi(), $data['site'] ?? null);
         [$sql, $params] = $this->getService()->getSearchQuery($data);
         $resultSet = $this->getDi()['pager']->getPaginatedResultSet($sql, $params, PaginationOptions::fromArray($data));
 
@@ -72,6 +74,8 @@ class Admin extends \ClientFence\Api\AbstractApi
             array_column($resultSet['list'], 'id'),
             $this->getIdentity()
         );
+        // ClientFence core patch: each order's site name (ClientFence\Site::named(), only with a site module).
+        $resultSet['list'] = \ClientFence\Site::named($this->getDi(), 'order', $resultSet['list']);
 
         return $resultSet;
     }
@@ -126,7 +130,8 @@ class Admin extends \ClientFence\Api\AbstractApi
             ?? throw new InformationException('Client not found');
         $product = $this->di['mod_service']('product')->findProductById((int) $data['product_id']);
 
-        return $this->getService()->createOrder($client, $product, $data);
+        // ClientFence core patch: the order (and its invoice) on the site staff chose, one the client may use (ClientFence\Site).
+        return \ClientFence\Site::onClientSite($this->di, (int) $client->getId(), $data['site'] ?? null, fn () => $this->getService()->createOrder($client, $product, $data));
     }
 
     /**
@@ -193,7 +198,13 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('order', 'view');
 
-        return \ClientFence\Mod\Order\AddonOrders::offers($this->getDi(), $this->getDi()['db']->getExistingModelById('ClientOrder', (int) $data['id'], 'Order Not Found'));
+        $order = $this->getDi()['db']->getExistingModelById('ClientOrder', (int) $data['id'], 'Order Not Found');
+        // ClientFence core patch: priced on the client's site, where create_many orders the add-on; none while it cannot price them.
+        try {
+            return \ClientFence\Site::onClientSite($this->getDi(), (int) $order->client_id, null, fn (): array => \ClientFence\Mod\Order\AddonOrders::offers($this->getDi(), $order));
+        } catch (\ClientFence\SiteUnavailableException) {
+            return [];
+        }
     }
 
     private function staffOrder(array $data, ?array $staff): array
@@ -202,7 +213,8 @@ class Admin extends \ClientFence\Api\AbstractApi
         $items = is_array($data['items'] ?? null) ? array_values($data['items']) : [];
         $gatewayId = empty($data['gateway_id']) ? null : (int) $data['gateway_id'];
 
-        return $this->getDi()['mod_service']('cart')->staffOrder($client, $items, trim((string) ($data['promocode'] ?? '')), $gatewayId, $staff);
+        // ClientFence core patch: the order (and its invoice) on the site staff chose, one the client may use (ClientFence\Site).
+        return \ClientFence\Site::onClientSite($this->getDi(), (int) $client->id, $data['site'] ?? null, fn (): array => $this->getDi()['mod_service']('cart')->staffOrder($client, $items, trim((string) ($data['promocode'] ?? '')), $gatewayId, $staff));
     }
 
     /**
@@ -373,6 +385,11 @@ class Admin extends \ClientFence\Api\AbstractApi
         foreach ($orders as $order) {
             // An add-on its service took along is already done.
             if (!in_array($db->fetchOne('SELECT status FROM client_order WHERE id = ?', [$order['id']]), $states, true)) {
+                continue;
+            }
+
+            // ClientFence core patch: only the orders the staff member may act on, the others left out unnamed (ClientFence\Site::staffMayOpen()).
+            if (!\ClientFence\Site::staffMayOpen($this->getDi(), 'order', (int) $order['id'], 'act')) {
                 continue;
             }
 
@@ -815,7 +832,9 @@ class Admin extends \ClientFence\Api\AbstractApi
         // (its tax and tax_adjust), is what the client paid. Otherwise the amount is before tax.
         // shortcut: the gross line price is not stored, so on a shared tax-inclusive invoice with large quantities a
         // service's share can be off (display only); store the gross in applyInclusiveTax() if that ever matters.
-        $rate = $this->getDi()['mod_service']('Invoice')->pricesIncludeTax() ? (float) $invoice['taxrate'] : 0.0;
+        // ClientFence core patch: the invoice's own site's tax policy (Invoice\ServiceTax::siteSettings()).
+        // A read for the staff order page: it opens also for a lapsed or retired brand.
+        $rate = \ClientFence\Site::on($this->getDi(), 'invoice', (int) $invoiceId, fn (): bool => $this->getDi()['mod_service']('Invoice')->pricesIncludeTax(), false) ? (float) $invoice['taxrate'] : 0.0;
         $gross = static fn (array $l): float => ($rate > 0 && $l['taxed'] ? round((float) $l['price'] * (100 + $rate) / 100, 2) : (float) $l['price']) * (float) $l['quantity'];
         $sum = static fn (array $ls, callable $f): float => array_sum(array_map($f, $ls));
         $amount = $sum($own, $gross);
@@ -989,6 +1008,44 @@ class Admin extends \ClientFence\Api\AbstractApi
             !empty($data['email']),
             $this->adminId(),
         );
+    }
+
+    /**
+     * ClientFence core patch: what Orders > Move services offers (Order\ProductMove): the custom products with services,
+     * the products they can move to and the statuses.
+     */
+    public function move_services_options($data): array
+    {
+        $this->checkPermissions('order', 'view');
+
+        return \ClientFence\Mod\Order\ProductMove::options($this->getDi());
+    }
+
+    /**
+     * ClientFence: a page of the services a move would take, each with the account it links to or why it cannot move.
+     * Nothing is changed.
+     *
+     * @optional int $from_product_id - the custom product (required)
+     * @optional int $to_product_id - a hosting or custom product (required)
+     * @optional array $statuses - order statuses (required)
+     * @optional int $after - list the orders after this order ID
+     */
+    public function move_services_preview($data): array
+    {
+        $this->checkPermissions('order', 'view');
+
+        return \ClientFence\Mod\Order\ProductMove::preview($this->getDi(), $data);
+    }
+
+    /**
+     * ClientFence: moves the previewed services (`order_ids`), each checked again; one result per service.
+     */
+    #[RequiredParams(['order_ids' => 'Preview the services first'])]
+    public function move_services($data): array
+    {
+        $this->checkPermissions('order', 'manage');
+
+        return \ClientFence\Mod\Order\ProductMove::move($this->getDi(), $data);
     }
 
     /** The rule's scope, with the permission it needs. */

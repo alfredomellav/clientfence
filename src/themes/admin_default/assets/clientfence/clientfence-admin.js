@@ -334,6 +334,13 @@ if (palette) {
     const label = document.createElement('span');
     label.className = 'bf-result-label';
     label.textContent = item.label;
+    // A module's manifest badge (a short tag), as on its menu entry.
+    if (item.badge) {
+      const badge = document.createElement('span');
+      badge.className = 'cf-mod-badge';
+      badge.textContent = item.badge;
+      label.append(badge);
+    }
     main.append(label);
     if (item.meta) {
       const meta = document.createElement('span');
@@ -373,7 +380,7 @@ if (palette) {
         const all = `${name} ${e.tab} ${e.page} ${e.words}`.toLowerCase();
         if (!words.every((w) => all.includes(w))) return null;
         const score = name.startsWith(q) ? 0 : name.includes(q) ? 1 : e.kind === 'field' ? 3 : 2;
-        return { score, item: { label: e.label, meta: [e.page, e.tab].filter(Boolean).join(' → '), href: link(e.url), find: e.kind === 'tab' ? '' : e.label } };
+        return { score, item: { label: e.label, meta: [e.page, e.tab].filter(Boolean).join(' → '), href: link(e.url), find: e.kind === 'tab' ? '' : e.label, badge: e.badge } };
       })
       .filter(Boolean)
       .sort((a, b) => a.score - b.score)
@@ -397,7 +404,7 @@ if (palette) {
     const matched = pages
       .filter((p) => !q || p.label.toLowerCase().includes(q) || (p.group || '').toLowerCase().includes(q))
       .slice(0, q ? 8 : 12)
-      .map((p) => ({ label: p.label, meta: p.group, href: p.uri }));
+      .map((p) => ({ label: p.label, meta: p.group, href: p.uri, badge: p.badge }));
     const nodes = [];
     results = [];
     if (matched.length) {
@@ -747,8 +754,8 @@ if (income) {
     const info = metrics[key];
     if (!info?.endpoint) return null;
     const [days, hours] = await Promise.all([
-      apiPost(info.endpoint, { date_from: income.dataset.from, date_to: income.dataset.to }),
-      hasToday ? apiPost('clientfence/dashboard_today', { metric: key }) : Promise.resolve([]),
+      apiPost(info.endpoint, { date_from: income.dataset.from, date_to: income.dataset.to, site: income.dataset.site || '' }),
+      hasToday ? apiPost('clientfence/dashboard_today', { metric: key, site: income.dataset.site || '' }) : Promise.resolve([]),
     ]);
     if (!Array.isArray(days) || !Array.isArray(hours)) return null;
     const sum = (points) => countFormat.format(points.reduce((carry, point) => carry + Number(point[1] || 0), 0));
@@ -1354,6 +1361,60 @@ if (bulkPrices) {
   };
 }
 
+// Move services (Order/ProductMove.php): the server select offers the servers of the chosen hosting product only.
+const moveForm = document.querySelector('[data-cf-move-form]');
+if (moveForm) {
+  const to = moveForm.querySelector('[name="to_product_id"]');
+  const server = moveForm.querySelector('[name="server_id"]');
+  const showServers = () => {
+    const chosen = server.selectedOptions[0];
+    let first = null;
+    let same = null;
+    for (const option of server.options) {
+      const off = option.dataset.cfMoveProduct !== to.value;
+      option.hidden = off;
+      option.disabled = off;
+      if (!off && !first) first = option;
+      if (!off && !same && option.value === chosen?.value) same = option;
+    }
+    // Another product of the same server group keeps the chosen server, so a pasted account list stays with it.
+    if (first && (!chosen || chosen.disabled)) (same || first).selected = true;
+    server.disabled = !first;
+  };
+  to.addEventListener('change', showServers);
+  // Back/forward restores the chosen product after this script ran.
+  window.addEventListener('pageshow', showServers);
+  showServers();
+}
+
+// Hosting service Server and Username form: another server empties the username, the saved server puts it back.
+const accountForm = document.querySelector('[data-cf-account-form]');
+const accountServer = accountForm?.querySelector('#service-server-id');
+if (accountServer) {
+  const username = accountForm.querySelector('#service-username');
+  accountServer.addEventListener('change', () => {
+    username.value = accountServer.value === accountForm.dataset.cfSavedServer ? username.dataset.cfSavedUsername : '';
+  });
+}
+
+// Move services (Order/ProductMove.php): each service's result goes into its row, the counts into the subtitle; the move button goes.
+const moveServices = document.querySelector('[data-cf-move-services]');
+if (moveServices) {
+  window.clientfenceServicesMoved = (result) => {
+    for (const row of result?.results ?? []) {
+      const cell = moveServices.querySelector(`[data-cf-move-result="${Number(row.id)}"]`);
+      if (!cell) continue;
+      cell.textContent = row.moved ? moveServices.dataset.movedText : String(row.note ?? '');
+      cell.closest('tr')?.classList.toggle('text-danger', !row.moved);
+    }
+    moveServices.querySelector('form')?.remove();
+    const moved = Number(result?.moved ?? 0);
+    const failed = (result?.results ?? []).length - moved;
+    const summary = moveServices.querySelector('[data-cf-move-summary]');
+    if (summary) summary.textContent = (failed > 0 ? moveServices.dataset.failedText : moveServices.dataset.doneText).replace('%moved%', String(moved)).replace('%failed%', String(failed));
+  };
+}
+
 // Sign-in security tab (mod_clientfence_signin_panel, fb_api_form callback): turning the staff PIN on
 // answers {confirm, email}: show the PIN field for a second save. Otherwise the settings are saved.
 window.clientfenceSigninSaved = (result) => {
@@ -1592,7 +1653,8 @@ if (profileNav && window.bootstrap?.Tab) {
     outer.addEventListener('shown.bs.tab', () => window.bootstrap.Tab.getOrCreateInstance(link).show(), { once: true });
     window.bootstrap.Tab.getOrCreateInstance(outer).show();
   }
-  profileNav.addEventListener('shown.bs.tab', (event) => history.replaceState(null, '', event.target.getAttribute('href')));
+  // The full address: a bare "#tab" would resolve against the theme's <base href> (issue #95).
+  profileNav.addEventListener('shown.bs.tab', (event) => history.replaceState(null, '', window.location.pathname + window.location.search + event.target.getAttribute('href')));
 }
 
 document.querySelectorAll('[data-bf-client-files] input[type="file"]').forEach((input) => {
@@ -1613,9 +1675,10 @@ document.querySelectorAll('[data-bf-client-files] input[type="file"]').forEach((
 // ---- Domain Management (Servicedomain/PriceSync.php). The TLD list's Active switch saves at once;
 // the TLDs and prices page gets the registrar's price list in slices, shows the preview and applies
 // the ticked rows after a confirm step.
-function apiCall(endpoint, data) {
+function apiCall(endpoint, data, timeoutMs = 130000) {
+  const { api } = window.ClientFence;
   return new Promise((resolve) => {
-    window.ClientFence.api.admin.post(endpoint, data, (result) => resolve({ result }), (error) => resolve({ error: String(error?.message || '') }), false);
+    api.makeRequest('POST', new URL(endpoint, `${api.admin.baseURL}/`).toString(), data, (result) => resolve({ result }), (error) => resolve({ error: String(error?.message || '') }), false, timeoutMs);
   });
 }
 function notifyError(message) {
@@ -1716,7 +1779,8 @@ if (prices) {
     prices.querySelectorAll('[data-cf-prices-fetch]').forEach((b) => { b.disabled = true; });
     let first = true;
     for (;;) {
-      const { result, error } = await apiCall('servicedomain/price_sync_fetch', { id, refresh: first && refresh ? 1 : 0 });
+      // 90 s: one slice of a slow registrar's price list can pass the default 30 s (registrar requests stop at 80 s).
+      const { result, error } = await apiCall('servicedomain/price_sync_fetch', { id, refresh: first && refresh ? 1 : 0 }, 90000);
       first = false;
       if (error !== undefined) { notifyError(error); break; }
       part('status').textContent = say(t.fetching, { done: result.priced });

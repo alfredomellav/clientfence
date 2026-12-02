@@ -111,7 +111,7 @@ test('admin pagination partial appends the hash to every paginator link', functi
         emailMode: false,
     );
 
-    expect($html)->toContain('href="#tab-emails"');
+    expect($html)->toContain('href="client/manage/7#tab-emails"');
 });
 
 test('admin pagination partial emits no hash fragment when none is passed', function (): void {
@@ -233,4 +233,23 @@ test('the services list shows the icon a module declares for its type, and the c
 
     preg_match_all('/<use href="#([a-z-]+)"/', $html, $icons);
     expect($icons[1])->toBe(['cloud', 'server', 'apps']);
+});
+
+test('admin pagination partial renders an empty list that has no paging data (a staff member kept to some sites)', function (): void {
+    $html = (new StrictTemplateRenderer())->renderTemplate(
+        PATH_THEMES . '/admin_default/html/partial_pagination.html.twig',
+        [
+            'app_area' => 'admin',
+            'request' => [],
+            'guest' => new PermissiveCallableStub([
+                'system_paginator' => paginationPaginator(0, 1, 25),
+            ]),
+            'list' => ['list' => []],
+            'url' => 'activity/api',
+            'split_footer_controls' => true,
+        ],
+        emailMode: false,
+    );
+
+    expect($html)->toBeString()->not->toContain('class="pagination');
 });

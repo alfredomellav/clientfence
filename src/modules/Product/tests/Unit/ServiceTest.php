@@ -303,6 +303,43 @@ test('to api array', function (): void {
     expect($result)->toBeArray();
 });
 
+test('a paused add-on is hidden from the store and visible to staff', function (): void {
+    $product = productTestCreateProductEntity(1)->setType(Service::HOSTING)->setProductPaymentId(1)->setAddons('[2]');
+    $addon = productTestCreateProductEntity(2)->setType(Service::CUSTOM)->setProductPaymentId(2)->setIsAddon(true);
+    $productRepo = Mockery::mock(ProductRepository::class);
+    $productRepo->shouldReceive('findAddonsByIds')->andReturn([$addon]);
+    $paymentRepo = Mockery::mock(ProductPaymentRepository::class);
+    $paymentRepo->shouldReceive('find')->andReturn((new ProductPayment())->setType(ProductPayment::FREE));
+    $custom = Mockery::mock();
+    $custom->shouldReceive('orderable')->once()->andReturn(false);
+
+    $di = container();
+    $di['em'] = productTestCreateEntityManagerWithRepositories($productRepo, $paymentRepo);
+    $di['request_cache'] = new ArrayObject(['module_manifests' => ['servicecustom' => ['service' => ['orderable' => true]]]]);
+    $di['mod_service'] = $di->protect(moduleService(['servicecustom' => $custom]));
+    $service = new Service();
+    $service->setDi($di);
+
+    expect($service->toApiArray($product)['addons'])->toBe([])
+        ->and(array_column($service->toApiArray($product, true, createEntity(ClientFence\Mod\Staff\Entity\Admin::class))['addons'], 'id'))->toBe([2]);
+});
+
+test('a product type of one unit per order offers no quantity selection', function (): void {
+    $serviceMock = Mockery::mock(Service::class)->makePartial();
+    $serviceMock->shouldReceive('getStartingFromPrice');
+    $serviceMock->shouldReceive('toProductPaymentApiArray')->andReturn(['type' => 'free']);
+    $paymentRepo = Mockery::mock(ProductPaymentRepository::class);
+    $paymentRepo->shouldReceive('find')->andReturn(new ProductPayment());
+    $di = container();
+    $di['em'] = productTestCreateEntityManagerWithRepositories(null, $paymentRepo);
+    $serviceMock->setDi($di);
+
+    $model = productTestCreateProductEntity(1)->setProductPaymentId(2)->setConfig('{}')->setAllowQuantitySelect(true);
+
+    expect($serviceMock->toApiArray($model->setType('dnshosting'))['allow_quantity_select'])->toBeFalse()
+        ->and($serviceMock->toApiArray($model->setType('custom'))['allow_quantity_select'])->toBeTrue();
+});
+
 test('get types', function (): void {
     $service = new Service();
     $modArray = [
@@ -520,6 +557,7 @@ test('validate selected addons rejects quantity for addons without quantity sele
 
     $serviceMock = Mockery::mock(Service::class)->makePartial();
     $serviceMock->shouldReceive('getAddonById')->once()->with(20)->andReturn($addon);
+    $serviceMock->setDi(container());
 
     expect(fn () => $serviceMock->validateSelectedAddonsForProduct($parentProduct, [
         20 => ['selected' => true, 'quantity' => 3],
@@ -532,6 +570,7 @@ test('validate selected addons allows quantity for addons with quantity selectio
 
     $serviceMock = Mockery::mock(Service::class)->makePartial();
     $serviceMock->shouldReceive('getAddonById')->once()->with(20)->andReturn($addon);
+    $serviceMock->setDi(container());
 
     expect(fn () => $serviceMock->validateSelectedAddonsForProduct($parentProduct, [
         20 => ['selected' => true, 'quantity' => 3],
@@ -1162,7 +1201,7 @@ test('create category', function (): void {
 
     $service->setDi($di);
 
-    $result = $service->createCategory('title');
+    $result = $service->createCategory('title', store: ['slug' => 'title']);
 
     expect($result)->toBeInt();
     expect($result)->toEqual($newCategoryId);
@@ -1944,6 +1983,7 @@ test('the automatic promotion is the usable one that takes the most off the line
     $service->shouldReceive('canClientUsePromo')->andReturnTrue();
     // Each line's discount: 0 where the promotion does not cover its product or period.
     $service->shouldReceive('getProductDiscountById')->andReturnUsing(fn (int $productId, Promo $p): float => $discounts[$p->getId()][$productId] ?? 0.0);
+    $service->setDi(container());
 
     $lines = [['product_id' => 10, 'config' => ['period' => '1M']], ['product_id' => 11, 'config' => []]];
 
@@ -2064,7 +2104,7 @@ test('a renewal without a recurring promotion gets the recurring automatic one, 
     $service->allows('findProductById')->andReturn($product);
     // Renewals ask for a recurring one only; the period comes from the order.
     // Ranked on the order's own price, not the catalog's.
-    $service->shouldReceive('findAutoPromo')->with($client, [['product_id' => 2, 'config' => ['period' => '1M'], 'order' => ['price' => 50.0, 'quantity' => 1.0, 'rate' => 1.0]]], true)->andReturn($promo);
+    $service->shouldReceive('findAutoPromo')->with($client, [['product_id' => 2, 'config' => ['period' => '1M'], 'order' => ['price' => 50.0, 'quantity' => 1.0, 'rate' => 1.0]]], true, Mockery::type(\ClientFence\Site::class))->andReturn($promo);
     $service->allows('isPromoApplicableToProduct')->andReturnTrue();
     $service->shouldNotReceive('getRenewalProductDiscount');
     $preview ? $service->shouldNotReceive('usePromo') : $service->allows('usePromo');
@@ -2499,6 +2539,26 @@ test('to product category api array', function (): void {
     expect($result)->toBeArray();
 });
 
+test('category products with a switched-off service module are visible only to staff', function (?object $identity, array $expected): void {
+    $category = productTestCreateProductCategoryEntity(1);
+    $unavailable = productTestCreateProductEntity(1)->setType('example');
+    $available = productTestCreateProductEntity(2)->setType(Service::CUSTOM);
+    $repo = Mockery::mock(ProductRepository::class);
+    $repo->shouldReceive('findEnabledVisibleByCategoryId')->once()->with(1)->andReturn([$unavailable, $available]);
+
+    $di = container();
+    $di['em'] = productTestCreateEntityManagerWithRepositories($repo);
+    $di['request_cache'] = new ArrayObject(['module_manifests' => ['serviceexample' => [], 'servicecustom' => []]]);
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('toApiArray')->andReturnUsing(fn (Product $product): array => ['id' => $product->getId()]);
+    $service->setDi($di);
+
+    expect(array_column($service->toProductCategoryApiArray($category, true, $identity)['products'], 'id'))->toBe($expected);
+})->with([
+    'a guest' => [null, [2]],
+    'staff' => [fn (): object => createEntity(ClientFence\Mod\Staff\Entity\Admin::class), [1, 2]],
+]);
+
 test('to product category api array starting from value not zero', function (): void {
     $service = new Service();
     $model = productTestCreateProductCategoryEntity(1);
@@ -2552,6 +2612,20 @@ test('find one active by id', function (): void {
     $service->setDi($di);
     $result = $service->findOneActiveById(1);
     expect($result)->toBeInstanceOf(Product::class);
+});
+
+test('find one active by id excludes a product with a switched-off service module', function (): void {
+    $product = productTestCreateProductEntity(1)->setType('example');
+    $repo = Mockery::mock(ProductRepository::class);
+    $repo->shouldReceive('findActiveById')->once()->with(1)->andReturn($product);
+
+    $di = container();
+    $di['em'] = productTestCreateEntityManagerWithRepositories($repo);
+    $di['request_cache'] = new ArrayObject(['module_manifests' => ['serviceexample' => []]]);
+    $service = new Service();
+    $service->setDi($di);
+
+    expect($service->findOneActiveById(1))->toBeNull();
 });
 
 test('find one active by slug', function (): void {
@@ -2920,15 +2994,21 @@ test('prepareCartProductConfig keeps "Already set up" and "Start date" for staff
     $service = new Service();
     $product = productTestCreateProductEntity(1)->setType('custom')->setConfig('{}');
     $di = container();
+    $di['request_cache'] = new ArrayObject(['module_manifests' => [
+        'servicecustom' => ['service' => ['import' => true, 'import_fields' => [['key' => 'account_id', 'label' => 'Account ID']]]],
+    ]]);
     $di['mod_service'] = $di->protect(fn (string $serviceName): object => match ($serviceName) {
         'servicecustom' => new stdClass(),
         default => throw new RuntimeException('Unexpected service request ' . $serviceName),
     });
     $service->setDi($di);
 
-    $result = $service->prepareCartProductConfig($product, ['period' => '1M', 'import' => 1, '_start_date' => '2025-03-10'], $staff);
+    $importFields = ['account_id' => 'a1'];
+    $result = $service->prepareCartProductConfig($product, ['period' => '1M', 'import' => 1, 'import_fields' => 'form answer', '_import_fields' => $importFields, '_start_date' => '2025-03-10'], $staff);
 
     expect(isset($result['import']))->toBe($staff)
+        ->and($result['_import_fields'] ?? null)->toBe($staff ? $importFields : null)
+        ->and($result['import_fields'])->toBe('form answer')
         ->and(isset($result['_start_date']))->toBe($staff)
         ->and($result['period'])->toBe('1M');
 })->with(['staff order' => [true], 'client cart' => [false]]);
@@ -3111,3 +3191,65 @@ test('a product shows clients its free domain terms but never its server setting
         'free_domain_renewals' => '1',
     ]);
 });
+
+test('renewals skip an automatic promotion when the stored brand excludes it or is unavailable', function (bool $available): void {
+    $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, site TEXT)');
+    $db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, site TEXT, promo_id INTEGER, promo_recurring INTEGER, promo_used INTEGER, discount REAL, updated_at TEXT)');
+    $db->insert('client_order', ['id' => 9, 'client_id' => 7, 'site' => 'brand/shop']);
+    $order = new Model_ClientOrder();
+    $order->loadBean(new Tests\Helpers\DummyBean());
+    foreach (['id' => 9, 'product_id' => 2, 'config' => '{}', 'period' => '1M', 'currency' => 'USD'] as $key => $value) {
+        $order->{$key} = $value;
+    }
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $client->id = 7;
+
+    $service = Mockery::mock(Service::class)->makePartial();
+    $promo = productTestCreatePromoEntity(4)->setRecurring(true);
+    $product = Mockery::mock(Product::class);
+    $product->allows('getType')->andReturn('custom');
+    $repo = Mockery::mock(PromoRepository::class);
+    $repo->allows('findBy')->andReturn([$promo]);
+    $service->allows('getPromoRepository')->andReturn($repo);
+    $service->allows('findProductById')->andReturn($product);
+    $service->allows(['isPromoAvailableForClientGroup' => true, 'canClientUsePromo' => true, 'getOrderPromoDiscount' => 5.0, 'getPromoDiscountTitle' => 'AUTO']);
+    $service->allows('usePromo');
+    $rates = Mockery::mock();
+    $rates->allows('getRateByCode')->andReturn(1.0);
+    $currency = Mockery::mock();
+    $currency->allows('getCurrencyRepository')->andReturn($rates);
+    $brand = new class($available) {
+        public function __construct(private bool $available)
+        {
+        }
+
+        public function siteByKey(string $key): ?\ClientFence\Site
+        {
+            return $this->available ? new \ClientFence\Site('https://shop.example.test/', 'shop.example.test', $key) : null;
+        }
+
+        public function visibility(string $resource, \ClientFence\Site $site): ?array
+        {
+            return $site->key === 'brand/shop' ? [] : null;
+        }
+    };
+    $extension = Mockery::mock();
+    $extension->allows('getCoreAndActiveModules')->andReturn(['brand']);
+    $mod = Mockery::mock(\ClientFence\Module::class);
+    $mod->allows(['hasManifest' => true, 'getManifest' => ['sites' => true], 'cannotRun' => null]);
+    $di = container();
+    $di['dbal'] = $db;
+    $di['request'] = \Symfony\Component\HttpFoundation\Request::create(SYSTEM_URL . ($available ? 'api/admin/invoice/renewal' : ''));
+    $di['mod'] = $di->protect(fn () => $mod);
+    $di['mod_service'] = $di->protect(fn (string $name) => match (strtolower($name)) {
+        'extension' => $extension,
+        'brand' => $brand,
+        'currency' => $currency,
+    });
+    $service->setDi($di);
+
+    expect($service->getAutoRenewalPromoAdjustment($order, $client, 50.0, 1.0))->toBeNull()
+        ->and($db->fetchOne('SELECT promo_id FROM client_order WHERE id = 9'))->toBeNull();
+})->with(['staff renewal on a brand that excludes the promo' => [true], 'renewal on an unavailable brand' => [false]]);

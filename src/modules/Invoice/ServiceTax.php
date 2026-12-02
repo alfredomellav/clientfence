@@ -43,6 +43,18 @@ class ServiceTax implements InjectionAwareInterface
      */
     public function getLocationTaxRate(\Model_Client $model, &$title = null)
     {
+        // ClientFence core patch: a site's own tax rules replace the installation's, in the same order (siteSettings()).
+        $settings = self::siteSettings($this->di, (int) $model->id);
+        if ($settings !== null) {
+            $rule = self::ruleFor($settings['rules'], $model->country, $model->state);
+            if ($rule === null) {
+                return 0;
+            }
+            $title = $rule['name'];
+
+            return $rule['rate'];
+        }
+
         $tax = $this->di['db']->findOne('Tax', 'state = ? and country = ?', [$model->state, $model->country]);
         // find rate which matches clients country and state
 
@@ -70,6 +82,71 @@ class ServiceTax implements InjectionAwareInterface
         }
 
         return 0;
+    }
+
+    /**
+     * ClientFence: the tax policy of the site that work for client `$clientId` (0: none, a prospect) is on
+     * (Site::forNew(), strict; inside Site::on() the record's). A site module may offer taxSettings(Site $site): ?array
+     * with `enabled` and `inclusive` (bool, as "Enable tax" and "Prices include tax" in the Tax settings) and `rules`: a
+     * list of `name`, `rate` (0 to 100), `country` and `state` (empty or null: every one), found as the installation's
+     * rules are (ruleFor()); an empty list is no rules. Null keeps the installation's settings and rules. A failed or
+     * invalid answer, or a site its module cannot serve now (lapsed, retired), stops the calculation: another site's
+     * rules are never used. Saved invoices and quotes keep their saved rate and name.
+     *
+     * @return array{enabled: bool, inclusive: bool, rules: list<array{name: string, rate: int|float|string, country: ?string, state: ?string}>}|null
+     */
+    public static function siteSettings(\Pimple\Container $di, int $clientId): ?array
+    {
+        try {
+            // Strict: the work of a site that cannot be served now (a lapsed or retired one) is never taxed by another's rules.
+            $site = \ClientFence\Site::forNew($di, $clientId, true);
+            // @phpstan-ignore method.notFound (capability() returns only a service that has the method)
+            $answer = \ClientFence\Site::capability($di, $site->key, 'taxSettings')?->taxSettings($site);
+            if ($answer !== null && !self::validSettings($answer)) {
+                throw new \UnexpectedValueException('invalid answer');
+            }
+        } catch (\Throwable $e) {
+            $di['logger']->warning(sprintf('Could not read the tax settings for client #%d: %s', $clientId, $e->getMessage()));
+
+            throw new \ClientFence\InformationException('Tax cannot be calculated on this site right now.');
+        }
+
+        return $answer;
+    }
+
+    /** The first of `$rules` for a place, in the installation's order: its state's, else its whole country's, else every country's. */
+    public static function ruleFor(array $rules, ?string $country, ?string $state): ?array
+    {
+        $norm = static fn (mixed $value): string => mb_strtolower(trim((string) $value));
+        [$country, $state] = [$norm($country), $norm($state)];
+        foreach (array_unique([[$country, $state], [$country, ''], ['', '']], SORT_REGULAR) as [$ruleCountry, $ruleState]) {
+            // A state's rule needs its country.
+            if ($ruleCountry === '' && $ruleState !== '') {
+                continue;
+            }
+            foreach ($rules as $rule) {
+                if ($norm($rule['country'] ?? null) === $ruleCountry && $norm($rule['state'] ?? null) === $ruleState) {
+                    return $rule;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static function validSettings(mixed $answer): bool
+    {
+        if (!is_array($answer) || !is_bool($answer['enabled'] ?? null) || !is_bool($answer['inclusive'] ?? null) || !is_array($answer['rules'] ?? null) || !array_is_list($answer['rules'])) {
+            return false;
+        }
+        foreach ($answer['rules'] as $rule) {
+            if (!is_array($rule) || !is_string($rule['name'] ?? null) || trim($rule['name']) === '' || !is_numeric($rule['rate'] ?? null)
+                || (float) $rule['rate'] < 0 || (float) $rule['rate'] > 100 || !is_string($rule['country'] ?? '') || !is_string($rule['state'] ?? '')) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

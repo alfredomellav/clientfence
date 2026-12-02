@@ -50,14 +50,15 @@ class UrlAwarePermissiveContainer extends \Pimple\Container
     {
         if ($offset === 'url') {
             return new class {
+                // The path itself, so a test can check where a link goes.
                 public function link(string $path, ?array $query = null): string
                 {
-                    return '';
+                    return $path;
                 }
 
                 public function adminLink(string $path, ?array $query = null): string
                 {
-                    return '';
+                    return $path;
                 }
             };
         }
@@ -114,13 +115,29 @@ final class StrictTemplateRenderer
     /**
      * @param array<string, mixed> $contextOverrides
      */
-    public function renderTemplate(string $templatePath, array $contextOverrides = [], bool $emailMode = false, ?\Closure $hasPermission = null): string
+    public function renderTemplate(string $templatePath, array $contextOverrides = [], bool $emailMode = false, ?\Closure $hasPermission = null, ?\Closure $widgets = null): string
     {
         $previousLevel = error_reporting();
         error_reporting($this->suppressNoticesAndWarnings($previousLevel));
 
         try {
             $twig = $this->buildEnvironment($emailMode, stringifyUrls: true, hasPermission: $hasPermission);
+            // The output of the widget slots, as render_widgets(slot, context) gives it (the registry needs a live database).
+            // An extension, not addFunction(): its class is part of the compiled template's name, so a page another test
+            // compiled with the real function is not reused.
+            if ($widgets !== null) {
+                $twig->addExtension(new class($widgets) extends \Twig\Extension\AbstractExtension {
+                    public function __construct(private readonly \Closure $widgets)
+                    {
+                    }
+
+                    #[\Override]
+                    public function getFunctions(): array
+                    {
+                        return [new \Twig\TwigFunction('render_widgets', $this->widgets, ['is_safe' => ['html']])];
+                    }
+                });
+            }
             $context = array_replace($this->buildContext($emailMode), $contextOverrides);
 
             try {
@@ -130,7 +147,8 @@ final class StrictTemplateRenderer
                 // Let the render call surface any meaningful parser/loader error.
             }
 
-            return $twig->render($this->relativeTemplateName($templatePath), $context);
+            // A template in a subfolder of its area (a module's widgets/) keeps it, so render_widgets()'s templates render too.
+            return $twig->render($this->relativeTemplateName($templatePath, true), $context);
         } finally {
             error_reporting($previousLevel);
         }
@@ -309,9 +327,10 @@ final class StrictTemplateRenderer
                     return ($this->hasPermission)($module, $permission);
                 }
 
-                public function __call(string $name, array $arguments): PermissiveStub
+                // Every other service method as the stub answers it (formatCurrency gives a string).
+                public function __call(string $name, array $arguments): mixed
                 {
-                    return new PermissiveStub();
+                    return (new PermissiveStub())->{$name}(...$arguments);
                 }
             };
         }
@@ -332,7 +351,14 @@ final class StrictTemplateRenderer
                 }
 
                 if ($class === ClientFenceExtension::class) {
-                    return new ClientFenceExtension($this->di);
+                    // The ticket Markdown is stubbed like markdown_to_html above: the stub container has no theme settings.
+                    return new class($this->di) extends ClientFenceExtension {
+                        #[\Override]
+                        public function ticketToHtml(?string $text): string
+                        {
+                            return (string) $text;
+                        }
+                    };
                 }
 
                 if ($class === LegacyExtension::class) {
@@ -462,7 +488,7 @@ final class StrictTemplateRenderer
         return $paths;
     }
 
-    private function relativeTemplateName(string $absolutePath): string
+    private function relativeTemplateName(string $absolutePath, bool $subfolders = false): string
     {
         // Module templates live under `modules/<Module>/templates/<area>/` and
         // are referenced as `@<Module>_<area>/<basename>` (underscore join
@@ -476,7 +502,7 @@ final class StrictTemplateRenderer
                 $module = $parts[0];
                 $area = $parts[2]; // skip 'templates' dir
 
-                return '@' . $module . '_' . $area . '/' . basename($parts[3]);
+                return '@' . $module . '_' . $area . '/' . ($subfolders ? str_replace(DIRECTORY_SEPARATOR, '/', $parts[3]) : basename($parts[3]));
             }
         }
 

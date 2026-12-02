@@ -87,6 +87,7 @@ final class Money
         private readonly string $now,
         // The import's "PayPal billing agreements" setting (Import::DEFAULTS paypal_agreements).
         private readonly bool $agreements = false,
+        private string $system = 'WHMCS',
     ) {
     }
 
@@ -296,7 +297,7 @@ final class Money
         // keeps WHMCS's total where its rounding differs.
         $difference = round($total - ($lines + round($taxedLines * $taxRate / 100, 2)), 2);
         if (abs($difference) >= 0.01) {
-            $this->line($id, ['type' => 'adjustment', 'description' => self::ROUNDING_TITLE, 'amount' => $difference, 'taxed' => 0], $status, false);
+            $this->line($id, ['type' => 'adjustment', 'description' => sprintf('Rounding to the %s total', $this->system), 'amount' => $difference, 'taxed' => 0], $status, false);
             if (abs($difference) > 0.05) {
                 $this->warn(sprintf('Invoice #%d: its WHMCS total (%s) differs from its lines and tax by %s; a line of that amount keeps the WHMCS total.', $id, number_format($total, 2, '.', ''), number_format($difference, 2, '.', '')));
             }
@@ -371,8 +372,8 @@ final class Money
         $note = trim(implode("\n", array_filter([
             trim((string) ($row['description'] ?? '')),
             (float) ($row['fees'] ?? 0) != 0.0 ? sprintf('Fees: %s', number_format((float) $row['fees'], 2, '.', '')) : '',
-            trim((string) ($row['gateway'] ?? '')) !== '' ? sprintf('WHMCS gateway: %s', trim((string) $row['gateway'])) : '',
-            $invoiceId > 0 && $invoice === null ? sprintf('WHMCS invoice #%d (not imported)', $invoiceId) : '',
+            trim((string) ($row['gateway'] ?? '')) !== '' ? sprintf('%s gateway: %s', $this->system, trim((string) $row['gateway'])) : '',
+            $invoiceId > 0 && $invoice === null ? sprintf('%s invoice #%d (not imported)', $this->system, $invoiceId) : '',
         ])));
         // "transaction" is a keyword in some databases: the table name is quoted.
         $this->db->insert($this->db->quoteSingleIdentifier('transaction'), [
@@ -414,7 +415,7 @@ final class Money
             'type' => $invoiceId > 0 ? 'invoice' : 'default',
             'rel_id' => $invoiceId > 0 ? (string) $invoiceId : null,
             'amount' => number_format(round((float) ($row['amount'] ?? 0), 2), 2, '.', ''),
-            'description' => trim((string) ($row['description'] ?? '')) ?: 'Credit (WHMCS)',
+            'description' => trim((string) ($row['description'] ?? '')) ?: 'Credit (' . $this->system . ')',
             'created_at' => Accounts::date($row['date'] ?? null) ?? $this->now,
             'updated_at' => $this->now,
         ]);
@@ -443,7 +444,7 @@ final class Money
             $this->db->insert('client_balance', [
                 'client_id' => $clientId, 'type' => 'default', 'rel_id' => null,
                 'amount' => number_format($credit - $sum, 2, '.', ''),
-                'description' => 'Opening balance from WHMCS',
+                'description' => 'Opening balance from ' . $this->system,
                 'created_at' => $this->now, 'updated_at' => $this->now,
             ]);
             $balanceId = (int) $this->db->lastInsertId();
@@ -507,7 +508,7 @@ final class Money
             'base_income' => !$credit && $status === 'paid' ? round($total / ($rate ?: 1), 2) : null,
             'base_refund' => null,
             'refund' => null,
-            'notes' => trim(sprintf('%s note %s from WHMCS. %s', ucfirst($kind), $number !== '' ? $number : '#' . $id, trim((string) ($row['notes'] ?? '')))),
+            'notes' => trim(sprintf('%s note %s from %s. %s', ucfirst($kind), $number !== '' ? $number : '#' . $id, $this->system, trim((string) ($row['notes'] ?? '')))),
             'status' => $status,
             'gateway_id' => null,
             'approved' => 1,
@@ -520,25 +521,42 @@ final class Money
             'hash_expires_at' => $this->hashExpiry(),
         ]);
         $invoiceId = (int) $this->db->lastInsertId();
+        $lines = $taxedLines = 0.0;
         foreach ($items as $item) {
-            $amount = round((float) ($item['amount'] ?? 0) * ((int) ($item['taxed'] ?? 0) === 1 ? $netShare : 1.0), 2);
+            $taxed = (int) ($item['taxed'] ?? 0) === 1;
+            $amount = round((float) ($item['amount'] ?? 0) * ($taxed ? $netShare : 1.0), 2);
+            // WHMCS stores credits as positive amounts and offsets as negative amounts.
+            $price = $credit ? -$amount : $amount;
+            $taxed = $taxRate > 0 && $taxed;
+            $lines += $price;
+            $taxedLines += $taxed ? $price : 0.0;
             $this->db->insert('invoice_item', [
                 'invoice_id' => $invoiceId, 'type' => 'custom', 'rel_id' => null, 'task' => null,
                 'status' => $status === 'unpaid' ? 'pending_payment' : 'executed',
                 'title' => mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($item['description'] ?? '')) ?? '') ?: ucfirst($kind) . ' note', 0, 255),
                 'period' => null, 'quantity' => 1, 'unit' => null,
-                // A credit note's lines are negative, as ClientFence's own credit notes.
-                'price' => $credit ? -abs($amount) : $amount,
+                'price' => $price,
                 'charged' => $status === 'unpaid' ? 0 : 1,
-                'taxed' => $taxRate > 0 && (int) ($item['taxed'] ?? 0) === 1 ? 1 : 0,
+                'taxed' => (int) $taxed,
                 'attempts' => 0,
                 'created_at' => $date, 'updated_at' => $this->now,
             ]);
         }
-        if ($credit && is_numeric($nr)) {
-            $this->raiseSetting('invoice_cn_starting_number', (int) $nr + 1);
-        }
-        if (!$credit) {
+        if ($credit) {
+            $noteTotal = -(float) $row['total'];
+            $difference = round($noteTotal - ($lines + round($taxedLines * $taxRate / 100, 2)), 2);
+            if (abs($difference) >= 0.01) {
+                $this->line($invoiceId, ['type' => 'adjustment', 'description' => sprintf('Rounding to the %s total', $this->system), 'amount' => $difference, 'taxed' => 0], $status, false);
+                if (abs($difference) > 0.05) {
+                    $this->warn(__trans('Credit note #:id: its WHMCS total (:total) differs from its lines and tax by :difference. A line of that amount keeps the WHMCS total.', [
+                        ':id' => $id, ':total' => number_format($noteTotal, 2, '.', ''), ':difference' => number_format($difference, 2, '.', ''),
+                    ]));
+                }
+            }
+            if (is_numeric($nr)) {
+                $this->raiseSetting('invoice_cn_starting_number', (int) $nr + 1);
+            }
+        } else {
             $this->warn(sprintf('Debit note %s is invoice #%d: check it against WHMCS.', $number !== '' ? $number : '#' . $id, $invoiceId));
         }
         $this->map->put('note', $id, $invoiceId);

@@ -1,5 +1,7 @@
 {# ClientFence: the accounting sync, on the Invoices settings page (Invoice/Accounting/Sync.php). Kept in mod_invoice;
    saved with invoice/accounting_save. #}
+{# ClientFence core patch: staff kept to some sites skip the accounting sync, which covers every site (StaffSiteCheck). #}
+{% if not staff_site_limited() %}
 {% set acct = admin.invoice_accounting_get %}
 {% set is_rtl = active_locale|default('en_US') is rtl %}
 {% set program_name = acct.programs[acct.program ~ '']|default('') %}
@@ -266,3 +268,4 @@
 		}
 	});
 </script>
+{% endif %}

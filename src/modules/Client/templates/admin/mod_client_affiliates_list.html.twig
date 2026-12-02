@@ -1,14 +1,18 @@
 {# ClientFence: the Affiliates tab of the Clients list (mod_client_index; Client/Affiliates): the payout requests waiting
    for staff, then every affiliate with its visitors, signups and balances. affiliate_list comes from the page. #}
-{% set waiting = admin.client_affiliate_payout_get_list({ status: 'requested', per_page: 100 }) %}
+{# ClientFence core patch: staff kept to some sites skip the payout requests, a list over every site (StaffSiteCheck). #}
+{% set every_site = not staff_site_limited() %}
 <div class="tab-pane fade" id="tab-affiliates" role="tabpanel">
+    {% if every_site %}
+    {% set waiting = admin.client_affiliate_payout_get_list({ status: 'requested', per_page: 100 }) %}
     <div class="card-body border-bottom py-3">
         {# ClientFence core patch: section headings with the navy-to-teal mark, affiliates with initials and the code as a chip, an empty list under the tray icon (CF-135 redesign). #}
         <h4 class="card-title mb-1">{{ 'Payout requests'|trans }}</h4>
         <p class="text-secondary mb-0">{{ 'Requests waiting for you. The amount is set aside from the affiliate\'s available balance until you pay or decline it.'|trans }}</p>
     </div>
     {{ include('mod_client_affiliate_payouts.html.twig', { payouts: waiting.list, show_client: true }) }}
-    <div class="card-body border-top border-bottom py-3">
+    {% endif %}
+    <div class="card-body {{ every_site ? 'border-top ' }}border-bottom py-3">
         <h4 class="card-title mb-1">{{ 'Affiliates'|trans }}</h4>
         <p class="text-secondary mb-0">{{ 'Open an affiliate for its referred orders, commissions and payouts. Amounts are in each affiliate\'s currency.'|trans }}</p>
     </div>

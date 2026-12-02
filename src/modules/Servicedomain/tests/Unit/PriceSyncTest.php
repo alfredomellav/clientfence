@@ -32,10 +32,11 @@ final class PriceSyncFakeRegistrar implements Registrar_TldPrices
         }
         $wanted = $tlds === [] ? [...$this->unpriced, ...array_keys($this->prices)] : $tlds;
         $now = $this->slice > 0 ? array_slice($wanted, 0, $this->slice) : $wanted;
+        $prices = array_intersect_key($this->prices, array_flip($now));
 
         return [
-            'currency' => $this->currency,
-            'prices' => array_intersect_key($this->prices, array_flip($now)),
+            'currency' => $prices === [] ? '' : $this->currency,
+            'prices' => $prices,
             'remaining' => array_values(array_diff($wanted, $now)),
         ];
     }
@@ -194,7 +195,7 @@ test('the price list is fetched in slices, kept a day, and needs a store currenc
     expect(fn () => PriceSync::fetch($di, 2, 30))->toThrow(ClientFence\InformationException::class, 'Not supported');
 });
 
-test('a slice of TLDs without prices does not stop the list, a list without any does', function (): void {
+test('a slice without prices or a currency can advance, while an entirely empty list fails', function (): void {
     $registrar = new PriceSyncFakeRegistrar(PRICE_LIST, 'USD', 2);
     $registrar->unpriced = ['.aa', '.bb'];
     [$di] = priceSyncFixture($registrar);
@@ -256,7 +257,7 @@ test('a free transfer (cost 0) is a transfer at 0, not "no transfers" (GitHub #5
         ->and(priceRow($preview, '.uk')['new']['transfer'])->toBe(0.0)
         ->and(priceRow($preview, '.net')['new']['transfer'])->toBe(0.0)
         ->and(PriceSync::apply($di, 1, ['.uk', '.co.uk'], [], $preview['fingerprint'], 5))->toBe(['created' => 2, 'updated' => 0, 'moved' => 0])
-        ->and($db->fetchAssociative("SELECT price_transfer, allow_transfer, require_transfer_code FROM tld WHERE tld = '.uk'"))->toEqual(['price_transfer' => 0.0, 'allow_transfer' => 1, 'require_transfer_code' => 0])
+        ->and($db->fetchAssociative("SELECT price_transfer, allow_transfer, require_transfer_code FROM tld WHERE tld = '.uk'"))->toEqual(['price_transfer' => 0.0, 'allow_transfer' => 1, 'require_transfer_code' => (int) Registrar_Adapter_Nominet::ukStandardised()])
         ->and($db->fetchOne("SELECT require_transfer_code FROM tld WHERE tld = '.co.uk'"))->toEqual(1);
 });
 

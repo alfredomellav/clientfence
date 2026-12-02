@@ -186,7 +186,7 @@ class Registrar_Adapter_Dynadot extends Registrar_AdapterAbstract implements Reg
             }
         }
         ksort($nameservers);
-        foreach (array_slice(array_values($nameservers), 0, 4) as $i => $host) {
+        foreach (array_slice(array_values($nameservers), 0, 5) as $i => $host) {
             $details->{'setNs' . ($i + 1)}(strtolower($host));
         }
 
@@ -409,7 +409,7 @@ class Registrar_Adapter_Dynadot extends Registrar_AdapterAbstract implements Reg
     private function nameservers(Registrar_Domain $domain): array
     {
         $hosts = [];
-        foreach ([$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()] as $host) {
+        foreach ([$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()] as $host) {
             $host = strtolower(rtrim(trim((string) $host), '.'));
             if ($host !== '' && !in_array($host, $hosts, true)) {
                 $hosts[] = $host;

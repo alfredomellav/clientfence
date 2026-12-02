@@ -158,7 +158,9 @@ class Service implements InjectionAwareInterface
         $client_id = $data['client_id'] ?? null;
         $date_from = $data['date_from'] ?? null;
         $date_to = $data['date_to'] ?? null;
-        $where = [];
+        // ClientFence core patch: limit this list to clients on the staff member's sites.
+        $site = \ClientFence\Site::staffSql($this->getDi(), 'client', 'c');
+        $where = $site === null ? [] : ['c.id IS NOT NULL AND ' . $site];
 
         if ($priority !== null && $priority !== '') {
             $where[] = 'm.priority = :priority';
@@ -214,9 +216,11 @@ class Service implements InjectionAwareInterface
         return [$sql, $params];
     }
 
-    public function logEmail($subject, $clientId = null, $sender = null, $recipients = null, $content_html = null, $content_text = null, ?array $attachment = null): bool
+    public function logEmail($subject, $clientId = null, $sender = null, $recipients = null, $content_html = null, $content_text = null, ?array $attachment = null, ?string $site = null): bool
     {
         $this->getDbal()->insert('activity_client_email', [
+            // ClientFence core patch: the site the email was built on, only with a site module (ClientFence\Site::recordScope()).
+            ...(\ClientFence\Site::active($this->di) ? ['site' => $site] : []),
             'client_id' => $clientId,
             'sender' => $sender,
             'recipients' => $recipients,

@@ -17,7 +17,8 @@ use Doctrine\DBAL\Connection;
  * to hidden departments) and the system opens tickets in it (receipts, privacy requests).
  *
  * Saved on the help desk's page ("Hidden from clients"); table support_helpdesk_hidden holds the
- * hidden ones.
+ * hidden ones. The same forms and checks also leave out the help desks the site does not offer
+ * (ClientFence\Site::visible()); its tickets stay as they are.
  */
 final class HiddenHelpdesks
 {
@@ -53,6 +54,10 @@ final class HiddenHelpdesks
     public static function visiblePairs(\Pimple\Container $di, array $pairs): array
     {
         $pairs = array_diff_key($pairs, array_flip(self::ids($di)));
+        $offered = \ClientFence\Site::visible($di, 'helpdesk');
+        if ($offered !== null) {
+            $pairs = array_intersect_key($pairs, array_flip($offered));
+        }
         // Clients and guests read the names in the page language (Product/Translations.php).
         foreach ($pairs as $id => $name) {
             $pairs[$id] = (string) \ClientFence\Mod\Product\Translations::text($di, 'helpdesk', (int) $id, 'title', (string) $name);

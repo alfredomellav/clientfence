@@ -482,7 +482,7 @@
                     <tbody>
                         {% for quote in quotes %}
                         <tr>
-                            <td class="w-1">{{ quote.id }}</td>
+                            <td class="w-1">{{ quote.number }}</td>
                             <td class="cf-trunc" dir="auto"><a class="d-block text-truncate" href="{{ ('invoice/quote/' ~ quote.id)|url }}">{{ quote.subject }}</a></td>
                             <td class="text-end">{{ quote.total|format_currency(quote.currency) }}</td>
                             <td>{{ quote.stage_title }}</td>

@@ -294,10 +294,20 @@ final class SavedCards
             if (PendingPayments::forInvoice($di, (int) $invoice->id) !== null) {
                 return ['paid' => false, 'error' => __trans('A payment for this invoice is still clearing.')];
             }
+            // The client's own Pay now is a new payment: only with a gateway the invoice's site offers (ClientFence\Site::visible()).
+            if ($byClient && !\ClientFence\Site::shows($di, 'gateway', $adapter->gatewayId(), \ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id))) {
+                return ['paid' => false, 'error' => __trans('Payment method not found')];
+            }
             // A cron try charges only the invoice's own gateway: it leaves an invoice the client chose to pay another way after
             // runDue read it (a receipt sent meanwhile), and one whose payment method is another gateway.
             if (!$byStaff && $row['gateway_id'] !== null && (int) $row['gateway_id'] !== $adapter->gatewayId()) {
                 return ['paid' => false, 'error' => null];
+            }
+            $allowed = ServicePayGateway::invoiceCategoryGateways($di, $invoice);
+            if ($allowed !== null && !in_array($adapter->gatewayId(), $allowed, true)) {
+                $di['logger']->info(sprintf('Invoice #%s: skipped saved payment method #%s excluded by product categories.', $invoice->id, $adapter->gatewayId()));
+
+                return ['paid' => false, 'error' => __trans('Payment method not found')];
             }
             $attempt = (int) $db->fetchOne('SELECT attempts FROM invoice_card_charge WHERE invoice_id = ?', [(int) $invoice->id]);
             // Held after runDue read it (a staff charge PayPal holds): a cron try would charge twice.
@@ -308,6 +318,14 @@ final class SavedCards
             if ($byClient && $attempt >= self::HELD) {
                 return ['paid' => false, 'error' => __trans('A payment for this invoice is still clearing.')];
             }
+            // A lapsed or retired brand's invoice waits untried (Site::on() below refuses it): no attempt counted, not held.
+            if (!$byClient) {
+                try {
+                    \ClientFence\Site::byKeyStrict($di, \ClientFence\Site::storedKey($di, 'invoice', (int) $invoice->id, preservePrimary: true));
+                } catch (\ClientFence\SiteUnavailableException $e) {
+                    return ['paid' => false, 'error' => $e->getMessage()];
+                }
+            }
             if (!$byStaff && $db->executeStatement('UPDATE invoice_card_charge SET attempts = attempts + 1, last_attempt_at = ? WHERE invoice_id = ?', [date('Y-m-d H:i:s'), (int) $invoice->id]) === 0) {
                 $db->insert('invoice_card_charge', ['invoice_id' => (int) $invoice->id, 'attempts' => 1, 'last_attempt_at' => date('Y-m-d H:i:s')]);
             }
@@ -316,7 +334,9 @@ final class SavedCards
             $card = (string) ($adapter->savedCard((int) $invoice->client_id)['card'] ?? '');
 
             try {
-                $paymentId = $adapter->chargeSavedCard($invoice, $byStaff ? 'staff_' . time() : 'attempt_' . ($attempt + 1));
+                $charge = static fn (): string => $adapter->chargeSavedCard($invoice, $byStaff ? 'staff_' . time() : 'attempt_' . ($attempt + 1));
+                // The client's own Pay now stays where the payer is; cron and staff charge on the invoice's site (ClientFence\Site::on()).
+                $paymentId = $byClient ? $charge() : \ClientFence\Site::on($di, 'invoice', (int) $invoice->id, $charge);
             } catch (\Throwable $e) {
                 $error = $e instanceof InformationException ? $e->getMessage() : __trans('The payment service did not answer. Please try again later.');
                 $db->executeStatement('UPDATE invoice_card_charge SET last_error = ? WHERE invoice_id = ?', [mb_substr($error, 0, 255), (int) $invoice->id]);

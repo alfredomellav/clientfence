@@ -166,7 +166,7 @@ class Registrar_Adapter_Spaceship extends Registrar_AdapterAbstract implements R
         }
         if (isset($info['nameservers']['hosts'])) {
             $hosts = array_values(array_filter(array_map(static fn (mixed $h): string => is_scalar($h) ? strtolower(trim((string) $h)) : '', (array) $info['nameservers']['hosts'])));
-            foreach ([1, 2, 3, 4] as $i) {
+            foreach ([1, 2, 3, 4, 5] as $i) {
                 $domain->{'setNs' . $i}($hosts[$i - 1] ?? '');
             }
         }
@@ -176,7 +176,7 @@ class Registrar_Adapter_Spaceship extends Registrar_AdapterAbstract implements R
 
     public function modifyNs(Registrar_Domain $domain): bool
     {
-        $hosts = array_values(array_unique(array_filter(array_map(static fn (mixed $ns): string => strtolower(rtrim(trim((string) $ns), '.')), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()]))));
+        $hosts = array_values(array_unique(array_filter(array_map(static fn (mixed $ns): string => strtolower(rtrim(trim((string) $ns), '.')), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()]))));
         if (count($hosts) < 2) {
             throw new Registrar_Exception('At least two name servers are required.');
         }

@@ -27,6 +27,7 @@ use ClientFence\Mod\System\Service as SystemService;
 
 use function Tests\Helpers\container;
 use function Tests\Helpers\moduleService;
+use function Tests\Helpers\order;
 
 test('markAsPaid leaves a concurrently paid invoice and its items alone', function (): void {
     $invoice = new Model_Invoice();
@@ -159,6 +160,7 @@ test('Mark as Paid records and credits only the unpaid deposit remainder', funct
     $dbal->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT)');
     $dbal->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, amount REAL, status TEXT, txn_status TEXT)');
     $dbal->executeStatement('CREATE TABLE invoice_credit (id INTEGER PRIMARY KEY, invoice_id INTEGER, client_id INTEGER, amount REAL, created_at TEXT)');
+    $dbal->executeStatement('CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, task TEXT)');
     $dbal->insert('invoice', ['id' => 10, 'status' => 'unpaid']);
     $dbal->insert('"transaction"', ['id' => 1, 'invoice_id' => 10, 'amount' => $before, 'status' => 'processed']);
     $dbal->insert('"transaction"', ['id' => 2, 'invoice_id' => 10, 'amount' => 80, 'status' => 'received']);
@@ -208,7 +210,8 @@ test('Mark as Paid records and credits only the unpaid deposit remainder', funct
     $di['mod_service'] = $di->protect(moduleService(['invoice:transaction' => $transactions, 'client' => $clientService]));
     $service = Mockery::mock(Service::class)->makePartial();
     $service->shouldReceive('getTotalWithTax')->once()->with($invoice)->andReturn(100.0);
-    $service->shouldReceive('markAsPaid')->once()->with($invoice, false)->andReturnUsing(function (Model_Invoice $model): bool {
+    // A payment recorded now defers the paid event and tasks to after its commit.
+    $service->shouldReceive('markAsPaid')->once()->with(...($remaining > 0 ? [$invoice, false, false, true] : [$invoice, false]))->andReturnUsing(function (Model_Invoice $model): bool {
         $model->status = Model_Invoice::STATUS_PAID;
 
         return true;
@@ -285,7 +288,7 @@ test('Mark as Paid with an amount records a part payment, then the rest pays the
     $service = Mockery::mock(Service::class)->makePartial();
     $service->shouldReceive('getTotalWithTax')->with($invoice)->andReturn(100.0);
     $service->shouldReceive('isInvoiceTypeDeposit')->andReturnFalse();
-    $service->shouldReceive('markAsPaid')->once()->with($invoice, false)->andReturnUsing(function (Model_Invoice $model): bool {
+    $service->shouldReceive('markAsPaid')->once()->with($invoice, false, false, true)->andReturnUsing(function (Model_Invoice $model): bool {
         $model->status = Model_Invoice::STATUS_PAID;
 
         return true;
@@ -432,6 +435,161 @@ test('Mark as Paid refuses an amount above the balance due', function (): void {
 
     expect(fn () => $service->markAsPaidByAdmin($invoice, ['gateway_id' => 5, 'transactionId' => 'bank-1'], true, 60.01))
         ->toThrow(ClientFence\InformationException::class, 'more than the balance due (60.00)');
+});
+
+// CF-291: the receipt, the use of the recorded payments and the paid status are written together: a failure keeps none of
+// them and fires no paid event, and the retry records the payment once.
+test('Mark as Paid keeps nothing of a payment whose receipt fails to save, and the retry records it once', function (): void {
+    $dbal = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $dbal->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT)');
+    $dbal->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, amount REAL, status TEXT, txn_status TEXT)');
+    $dbal->executeStatement('CREATE TABLE invoice_credit (id INTEGER PRIMARY KEY, invoice_id INTEGER, client_id INTEGER, amount REAL, created_at TEXT)');
+    $dbal->executeStatement('CREATE TABLE client_balance (id INTEGER PRIMARY KEY, client_id INTEGER, type TEXT, rel_id TEXT, description TEXT, amount REAL, created_at TEXT, updated_at TEXT)');
+    $dbal->insert('invoice', ['id' => 10, 'status' => 'unpaid']);
+    // 40.00 recorded earlier waits on the client's balance.
+    $dbal->insert('"transaction"', ['id' => 4, 'invoice_id' => 10, 'amount' => 40, 'status' => 'processed']);
+    $dbal->insert('client_balance', ['client_id' => 7, 'type' => 'transaction', 'rel_id' => '4', 'amount' => 40]);
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new Tests\Helpers\DummyBean());
+    foreach (['id' => 10, 'client_id' => 7, 'gateway_id' => 5, 'currency' => 'USD', 'status' => 'unpaid'] as $key => $value) {
+        $invoice->{$key} = $value;
+    }
+    $gateway = new Model_PayGateway();
+    $gateway->loadBean(new Tests\Helpers\DummyBean());
+    foreach (['id' => 5, 'enabled' => 1, 'gateway' => 'Custom', 'name' => 'Bank transfer'] as $key => $value) {
+        $gateway->{$key} = $value;
+    }
+    $receipt = new Model_Transaction();
+    $receipt->loadBean(new Tests\Helpers\DummyBean());
+    $receipt->id = 5;
+    $receipt->invoice_id = 10;
+    $di = container();
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['dbal'] = $dbal;
+    $di['db']->shouldReceive('getExistingModelById')->with('PayGateway', 5, Mockery::any())->andReturn($gateway);
+    $di['db']->shouldReceive('getExistingModelById')->with('Transaction', 5, Mockery::any())->andReturn($receipt);
+    $saves = 0;
+    $di['db']->shouldReceive('store')->twice()->with($receipt)->andReturnUsing(function (Model_Transaction $tx) use ($dbal, &$saves): int {
+        if (++$saves === 1) {
+            throw new RuntimeException('Lost connection to the database');
+        }
+        $dbal->update('"transaction"', ['amount' => $tx->amount, 'status' => $tx->status], ['id' => 5]);
+
+        return 5;
+    });
+    $transactions = Mockery::mock(ClientFence\Mod\Invoice\ServiceTransaction::class);
+    $transactions->shouldReceive('create')->twice()->andReturnUsing(function () use ($dbal, $receipt): int {
+        $dbal->insert('"transaction"', ['id' => 5, 'invoice_id' => 10, 'status' => 'received']);
+        $receipt->status = Model_Transaction::STATUS_RECEIVED;
+
+        return 5;
+    });
+    $di['mod_service'] = $di->protect(moduleService(['invoice:transaction' => $transactions]));
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('getTotalWithTax')->with($invoice)->andReturn(100.0);
+    $service->shouldReceive('isInvoiceTypeDeposit')->andReturnFalse();
+    $service->shouldReceive('markAsPaid')->twice()->with($invoice, false, false, true)->andReturnUsing(function (Model_Invoice $model) use ($dbal): bool {
+        $dbal->update('invoice', ['status' => 'paid'], ['id' => 10]);
+        $model->status = Model_Invoice::STATUS_PAID;
+
+        return true;
+    });
+    $service->setDi($di);
+    $paidEvents = fn (): int => count(array_filter($di['events_manager']->events, fn ($event): bool => ($event['event'] ?? null) === 'onAfterAdminInvoicePaymentReceived'));
+
+    expect(fn () => $service->markAsPaidByAdmin($invoice, ['transactionId' => 'bank-2']))->toThrow(RuntimeException::class, 'Lost connection');
+    // The caller's object is unpaid again too: Add New Order saves it with a note after a failure (Order\Service::approveStaffInvoice()).
+    expect($invoice->status)->toBe(Model_Invoice::STATUS_UNPAID)
+        ->and($dbal->isTransactionActive())->toBeFalse()
+        ->and($dbal->fetchOne('SELECT status FROM invoice WHERE id = 10'))->toBe('unpaid')
+        ->and((int) $dbal->fetchOne('SELECT COUNT(*) FROM "transaction" WHERE id = 5'))->toBe(0)
+        ->and((float) $dbal->fetchOne('SELECT SUM(amount) FROM client_balance WHERE client_id = 7'))->toBe(40.0)
+        ->and($paidEvents())->toBe(0);
+
+    expect($service->markAsPaidByAdmin($invoice, ['transactionId' => 'bank-2']))->toBeTrue()
+        ->and($dbal->fetchOne('SELECT status FROM "transaction" WHERE id = 5'))->toBe(Model_Transaction::STATUS_PROCESSED)
+        ->and((float) $dbal->fetchOne('SELECT amount FROM "transaction" WHERE id = 5'))->toBe(60.0)
+        ->and((float) $dbal->fetchOne('SELECT SUM(amount) FROM client_balance WHERE client_id = 7'))->toBe(0.0)
+        ->and($paidEvents())->toBe(1);
+});
+
+// CF-291: a staff part payment's receipt and its credit are written together: a failed save keeps neither, the retry
+// credits it once, and the same reference again is refused.
+test('a part payment whose receipt fails to save keeps no credit; the retry credits it once and the same reference is then refused', function (): void {
+    $dbal = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $dbal->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT)');
+    $dbal->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, gateway_id INTEGER, txn_id TEXT, amount REAL, status TEXT, txn_status TEXT)');
+    $dbal->executeStatement('CREATE TABLE invoice_credit (id INTEGER PRIMARY KEY, invoice_id INTEGER, client_id INTEGER, amount REAL, created_at TEXT)');
+    $dbal->executeStatement('CREATE TABLE client_balance (id INTEGER PRIMARY KEY, client_id INTEGER, type TEXT, rel_id TEXT, description TEXT, amount REAL, created_at TEXT, updated_at TEXT)');
+    $dbal->insert('invoice', ['id' => 10, 'status' => 'unpaid']);
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new Tests\Helpers\DummyBean());
+    foreach (['id' => 10, 'client_id' => 7, 'gateway_id' => null, 'currency' => 'USD', 'status' => 'unpaid'] as $key => $value) {
+        $invoice->{$key} = $value;
+    }
+    $gateway = new Model_PayGateway();
+    $gateway->loadBean(new Tests\Helpers\DummyBean());
+    foreach (['id' => 5, 'enabled' => 1, 'gateway' => 'Custom', 'name' => 'Bank transfer'] as $key => $value) {
+        $gateway->{$key} = $value;
+    }
+    $di = container();
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['dbal'] = $dbal;
+    $di['db']->shouldReceive('getExistingModelById')->with('PayGateway', 5, Mockery::any())->andReturn($gateway);
+    $di['db']->shouldReceive('getExistingModelById')->with('Transaction', Mockery::type('int'), Mockery::any())->andReturnUsing(function (string $type, int $id) use ($dbal): Model_Transaction {
+        $tx = new Model_Transaction();
+        $tx->loadBean(new Tests\Helpers\DummyBean());
+        foreach ($dbal->fetchAssociative('SELECT * FROM "transaction" WHERE id = ?', [$id]) as $column => $value) {
+            $tx->{$column} = $value;
+        }
+
+        return $tx;
+    });
+    $saves = 0;
+    $di['db']->shouldReceive('store')->andReturnUsing(function (Model_Transaction $tx) use ($dbal, &$saves): int {
+        if (++$saves === 1) {
+            throw new RuntimeException('Lost connection to the database');
+        }
+        $dbal->update('"transaction"', ['amount' => $tx->amount, 'status' => $tx->status], ['id' => $tx->id]);
+
+        return (int) $tx->id;
+    });
+    $transactions = Mockery::mock(ClientFence\Mod\Invoice\ServiceTransaction::class);
+    // As create(): the processed transaction that already has this reference on the method is returned.
+    $transactions->shouldReceive('create')->times(3)->andReturnUsing(function (array $data) use ($dbal): int {
+        $existing = $dbal->fetchOne('SELECT id FROM "transaction" WHERE txn_id = ? AND gateway_id = ? AND status = ?', [$data['txn_id'], $data['gateway_id'], 'processed']);
+        if ($existing !== false) {
+            return (int) $existing;
+        }
+        $dbal->insert('"transaction"', ['invoice_id' => $data['invoice_id'], 'gateway_id' => $data['gateway_id'], 'txn_id' => $data['txn_id'], 'amount' => $data['amount'], 'status' => 'received']);
+
+        return (int) $dbal->lastInsertId();
+    });
+    $transactions->shouldReceive('claimForProcessing')->andReturnTrue();
+    $transactions->shouldReceive('debitTransaction')->andReturnUsing(function (Model_Transaction $tx) use ($dbal): void {
+        $dbal->insert('client_balance', ['client_id' => 7, 'type' => 'transaction', 'rel_id' => (string) $tx->id, 'amount' => $tx->amount]);
+    });
+    $di['mod_service'] = $di->protect(moduleService(['invoice:transaction' => $transactions]));
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('getTotalWithTax')->with($invoice)->andReturn(100.0);
+    $service->shouldReceive('isInvoiceTypeDeposit')->andReturnFalse();
+    $service->shouldNotReceive('markAsPaid');
+    $service->shouldNotReceive('tryPayWithCredits');
+    $service->setDi($di);
+    $data = ['gateway_id' => 5, 'transactionId' => 'bank-1'];
+
+    expect(fn () => $service->markAsPaidByAdmin($invoice, $data, true, 40.0))->toThrow(RuntimeException::class, 'Lost connection');
+    expect($dbal->isTransactionActive())->toBeFalse()
+        ->and((int) $dbal->fetchOne('SELECT COUNT(*) FROM "transaction"'))->toBe(0)
+        ->and((int) $dbal->fetchOne('SELECT COUNT(*) FROM client_balance'))->toBe(0);
+
+    expect($service->markAsPaidByAdmin($invoice, $data, true, 40.0))->toBeTrue()
+        ->and((float) $dbal->fetchOne('SELECT SUM(amount) FROM client_balance WHERE client_id = 7'))->toBe(40.0)
+        ->and($service->getBalanceDue($invoice))->toBe(60.0);
+
+    expect(fn () => $service->markAsPaidByAdmin($invoice, $data, true, 40.0))->toThrow(ClientFence\InformationException::class, 'This transaction ID is already recorded.');
+    expect((float) $dbal->fetchOne('SELECT SUM(amount) FROM client_balance WHERE client_id = 7'))->toBe(40.0)
+        ->and((int) $dbal->fetchOne('SELECT COUNT(*) FROM "transaction"'))->toBe(1);
 });
 
 test('Manage marks a partly paid invoice paid with its recorded payments', function (float $totalAfterSave, float $debit): void {
@@ -1903,7 +2061,7 @@ test('admin mark as paid uses the recorded payments and records only the rest', 
     $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
     $serviceMock->shouldReceive('markAsPaid')
         ->times($calls)
-        ->with(Mockery::type(Model_Invoice::class), false)
+        ->with(Mockery::type(Model_Invoice::class), false, false, true)
         ->andReturn(true);
     $serviceMock->shouldReceive('getTotalWithTax')
         ->once()
@@ -1957,6 +2115,7 @@ test('admin mark as paid uses the recorded payments and records only the rest', 
         ->times($calls)
         ->with($transactionModel)
         ->andReturn(20);
+    $dbMock->shouldReceive('find')->with('InvoiceItem', 'invoice_id = ?', [10])->andReturn([]);
 
     $di = container();
     $di['db'] = $dbMock;
@@ -1991,7 +2150,7 @@ test('admin mark as paid credits client balance for a deposit invoice', function
     $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
     $serviceMock->shouldReceive('markAsPaid')
         ->once()
-        ->with(Mockery::type(Model_Invoice::class), false)
+        ->with(Mockery::type(Model_Invoice::class), false, false, true)
         ->andReturn(true);
     $serviceMock->shouldReceive('getTotalWithTax')
         ->once()
@@ -2049,8 +2208,9 @@ test('admin mark as paid credits client balance for a deposit invoice', function
         ->once()
         ->with('Transaction', 21, 'Transaction not found')
         ->andReturn($transactionModel);
+    // The deposit credit, then the item tasks after the commit.
     $dbMock->shouldReceive('find')
-        ->once()
+        ->twice()
         ->with('InvoiceItem', 'invoice_id = ?', [11])
         ->andReturn([$depositItem]);
     $dbMock->shouldReceive('getExistingModelById')
@@ -2062,10 +2222,29 @@ test('admin mark as paid credits client balance for a deposit invoice', function
         ->with($transactionModel)
         ->andReturn(21);
 
+    // CF-291: after the commit, the invoice's own paid event and tasks first, then the Mass Pay settlement (MassPay::is() is
+    // its first query): a settlement that fails leaves them done.
+    $steps = [];
+    $events = Mockery::mock('ClientFence\EventManager');
+    $events->shouldReceive('fire')->once()->with(['event' => 'onAfterAdminInvoicePaymentReceived', 'params' => ['id' => 11]])->andReturnUsing(function () use (&$steps): void {
+        $steps[] = 'paid event';
+    });
+    $items = Mockery::mock(ServiceInvoiceItem::class);
+    $items->shouldReceive('executeTask')->once()->with($depositItem)->andReturnUsing(function () use (&$steps): void {
+        $steps[] = 'tasks';
+    });
+
     $di = container();
     $di['db'] = $dbMock;
+    $di['events_manager'] = $events;
+    $di['dbal']->shouldReceive('fetchOne')->once()->with(Mockery::pattern('/mass_pay/'), [11])->andReturnUsing(function () use (&$steps): bool {
+        $steps[] = 'settle';
+
+        return false;
+    });
     $di['mod_service'] = $di->protect(moduleService([
         'invoice:transaction' => $transactionServiceMock,
+        'invoice:invoiceitem' => $items,
         'client' => $clientServiceMock,
     ]));
 
@@ -2076,7 +2255,8 @@ test('admin mark as paid credits client balance for a deposit invoice', function
         'transactionId' => 'ref-9',
     ]);
 
-    expect($result)->toBeTrue();
+    expect($result)->toBeTrue()
+        ->and($steps)->toBe(['paid event', 'tasks', 'settle']);
 });
 
 test('admin mark as paid with custom gateway rejects transaction linked to another invoice', function (): void {
@@ -2424,6 +2604,7 @@ test('prepares invoice with undefined currency', function (): void {
 
     $newRecordId = 1;
     $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->allows('transaction')->andReturnUsing(fn (callable $work): mixed => $work());
     $dbMock->shouldReceive('store')
         ->atLeast()->once()
         ->andReturn($newRecordId);
@@ -2449,6 +2630,45 @@ test('prepares invoice with undefined currency', function (): void {
     expect($result->currency)->toBe($defaultCurrencyCode)
         // ClientFence: every new invoice has its event, once (ClientFence\Site).
         ->and(array_count_values(array_column($di['events_manager']->events, 'event'))['onAfterNewInvoice'] ?? 0)->toBe(1);
+});
+
+test('an invoice prepared explicitly on the primary site saves its default currency for a brand client', function (): void {
+    $di = container();
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+    $di['mod'] = $di->protect(fn (): object => Mockery::mock(['cannotRun' => null]));
+    $di['dbal']->allows('fetchOne')->andReturn('shop/brand');
+    $shop = new class {
+        public function siteByKey(string $key): \ClientFence\Site
+        {
+            return new \ClientFence\Site('https://shop.example.test/', 'shop.example.test', $key);
+        }
+
+        public function siteDefaultCurrency(\ClientFence\Site $site): ?string
+        {
+            return $site->key === null ? null : 'EUR';
+        }
+    };
+    $repository = Mockery::mock(CurrencyRepository::class);
+    $repository->allows('findDefault')->andReturn(Mockery::mock(CurrencyEntity::class, ['getCode' => 'USD']));
+    $repository->allows('findOneByCode')->with('EUR')->andReturn(Mockery::mock(CurrencyEntity::class, ['getCode' => 'EUR']));
+    $currency = Mockery::mock(CurrencyService::class, ['getCurrencyRepository' => $repository]);
+    $di['mod_service'] = $di->protect(fn (string $module): object => $module === 'shop' ? $shop : $currency);
+
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $client->id = 1;
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new Tests\Helpers\DummyBean());
+    $di['db']->allows('dispense')->with('Invoice')->andReturn($invoice);
+    $di['db']->expects('store')->with($client)->andReturn(1);
+    $service = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $service->allows('setInvoiceDefaults');
+    $service->setDi($di);
+
+    \ClientFence\Site::onKey($di, \ClientFence\Site::PRIMARY, fn () => $service->prepareInvoice($client, []));
+
+    expect($invoice->currency)->toBe('USD')->and($client->currency)->toBe('USD');
 });
 
 test('sets invoice defaults', function (): void {
@@ -3917,6 +4137,52 @@ test('processes batch pay with credits, leaving invoices staff kept off credit',
     'staff chose not to apply credit' => [['7'], 0],
 ]);
 
+test('a staff batch renewal leaves a lapsed or retired brand\'s order out and still renews the other selected orders', function (): void {
+    $orders = [];
+    foreach ([1, 2] as $id) {
+        $orders[$id] = new Model_ClientOrder();
+        $orders[$id]->loadBean(new Tests\Helpers\DummyBean());
+        $orders[$id]->id = $id;
+        $orders[$id]->client_id = 7;
+    }
+    $di = container();
+    $di['dbal']->allows('fetchOne')->andReturn(false);
+    $di['db']->allows('getExistingModelById')->andReturnUsing(fn (string $model, int $id): Model_ClientOrder => $orders[$id]);
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->allows('renewInvoice')->andReturnUsing(fn (Model_ClientOrder $order): int => $order->id === 1 ? throw new ClientFence\SiteUnavailableException('This site is not available.') : 50);
+    $service->setDi($di);
+
+    expect($service->batchRenewalInvoice([1, 2]))->toBe(['invoice_ids' => [50], 'skipped_order_ids' => [1]]);
+});
+
+test('groups selected renewals due on the same day, as WHMCS also with Separate Invoices on', function (string $second, array $invoiceIds): void {
+    $di = container();
+    foreach ([1 => '2030-01-01 10:00:00', 2 => $second] as $id => $expires) {
+        $di['db']->shouldReceive('getExistingModelById')->with('ClientOrder', $id, 'Order not found')->andReturn(order([
+            'id' => $id, 'client_id' => 7, 'currency' => 'USD', 'expires_at' => $expires,
+        ]));
+    }
+    $di['dbal']->shouldReceive('fetchOne')->with('SELECT separate_invoices FROM client WHERE id = ?', [7])->never();
+    $di['dbal']->shouldReceive('fetchOne')->andReturn(false);
+    $orderService = Mockery::mock(OrderService::class);
+    $di['mod_service'] = $di->protect(moduleService(['order' => $orderService]));
+    $service = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $sameDay = count($invoiceIds) === 1;
+    $service->shouldReceive('renewTogether')->times($sameDay ? 1 : 0)->with([1, 2], $orderService, false, null)
+        ->andReturnUsing(function (array $ids, OrderService $orderService, bool $dueOnly, ?int &$invoiceId): array {
+            $invoiceId = 50;
+
+            return [];
+        });
+    $service->shouldReceive('renewInvoice')->times($sameDay ? 0 : 2)->andReturn(51, 52);
+    $service->setDi($di);
+
+    expect($service->batchRenewalInvoice([1, 2]))->toBe(['invoice_ids' => $invoiceIds, 'skipped_order_ids' => []]);
+})->with([
+    'same due date' => ['2030-01-01 18:00:00', [50]],
+    'other due date' => ['2030-02-15 10:00:00', [51, 52]],
+]);
+
 test('pays invoice with credits', function (): void {
     $service = new Service();
     $invoiceModel = new Model_Invoice();
@@ -3934,27 +4200,32 @@ test('pays invoice with credits', function (): void {
     expect($result)->toBeBool()->toBeTrue();
 });
 
-test('returns existing invoice when generating for order with unpaid invoice', function (): void {
+test('reuses an unpaid renewal invoice without invoking the usage provider', function (): void {
     $service = new Service();
     $clientOrder = new Model_ClientOrder();
     $clientOrder->loadBean(new Tests\Helpers\DummyBean());
-    $clientOrder->unpaid_invoice_id = 2;
+    $clientOrder->id = 21;
 
     $invoiceModel = new Model_Invoice();
     $invoiceModel->loadBean(new Tests\Helpers\DummyBean());
     $invoiceModel->status = Model_Invoice::STATUS_UNPAID;
 
     $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->allows('transaction')->andReturnUsing(fn (callable $work): mixed => $work());
     $dbMock->shouldReceive('load')
-        ->atLeast()->once()
+        ->once()->with('Invoice', 2)
         ->andReturn($invoiceModel);
 
     $di = container();
     $di['db'] = $dbMock;
+    $di['dbal']->shouldReceive('fetchAssociative')->once()->with('SELECT * FROM client_order WHERE id = ?', [21])
+        ->andReturn(['unpaid_invoice_id' => 2]);
+    $di['request_cache'] = new ArrayObject(['module_hooks' => ['serviceexample' => ['usage' => true]]]);
+    $di['mod_service'] = $di->protect(static fn (string $name) => throw new RuntimeException("Unexpected service: {$name}"));
 
     $service->setDi($di);
     $result = $service->generateForOrder($clientOrder);
-    expect($result)->toBeInstanceOf(Model_Invoice::class);
+    expect($result)->toBe($invoiceModel);
 });
 
 test('clears stale paid invoice reference when generating for order', function (): void {
@@ -3979,6 +4250,7 @@ test('clears stale paid invoice reference when generating for order', function (
     $newInvoice->loadBean(new Tests\Helpers\DummyBean());
 
     $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->allows('transaction')->andReturnUsing(fn (callable $work): mixed => $work());
     $dbMock->shouldReceive('load')
         ->with('Invoice', 2)
         ->once()
@@ -4041,6 +4313,7 @@ test('generates invoice for order', function (): void {
     $invoiceModel->loadBean(new Tests\Helpers\DummyBean());
 
     $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->allows('transaction')->andReturnUsing(fn (callable $work): mixed => $work());
     $dbMock->shouldReceive('getExistingModelById')
         ->atLeast()->once()
         ->andReturn($clientModel);
@@ -4063,14 +4336,15 @@ test('generates invoice for order', function (): void {
     expect($result)->toBeInstanceOf(Model_Invoice::class);
 });
 
-test('generates invoice for active order using the order price, not the product price', function (): void {
+test('uses the order price and skips usage for activation or a provider without the hook', function (bool $activate): void {
     $serviceMock = Mockery::mock(Service::class)->makePartial();
     $serviceMock->shouldReceive('setInvoiceDefaults')
         ->once();
 
     $orderModel = new Model_ClientOrder();
     $orderModel->loadBean(new Tests\Helpers\DummyBean());
-    $orderModel->status = Model_ClientOrder::STATUS_ACTIVE;
+    $orderModel->id = 21;
+    $orderModel->status = $activate ? Model_ClientOrder::STATUS_PENDING_SETUP : Model_ClientOrder::STATUS_ACTIVE;
     $orderModel->product_id = 5;
     $orderModel->currency = 'USD';
     $orderModel->price = 25;
@@ -4088,12 +4362,13 @@ test('generates invoice for active order using the order price, not the product 
     $productService = Mockery::mock(ProductService::class);
     $productService->shouldReceive('findProductById')
         ->with(5)
-        ->once()
+        ->times($activate ? 0 : 1)
         ->andReturn($product);
     $productService->shouldReceive('getProductRenewalLineConfig')
         ->never();
 
     $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->allows('transaction')->andReturnUsing(fn (callable $work): mixed => $work());
     $dbMock->shouldReceive('getExistingModelById')
         ->atLeast()->once()
         ->andReturn($clientModel);
@@ -4105,23 +4380,27 @@ test('generates invoice for active order using the order price, not the product 
 
     $invoiceItemServiceMock = Mockery::mock(ServiceInvoiceItem::class);
     $invoiceItemServiceMock->shouldReceive('generateFromOrder')
-        ->with($invoiceModel, $orderModel, Model_InvoiceItem::TASK_RENEW, 25, Mockery::on(fn ($line): bool => $line['price'] === 25 && $line['quantity'] === 1))
+        ->with($invoiceModel, $orderModel, $activate ? Model_InvoiceItem::TASK_ACTIVATE : Model_InvoiceItem::TASK_RENEW, 25, ['price' => 25, 'quantity' => 1])
         ->once();
 
     $di = container();
     $di['db'] = $dbMock;
-    $di['mod_service'] = $di->protect(function (string $module) use ($productService, $invoiceItemServiceMock): Mockery\MockInterface {
-        if ($module === 'Product') {
-            return $productService;
-        }
-
-        return $invoiceItemServiceMock;
-    });
+    $di['request_cache'] = new ArrayObject(['site.providers' => [], 'module_hooks' => ['serviceexample' => $activate ? ['usage' => true] : ['client_pages' => []]]]);
+    $di['dbal']->shouldReceive('fetchAssociative')->times($activate ? 1 : 0)->with('SELECT * FROM client_order WHERE id = ?', [21])
+        ->andReturn(['unpaid_invoice_id' => null]);
+    $provider = Mockery::mock();
+    $provider->shouldNotReceive('bill_usage');
+    $subscriptions = Mockery::mock(ServiceSubscription::class);
+    $subscriptions->shouldNotReceive('hasGatewaySubscriptionForOrder');
+    $di['mod_service'] = $di->protect(moduleService([
+        'product' => $productService, 'invoice:invoiceitem' => $invoiceItemServiceMock,
+        'invoice:subscription' => $subscriptions, 'serviceexample' => $provider,
+    ]));
 
     $serviceMock->setDi($di);
     $result = $serviceMock->generateForOrder($orderModel);
     expect($result)->toBeInstanceOf(Model_Invoice::class);
-});
+})->with(['renewal without a usage hook' => [false], 'activation with a usage hook' => [true]]);
 
 test('a domain renewal is billed at the TLD price, or free while its hosting gives it free', function (bool $free, float $price): void {
     $serviceMock = Mockery::mock(Service::class)->makePartial();
@@ -4145,7 +4424,7 @@ test('a domain renewal is billed at the TLD price, or free while its hosting giv
     $product = (new Product())->setType(ProductService::DOMAIN);
     $productService = Mockery::mock(ProductService::class);
     $productService->shouldReceive('findProductById')->once()->with(2)->andReturn($product);
-    $productService->shouldReceive('inCurrency')->once()->with('EUR')->andReturnSelf();
+    $productService->shouldReceive('inCurrency')->once()->with('EUR', null)->andReturnSelf();
     $productService->shouldReceive('getProductRenewalLineConfig')->once()->andReturn(['price' => 12.0, 'quantity' => 1]);
     $productService->shouldReceive('hasFreeDomainRenewal')->once()->with(20)->andReturn($free);
     $currencies = Mockery::mock(CurrencyRepository::class);
@@ -4154,6 +4433,7 @@ test('a domain renewal is billed at the TLD price, or free while its hosting giv
     $currencyService->shouldReceive('getCurrencyRepository')->once()->andReturn($currencies);
 
     $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->allows('transaction')->andReturnUsing(fn (callable $work): mixed => $work());
     $dbMock->shouldReceive('getExistingModelById')->atLeast()->once()->andReturn($clientModel);
     $dbMock->shouldReceive('dispense')->atLeast()->once()->andReturn($invoiceModel);
     $dbMock->shouldReceive('store')->atLeast()->once();
@@ -4208,6 +4488,7 @@ test('a renewal bills the usage of a module that declares "usage", as usage line
     $clientService->shouldReceive('isClientTaxable')->times($fail === null ? 2 : 1)->with($clientModel)->andReturn(true);
 
     $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->allows('transaction')->andReturnUsing(fn (callable $work): mixed => $work());
     $dbMock->shouldReceive('getExistingModelById')->atLeast()->once()->andReturn($clientModel);
     $dbMock->shouldReceive('dispense')->atLeast()->once()->andReturn($invoiceModel);
     $dbMock->shouldReceive('store')->atLeast()->once();
@@ -4247,6 +4528,8 @@ test('a renewal bills the usage of a module that declares "usage", as usage line
     $subscriptions->shouldReceive('hasGatewaySubscriptionForOrder')->once()->with($orderModel)->andReturn(false);
     // All or nothing: the line added before the failure is removed (the invoice had no line above 0 before the module).
     $dbal = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $dbal->shouldReceive('fetchAssociative')->once()->with('SELECT * FROM client_order WHERE id = ?', [21])
+        ->andReturn(['unpaid_invoice_id' => null, 'client_id' => $orderModel->client_id]);
     $dbal->shouldReceive('executeStatement')->times($fail === null ? 0 : 1)->with("DELETE FROM invoice_item WHERE invoice_id = ? AND rel_id = ? AND unit = 'usage' AND id > ?", [77, '21', 0]);
     $dbal->shouldIgnoreMissing();
     $di['dbal'] = $dbal;
@@ -4272,6 +4555,112 @@ test('a renewal bills the usage of a module that declares "usage", as usage line
     'module fails' => ['panel down'],
     'module has a PHP error' => ['Division by zero'],
 ]);
+
+test('renewal usage uses the order refreshed under lock and the observed part of its ending period', function (string $period, ?string $expiry, ?string $start, ?string $end, ?string $activatedAt = null, int $prorataDay = 0, bool $stored = false): void {
+    $di = container();
+    $di['request_cache'] = new ArrayObject(['site.providers' => [], 'module_hooks' => ['serviceexample' => ['usage' => true]]]);
+
+    $order = new Model_ClientOrder();
+    $bean = new Tests\Helpers\DummyBean();
+    $bean->importRow([
+        'id' => 21, 'client_id' => 5, 'product_id' => 3, 'status' => Model_ClientOrder::STATUS_ACTIVE,
+        'price' => 10, 'quantity' => 1, 'currency' => 'EUR', 'title' => 'Stored title', 'period' => '1Y',
+        'expires_at' => '2023-01-01 12:00:00', 'activated_at' => null, 'config' => null, 'unpaid_invoice_id' => null,
+    ]);
+    $order->loadBean($bean);
+    $order->title = 'Edited title';
+    if ($stored) {
+        // Saved since it was loaded: RedBean keeps the load-time history but nothing is unsaved.
+        $order->price = 20;
+        $bean->setMeta('changed', false);
+    }
+    $current = array_replace($bean->getProperties(), [
+        'title' => 'Stored title', 'price' => 25, 'period' => $period, 'expires_at' => $expiry,
+        'activated_at' => $activatedAt, 'config' => json_encode(['prorata_day' => $prorataDay]),
+    ]);
+    $dbal = Mockery::mock(Doctrine\DBAL\Connection::class)->shouldIgnoreMissing();
+    $dbal->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\MySQLPlatform());
+    $dbal->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(?, ?)', ['fb:renewal:order:21', 10])->ordered()->andReturn(1);
+    $dbal->shouldReceive('fetchAssociative')->once()->with('SELECT * FROM client_order WHERE id = ?', [21])->ordered()->andReturn($current);
+    $dbal->shouldReceive('fetchOne')->once()->with('SELECT COALESCE(MAX(id), 0) FROM invoice_item WHERE invoice_id = ?', [77])->ordered()->andReturn(0);
+    $dbal->shouldReceive('fetchOne')->once()->with('SELECT RELEASE_LOCK(?)', ['fb:renewal:order:21'])->ordered()->andReturn(1);
+    $di['dbal'] = $dbal;
+
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new Tests\Helpers\DummyBean());
+    $invoice->id = 77;
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $di['db']->shouldReceive('getExistingModelById')->with('Client', 5, 'Client not found')->andReturn($client);
+    $di['db']->shouldReceive('dispense')->with('Invoice')->andReturn($invoice);
+    $items = Mockery::mock(ServiceInvoiceItem::class);
+    $orderService = new OrderService();
+    $orderService->setDi($di);
+    $items->shouldReceive('generateFromOrder')->once()->with($invoice, $order, Model_InvoiceItem::TASK_RENEW, 25, ['price' => 25, 'quantity' => 1])
+        ->andReturnUsing(fn () => $orderService->setUnpaidInvoice($order, $invoice));
+    $productService = Mockery::mock(ProductService::class);
+    $productService->shouldReceive('findProductById')->with(3)->andReturn((new Product())->setType('example'));
+    $subscriptions = Mockery::mock(ServiceSubscription::class);
+    $subscriptions->shouldReceive('hasGatewaySubscriptionForOrder')->once()->with($order)->andReturn(false);
+    $context = null;
+    $provider = Mockery::mock();
+    $provider->shouldReceive('bill_usage')->once()->with($invoice, $order, Mockery::type('array'))
+        ->andReturnUsing(function (Model_Invoice $invoice, Model_ClientOrder $order, array $snapshot) use (&$context): void {
+            $context = $snapshot;
+        });
+    $di['mod_service'] = $di->protect(moduleService([
+        'order' => $orderService, 'product' => $productService, 'invoice:invoiceitem' => $items,
+        'invoice:subscription' => $subscriptions, 'serviceexample' => $provider,
+    ]));
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('setInvoiceDefaults')->once();
+    $service->setDi($di);
+
+    $before = time();
+    expect($service->generateForOrder($order, 2))->toBe($invoice)
+        ->and($order->title)->toBe($stored ? 'Stored title' : 'Edited title')
+        ->and($order->unpaid_invoice_id)->toBe(77);
+    $after = time();
+    $nominalEnd = $end === null ? null : strtotime($end);
+    expect($context)->toMatchArray([
+        'period' => strtoupper(ltrim($period, '0')),
+        'period_start' => $start === null ? null : strtotime($start),
+        'period_end' => $nominalEnd,
+    ])->and($context['observed_cutoff'])->toBeGreaterThanOrEqual(min($before, $nominalEnd ?? $before))
+        ->toBeLessThanOrEqual(min($after, $nominalEnd ?? $after));
+})->with([
+    'early monthly invoice leaves the tail' => [
+        '1M', date('Y-m-01 00:00:00', strtotime('first day of next month')), date('Y-m-01 00:00:00'),
+        date('Y-m-01 00:00:00', strtotime('first day of next month')),
+    ],
+    'overdue weekly invoice stops at expiry' => ['02w', '2024-06-21 12:00:00', '2024-06-07 12:00:00', '2024-06-21 12:00:00'],
+    'prorata through a short month' => ['1M', '2024-02-29 12:00:00', '2024-01-31 12:00:00', '2024-02-29 12:00:00', '2024-01-15 12:00:00', 31],
+    'first prorata period starts at activation' => ['1M', '2024-02-15 12:00:00', '2024-02-01 12:00:00', '2024-02-15 12:00:00', '2024-02-01 12:00:00', 15],
+    'inverted period leaves only the known end' => ['1M', '2024-02-15 12:00:00', null, '2024-02-15 12:00:00', '2024-02-16 12:00:00'],
+    'invalid expiry leaves no nominal bounds' => ['1M', '2024-02-31 12:00:00', null, null],
+    'a model stored since loading takes the current row' => ['1M', '2024-02-15 12:00:00', '2024-01-15 12:00:00', '2024-02-15 12:00:00', null, 0, true],
+]);
+
+test('renewal with usage refuses an order moved to another client while it waited for the lock', function (): void {
+    $di = container();
+    $di['request_cache'] = new ArrayObject(['site.providers' => [], 'module_hooks' => ['serviceexample' => ['usage' => true]]]);
+    $order = new Model_ClientOrder();
+    $bean = new Tests\Helpers\DummyBean();
+    $bean->importRow(['id' => 21, 'client_id' => 5, 'unpaid_invoice_id' => null]);
+    $order->loadBean($bean);
+    $dbal = Mockery::mock(Doctrine\DBAL\Connection::class)->shouldIgnoreMissing();
+    $dbal->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\MySQLPlatform());
+    $dbal->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(?, ?)', ['fb:renewal:order:21', 10])->andReturn(1);
+    $dbal->shouldReceive('fetchAssociative')->once()->with('SELECT * FROM client_order WHERE id = ?', [21])
+        ->andReturn(['id' => 21, 'client_id' => 6, 'unpaid_invoice_id' => null]);
+    $dbal->shouldReceive('fetchOne')->once()->with('SELECT RELEASE_LOCK(?)', ['fb:renewal:order:21'])->andReturn(1);
+    $di['dbal'] = $dbal;
+    $service = new Service();
+    $service->setDi($di);
+
+    expect(fn () => $service->generateForOrder($order))->toThrow(ClientFence\InformationException::class, 'Order not found')
+        ->and($order->client_id)->toBe(5);
+});
 
 test('every switched-on module that declares usage bills it in name order; a failing one loses only its own lines; a subscription-paid order gets none', function (bool $subscription): void {
     $dbal = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
@@ -4325,7 +4714,7 @@ test('every switched-on module that declares usage bills it in name order; a fai
     $service = new Service();
     $service->setDi($di);
 
-    (new ReflectionMethod($service, 'addUsageLines'))->invoke($service, $invoice, $order);
+    (new ReflectionMethod($service, 'addUsageLines'))->invoke($service, $invoice, $order, '');
 
     expect($dbal->fetchFirstColumn('SELECT title FROM invoice_item ORDER BY id'))->toBe($subscription ? ['Renewal'] : ['Renewal', 'alpha 1', 'alpha 2', 'gamma 1', 'gamma 2'])
         ->and(array_map(static fn (object $m): int => $m->calls, $modules))->toBe($subscription ? ['alpha' => 0, 'beta' => 0, 'gamma' => 0, 'zeta' => 0] : ['alpha' => 1, 'beta' => 1, 'gamma' => 1, 'zeta' => 0])
@@ -4346,7 +4735,7 @@ test('domainRenewal gives the next renewal of an active domain: 9 years at most,
 
     $productService = Mockery::mock(ProductService::class);
     $productService->shouldReceive('findProductById')->with(2)->andReturn((new Product())->setType(ProductService::DOMAIN));
-    $productService->shouldReceive('inCurrency')->with('EUR')->andReturnSelf();
+    $productService->shouldReceive('inCurrency')->with('EUR', null)->andReturnSelf();
     $productService->shouldReceive('getProductRenewalLineConfig')->once()
         ->with(Mockery::any(), Mockery::on(fn (array $config): bool => $config['period'] === "{$years}Y"))->andReturn(['price' => $price, 'quantity' => $years]);
     $productService->shouldReceive('hasFreeDomainRenewal')->with(20)->andReturn($free);
@@ -4427,7 +4816,7 @@ test('domainRenewal is null when the renewal has no price', function (): void {
     $order->config = json_encode(['action' => 'register', 'register_tld' => '.zz', 'period' => '1Y']);
     $productService = Mockery::mock(ProductService::class);
     $productService->shouldReceive('findProductById')->with(2)->andReturn((new Product())->setType(ProductService::DOMAIN));
-    $productService->shouldReceive('inCurrency')->with('EUR')->andReturnSelf();
+    $productService->shouldReceive('inCurrency')->with('EUR', null)->andReturnSelf();
     $productService->shouldReceive('getProductRenewalLineConfig')->once()->andThrow(new ClientFence\Exception('Unknown TLD. Could not determine registration price'));
     $currencies = Mockery::mock(CurrencyRepository::class);
     $currencies->shouldReceive('getRateByCode')->with('EUR')->andReturn(1.0);
@@ -4477,6 +4866,7 @@ test('generates invoice for zero amount order', function (): void {
     $invoiceModel->loadBean(new Tests\Helpers\DummyBean());
 
     $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->allows('transaction')->andReturnUsing(fn (callable $work): mixed => $work());
     $dbMock->shouldReceive('getExistingModelById')
         ->atLeast()->once()
         ->andReturn($clientModel);
@@ -4625,8 +5015,8 @@ test('does not invoice or charge an order renewed since the expiring-order selec
         ->and($locked)->toBeFalse();
 });
 
-test('renews a client\'s orders due on the same day on one invoice, and leaves a subscription order its own', function (): void {
-    $orderService = Mockery::mock(OrderService::class);
+test('groups renewals with a separate usage snapshot for each order and invoices a subscribed order separately', function (): void {
+    $orderService = Mockery::mock(OrderService::class)->makePartial();
     $due = date('Y-m-d', strtotime('+5 days'));
     $orderService->shouldReceive('getSoonExpiringActiveOrders')->with([])->andReturn([
         ['id' => 1, 'client_id' => 7, 'currency' => 'USD', 'expires_at' => $due . ' 10:00:00'],
@@ -4635,40 +5025,61 @@ test('renews a client\'s orders due on the same day on one invoice, and leaves a
     ]);
     $orderService->shouldReceive('getSoonExpiringActiveOrders')->andReturnUsing(fn (array $f): array => [['id' => $f['id']]]);
     $orders = [];
-    foreach ([1, 2, 3] as $id) {
+    foreach ([1 => ['1W', '10:00:00'], 2 => ['3M', '18:00:00'], 3 => ['1M', '12:00:00']] as $id => [$period, $hour]) {
         $orders[$id] = new Model_ClientOrder();
         $orders[$id]->loadBean(new Tests\Helpers\DummyBean());
         $orders[$id]->id = $id;
+        $orders[$id]->client_id = 7;
+        $orders[$id]->currency = 'USD';
+        $orders[$id]->status = Model_ClientOrder::STATUS_ACTIVE;
+        $orders[$id]->product_id = 5;
+        $orders[$id]->period = $period;
+        $orders[$id]->expires_at = $due . ' ' . $hour;
     }
     $subscriptions = Mockery::mock(ServiceSubscription::class);
     $subscriptions->shouldReceive('hasGatewaySubscriptionForOrder')->andReturnUsing(fn (Model_ClientOrder $o): bool => $o->id === 3);
     $di = container();
-    $di['mod_service'] = $di->protect(fn (string $name, string $sub = ''): object => $sub === 'Subscription' ? $subscriptions : $orderService);
+    $di['request_cache'] = new ArrayObject(['site.providers' => [], 'module_hooks' => ['serviceexample' => ['usage' => true]]]);
     $di['logger'] = new Tests\Helpers\TestLogger();
-    $di['db']->shouldReceive('getExistingModelById')->andReturnUsing(fn (string $type, int $id): Model_ClientOrder => $orders[$id]);
+    $di['db']->shouldReceive('getExistingModelById')->with('ClientOrder', Mockery::type('int'))->andReturnUsing(fn (string $type, int $id): Model_ClientOrder => $orders[$id]);
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $client->id = 7;
+    $di['db']->shouldReceive('getExistingModelById')->with('Client', 7, 'Client not found')->andReturn($client);
     $di['db']->shouldReceive('load')->andReturnNull();
-    $dbal = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $dbal = Mockery::mock(Doctrine\DBAL\Connection::class)->shouldIgnoreMissing();
     $dbal->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\SQLitePlatform());
     $dbal->shouldReceive('fetchOne')->andReturn(false);
     $di['dbal'] = $dbal;
+    $orderService->setDi($di);
 
     $invoice = new Model_Invoice();
     $invoice->loadBean(new Tests\Helpers\DummyBean());
     $invoice->id = 40;
-    $calls = [];
+    $di['db']->shouldReceive('dispense')->once()->with('Invoice')->andReturn($invoice);
+    $products = Mockery::mock(ProductService::class);
+    $products->shouldReceive('findProductById')->with(5)->andReturn((new Product())->setType('example'));
+    $items = Mockery::mock(ServiceInvoiceItem::class);
+    $items->shouldReceive('generateFromOrder')->twice()->with($invoice, Mockery::type(Model_ClientOrder::class), Model_InvoiceItem::TASK_RENEW, Mockery::any(), Mockery::type('array'));
+    $snapshots = [];
+    $provider = Mockery::mock();
+    $provider->shouldReceive('bill_usage')->twice()->with($invoice, Mockery::type(Model_ClientOrder::class), Mockery::type('array'))
+        ->andReturnUsing(function (Model_Invoice $invoice, Model_ClientOrder $order, array $context) use (&$snapshots): void {
+            $snapshots[$order->id] = [$context['period'], $context['period_end']];
+        });
+    $di['mod_service'] = $di->protect(moduleService([
+        'order' => $orderService, 'product' => $products, 'invoice:invoiceitem' => $items,
+        'invoice:subscription' => $subscriptions, 'serviceexample' => $provider,
+    ]));
     $service = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
-    $service->shouldReceive('generateForOrderLocked')->andReturnUsing(function (Model_ClientOrder $o, $days, ?Model_Invoice $into, bool $finish) use (&$calls, $invoice): Model_Invoice {
-        $calls[] = [$o->id, $into?->id, $finish];
-
-        return $invoice;
-    });
-    $service->shouldReceive('finishRenewalInvoice')->once();
+    $service->shouldReceive('setInvoiceDefaults')->once();
+    $service->shouldReceive('finishRenewalInvoice')->once()->with($invoice, $orders[1]);
     $service->shouldReceive('generateForOrder')->once()->with($orders[3])->andReturn($invoice);
     $service->shouldReceive('approveInvoice')->twice();
     $service->setDi($di);
 
     expect($service->generateInvoicesForExpiringOrders())->toBeTrue()
-        ->and($calls)->toBe([[1, null, false], [2, 40, false]]);
+        ->and($snapshots)->toBe([1 => ['1W', strtotime($due . ' 10:00:00')], 2 => ['3M', strtotime($due . ' 18:00:00')]]);
 });
 
 test('renews each order of a client with Separate Invoices on its own invoice', function (): void {
@@ -4761,6 +5172,43 @@ test('renews services with different payment methods on separate invoices, as WH
     expect($service->generateInvoicesForExpiringOrders())->toBeTrue()
         ->and($together)->toBe([[1, 3], [4, 5]])
         ->and($alone)->toBe([2]);
+});
+
+// ClientFence: each renewal invoice is on its orders' site (ClientFence\Site::on()).
+test('renews services of different sites on separate invoices; an order with no site of its own renews with its client\'s', function (): void {
+    $orderService = Mockery::mock(OrderService::class);
+    $due = date('Y-m-d', strtotime('+5 days'));
+    // Client #7 is on site B; order #2 was made before the site module was switched on.
+    $orderService->shouldReceive('getSoonExpiringActiveOrders')->with([])->andReturn([
+        ['id' => 1, 'client_id' => 7, 'currency' => 'USD', 'expires_at' => $due . ' 10:00:00', 'site' => 'shop/b'],
+        ['id' => 2, 'client_id' => 7, 'currency' => 'USD', 'expires_at' => $due . ' 11:00:00', 'site' => null],
+        ['id' => 3, 'client_id' => 7, 'currency' => 'USD', 'expires_at' => $due . ' 12:00:00', 'site' => 'shop/c'],
+        ['id' => 4, 'client_id' => 7, 'currency' => 'USD', 'expires_at' => $due . ' 13:00:00', 'site' => 'shop/c'],
+    ]);
+    $extension = Mockery::mock();
+    $extension->allows('getCoreAndActiveModules')->andReturn(['shop']);
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (string $module): object => $module === 'extension' ? $extension : $orderService);
+    $mod = Mockery::mock(ClientFence\Module::class);
+    $mod->allows('hasManifest')->andReturn(true);
+    $mod->allows('getManifest')->andReturn(['sites' => true]);
+    $di['mod'] = $di->protect(fn (): object => $mod);
+    $dbal = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $dbal->shouldReceive('fetchOne')->with('SELECT separate_invoices FROM client WHERE id = ?', [7])->andReturn(0);
+    $dbal->shouldReceive('fetchOne')->once()->with(Mockery::pattern('/FROM `client_order` r LEFT JOIN client c/'), [2])->andReturn('shop/b');
+    $di['dbal'] = $dbal;
+    $together = [];
+    $service = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $service->shouldReceive('renewTogether')->andReturnUsing(function (array $ids) use (&$together): array {
+        $together[] = $ids;
+
+        return [];
+    });
+    $service->shouldReceive('generateForOrder')->never();
+    $service->setDi($di);
+
+    expect($service->generateInvoicesForExpiringOrders())->toBeTrue()
+        ->and($together)->toBe([[1, 2], [3, 4]]);
 });
 
 test('a renewal invoice preselects the service payment method while that gateway is enabled, takes its currency and one-time payments, and no gateway subscription pays it', function (bool $enabled, string $currency, bool $subscribed, ?int $expected, bool $single = true): void {
@@ -5263,6 +5711,7 @@ test('generates funds invoice', function (): void {
         ->andReturn($invoiceModel);
     $dbMock->shouldReceive('store')
         ->atLeast()->once();
+    $dbMock->shouldReceive('transaction')->once()->andReturnUsing(fn (callable $work): mixed => $work());
 
     $di = container();
     $currencyRepository = Mockery::mock(ClientFence\Mod\Currency\Repository\CurrencyRepository::class);
@@ -6439,6 +6888,88 @@ test('apply credit takes up to the free credit and the balance due, and pays a c
     'more than the balance due' => [5.0, 4.0, 'You can apply at most', false],
     'the whole balance due' => [4.0, 4.0, null, true],
 ]);
+
+// CF-291: credit that covers the invoice is set aside and pays it in one transaction, the account-credit payment's own one
+// nested in it: a failed payment keeps nothing, puts no fee back and leaves the caller's invoice unpaid; the paid event
+// fires once, with no transaction open.
+test('apply credit that covers the invoice keeps nothing when paying it fails, and fires the paid event after the commit', function (): void {
+    $dbal = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $dbal->getNativeConnection()->sqliteCreateFunction('GET_LOCK', fn (): int => 1, 2);
+    $dbal->getNativeConnection()->sqliteCreateFunction('RELEASE_LOCK', fn (): int => 1, 1);
+    $dbal->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, currency TEXT, gateway_id INTEGER, approved INTEGER, nr TEXT)');
+    $dbal->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, amount REAL, currency TEXT, status TEXT, txn_status TEXT, created_at TEXT)');
+    $dbal->executeStatement('CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, task TEXT)');
+    $dbal->executeStatement('CREATE TABLE invoice_credit (id INTEGER PRIMARY KEY, invoice_id INTEGER, client_id INTEGER, amount REAL, created_at TEXT)');
+    $dbal->executeStatement('CREATE TABLE client_balance (id INTEGER PRIMARY KEY, client_id INTEGER, type TEXT, rel_id TEXT, amount REAL)');
+    $dbal->insert('invoice', ['id' => 10, 'client_id' => 20, 'status' => 'unpaid', 'currency' => 'USD', 'gateway_id' => 5, 'approved' => 1]);
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new Tests\Helpers\DummyBean());
+    foreach (['id' => 10, 'client_id' => 20, 'gateway_id' => 5, 'status' => 'unpaid'] as $key => $value) {
+        $invoice->{$key} = $value;
+    }
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $client->id = 20;
+    $client->currency = 'USD';
+    $balance = Mockery::mock(ClientFence\Mod\Client\ServiceBalance::class);
+    $balance->shouldReceive('getClientBalance')->with($client)->andReturn(5.0);
+    $di = container();
+    $di['dbal'] = $dbal;
+    $di['db']->shouldReceive('getExistingModelById')->with('Client', 20, Mockery::any())->andReturn($client);
+    $di['db']->shouldReceive('load')->with('Client', 20)->andReturn($client);
+    // Only a fee put back after the failure would read the payment method.
+    $di['db']->shouldReceive('load')->with('PayGateway', Mockery::any())->never();
+    $di['db']->shouldReceive('dispense')->with('ClientBalance')->andReturnUsing(function (): Model_ClientBalance {
+        $debit = new Model_ClientBalance();
+        $debit->loadBean(new Tests\Helpers\DummyBean());
+
+        return $debit;
+    });
+    $di['db']->shouldReceive('store')->andReturnUsing(function (Model_ClientBalance $debit) use ($dbal): int {
+        $dbal->insert('client_balance', ['client_id' => $debit->client_id, 'type' => $debit->type, 'rel_id' => (string) $debit->rel_id, 'amount' => $debit->amount]);
+
+        return (int) $dbal->lastInsertId();
+    });
+    $levels = [];
+    $events = Mockery::mock('ClientFence\EventManager');
+    $events->shouldReceive('fire')->andReturnUsing(function () use ($dbal, &$levels): void {
+        $levels[] = $dbal->getTransactionNestingLevel();
+    });
+    $di['events_manager'] = $events;
+    $di['mod_service'] = $di->protect(moduleService(['client:balance' => $balance]));
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('isInvoiceTypeDeposit')->andReturn(false);
+    $service->shouldReceive('getBalanceDue')->andReturn(4.0);
+    $service->shouldReceive('getFreeCredit')->with(20)->andReturn(5.0);
+    $service->shouldReceive('getTotalWithTax')->andReturn(4.0);
+    $service->shouldReceive('getReservedCredit')->andReturn(0.0);
+    // The real account-credit payment runs; the paid status is written as markAsPaid() does, and fails the first time.
+    $tries = 0;
+    $service->shouldReceive('markAsPaid')->twice()->with($invoice, false, false, true)->andReturnUsing(function (Model_Invoice $model) use ($dbal, &$tries): bool {
+        $dbal->update('invoice', ['status' => 'paid'], ['id' => 10]);
+        $model->status = Model_Invoice::STATUS_PAID;
+        if (++$tries === 1) {
+            throw new RuntimeException('Deadlock found when trying to get lock');
+        }
+
+        return true;
+    });
+    $service->setDi($di);
+
+    expect(fn () => $service->applyCredit($invoice, 4.0))->toThrow(RuntimeException::class, 'Deadlock');
+    expect($dbal->isTransactionActive())->toBeFalse()
+        ->and($invoice->status)->toBe(Model_Invoice::STATUS_UNPAID)
+        ->and($dbal->fetchOne('SELECT status FROM invoice WHERE id = 10'))->toBe('unpaid')
+        ->and((int) $dbal->fetchOne('SELECT COUNT(*) FROM invoice_credit'))->toBe(0)
+        ->and((int) $dbal->fetchOne('SELECT COUNT(*) FROM client_balance'))->toBe(0)
+        ->and($levels)->toBe([]);
+
+    expect($service->applyCredit($invoice, 4.0))->toBeTrue()
+        ->and($dbal->fetchOne('SELECT status FROM invoice WHERE id = 10'))->toBe('paid')
+        ->and((float) $dbal->fetchOne('SELECT SUM(amount) FROM invoice_credit WHERE invoice_id = 10'))->toBe(4.0)
+        ->and((float) $dbal->fetchOne('SELECT SUM(amount) FROM client_balance WHERE client_id = 20'))->toBe(-4.0)
+        ->and($levels)->toBe([0]);
+});
 
 test('a part refund keeps the invoice paid, can go to credit, the last part marks it refunded, and the client gets a refund email', function (float $refunded, ?float $amount, bool $toCredit, ?string $error, string $status): void {
     $invoice = new Model_Invoice();

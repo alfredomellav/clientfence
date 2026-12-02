@@ -255,9 +255,9 @@ test('domain details without a real expiry date, or about another name, throw in
 ]);
 
 test('name servers are sent as ns1 to ns5', function (): void {
-    wh4uAdapter()->modifyNs(wh4uDomain()->setNs3('ns3.example.net'));
+    wh4uAdapter()->modifyNs(wh4uDomain()->setNs3('ns3.example.net')->setNs5('ns5.example.net'));
 
-    expect($GLOBALS['wh4u_calls'][0][1])->toBe(['domain' => 'example.com', 'ns1' => 'ns1.example.net', 'ns2' => 'ns2.example.net', 'ns3' => 'ns3.example.net', 'ns4' => '', 'ns5' => '']);
+    expect($GLOBALS['wh4u_calls'][0][1])->toBe(['domain' => 'example.com', 'ns1' => 'ns1.example.net', 'ns2' => 'ns2.example.net', 'ns3' => 'ns3.example.net', 'ns4' => '', 'ns5' => 'ns5.example.net']);
 });
 
 test('a contact change is sent as the registrant; a read-back without the new email is logged, not thrown', function (array|string $readBack, bool $logged): void {

@@ -496,7 +496,7 @@ test('the client order API reads as the client and cannot filter on the order me
     $service = Mockery::mock(Service::class);
     $service->shouldReceive('toApiArray')->once()->with($order, true, $client)->andReturn(['id' => 11]);
     $service->shouldReceive('getSearchQuery')->once()
-        ->with(Mockery::on(fn (array $data): bool => !array_key_exists('meta', $data) && $data['client_id'] === 7))
+        ->with(Mockery::on(fn (array $data): bool => !array_key_exists('meta', $data) && $data['client_id'] === 7), true)
         ->andReturn(['query', []]);
     $service->shouldReceive('getBatchForApi')->once()->with([], $client)->andReturn([]);
 

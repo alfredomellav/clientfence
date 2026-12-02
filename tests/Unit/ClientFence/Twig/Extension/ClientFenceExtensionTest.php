@@ -353,3 +353,32 @@ test('svgSprite and asset_url fall back to the theme a theme extends', function 
         $filesystem->remove([$child, $parent]);
     }
 });
+
+test('poweredByShown shows the line unless a listener returns false, asking once per request', function (?bool $answer, bool $shown): void {
+    $di = new Container();
+    $di['request_cache'] = new ArrayObject();
+    $events = new class($answer) {
+        public array $fired = [];
+
+        public function __construct(private readonly ?bool $answer)
+        {
+        }
+
+        public function fire(array $data): ?bool
+        {
+            $this->fired[] = $data;
+
+            return $this->answer;
+        }
+    };
+    $di['events_manager'] = $events;
+    $extension = makeClientFenceTwigExtension($di);
+
+    expect($extension->poweredByShown())->toBe($shown)
+        ->and($extension->poweredByShown())->toBe($shown)
+        ->and($events->fired)->toBe([['event' => 'onBeforeClientPoweredBy', 'isolated' => true]]);
+})->with([
+    'no listener' => [null, true],
+    'a listener that hides it' => [false, false],
+    'a listener that keeps it' => [true, true],
+]);

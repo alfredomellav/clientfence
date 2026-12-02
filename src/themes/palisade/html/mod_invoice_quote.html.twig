@@ -5,20 +5,20 @@
 {% extends request.ajax ? "layout_blank.html.twig" : "layout_default.html.twig" %}
 {% set active_menu = 'invoices' %}
 
-{% block meta_title %}{{ 'Quote #:id'|trans({ ':id': quote.id }) }}{% endblock %}
+{% block meta_title %}{{ 'Quote #:id'|trans({ ':id': quote.number }) }}{% endblock %}
 {% block body_class %}invoice-quote{% endblock %}
 {% block breadcrumb %}
     {% if quote.mine %}
         <li class="breadcrumb-item"><a href="{{ 'invoice'|url }}">{{ 'Invoices'|trans }}</a></li>
         <li class="breadcrumb-item"><a href="{{ 'invoice/quotes'|url }}">{{ 'Quotes'|trans }}</a></li>
     {% endif %}
-    <li class="breadcrumb-item active" aria-current="page">{{ 'Quote #:id'|trans({ ':id': quote.id }) }}</li>
+    <li class="breadcrumb-item active" aria-current="page">{{ 'Quote #:id'|trans({ ':id': quote.number }) }}</li>
 {% endblock %}
 
 {% block content %}
 {# ClientFence core patch: a Back link to the list this page belongs to. #}
 {% if quote.mine %}<a class="bf-linkbtn" href="{{ 'invoice/quotes'|url }}"><span class="flip-rtl d-inline-block" aria-hidden="true">←</span> {{ 'Back'|trans }}</a>{% endif %}
-{% macro amount(value, currency) %}<span dir="ltr">{{ value|format_currency(currency, {}, 'en_US') }}</span>{% endmacro %}
+{% macro amount(value, currency) %}<span dir="ltr">{{ value|format_currency(currency) }}</span>{% endmacro %}
 {% import _self as m %}
 {% set link = ('quote/' ~ quote.hash)|url %}
 {% set can_answer = quote.open and not quote.expired %}
@@ -31,7 +31,7 @@
 <section class="card bf-card cf-pay-hero mb-4{{ can_answer ? ' is-warn' : (quote.stage == 'accepted' ? ' is-ok' : '') }}">
     <div class="cf-pay-hero-text">
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <h1 class="bf-page-title">{{ 'Quote #:id'|trans({ ':id': quote.id }) }}</h1>
+            <h1 class="bf-page-title">{{ 'Quote #:id'|trans({ ':id': quote.number }) }}</h1>
             <span class="bf-chip {{ chip[0] }}">{{ chip[1] }}</span>
         </div>
         <span class="bf-hint" dir="auto">{{ quote.subject }}</span>
@@ -39,7 +39,7 @@
     </div>
     <div class="cf-pay-hero-figure">
         <span>{{ 'Total'|trans }}</span>
-        <strong dir="ltr">{{ quote.total|format_currency(quote.currency, {}, 'en_US') }}</strong>
+        <strong dir="ltr">{{ quote.total|format_currency(quote.currency) }}</strong>
     </div>
 </section>
 <div class="card mb-4">
@@ -130,9 +130,10 @@
         <div class="card-footer py-3 cf-quote-answer">
             <form method="post" action="{{ 'invoice/quote_accept'|api_url(role: 'guest') }}" {{ fb_api_form({ redirect: link }) }}>
                 <input type="hidden" name="hash" value="{{ quote.hash }}">
+                {# ClientFence core patch: the Terms address of the quote's site (ClientFence\Site::presentation()), else the terms page. #}
                 <div class="form-check mb-2">
                     <input class="form-check-input" type="checkbox" id="quote-agree" name="agree" value="1" required>
-                    <label class="form-check-label" for="quote-agree">{{ 'I accept this quote and the :link.'|trans({ ':link': '<a href="' ~ ('tos'|url|e('html_attr')) ~ '" target="_blank">' ~ ('terms of service'|trans|e) ~ '</a>' })|raw }}</label>
+                    <label class="form-check-label" for="quote-agree">{{ 'I accept this quote and the :link.'|trans({ ':link': '<a href="' ~ (quote.terms_url|e('html_attr')) ~ '" target="_blank">' ~ ('terms of service'|trans|e) ~ '</a>' })|raw }}</label>
                 </div>
                 <p class="small text-muted mb-2">
                     {% if quote.recipient.prospect %}

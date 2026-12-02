@@ -211,7 +211,7 @@ test('domain details come from all_info, status and whois_privacy_state; the tra
         ->and($details->getLocked())->toBeTrue()
         ->and($details->getPrivacyEnabled())->toBeTrue()
         ->and([$details->getNs1(), $details->getNs2()])->toBe(['ns1.example.net', 'ns2.example.net'])
-        ->and($adapter->getEpp(opensrsDomain()))->toContain('emailed')
+        ->and($adapter->getEpp(opensrsDomain()))->toBe(Registrar_AdapterAbstract::EPP_EMAILED)
         ->and(end($GLOBALS['opensrs_calls'])[1])->toBe(['domain_name' => 'example.com']);
 });
 
@@ -232,13 +232,27 @@ test('the price list asks get_price for one year per action in USD, in slices, a
         'get_price:transfer' => ['', '0', '480', 'Transfers not supported'],
     ]);
 
-    expect($adapter->getTldPrices(['.com', '.net']))->toBe(['currency' => 'USD', 'prices' => ['.com' => ['register' => 8.5, 'renew' => 9.75, 'transfer' => null]], 'remaining' => []])
-        ->and($GLOBALS['opensrs_calls'][0][1])->toBe(['domain' => 'clientfencepricecheck.com', 'period' => '1', 'reg_type' => 'new']);
-
     $all = $adapter->getTldPrices();
-    expect(array_keys($all['prices']))->toBe(['.abogado', '.ac', '.ac.mu', '.academy', '.accountant'])
-        ->and($all['remaining'])->toContain('.com')->not->toContain('.ac')
-        ->and(count($all['remaining']))->toBeGreaterThan(700);
+    expect($all['currency'])->toBe('USD')
+        ->and($all['prices'])->toBe(['.com' => ['register' => 8.5, 'renew' => 9.75, 'transfer' => null]])
+        ->and($all['remaining'])->toContain('.abogado', '.ac')->not->toContain('.com')
+        ->and($GLOBALS['opensrs_calls'])->toHaveCount(3);
+
+    expect($adapter->getTldPrices(['.com', '.net']))->toBe(['currency' => 'USD', 'prices' => ['.com' => ['register' => 8.5, 'renew' => 9.75, 'transfer' => null]], 'remaining' => ['.net']])
+        ->and($GLOBALS['opensrs_calls'][3][1])->toBe(['domain' => 'clientfencepricecheck.com', 'period' => '1', 'reg_type' => 'new'])
+        ->and($GLOBALS['opensrs_calls'])->toHaveCount(6)
+        ->and($adapter->getTldPrices(['.net'])['prices'])->toBe([]);
+});
+
+test('a refused login stops the first price step with OpenSRS\'s text', function (): void {
+    $refused = ['', '0', '400', 'Could not get credentials for reseller reseller'];
+    $adapter = opensrsAdapter(['get_price:new' => $refused, 'get_price:renewal' => $refused, 'get_price:transfer' => $refused]);
+
+    expect(fn () => $adapter->getTldPrices())->toThrow(Registrar_Exception::class, 'Could not get credentials');
+
+    // Only the register quote stops: a refused .com renewal is just no renewal price.
+    $adapter = opensrsAdapter(['get_price:new' => '<item key="price">8.50</item>', 'get_price:renewal' => $refused, 'get_price:transfer' => $refused]);
+    expect($adapter->getTldPrices()['prices'])->toBe(['.com' => ['register' => 8.5, 'renew' => null, 'transfer' => null]]);
 });
 
 test('the transfer status maps check_transfer\'s status', function (string $status, string $expected): void {

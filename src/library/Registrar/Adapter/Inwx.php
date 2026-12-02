@@ -109,7 +109,7 @@ class Registrar_Adapter_Inwx extends Registrar_AdapterAbstract implements Regist
 
     public function transferDomain(Registrar_Domain $domain): bool
     {
-        // The code is optional: .uk transfers have none (the owner changes the IPS tag instead).
+        // The code is optional: .uk transfers before 11 May 2027 have none (the owner changes the IPS tag instead).
         $this->request('domain.transfer', ['domain' => $domain->getName()] + array_filter(['authCode' => trim((string) $domain->getEpp())])
             + ['ns' => $this->nameservers($domain), 'renewalMode' => $this->renewalMode($domain)] + $this->handles($domain) + $this->extData($domain));
 
@@ -146,7 +146,7 @@ class Registrar_Adapter_Inwx extends Registrar_AdapterAbstract implements Regist
         $details->setEpp($domain->getEpp());
         $i = 1;
         foreach ((array) ($info['ns'] ?? []) as $host) {
-            if ($i <= 4 && trim((string) $host) !== '') {
+            if ($i <= 5 && trim((string) $host) !== '') {
                 $details->{'setNs' . $i++}(strtolower(trim((string) $host)));
             }
         }
@@ -319,7 +319,7 @@ class Registrar_Adapter_Inwx extends Registrar_AdapterAbstract implements Regist
 
     private function nameservers(Registrar_Domain $domain): array
     {
-        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()])));
+        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()])));
         if (count($hosts) < 2) {
             throw new Registrar_Exception('At least two name servers are required.');
         }

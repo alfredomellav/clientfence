@@ -90,7 +90,7 @@ class Guest extends \ClientFence\Api\AbstractApi
             $config = $this->getDi()['mod_config']('client');
 
             // ClientFence core patch: store preview. Sign-up stays off except for a browser session
-            // that opened the store preview link (modules/Clientfence/Service.php "Store page and preview link").
+            // that opened the store preview link, or one placing an order (Clientfence Service::signupOpen()).
             if (isset($config['disable_signup']) && $config['disable_signup']
                 && !\ClientFence\Mod\Clientfence\Service::signupOpen($this->getDi())) {
                 throw new \ClientFence\InformationException('New registrations are temporarily disabled');
@@ -301,6 +301,11 @@ class Guest extends \ClientFence\Api\AbstractApi
                 return ['clientfence_twofactor' => true];
             }
 
+            // ClientFence core patch: a site module may refuse the client on this site, before the session starts (ClientFence\Site::admitsClient()).
+            if (!\ClientFence\Site::admitsClient($this->getDi(), (int) $client->getId(), 'sign-in')) {
+                throw new \ClientFence\InformationException('Please check your login details.', [], 401);
+            }
+
             $this->getDi()['events_manager']->fire(['event' => 'onAfterClientLogin', 'params' => ['id' => $client->getId(), 'ip' => $this->ip]]);
 
             $oldSession = $this->getDi()['session']->getId();
@@ -367,7 +372,9 @@ class Guest extends \ClientFence\Api\AbstractApi
             $this->getDi()['events_manager']->fire(['event' => 'onBeforeGuestPasswordResetRequest', 'params' => $data]);
 
             $em = $this->getDi()['em'];
-            $client = $em->getRepository(Client::class)->findOneByEmailAndActive($data['email']);
+            // ClientFence core patch: the account is picked in the pool of accounts of the site the browser is on.
+            $clientId = $service->accountForSignIn((string) $data['email']);
+            $client = $clientId === null ? null : $em->getRepository(Client::class)->find($clientId);
             if (!$client instanceof Client) {
                 // ClientFence core patch: authorized users get their own reset link (modules/Client/Users.php).
                 if (\ClientFence\Mod\Client\Users::requestReset($this->getDi(), (string) $data['email'])) {

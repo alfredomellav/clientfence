@@ -47,8 +47,8 @@ class Payment_Adapter_Mollie implements ClientFence\InjectionAwareInterface
             'supports_subscriptions' => false,
             'description' => __trans('Payments on Mollie\'s payment page, with the payment methods turned on in your Mollie dashboard. Clients can save a card or bank account there and their invoices are then charged to it automatically. Pay-later methods that need a manual capture (such as Klarna) are not supported: do not turn them on for this portal.'),
             'form' => [
-                'api_key' => ['password', ['label' => __trans('Live API key:'), 'secret' => true, 'description' => __trans('Mollie: Developers, API keys. The live key starts with live_, the test key with test_. [How to set up Mollie](https://clientfence.com/docs/clients-and-billing/mollie/)')]],
-                'test_api_key' => ['password', ['label' => __trans('Test API key:'), 'secret' => true]],
+                'api_key' => ['password', ['label' => __trans('Live API key:'), 'secret' => true, 'description' => __trans('Mollie: Developers, API keys. The live key starts with live_, the test key with test_. [How to set up Mollie](https://clientfence.com/docs/clients-and-billing/mollie/)'), 'required_when' => ['enabled' => true, 'test_mode' => false]]],
+                'test_api_key' => ['password', ['label' => __trans('Test API key:'), 'secret' => true, 'required_when' => ['enabled' => true, 'test_mode' => true]]],
                 'saved_methods' => ['radio', ['label' => __trans('Saved payment methods:'), 'description' => __trans('Clients can save a card or bank account at Mollie and their invoices are then charged to it automatically. Turn it off if recurring payments are not enabled for your Mollie account; clients then pay each invoice on Mollie\'s page.'), 'multiOptions' => $onOff]],
                 'pay_saved' => ['radio', ['label' => __trans('Pay with the saved payment method:'), 'description' => __trans('On the invoice page, a client with a saved payment method can pay at once without going to Mollie.'), 'multiOptions' => $onOff]],
                 'pay_once' => ['radio', ['label' => __trans('Pay once without saving:'), 'description' => __trans('Clients can also pay an invoice without setting up automatic payments.'), 'multiOptions' => $onOff]],
@@ -161,7 +161,7 @@ class Payment_Adapter_Mollie implements ClientFence\InjectionAwareInterface
 
         return $this->startPage([
             'amount' => $this->amount(0.0, $currency),
-            'description' => mb_substr(__trans('Automatic payments to :company', [':company' => (string) ($this->di['mod_service']('system')->getParamValue('company_name') ?: 'us')]), 0, 255),
+            'description' => mb_substr(__trans('Automatic payments to :company', [':company' => (string) (($this->di['mod_service']('system')->getCompany()['name'] ?? '') ?: 'us')]), 0, 255),
             'redirectUrl' => $returnUrl . (str_contains($returnUrl, '?') ? '&' : '?') . http_build_query(['ref' => $reference]),
             'sequenceType' => 'first',
             'customerId' => $this->customer($clientId),
@@ -461,7 +461,7 @@ class Payment_Adapter_Mollie implements ClientFence\InjectionAwareInterface
             'amount' => $this->amount($service->getBalanceDue($invoice), (string) $invoice->currency),
             'description' => mb_substr(__trans('Invoice :number', [':number' => $service->toApiArray($invoice)['serie_nr']]), 0, 255),
             'metadata' => ['clientfence' => $purpose, 'invoice_id' => (int) $invoice->id, 'client_id' => (int) $invoice->client_id, 'site' => INSTANCE_ID],
-        ] + (self::reachable($site = ClientFence\Site::current($this->di)->url) ? ['webhookUrl' => $site . 'ipn.php?' . http_build_query(['gateway_id' => $this->gatewayId(), 'invoice_id' => (int) $invoice->id])] : []);
+        ] + (self::reachable($site = SYSTEM_URL) ? ['webhookUrl' => $site . 'ipn.php?' . http_build_query(['gateway_id' => $this->gatewayId(), 'invoice_id' => (int) $invoice->id])] : []);
     }
 
     /** Whether Mollie can call this address: it refuses a webhook on localhost, .localhost or a private IP (the return then records the payment). */

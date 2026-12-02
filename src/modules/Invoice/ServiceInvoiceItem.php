@@ -432,9 +432,28 @@ class ServiceInvoiceItem implements InjectionAwareInterface
         $pi->rel_id = $order->id;
         $pi->task = $task;
         $pi->status = \Model_InvoiceItem::STATUS_PENDING_PAYMENT;
+        // ClientFence core patch: show what each renewal pays for when invoiced before its due date.
+        $range = '';
+        if ($task === \Model_InvoiceItem::TASK_RENEW && $period !== null && $order->expires_at) {
+            $from = (int) strtotime($order->expires_at);
+            $nextExpiry = $corderService->periodEnd($period, $from, $corderService->orderActivatedAt($order), 1, $corderService->prorataDay($order));
+            $to = strtotime('-1 day', $nextExpiry);
+            $formatter = new \IntlDateFormatter(\ClientFence\Mod\Product\Translations::locale($client->lang ?: null), \IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE);
+            $range = ' (' . $formatter->format($from) . ' - ' . $formatter->format($to) . ')';
+        }
+        // ClientFence core patch: a domain's renewal line says renewal, not the registration or transfer its order is named for.
+        $title = (string) $order->title;
+        if ($task === \Model_InvoiceItem::TASK_RENEW && $order->service_type === 'domain' && $order->service_id
+            && ($domain = $this->di['dbal']->fetchAssociative('SELECT sld, tld FROM service_domain WHERE id = ?', [(int) $order->service_id]))) {
+            $title = \ClientFence\Translate::with(\ClientFence\Mod\Product\Translations::locale($client->lang ?: null), static fn (): string => __trans('Domain :domain renewal', [':domain' => $domain['sld'] . $domain['tld']]));
+        }
         // ClientFence core patch: configurable options (Product/Options.php) are listed on the line.
         $orderConfig = json_decode((string) ($order->config ?? ''), true);
-        $pi->title = \ClientFence\Mod\Product\Options::titleWith((string) $order->title, is_array($orderConfig['option_lines'] ?? null) ? $orderConfig['option_lines'] : []);
+        $pi->title = \ClientFence\Mod\Product\Options::titleWith(
+            $title,
+            is_array($orderConfig['option_lines'] ?? null) ? $orderConfig['option_lines'] : [],
+            255 - mb_strlen($range),
+        ) . $range;
         $pi->period = $period;
         $pi->quantity = $quantity;
         $pi->unit = $unit;

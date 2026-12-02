@@ -91,6 +91,20 @@ test('only a type that declares changeable as true joins upgrades and bulk price
         ->and(ServiceTypes::changeable(container()))->toBe([]);
 });
 
+test('a malformed import_fields list is left out of the declaration, so Add New Order never reads it', function (): void {
+    $di = container();
+    $fields = [['key' => 'account_id', 'label' => 'Account ID']];
+    $di['request_cache'] = new ArrayObject(['module_manifests' => [
+        'servicecustom' => ['service' => ['import' => true, 'import_fields' => $fields]],
+        'servicelicense' => ['service' => ['import' => true, 'import_fields' => [['key' => 'Bad key', 'label' => 'ID']]]],
+        'servicedownloadable' => ['service' => ['import_fields' => $fields]],
+    ]]);
+
+    expect(ServiceTypes::declared($di, 'custom')['import_fields'] ?? null)->toBe($fields)
+        ->and(ServiceTypes::declared($di, 'license'))->toBe(['import' => true])
+        ->and(ServiceTypes::declared($di, 'downloadable'))->toBe([]);
+});
+
 /** The extension service of `$on`: the extension modules that are switched on (core modules always are). */
 function moduleSwitch(array $on): object
 {
@@ -115,6 +129,42 @@ function moduleHooksContainer(array $manifests, array $on): Pimple\Container
 
     return $di;
 }
+
+test('only switched-off extension service modules are listed as switched-off product types', function (string $type): void {
+    $di = moduleHooksContainer([
+        'serviceexample' => [],
+        'servicemetering' => [],
+        'servicehosting' => [],
+    ], ['servicemetering']);
+
+    expect(ServiceTypes::switchedOff($di))->toBe(['example'])
+        ->and(ServiceTypes::isSwitchedOff($di, $type))->toBeTrue();
+})->with([
+    'mixed-case product type' => ['ExAmPlE'],
+]);
+
+test('a service module can take its product type off the store', function (?bool $orderable, bool $switchedOff): void {
+    $di = moduleHooksContainer([
+        'serviceexample' => ['service' => ['orderable' => true]],
+        'serviceother' => ['service' => []],
+    ], ['serviceexample', 'serviceother']);
+    $extension = $di['mod_service']('extension');
+    $service = Mockery::mock();
+    $service->shouldReceive('orderable')->once()->andReturnUsing(
+        static fn (): bool => $orderable ?? throw new RuntimeException(),
+    );
+    $di['mod_service'] = $di->protect(static fn (string $module): object => match ($module) {
+        'extension' => $extension,
+        'serviceexample' => $service,
+    });
+
+    expect(ServiceTypes::switchedOff($di))->toBe($switchedOff ? ['example'] : [])
+        ->and(ServiceTypes::isSwitchedOff($di, 'example'))->toBe($switchedOff);
+})->with([
+    'allows orders' => [true, false],
+    'pauses orders' => [false, true],
+    'throws' => [null, true],
+]);
 
 test('any switched-on module declares its hooks at the manifest root; a switched-off one does not count', function (): void {
     $policy = ['policy' => 'fixed_window', 'limit' => 5, 'interval' => '1 minute'];

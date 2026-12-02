@@ -8,6 +8,7 @@ use Doctrine\DBAL\Connection;
 use ClientFence\InformationException;
 use ClientFence\IpSeats;
 use ClientFence\Mod\Clientfence\Whmcs\Money;
+use ClientFence\Mod\Product\CurrencyPrices;
 use ClientFence\Mod\Product\Options;
 use ClientFence\Mod\Product\Translations;
 
@@ -185,14 +186,20 @@ final class Upgrades
         }
         // A retired product can still move to the products it lists, but not to its own cycles.
         // ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php) of the order's currency.
-        $from = self::catalog($di, (int) $order->product_id, false, (string) $order->currency);
+        // ClientFence core patch: a change is priced at the order site's own prices (CurrencyPrices::orderSite()).
+        try {
+            $site = CurrencyPrices::orderSite($di, (int) $order->id);
+        } catch (\ClientFence\SiteUnavailableException) {
+            return $none('There is nothing to change this service to.');
+        }
+        $from = self::catalog($di, (int) $order->product_id, false, (string) $order->currency, $site);
         $rate = self::rate($db, (string) $order->currency);
         if ($from === null || $rate === null) {
             return $none($reason ?? 'This service cannot be changed here. Please contact us.');
         }
         // The client may change the configurable options alone (optionsQuote()): the options offered
         // now, for the service page's form (also for a product no longer on sale).
-        $offered = Options::forProduct($di, (int) $order->product_id);
+        $offered = Options::forProduct($di, (int) $order->product_id, currency: (string) $order->currency, site: $site);
         $paid = self::recurringTotal($di, $order, $now);
         $productRule = self::rule($di, self::SCOPE_PRODUCT, (int) $order->product_id);
         $orderRule = self::rule($di, self::SCOPE_ORDER, (int) $order->id);
@@ -213,8 +220,13 @@ final class Upgrades
             )));
         }
         foreach (array_unique(array_merge([(int) $order->product_id], $targets)) as $productId) {
-            $to = $productId === (int) $order->product_id ? ($from['on_sale'] ? $from : null) : self::catalog($di, $productId, true, (string) $order->currency);
-            if ($to === null || !self::compatible($from, $to)) {
+            // ClientFence: a plan the client's site does not offer is no choice there (ClientFence\Site::visible()).
+            $to = $productId === (int) $order->product_id ? ($from['on_sale'] ? $from : null) : (\ClientFence\Site::shows($di, 'product', $productId) ? self::catalog($di, $productId, true, (string) $order->currency, $site) : null);
+            // ClientFence core patch: visibility(product_category) limits new plans, not the plan already owned.
+            if ($to !== null && $productId !== (int) $order->product_id && !\ClientFence\Site::shows($di, 'product_category', $to['category_id'])) {
+                continue;
+            }
+            if ($to === null || !self::compatible($from, $to) || !self::hostingPlanFitsOrderServer($db, $order, $to)) {
                 continue;
             }
             // ClientFence core patch: a licence cannot move to a plan whose "Servers (IP addresses)" its IP list does not fit (IpSeats).
@@ -235,8 +247,8 @@ final class Upgrades
                     continue;
                 }
                 // The options the new product also has are kept, priced for the new cycle.
-                $target = self::optionsFor($di, $productId, $own['choice'], $period);
-                $here = $productId === (int) $order->product_id ? $target : self::optionsFor($di, (int) $order->product_id, $own['choice'], $period);
+                $target = self::optionsFor($di, $productId, $from['id'], $own['choice'], $period, (string) $order->currency, $site);
+                $here = $productId === $from['id'] ? $target : self::optionsFor($di, $from['id'], $from['id'], $own['choice'], $period, (string) $order->currency, $site);
                 if ($target === null) {
                     continue;
                 }
@@ -252,7 +264,12 @@ final class Upgrades
 
                     continue;
                 }
-                $quote = self::quoteWithTax($di, $order, $quote);
+                // ClientFence core patch: an unavailable site hides change previews without blocking the service page.
+                try {
+                    $quote = self::quoteWithTax($di, $order, $quote);
+                } catch (\ClientFence\SiteUnavailableException) {
+                    return $none('There is nothing to change this service to.');
+                }
                 $options[] = [
                     'product_id' => $productId,
                     // The name in the client's language (Product/Translations.php): it becomes the order's title.
@@ -270,7 +287,12 @@ final class Upgrades
         if ($reason !== null) {
             return $none($reason, null, [], $options !== []);
         }
-        if (self::repricedSincePaid($di, $db, $order)) {
+        try {
+            $repriced = self::repricedSincePaid($di, $db, $order);
+        } catch (\ClientFence\SiteUnavailableException) {
+            return $none('There is nothing to change this service to.');
+        }
+        if ($repriced) {
             // Shown in place of the Upgrade / Downgrade button when there are plans to change to (GitHub #8).
             return $none(__trans('This service was refunded or its price changed after its last payment, so our staff change it. Please contact us.'), null, $offered, $options !== []);
         }
@@ -335,6 +357,10 @@ final class Upgrades
             if ($chosen === null) {
                 throw new InformationException('This change is not available for this service.');
             }
+        }
+        if ($productId !== (int) $order->product_id) {
+            // An extension may refuse the new product by throwing (staffMove() fires the same event).
+            $di['events_manager']->fire(['event' => 'onBeforeOrderProductChange', 'params' => ['id' => (int) $order->id, 'product_id' => $productId]]);
         }
 
         $db = self::db($di);
@@ -407,7 +433,8 @@ final class Upgrades
     {
         $client = $di['db']->getExistingModelById('Client', (int) $order->client_id, 'Client not found');
 
-        return $di['mod_service']('invoice')->prepareInvoice($client, [
+        // On the order's site (ClientFence\Site::on()).
+        return \ClientFence\Site::on($di, 'order', (int) $order->id, static fn (): \Model_Invoice => $di['mod_service']('invoice')->prepareInvoice($client, [
             'items' => [[
                 'type' => \Model_InvoiceItem::TYPE_HOOK_CALL,
                 'task' => self::EVENT,
@@ -418,7 +445,7 @@ final class Upgrades
                 'taxed' => (bool) $di['mod_service']('client')->isClientTaxable($client),
             ]],
             'approve' => true,
-        ]);
+        ]));
     }
 
     /** A downgrade's credit with the tax an invoice line of that amount carries (rounded per line, as InvoiceItem). */
@@ -434,6 +461,17 @@ final class Upgrades
      */
     private static function quoteWithTax(\Pimple\Container $di, \Model_ClientOrder $order, array $quote): array
     {
+        // With the tax policy of the order's site, where its invoice is made (Invoice\ServiceTax::siteSettings()).
+        return \ClientFence\Site::on($di, 'order', (int) $order->id, static fn (): array => self::quoteWithTaxOnSite($di, $order, $quote));
+    }
+
+    /**
+     * @param array<string, mixed> $quote
+     *
+     * @return array<string, mixed>
+     */
+    private static function quoteWithTaxOnSite(\Pimple\Container $di, \Model_ClientOrder $order, array $quote): array
+    {
         // ClientFence core patch (QA r8 C-01): show the invoice or credit note total, keeping the stored proration net.
         $rate = 0.0;
         if ($quote['amount'] < 0) {
@@ -445,7 +483,7 @@ final class Upgrades
         }
         // ClientFence core patch: with prices that include tax the proration holds the tax, so the stored amount is its
         // net; a client exempt from tax gets the net, as on their invoices (Invoice\Service::applyInclusiveTax()).
-        if ($quote['amount'] != 0 && $di['mod_service']('invoice')->pricesIncludeTax()) {
+        if ($quote['amount'] != 0 && $di['mod_service']('invoice')->pricesIncludeTax((int) $order->client_id)) {
             $client = $di['db']->getExistingModelById('Client', (int) $order->client_id, 'Client not found');
             $deduct = $rate > 0 ? $rate : (float) $di['mod_service']('Invoice', 'Tax')->getLocationTaxRate($client);
             // The credit and charge too: apply() rechecks the amount against them (repriced()).
@@ -558,6 +596,10 @@ final class Upgrades
                 if ($to === null) {
                     throw new InformationException('The new product no longer exists.');
                 }
+                $hostingChange = $order->service_type === 'hosting' && !$optionsOnly;
+                if ($hostingChange && !self::hostingPlanFitsOrderServer($db, $order, $to)) {
+                    throw new InformationException('This hosting plan belongs to another server.');
+                }
                 $quantity = max(1, (int) ($order->quantity ?? 1));
                 $productChanged = (int) $up['to_product_id'] !== (int) $up['from_product_id'];
                 // ClientFence core patch: the licence's IPs, counted again under this lock (IP changes take it too), must fit the new plan.
@@ -582,7 +624,7 @@ final class Upgrades
                     $renewalNote .= self::cancelSubscriptions($di, $order);
                 }
 
-                if ($order->service_type === 'hosting' && !$optionsOnly) {
+                if ($hostingChange) {
                     self::moveHosting($di, $order, $to);
                 }
 
@@ -622,7 +664,8 @@ final class Upgrades
                     $products = $di['mod_service']('product');
                     try {
                         $promo = $products->findPromoById((int) $order->promo_id);
-                        $discount = (float) $products->inCurrency((string) $order->currency)->getProductDiscountById((int) $up['to_product_id'], $promo, $config) * (self::rate($db, (string) $order->currency) ?? 1.0);
+                        // ClientFence core patch: the discount of the order site's own price; a site that cannot price it stops the change.
+                        $discount = (float) $products->inCurrency((string) $order->currency, CurrencyPrices::orderSite($di, (int) $order->id))->getProductDiscountById((int) $up['to_product_id'], $promo, $config) * (self::rate($db, (string) $order->currency) ?? 1.0);
                     } catch (\ClientFence\Exception) {
                         $discount = 0.0;
                     }
@@ -867,11 +910,12 @@ final class Upgrades
     /**
      * A product as the upgrade code needs it, or null when it is not recurring (or, with $onSale,
      * not on sale). With $currency, its prices are the default-currency equivalents of the fixed
-     * prices it has in that currency (Product/CurrencyPrices.php).
+     * prices it has in that currency (Product/CurrencyPrices.php); with $site (an order's:
+     * CurrencyPrices::orderSite()), the site's own prices first.
      *
-     * @return array{id: int, title: string, type: string, is_addon: bool, on_sale: bool, config: array<string, mixed>, upgrades: list<int>, upgrades_category: bool, prices: array<string, float>}|null
+     * @return array{id: int, title: string, type: string, is_addon: bool, on_sale: bool, category_id: int|string|null, config: array<string, mixed>, upgrades: list<int>, upgrades_category: bool, prices: array<string, float>}|null
      */
-    public static function catalog(\Pimple\Container $di, int $productId, bool $onSale = true, ?string $currency = null): ?array
+    public static function catalog(\Pimple\Container $di, int $productId, bool $onSale = true, ?string $currency = null, ?\ClientFence\Site $site = null): ?array
     {
         $db = self::db($di);
         $columns = [];
@@ -879,7 +923,7 @@ final class Upgrades
             $columns[] = "pp.{$key}_price, pp.{$key}_enabled";
         }
         $row = $db->fetchAssociative(
-            'SELECT p.id, p.title, p.type, p.status, p.is_addon, p.config, p.upgrades, pp.type AS payment_type, ' . implode(', ', $columns)
+            'SELECT p.id, p.title, p.type, p.status, p.is_addon, p.config, p.upgrades, p.product_category_id, pp.type AS payment_type, ' . implode(', ', $columns)
             . ' FROM product p JOIN product_payment pp ON pp.id = p.product_payment_id WHERE p.id = ?',
             [$productId]
         );
@@ -889,8 +933,13 @@ final class Upgrades
         $prices = [];
         foreach (self::PERIODS as $key => $period) {
             // FOSSBilling enables every cycle at 0 by default: a free cycle is never offered.
-            if ((int) ($row[$key . '_enabled'] ?? 0) === 1 && (float) $row[$key . '_price'] > 0) {
-                $prices[$period] = \ClientFence\Mod\Product\CurrencyPrices::base($db, 'product', $productId, $currency, $period, 'price', (float) $row[$key . '_price']);
+            if ((int) ($row[$key . '_enabled'] ?? 0) !== 1) {
+                continue;
+            }
+            // ClientFence core patch: a cycle the site prices above 0 is offered as checkout offers it, though the core's is 0.
+            $own = $site === null ? null : CurrencyPrices::site($di, $site, 'product', $productId, $period, 'price', $currency);
+            if (($own ?? (float) $row[$key . '_price']) > 0) {
+                $prices[$period] = $own ?? CurrencyPrices::base($db, 'product', $productId, $currency, $period, 'price', (float) $row[$key . '_price']);
             }
         }
         $upgrades = json_decode((string) $row['upgrades'], true);
@@ -902,6 +951,7 @@ final class Upgrades
             'type' => (string) $row['type'],
             'is_addon' => (bool) (int) $row['is_addon'],
             'on_sale' => $row['status'] === 'enabled',
+            'category_id' => $row['product_category_id'] ?? null,
             'config' => is_array($config) ? $config : [],
             'upgrades' => is_array($upgrades) ? array_values(array_filter(array_map('intval', $upgrades), static fn (int $id): bool => $id > 0)) : [],
             'upgrades_category' => is_array($upgrades) && in_array(self::CATEGORY, $upgrades, true),
@@ -910,8 +960,7 @@ final class Upgrades
     }
 
     /**
-     * Same kind of product (and both add-ons or neither); hosting stays on its server and keeps
-     * reseller or not.
+     * Same kind of product (and both add-ons or neither), with matching hosting placement and reseller setting.
      *
      * @param array<string, mixed> $from
      * @param array<string, mixed> $to
@@ -922,12 +971,31 @@ final class Upgrades
             return false;
         }
         if ($from['type'] === 'hosting') {
-            return (int) ($from['config']['server_id'] ?? 0) === (int) ($to['config']['server_id'] ?? 0)
+            $groupId = (int) ($from['config']['server_group_id'] ?? 0);
+
+            return $groupId === (int) ($to['config']['server_group_id'] ?? 0)
+                && ($groupId !== 0 || (int) ($from['config']['server_id'] ?? 0) === (int) ($to['config']['server_id'] ?? 0))
                 && (int) ($to['config']['hosting_plan_id'] ?? 0) > 0
                 && (bool) ($from['config']['reseller'] ?? false) === (bool) ($to['config']['reseller'] ?? false);
         }
 
         return true;
+    }
+
+    private static function hostingPlanFitsOrderServer(Connection $db, \Model_ClientOrder $order, array $to): bool
+    {
+        if ($order->service_type !== 'hosting') {
+            return true;
+        }
+
+        $row = $db->fetchAssociative(
+            'SELECT sh.service_hosting_server_id, hp.id AS plan_id, hp.config FROM service_hosting sh'
+            . ' LEFT JOIN service_hosting_hp hp ON hp.id = ? WHERE sh.id = ?',
+            [(int) ($to['config']['hosting_plan_id'] ?? 0), (int) $order->service_id],
+        );
+
+        return $row === false || ($row['plan_id'] !== null
+            && \ClientFence\Mod\Servicehosting\Service::planFitsServer($row['config'], (int) $row['service_hosting_server_id']));
     }
 
     /**
@@ -965,13 +1033,15 @@ final class Upgrades
             throw new InformationException('The options of this service cannot be changed here. Please contact us.');
         }
         $own = self::orderOptions($order);
-        $new = Options::resolve($di, (int) $order->product_id, $choice, (string) $order->period, $own['choice']);
+        // ClientFence core patch: options are priced at the order site's own prices.
+        $site = CurrencyPrices::orderSite($di, (int) $order->id);
+        $new = Options::resolve($di, (int) $order->product_id, $choice, (string) $order->period, $own['choice'], currency: (string) $order->currency, site: $site);
         if (self::sameChoice($new['choice'], $own['choice'])) {
             throw new InformationException('Choose other options than the ones this service has.');
         }
         $quantity = max(1, (int) ($order->quantity ?? 1));
         // ClientFence (QA r8 P-01): price both choices for today's cycle so unchanged options do not add a cycle difference.
-        $current = self::currentOptionsPrice($di, (int) $order->product_id, $own, (string) $order->period);
+        $current = self::currentOptionsPrice($di, (int) $order->product_id, $own, (string) $order->period, false, (string) $order->currency, $site);
         $delta = ($new['price'] - $current) * $rate * $quantity;
         $newTotal = round(self::orderTotal($order) + $delta, 2);
         // Only the options' difference is charged or credited for the days left.
@@ -1011,7 +1081,15 @@ final class Upgrades
         $order = $di['db']->getExistingModelById('ClientOrder', $orderId, 'Order not found');
         $own = self::orderOptions($order);
 
-        return ['options' => Options::forProduct($di, (int) $order->product_id, true), 'choice' => $own['choice'], 'lines' => $own['lines']];
+        // ClientFence core patch: staff see the option prices of the order's site, as Set options reprices; the page of an unavailable site's order still opens, at the main site's prices.
+        try {
+            $site = CurrencyPrices::orderSite($di, $orderId);
+        } catch (\ClientFence\SiteUnavailableException) {
+            // Not null: that would price at the request's site.
+            $site = \ClientFence\Site::primary();
+        }
+
+        return ['options' => Options::forProduct($di, (int) $order->product_id, true, (string) $order->currency, $site), 'choice' => $own['choice'], 'lines' => $own['lines']];
     }
 
     /**
@@ -1029,7 +1107,9 @@ final class Upgrades
         $choice = array_filter($choice, static fn (mixed $value): bool => $value !== '' && $value !== null);
         $own = self::orderOptions($order);
         $period = (string) $order->period !== '' ? (string) $order->period : 'once';
-        $new = Options::resolve($di, (int) $order->product_id, $choice, $period, $own['choice'], true);
+        // ClientFence core patch: staff option changes are priced at the order site's own prices.
+        $site = CurrencyPrices::orderSite($di, $orderId);
+        $new = Options::resolve($di, (int) $order->product_id, $choice, $period, $own['choice'], true, (string) $order->currency, $site);
         if (self::sameChoice($new['choice'], $own['choice'])) {
             throw new InformationException('The options are unchanged.');
         }
@@ -1050,7 +1130,7 @@ final class Upgrades
                 throw new InformationException('The currency of this service is unknown, so its price cannot change with the options.');
             }
             // ClientFence (QA r8 P-01): staff repricing uses today's prices and cycle for both choices too.
-            $current = self::currentOptionsPrice($di, (int) $order->product_id, $own, $period, true);
+            $current = self::currentOptionsPrice($di, (int) $order->product_id, $own, $period, true, (string) $order->currency, $site);
             $order->price = max(0.0, round($old + ($new['price'] - $current) * $rate, 2));
             $note .= sprintf('; price %s to %s %s', number_format($old, 2, '.', ''), number_format((float) $order->price, 2, '.', ''), $order->currency);
         }
@@ -1106,7 +1186,7 @@ final class Upgrades
     }
 
     /** @param array{choice: array<int, int>, lines: list<array<string, mixed>>, price: float} $own */
-    private static function currentOptionsPrice(\Pimple\Container $di, int $productId, array $own, string $period, bool $staff = false): float
+    private static function currentOptionsPrice(\Pimple\Container $di, int $productId, array $own, string $period, bool $staff = false, ?string $currency = null, ?\ClientFence\Site $site = null): float
     {
         // ClientFence (QA r8 P-01 R1/R2): only stored lines were paid for; unavailable choices keep their sold price.
         $total = 0.0;
@@ -1116,7 +1196,7 @@ final class Upgrades
             if (isset($own['choice'][$optionId])) {
                 $choice = [$optionId => $own['choice'][$optionId]];
                 try {
-                    $resolved = Options::resolve($di, $productId, $choice, $period, $choice, $staff);
+                    $resolved = Options::resolve($di, $productId, $choice, $period, $choice, $staff, $currency, $site);
                     foreach ($resolved['lines'] as $current) {
                         if ((int) $current['option_id'] === $optionId) {
                             $price = (float) $current['price'];
@@ -1130,7 +1210,8 @@ final class Upgrades
             $total += $price;
         }
 
-        return round($total, 2);
+        // ClientFence core patch: a site's price in another currency stays unrounded until it is converted back (Options::resolve()).
+        return round($total, \ClientFence\Site::active($di) ? 8 : 2);
     }
 
     /**
@@ -1142,15 +1223,35 @@ final class Upgrades
      *
      * @return array{choice: array<int, int>, lines: list<array<string, mixed>>, price: float}|null
      */
-    private static function optionsFor(\Pimple\Container $di, int $productId, array $choice, string $period): ?array
+    private static function optionsFor(\Pimple\Container $di, int $productId, int $fromProductId, array $choice, string $period, ?string $currency = null, ?\ClientFence\Site $site = null): ?array
     {
-        $offered = array_map('intval', array_column(Options::forProduct($di, $productId, true), 'id'));
+        $offered = array_column(Options::forProduct($di, $productId, true), null, 'id');
         if ($offered === []) {
             return ['choice' => [], 'lines' => [], 'price' => 0.0];
         }
-        $kept = array_intersect_key($choice, array_flip($offered));
+        $kept = array_intersect_key($choice, $offered);
+        if ($fromProductId !== $productId && $choice !== []) {
+            // ClientFence core patch: separate product groups can sell the same extra under different option IDs.
+            $byCode = [];
+            foreach (Options::forProduct($di, $fromProductId, true) as $option) {
+                if (isset($choice[$option['id']])) {
+                    $byCode[$option['code']][$option['type']] = $choice[$option['id']];
+                }
+            }
+            $keptCodes = array_column(array_intersect_key($offered, $kept), 'code');
+            $byCode = array_diff_key($byCode, array_flip($keptCodes));
+            foreach (array_diff_key($offered, $kept) as $id => $option) {
+                $value = $byCode[$option['code']][$option['type']] ?? null;
+                if (!$option['hidden'] && $option['code'] !== '' && in_array($option['type'], ['yesno', 'quantity'], true) && $value !== null
+                    && ($option['type'] !== 'quantity' || ($value >= $option['qty_min'] && $value <= ($option['qty_max'] ?: Options::MAX_QUANTITY)))) {
+                    $kept[$id] = $value;
+                    unset($byCode[$option['code']]);
+                }
+            }
+        }
         try {
-            $resolved = Options::resolve($di, $productId, $kept, $period, $kept);
+            // ClientFence core patch: a choice mapped to a new option ID has no ownership exemption.
+            $resolved = Options::resolve($di, $productId, $kept, $period, $choice, currency: $currency, site: $site);
         } catch (InformationException) {
             return null;
         }
@@ -1415,6 +1516,11 @@ final class Upgrades
                     $config[$key] = $to['config'][$key];
                 }
             }
+            if (empty($to['config']['server_group_id'])) {
+                unset($config['server_group_id']);
+            } else {
+                $config['server_group_id'] = $to['config']['server_group_id'];
+            }
         }
 
         return $config;
@@ -1435,7 +1541,7 @@ final class Upgrades
         $targets = [];
         foreach ($db->fetchFirstColumn('SELECT id FROM product WHERE type = ? AND id <> ? ORDER BY title', [$from['type'], (int) $order->product_id]) as $id) {
             $to = self::catalog($di, (int) $id, false);
-            if ($to !== null && self::compatible($from, $to)) {
+            if ($to !== null && self::compatible($from, $to) && self::hostingPlanFitsOrderServer($db, $order, $to)) {
                 $targets[(int) $id] = $to['title'];
             }
         }
@@ -1446,11 +1552,11 @@ final class Upgrades
     /**
      * ClientFence core patch: Edit Order "Recalculate on Save", as WHMCS: the price of the service's own product for its
      * billing cycle with its options, as staffMove() reprices. Returns the price and the config with the options' lines
-     * at those prices; refuses when the product has no price for the cycle.
+     * at those prices; refuses when the product has no price for the cycle. `$site`: the order's (CurrencyPrices::orderSite()).
      *
      * @return array{price: float, config: array<string, mixed>}
      */
-    public static function recalculate(\Pimple\Container $di, int $productId, string $currency, string $period, ?string $config): array
+    public static function recalculate(\Pimple\Container $di, int $productId, string $currency, string $period, ?string $config, ?\ClientFence\Site $site = null): array
     {
         $config = json_decode((string) $config, true);
         $config = is_array($config) ? $config : [];
@@ -1458,23 +1564,23 @@ final class Upgrades
         // takes its defaults): one detached from the product refuses; one added to it since is not sold to the service.
         $choice = self::choiceOf($config['options'] ?? null);
         try {
-            $resolved = Options::resolve($di, $productId, $choice, $period !== '' ? $period : 'once', $choice);
+            $resolved = Options::resolve($di, $productId, $choice, $period !== '' ? $period : 'once', $choice, currency: $currency, site: $site);
         } catch (InformationException) {
             throw new InformationException('The options of this service no longer fit its product. Change them first.');
         }
         $lines = array_values(array_filter($resolved['lines'], static fn (array $line): bool => isset($choice[(int) $line['option_id']])));
-        $options = ['choice' => array_intersect_key($resolved['choice'], $choice), 'lines' => $lines, 'price' => round(array_sum(array_column($lines, 'price')), 2)];
-        $price = self::catalogPrice($di, $productId, $currency, $period, $options['price'])
+        $options = ['choice' => array_intersect_key($resolved['choice'], $choice), 'lines' => $lines, 'price' => round(array_sum(array_column($lines, 'price')), \ClientFence\Site::active($di) ? 8 : 2)];
+        $price = self::catalogPrice($di, $productId, $currency, $period, $options['price'], $site)
             ?? throw new InformationException('The product has no price for the billing cycle of this service, so the price cannot be recalculated.');
 
         return ['price' => $price, 'config' => self::withOptions($config, $options)];
     }
 
     /** The product's recurring price for $period plus $optionsPrice, in $currency at today's rate; null without a price. */
-    private static function catalogPrice(\Pimple\Container $di, int $productId, string $currency, string $period, float $optionsPrice): ?float
+    private static function catalogPrice(\Pimple\Container $di, int $productId, string $currency, string $period, float $optionsPrice, ?\ClientFence\Site $site = null): ?float
     {
         $db = self::db($di);
-        $prices = self::catalog($di, $productId, false, $currency)['prices'] ?? [];
+        $prices = self::catalog($di, $productId, false, $currency, $site)['prices'] ?? [];
         $rate = self::rate($db, $currency);
 
         return $rate === null || !isset($prices[$period]) ? null : round(($prices[$period] + $optionsPrice) * $rate, 2);
@@ -1499,6 +1605,27 @@ final class Upgrades
     }
 
     /**
+     * Why staffMove() would refuse to move the order to $productId (product, options, stock), or null: Orders > Move
+     * services previews with it, so its preview and the move agree.
+     */
+    public static function staffMoveRefusal(\Pimple\Container $di, \Model_ClientOrder $order, int $productId): ?string
+    {
+        if (!isset(self::moveTargets($di, $order)[$productId])) {
+            return __trans('The service can move only to another recurring product of the same type (hosting: the same server group, or the same server without a group, a plan that fits its server, and reseller or not as now).');
+        }
+        $period = (string) $order->period;
+        if (self::optionsFor($di, $productId, (int) $order->product_id, self::orderOptions($order)['choice'], $period !== '' ? $period : 'once') === null) {
+            return __trans('The options of this service do not fit the new product. Change them first.');
+        }
+        $stock = self::db($di)->fetchAssociative('SELECT stock_control, quantity_in_stock FROM product WHERE id = ?', [$productId]);
+        if ($stock !== false && (int) $stock['stock_control'] === 1 && (int) $stock['quantity_in_stock'] < max(1, (int) ($order->quantity ?? 1))) {
+            return __trans('Product :id is out of stock.', [':id' => $productId]);
+        }
+
+        return null;
+    }
+
+    /**
      * ClientFence: staff move a service to another product, as WHMCS (Products/Services tab: a new Product/Service,
      * "Auto Recalculate on Save", then the Change Package module command). No invoice is made. Its options stay where
      * the new product has them. With $reprice the recurring price is the new product's for the service's cycle (with
@@ -1511,19 +1638,22 @@ final class Upgrades
         $db = self::db($di);
         $order = $di['db']->getExistingModelById('ClientOrder', $orderId, 'Order not found');
         if (!isset(self::moveTargets($di, $order)[$productId])) {
-            throw new InformationException('The service can move only to another recurring product of the same type (hosting: on the same server, and reseller or not as now).');
+            throw new InformationException('The service can move only to another recurring product of the same type (hosting: the same server group, or the same server without a group, a plan that fits its server, and reseller or not as now).');
         }
-        $from = self::catalog($di, (int) $order->product_id, false, (string) $order->currency);
-        $to = self::catalog($di, $productId, false, (string) $order->currency);
+        $di['events_manager']->fire(['event' => 'onBeforeOrderProductChange', 'params' => ['id' => $orderId, 'product_id' => $productId]]);
+        // ClientFence core patch: a move is priced at the order site's own prices.
+        $site = CurrencyPrices::orderSite($di, $orderId);
+        $from = self::catalog($di, (int) $order->product_id, false, (string) $order->currency, $site);
+        $to = self::catalog($di, $productId, false, (string) $order->currency, $site);
         $period = (string) $order->period;
-        $options = self::optionsFor($di, $productId, self::orderOptions($order)['choice'], $period !== '' ? $period : 'once');
+        $options = self::optionsFor($di, $productId, (int) $order->product_id, self::orderOptions($order)['choice'], $period !== '' ? $period : 'once', (string) $order->currency, $site);
         if ($options === null) {
             throw new InformationException('The options of this service do not fit the new product. Change them first.');
         }
         $old = round((float) $order->price, 2);
         $price = $old;
         if ($reprice) {
-            $price = self::catalogPrice($di, $productId, (string) $order->currency, $period, $options['price'])
+            $price = self::catalogPrice($di, $productId, (string) $order->currency, $period, $options['price'], $site)
                 ?? throw new InformationException('The new product has no price for the billing cycle of this service, so the price cannot be recalculated.');
         }
         // The stock first: out of stock refuses before the panel changes; a panel failure gives it back.
@@ -1646,6 +1776,9 @@ final class Upgrades
         if (!$service instanceof \Model_ServiceHosting) {
             throw new InformationException('The hosting account of this service was not found.');
         }
+        if (!\ClientFence\Mod\Servicehosting\Service::planFitsServer($hp->config, (int) $service->service_hosting_server_id)) {
+            throw new InformationException('This hosting plan belongs to another server.');
+        }
         $di['mod_service']('servicehosting')->changeAccountPlan($order, $service, $hp);
     }
 
@@ -1668,15 +1801,20 @@ final class Upgrades
         }
         $paid = null;
         if ($last !== false && $price) {
-            // With prices that include tax the line holds the net price (Invoice Service::applyInclusiveTax(), same rate).
-            $rate = 0.0;
-            if ($di['mod_service']('invoice')->pricesIncludeTax()) {
-                $rate = (float) $last['taxrate'];
-                if ($rate <= 0) {
-                    $client = $di['db']->load('Client', (int) $order->client_id);
-                    $rate = $client instanceof \Model_Client ? (float) $di['mod_service']('Invoice', 'Tax')->getLocationTaxRate($client) : 0.0;
+            // With prices that include tax the line holds the net price (Invoice Service::applyInclusiveTax(), same rate), by
+            // the tax policy of the order's site (Invoice\ServiceTax::siteSettings()).
+            $rate = \ClientFence\Site::on($di, 'order', (int) $order->id, static function () use ($di, $order, $last): float {
+                $rate = 0.0;
+                if ($di['mod_service']('invoice')->pricesIncludeTax((int) $order->client_id)) {
+                    $rate = (float) $last['taxrate'];
+                    if ($rate <= 0) {
+                        $client = $di['db']->load('Client', (int) $order->client_id);
+                        $rate = $client instanceof \Model_Client ? (float) $di['mod_service']('Invoice', 'Tax')->getLocationTaxRate($client) : 0.0;
+                    }
                 }
-            }
+
+                return $rate;
+            });
             $paid = (float) $last['amount'] * (100 + max(0.0, $rate)) / 100;
             // ClientFence core patch: an add-on's first invoice charged part of a period (Order/AddonOrders.php), not a lower price.
             if ($last['task'] === \Model_InvoiceItem::TASK_ACTIVATE && !empty((json_decode((string) $order->config, true) ?? [])['addon_due'])) {

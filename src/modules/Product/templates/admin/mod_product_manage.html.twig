@@ -96,6 +96,8 @@
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" id="links-tab" data-bs-toggle="tab" data-bs-target="#tab-links" type="button" role="tab" aria-controls="index" aria-selected="true">{{ 'Links'|trans }}</button>
                     </li>
+                    {#- ClientFence core patch: product page widget slots (a module's tab). #}
+                    {{- render_widgets('admin.product.manage.tabs', { product: product }) }}
     {% endblock %}
 
     {% block detail_tab_content %}
@@ -125,7 +127,8 @@
                                 </div>
                                 <div class="col-lg-6">
                                     <label class="form-label">{{ 'Category'|trans }}</label>
-                                    {{ mf.selectbox('product_category_id', guest.product_category_get_pairs, product.product_category_id, 0, 'None') }}
+                                    {# ClientFence core patch: every category, hidden ones too (the store's list leaves them out and saving would clear the category). #}
+                                    {{ mf.selectbox('product_category_id', admin.product_category_get_pairs, product.product_category_id, 0, 'None') }}
                                 </div>
                                 <div class="col-lg-6">
                                     <label class="form-label">{{ 'Icon/Image URL'|trans }}</label>
@@ -294,7 +297,8 @@
 
         <div class="tab-pane fade" id="tab-config" role="tabpanel" aria-labelledby="config-tab">
             {% set service_partial = 'mod_service' ~ product.type ~ '_config.html.twig' %}
-            {% if source(service_partial, ignore_missing: true) is not empty %}
+            {# ClientFence core patch: a switched-off type module's config section is left out (its API refuses, so the page failed). #}
+            {% if source(service_partial, ignore_missing: true) is not empty and guest.extension_is_on({ 'mod': 'service' ~ product.type }) %}
                 <div class="p-3">
                     {{ include(service_partial, { 'product': product }) }}
                 </div>
@@ -517,6 +521,8 @@
                 {% endblock %}
             {% endembed %}
         </div>
+        {#- ClientFence core patch: product page widget slots (a module's tab content). #}
+        {{- render_widgets('admin.product.manage.panes', { product: product }) }}
     {% endblock %}
 {% endembed %}
 {% endblock %}

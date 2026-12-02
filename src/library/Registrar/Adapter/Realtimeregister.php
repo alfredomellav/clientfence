@@ -189,7 +189,7 @@ class Registrar_Adapter_Realtimeregister extends Registrar_AdapterAbstract imple
 
     public function transferDomain(Registrar_Domain $domain): bool
     {
-        // The code is optional: .uk transfers have none (the owner changes the IPS tag instead).
+        // The code is optional: .uk transfers before 11 May 2027 have none (the owner changes the IPS tag instead).
         $reply = $this->request('POST', $this->domainPath($domain) . '/transfer', $this->order($domain) + array_filter(['authcode' => trim((string) $domain->getEpp())]));
         if (in_array($reply['status'] ?? '', ['cancelled', 'rejected', 'failed'], true)) {
             throw new Registrar_Exception(':registrar refused the request: :error', [':registrar' => 'Realtime Register', ':error' => 'transfer ' . $reply['status']]);
@@ -222,7 +222,7 @@ class Registrar_Adapter_Realtimeregister extends Registrar_AdapterAbstract imple
         $details->setLocked(in_array('CLIENT_TRANSFER_PROHIBITED', (array) ($info['status'] ?? []), true));
         $details->setPrivacyEnabled(!empty($info['privacyProtect']));
         $details->setEpp((string) ($info['authcode'] ?? $domain->getEpp()));
-        foreach (array_slice(array_values(array_filter(array_map(fn ($ns) => strtolower(trim((string) $ns)), (array) ($info['ns'] ?? [])))), 0, 4) as $i => $host) {
+        foreach (array_slice(array_values(array_filter(array_map(fn ($ns) => strtolower(trim((string) $ns)), (array) ($info['ns'] ?? [])))), 0, 5) as $i => $host) {
             $details->{'setNs' . ($i + 1)}($host);
         }
         // The API returns contact handles, not contacts: keep ClientFence's copy.
@@ -488,7 +488,7 @@ class Registrar_Adapter_Realtimeregister extends Registrar_AdapterAbstract imple
 
     private function nameservers(Registrar_Domain $domain): array
     {
-        $hosts = array_values(array_filter(array_map(fn ($ns) => strtolower(trim((string) $ns)), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4()])));
+        $hosts = array_values(array_filter(array_map(fn ($ns) => strtolower(trim((string) $ns)), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()])));
         if (count($hosts) < 2) {
             throw new Registrar_Exception('At least two name servers are required.');
         }

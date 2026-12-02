@@ -3,7 +3,8 @@
    another module adds goes under administration. An entry with one page is a link, the others
    open their pages (the current one starts open). Badges: unpaid invoices, tickets waiting for a
    staff reply. Collapsed to icons on large screens, from the button next to the logo or at the
-   bottom (clientfence-admin.js keeps the choice); a drawer on small screens. #}
+   bottom (clientfence-admin.js keeps the choice); a drawer on small screens. An added module's manifest badge
+   (Extension Service getAdminNavigation) shows next to its entries. #}
 {% set known = ['client', 'order', 'invoice', 'support', 'products', 'system', 'security', 'activity', 'extensions'] %}
 {% set others = navigation|keys|filter(l => l not in known) %}
 {% set sections = [
@@ -47,6 +48,8 @@
                         <a class="bf-item{% if active %} is-active{% endif %}" href="{{ group.subpages[0].uri }}" title="{{ group.label|trans }}"{% if active %} aria-current="page"{% endif %}>
                             <svg class="icon" aria-hidden="true"><use href="#{{ group.class }}" /></svg>
                             <span class="bf-label">{{ group.label|trans }}</span>
+                            {% set mod_badge = group.badge|default(group.subpages[0].badge|default('')) %}
+                            {% if mod_badge %}<span class="cf-mod-badge">{{ mod_badge }}</span>{% endif %}
                             {% if badge > 0 %}<span class="bf-badge" aria-label="{{ badge }}">{{ badge }}</span>{% endif %}
                         </a>
                     {% else %}
@@ -54,13 +57,14 @@
                             <summary class="bf-item{% if active %} is-active{% endif %}" title="{{ group.label|trans }}">
                                 <svg class="icon" aria-hidden="true"><use href="#{{ group.class }}" /></svg>
                                 <span class="bf-label">{{ group.label|trans }}</span>
+                                {% if group.badge|default('') %}<span class="cf-mod-badge">{{ group.badge }}</span>{% endif %}
                                 {% if badge > 0 %}<span class="bf-badge" aria-label="{{ badge }}">{{ badge }}</span>{% endif %}
                                 <svg class="icon bf-chevron bf-label" aria-hidden="true"><use href="#chevron-right" /></svg>
                             </summary>
                             <div class="bf-subnav">
                                 {% for subpage in group.subpages %}
                                     {% set sub_active = current_url != '' and subpage.uri == current_url %}
-                                    <a class="bf-sub{% if sub_active %} is-active{% endif %}" href="{{ subpage.uri }}"{% if sub_active %} aria-current="page"{% endif %}>{{ subpage.label|trans }}</a>
+                                    <a class="bf-sub{% if sub_active %} is-active{% endif %}" href="{{ subpage.uri }}"{% if sub_active %} aria-current="page"{% endif %}>{{ subpage.label|trans }}{% if subpage.badge|default('') %}<span class="cf-mod-badge">{{ subpage.badge }}</span>{% endif %}</a>
                                 {% endfor %}
                             </div>
                         </details>

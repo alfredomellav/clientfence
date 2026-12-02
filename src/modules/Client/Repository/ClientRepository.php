@@ -202,10 +202,11 @@ class ClientRepository extends EntityRepository
     /**
      * @return array<string, int>
      */
-    public function getStatusCounts(): array
+    public function getStatusCounts(?string $where = null): array
     {
+        // ClientFence core patch: an optional SQL condition on the client table (ClientFence\Site::staffSql()).
         $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
-            'SELECT status, COUNT(id) AS count FROM client GROUP BY status'
+            'SELECT status, COUNT(id) AS count FROM client' . ($where === null ? '' : ' WHERE ' . $where) . ' GROUP BY status'
         );
 
         $counts = ['active' => 0, 'suspended' => 0, 'canceled' => 0, 'inactive' => 0];

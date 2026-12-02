@@ -18,7 +18,7 @@ function savedCardsWorld(): object
     $world->emails = [];
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, approved INTEGER, due_at TEXT, gateway_id INTEGER, updated_at TEXT)');
-    $db->executeStatement('CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, rel_id INTEGER, task TEXT)');
+    $db->executeStatement('CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, rel_id INTEGER, task TEXT, unit TEXT, price REAL, quantity REAL)');
     $db->executeStatement('CREATE TABLE subscription (id INTEGER PRIMARY KEY, client_id INTEGER, pay_gateway_id INTEGER, sid TEXT, rel_type TEXT, rel_id INTEGER, status TEXT, updated_at TEXT)');
     $db->executeStatement('CREATE TABLE pay_gateway_customer (id INTEGER PRIMARY KEY, pay_gateway_id INTEGER, client_id INTEGER, test_mode INTEGER, external_customer_id TEXT, saved_cards INTEGER DEFAULT 0, default_payment_method TEXT, default_card TEXT, auto_pay_at TEXT, created_at TEXT, updated_at TEXT)');
     $db->executeStatement('CREATE TABLE invoice_card_charge (invoice_id INTEGER PRIMARY KEY, attempts INTEGER NOT NULL DEFAULT 0, last_attempt_at TEXT, last_error TEXT)');
@@ -199,6 +199,96 @@ test('a staff charge does not count as a try and emails nobody', function (): vo
         ->and($world->charged[0][1])->toStartWith('staff_')
         ->and($world->db->fetchOne('SELECT attempts FROM invoice_card_charge WHERE invoice_id = 7'))->toBeFalse()
         ->and($world->emails)->toBe([]);
+});
+
+test('a saved method charged by cron or staff is on the invoice\'s site; the client\'s own Pay now stays where the client is', function (): void {
+    $world = savedCardsWorld();
+    $db = $world->db;
+    $db->executeStatement('ALTER TABLE invoice ADD COLUMN site TEXT');
+    $db->executeStatement('ALTER TABLE client ADD COLUMN site TEXT');
+    $db->update('client', ['site' => 'shop/a'], ['id' => 7]);
+    $db->insert('invoice', ['id' => 20, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d 00:00:00'), 'site' => 'shop/b']);
+    $db->insert('invoice', ['id' => 21, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d 00:00:00'), 'site' => 'shop/b']);
+    $db->insert('invoice', ['id' => 22, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d 00:00:00'), 'site' => 'shop/b']);
+    $di = $world->di;
+    // The module "shop" serves sites A and B.
+    $sites = new class {
+        public function siteByKey(string $key): ?ClientFence\Site
+        {
+            return new ClientFence\Site("https://{$key}.example.test/", "{$key}.example.test", $key);
+        }
+    };
+    $extension = Mockery::mock();
+    $extension->allows('getConfig')->andReturn([]);
+    $extension->allows('getCoreAndActiveModules')->andReturn(['shop']);
+    $services = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $mod, string $sub = ''): object => match (strtolower($mod)) {
+        'extension' => $extension,
+        'shop' => $sites,
+        default => $services($mod, $sub),
+    });
+    $modules = $di['mod'];
+    $shop = Mockery::mock(ClientFence\Module::class);
+    $shop->allows('hasManifest')->andReturn(true);
+    $shop->allows('getManifest')->andReturn(['sites' => true]);
+    $shop->allows('cannotRun')->andReturn(null);
+    $di['mod'] = $di->protect(fn (string $name): object => $name === 'shop' ? $shop : $modules($name));
+    $charged = [];
+    $stripe = Mockery::mock(Payment_Adapter_Stripe::class);
+    $stripe->allows('gatewayId')->andReturn(1);
+    $stripe->allows('savedCard')->andReturn(['card' => 'Visa •••• 4242 (12/2030)']);
+    $stripe->allows('chargeSavedCard')->andReturnUsing(function (Model_Invoice $invoice) use ($di, &$charged): string {
+        $charged[] = ClientFence\Site::current($di)->url;
+
+        return 'pi_' . $invoice->id;
+    });
+
+    // Cron (the primary site); then, in a request on A, staff charging and the client's own Pay now.
+    SavedCards::charge($di, $di['db']->load('Invoice', 20), $stripe, false);
+    $di['site'] = new ClientFence\Site('https://a.example.test/', 'a.example.test', 'shop/a');
+    SavedCards::charge($di, $di['db']->load('Invoice', 21), $stripe, true);
+    SavedCards::charge($di, $di['db']->load('Invoice', 22), $stripe, true, true);
+
+    expect($charged)->toBe(['https://b.example.test/', 'https://b.example.test/', 'https://a.example.test/'])
+        ->and(ClientFence\Site::current($di)->key)->toBe('shop/a');
+});
+
+test('a lapsed or retired brand\'s invoice is left untried by cron and staff: no attempt counted, not held, nothing charged', function (): void {
+    $world = savedCardsWorld();
+    $db = $world->db;
+    $db->executeStatement('ALTER TABLE invoice ADD COLUMN site TEXT');
+    $db->executeStatement('ALTER TABLE client ADD COLUMN site TEXT');
+    $db->insert('invoice', ['id' => 20, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d 00:00:00'), 'site' => 'shop/c']);
+    $di = $world->di;
+    // The module "shop" is switched on but no longer serves site C.
+    $sites = new class {
+        public function siteByKey(string $key): ?ClientFence\Site
+        {
+            return null;
+        }
+    };
+    $extension = Mockery::mock();
+    $extension->allows('getConfig')->andReturn([]);
+    $extension->allows('getCoreAndActiveModules')->andReturn(['shop']);
+    $services = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $mod, string $sub = ''): object => match (strtolower($mod)) {
+        'extension' => $extension,
+        'shop' => $sites,
+        default => $services($mod, $sub),
+    });
+    $modules = $di['mod'];
+    $shop = Mockery::mock(ClientFence\Module::class);
+    $shop->allows('hasManifest')->andReturn(true);
+    $shop->allows('getManifest')->andReturn(['sites' => true]);
+    $shop->allows('cannotRun')->andReturn(null);
+    $di['mod'] = $di->protect(fn (string $name): object => $name === 'shop' ? $shop : $modules($name));
+    $stripe = Mockery::mock(Payment_Adapter_Stripe::class);
+    $stripe->allows('gatewayId')->andReturn(1);
+    $stripe->shouldNotReceive('chargeSavedCard');
+
+    expect(SavedCards::charge($di, $di['db']->load('Invoice', 20), $stripe, false)['paid'])->toBeFalse()
+        ->and(SavedCards::charge($di, $di['db']->load('Invoice', 20), $stripe, true)['paid'])->toBeFalse()
+        ->and($db->fetchAllAssociative('SELECT * FROM invoice_card_charge'))->toBe([]);
 });
 
 test('a draft invoice is never charged, by staff either', function (): void {
@@ -401,4 +491,23 @@ test('a client who saved their PayPal account has their PayPal subscriptions can
     SavedCards::runDue($world->di);
 
     expect($cancelled)->toBe(['I-SAVED', 'I-REFUSED']);
+});
+
+test('the client\'s own Pay now needs a gateway the invoice\'s site offers; a cron charge keeps the saved method\'s gateway', function (): void {
+    $world = savedCardsWorld();
+    $db = $world->db;
+    $db->executeStatement('ALTER TABLE invoice ADD COLUMN site TEXT');
+    $db->executeStatement('ALTER TABLE client ADD COLUMN site TEXT');
+    foreach ([30, 31] as $id) {
+        $db->insert('invoice', ['id' => $id, 'client_id' => 8, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d 00:00:00'), 'site' => 'shop/b']);
+    }
+    // ClientFence\Site: site B offers gateway 2 only; the saved card is on gateway 1.
+    Tests\Helpers\offeringSite($world->di, ['gateway' => [2]]);
+    $adapter = $world->di['mod_service']('Invoice', 'PayGateway')->getPaymentAdapter();
+
+    $refused = SavedCards::charge($world->di, $world->di['db']->load('Invoice', 30), $adapter, true, true);
+    SavedCards::charge($world->di, $world->di['db']->load('Invoice', 31), $adapter, false);
+
+    expect($refused)->toBe(['paid' => false, 'error' => 'Payment method not found'])
+        ->and(array_column($world->charged, 0))->toBe([31]);
 });

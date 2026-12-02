@@ -148,9 +148,13 @@ test('migration 12 adds the sign-in details to both login histories, once', func
     $db->executeStatement('CREATE TABLE client_id_document (id INTEGER PRIMARY KEY)');
     $db->executeStatement('CREATE TABLE activity_api (id INTEGER PRIMARY KEY)');
     $db->executeStatement('CREATE TABLE client_balance_alert (client_id INTEGER PRIMARY KEY)');
+    // So is 27's counter table.
+    $db->executeStatement('CREATE TABLE invoice_number_counter (prefix TEXT PRIMARY KEY)');
     $db->executeStatement('CREATE TABLE pay_gateway (id INTEGER PRIMARY KEY, gateway TEXT)');
     $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY)');
     $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY)');
+    $db->executeStatement('CREATE TABLE service_domain (id INTEGER PRIMARY KEY, ns4 TEXT, ns5 TEXT)');
+    $db->executeStatement('CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, ns4 TEXT, ns5 TEXT)');
     // 19 adds the client profile switches and checks the import's state.
     $db->executeStatement('CREATE TABLE mod_clientfence_state (name TEXT PRIMARY KEY, value TEXT, updated_at TEXT)');
     // 20 adds the service's payment method.
@@ -158,6 +162,8 @@ test('migration 12 adds the sign-in details to both login histories, once', func
     $db->executeStatement('CREATE TABLE activity_client_history (id INTEGER PRIMARY KEY, client_id INTEGER, ip TEXT, created_at TEXT)');
     $db->executeStatement('CREATE TABLE activity_admin_history (id INTEGER PRIMARY KEY, admin_id INTEGER, ip TEXT, created_at TEXT)');
     $db->insert('activity_client_history', ['client_id' => 7, 'ip' => '203.0.113.7', 'created_at' => '2026-11-01 10:00:00']);
+    $db->executeStatement('CREATE TABLE product_category (id INTEGER PRIMARY KEY, title TEXT)');
+    $db->executeStatement('CREATE TABLE product_translation (id INTEGER PRIMARY KEY)');
     $di = Tests\Helpers\container();
     $di['dbal'] = $db;
     $di['pdo'] = $db->getNativeConnection();
@@ -165,8 +171,9 @@ test('migration 12 adds the sign-in details to both login histories, once', func
     $details = ['country', 'asn', 'network', 'browser', 'session_id'];
 
     // 21 adds the invoice's copy of the custom client fields shown on it; 24 (and 25) the RP ID each passkey was made for;
-    // 26 the site of each record (the tables this database lacks are left out).
-    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26])
+    // 26 the site of each record (the tables this database lacks are left out); 27 the counters of the number series;
+    // 28 the site of each notice and logged email; 29 finds no email column on this client table.
+    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32])
         ->and($columns('client_order'))->toBe(['id', 'gateway_id', 'site'])
         ->and($columns('client_passkey'))->toBe(['id', 'rp_id'])
         ->and([$columns('pay_gateway'), $columns('client'), $columns('invoice')])->toBe([['id', 'gateway', 'position'], ['id', 'po_number', 'overdue_notices', 'separate_invoices', 'auto_charge', 'allow_sso', 'status_update', 'site'], ['id', 'po_number', 'buyer_custom', 'site']])
@@ -212,6 +219,94 @@ test('migration 26 adds the site of each record as an empty column, once', funct
     }
 });
 
+test('migration 27 adds the number series counters and an empty number to each quote, once', function (): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE invoice_quote (id INTEGER PRIMARY KEY, site TEXT)');
+    $db->insert('invoice_quote', ['id' => 1]);
+    // The table as the MySQL statement makes it (SQLite cannot run that one).
+    $db->executeStatement('CREATE TABLE invoice_number_counter (prefix TEXT PRIMARY KEY, next_nr INTEGER NOT NULL, updated_at TEXT NOT NULL)');
+    $di = Tests\Helpers\container();
+    $di['dbal'] = $db;
+    $migration = new ReflectionMethod(Migrations::class, 'm27NumberSeries');
+
+    // Run twice (an interrupted update repeats it).
+    $migration->invoke(null, $di);
+    $migration->invoke(null, $di);
+
+    expect(array_map(static fn ($c): string => $c->getName(), array_values($db->createSchemaManager()->listTableColumns('invoice_quote'))))->toBe(['id', 'site', 'serie', 'nr'])
+        // Quotes already there keep the core's number, their id.
+        ->and($db->fetchAssociative('SELECT * FROM invoice_quote'))->toBe(['id' => 1, 'site' => null, 'serie' => null, 'nr' => null])
+        ->and(ClientFence\Mod\Clientfence\Service::tables()['invoice_number_counter'])->toStartWith('CREATE TABLE IF NOT EXISTS `invoice_number_counter` (`prefix` varchar(50) NOT NULL');
+});
+
+test('migration 28 adds the site of each client notice and logged email as an empty column, once', function (): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $tables = ['mod_clientfence_notification', 'activity_client_email'];
+    foreach ($tables as $table) {
+        $db->executeStatement("CREATE TABLE {$table} (id INTEGER PRIMARY KEY, client_id INTEGER)");
+        $db->insert($table, ['id' => 1, 'client_id' => 7]);
+    }
+    $di = Tests\Helpers\container();
+    $di['dbal'] = $db;
+    $migration = new ReflectionMethod(Migrations::class, 'm28NoticeSite');
+
+    // Run twice (an interrupted update repeats it).
+    $migration->invoke(null, $di);
+    $migration->invoke(null, $di);
+    foreach ($tables as $table) {
+        $site = array_values(array_filter($db->createSchemaManager()->listTableColumns($table), static fn ($c): bool => $c->getName() === 'site'));
+        expect(array_map(static fn ($c): string => $c->getName(), array_values($db->createSchemaManager()->listTableColumns($table))))->toBe(['id', 'client_id', 'site'])
+            ->and($site[0]->getNotnull())->toBeFalse()
+            ->and($site[0]->getDefault())->toBeNull()
+            // Rows already there keep no site.
+            ->and($db->fetchAssociative("SELECT * FROM {$table}"))->toBe(['id' => 1, 'client_id' => 7, 'site' => null]);
+    }
+});
+
+test('migration 29 puts every client in the shared pool of accounts and keeps an email unique once per pool, once', function (): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    // The keys as structure.sql made them before: the email, and a Google account, once in the whole portal.
+    $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT)');
+    $db->executeStatement('CREATE UNIQUE INDEX email ON client (email)');
+    $db->executeStatement('CREATE TABLE client_google (id INTEGER PRIMARY KEY, kind TEXT, subject_id INTEGER, google_sub TEXT)');
+    $db->executeStatement('CREATE UNIQUE INDEX google ON client_google (google_sub)');
+    $db->insert('client', ['id' => 1, 'email' => 'same@example.test']);
+    $di = Tests\Helpers\container();
+    $di['dbal'] = $db;
+    $migration = new ReflectionMethod(Migrations::class, 'm29ClientEmailScope');
+
+    // Run twice (an interrupted update repeats it).
+    $migration->invoke(null, $di);
+    $migration->invoke(null, $di);
+    $db->insert('client', ['id' => 2, 'email' => 'same@example.test', 'email_scope' => 'shop/b']);
+    $db->insert('client_google', ['kind' => 'client', 'subject_id' => 1, 'google_sub' => 'g1']);
+    $db->insert('client_google', ['kind' => 'client', 'subject_id' => 2, 'google_sub' => 'g1']);
+
+    expect($db->fetchAllKeyValue('SELECT id, email_scope FROM client ORDER BY id'))->toBe([1 => '', 2 => 'shop/b'])
+        ->and(array_keys($db->createSchemaManager()->listTableIndexes('client')))->toContain('email_scope')->not->toContain('email')
+        ->and(array_keys($db->createSchemaManager()->listTableIndexes('client_google')))->toContain('google_sub')->not->toContain('google')
+        ->and(fn () => $db->insert('client', ['id' => 3, 'email' => 'same@example.test']))->toThrow(Doctrine\DBAL\Exception\UniqueConstraintViolationException::class);
+});
+
+test('migration 30 adds the fifth nameserver columns and default once', function (): void {
+    $db = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $schema = Mockery::mock(Doctrine\DBAL\Schema\AbstractSchemaManager::class);
+    $db->allows('createSchemaManager')->andReturn($schema);
+    $column = new Doctrine\DBAL\Schema\Column('ns5', Doctrine\DBAL\Types\Type::getType('string'));
+    foreach (['service_domain' => 255, 'service_hosting_server' => 100] as $table => $length) {
+        $schema->allows('listTableColumns')->with($table)->andReturn([], [$column]);
+        $db->expects('executeStatement')->with("ALTER TABLE `{$table}` ADD COLUMN `ns5` varchar({$length}) DEFAULT NULL AFTER `ns4`")->andReturn(1);
+    }
+    $db->allows('fetchOne')->with('SELECT 1 FROM setting WHERE param = ?', ['nameserver_5'])->andReturn(false, 1);
+    $db->expects('insert')->with('setting', Mockery::subset(['param' => 'nameserver_5', 'value' => null]))->andReturn(1);
+    $di = Tests\Helpers\container();
+    $di['dbal'] = $db;
+    $migration = new ReflectionMethod(Migrations::class, 'm30NameserverFive');
+
+    $migration->invoke(null, $di);
+    $migration->invoke(null, $di);
+});
+
 test('a database at level 24 that ran its first form gets the RP ID from step 25, once', function (): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $db->executeStatement('CREATE TABLE setting (id INTEGER PRIMARY KEY, param TEXT, value TEXT, public INTEGER, category TEXT, hash TEXT, created_at TEXT, updated_at TEXT)');
@@ -220,14 +315,19 @@ test('a database at level 24 that ran its first form gets the RP ID from step 25
     $db->executeStatement('CREATE TABLE client_passkey (id INTEGER PRIMARY KEY, name TEXT, site TEXT)');
     $db->insert('client_passkey', ['id' => 1, 'name' => 'primary']);
     $db->insert('client_passkey', ['id' => 2, 'name' => 'other host', 'site' => 'shop/shop']);
+    $db->executeStatement('CREATE TABLE invoice_number_counter (prefix TEXT PRIMARY KEY)');
+    $db->executeStatement('CREATE TABLE service_domain (id INTEGER PRIMARY KEY, ns4 TEXT, ns5 TEXT)');
+    $db->executeStatement('CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, ns4 TEXT, ns5 TEXT)');
+    $db->executeStatement('CREATE TABLE product_category (id INTEGER PRIMARY KEY, title TEXT)');
+    $db->executeStatement('CREATE TABLE product_translation (id INTEGER PRIMARY KEY)');
     $di = Tests\Helpers\container();
     $di['dbal'] = $db;
     $columns = static fn (): array => array_map(static fn ($c): string => $c->getName(), array_values($db->createSchemaManager()->listTableColumns('client_passkey')));
     // The steps as apply() runs them, through the level check.
     $steps = array_map(static fn (string $method): Closure => static fn () => (new ReflectionMethod(Migrations::class, $method))->invoke(null, $di), (new ReflectionClassConstant(Migrations::class, 'LIST'))->getValue());
 
-    // (26 then finds none of its tables here.)
-    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26])
+    // (26, 28 and 29 then find none of their tables here, and 27 its counter table.)
+    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26, 27, 28, 29, 30, 31, 32])
         ->and($columns())->toBe(['id', 'name', 'rp_id'])
         // The other host's passkey stays (it still counts for two-factor sign-in) with an RP ID no host has.
         ->and($db->fetchAllAssociative('SELECT * FROM client_passkey'))->toBe([['id' => 1, 'name' => 'primary', 'rp_id' => null], ['id' => 2, 'name' => 'other host', 'rp_id' => '']])
@@ -262,3 +362,21 @@ test('migration 19 adds the profile switches once, and removes the opt-outs only
     'a Blesta import' => ['blesta', [2, 3]],
     'a WHMCS import keeps its clients\' choices' => ['none', [1, 2, 3]],
 ]);
+
+test('migration 31 adds category storefront columns and assigns unique links once', function (): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE product_category (id INTEGER PRIMARY KEY, title TEXT)');
+    $db->executeStatement('CREATE TABLE product_translation (id INTEGER PRIMARY KEY)');
+    $db->executeStatement("INSERT INTO product_category VALUES (1, 'Web Hosting'), (2, 'Web hosting'), (3, '!!!')");
+    $di = Tests\Helpers\container();
+    $di['dbal'] = $db;
+    $migration = new ReflectionMethod(Migrations::class, 'm31CategoryStore');
+    $migration->invoke(null, $di);
+    $migration->invoke(null, $di);
+
+    $schema = $db->createSchemaManager();
+    expect(array_keys($schema->listTableColumns('product_category')))->toBe(['id', 'title', 'slug', 'hidden', 'headline', 'tagline', 'features'])
+        ->and(array_keys($schema->listTableColumns('product_translation')))->toBe(['id', 'headline', 'tagline', 'features'])
+        ->and($schema->listTableIndexes('product_category')['slug']->isUnique())->toBeTrue()
+        ->and($db->fetchFirstColumn('SELECT slug FROM product_category ORDER BY id'))->toBe(['web-hosting', 'web-hosting-2', 'category-3']);
+});

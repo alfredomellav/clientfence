@@ -14,7 +14,7 @@
 {# ClientFence core patch: a Back link to the list this page belongs to. #}
 <a class="bf-linkbtn" href="{{ 'invoice'|url }}"><span class="flip-rtl d-inline-block" aria-hidden="true">←</span> {{ 'Back'|trans }}</a>
 {% set currency = statement.currency %}
-{% macro amount(value, currency) %}<span dir="ltr">{{ value|format_currency(currency, {}, 'en_US') }}</span>{% endmacro %}
+{% macro amount(value, currency) %}<span dir="ltr">{{ value|format_currency(currency) }}</span>{% endmacro %}
 {% import _self as m %}
 {# ClientFence core patch: the closing balance first as the key figure (green with credit, red with an amount due), the period figures as tiles (CF-135 redesign). #}
 <section class="card cf-pay-hero mb-4{{ statement.closing > 0 ? ' is-ok' : (statement.closing < 0 ? ' is-bad' : '') }}">

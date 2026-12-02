@@ -46,7 +46,8 @@ final class Dispatcher implements InjectionAwareInterface
         $parts = explode('_', $method);
         $mod = strtolower($parts[0]);
         unset($parts[0]);
-        $methodName = implode('_', $parts);
+        // ClientFence core patch: PHP method names ignore case, so every check below gets the name in lower case.
+        $methodName = strtolower(implode('_', $parts));
 
         if (empty($mod)) {
             throw new Exception('Invalid module name', null, 714);
@@ -126,6 +127,18 @@ final class Dispatcher implements InjectionAwareInterface
         }
 
         $data = isset($arguments[0]) && is_array($arguments[0]) ? $arguments[0] : [];
+
+        // ClientFence core patch: staff work only on the sites a site module opens to them (ClientFence\Site::staffSites()).
+        if ($role === 'admin' && !($identity instanceof \Model_Admin && $identity->isCron())) {
+            StaffSiteCheck::check($this->getDi(), $mod, $methodName, $data);
+        }
+
+        // ClientFence core patch: a site that keeps its records apart (ClientFence\Site::recordScope()) serves client calls on
+        // its own services and tickets only: every client call names a service by `order_id`, a support call a ticket by `ticket_id`.
+        if ($role === 'client' && ((isset($data['order_id']) && is_scalar($data['order_id']) && !\ClientFence\Site::recordInScope($this->getDi(), 'order', (int) $data['order_id']))
+            || ($mod === 'support' && isset($data['ticket_id']) && is_scalar($data['ticket_id']) && !\ClientFence\Site::recordInScope($this->getDi(), 'ticket', (int) $data['ticket_id'])))) {
+            throw new \ClientFence\InformationException(isset($data['order_id']) ? 'Order not found' : 'Ticket not found', [], 404);
+        }
 
         // ClientFence core patch: store gate. Guest and client calls that show or fill the store
         // (products, cart, checkout, domain search) run only when the ClientFence module opens the

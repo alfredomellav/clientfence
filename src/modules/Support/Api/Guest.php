@@ -43,10 +43,11 @@ class Guest extends \ClientFence\Api\AbstractApi
 
         // ClientFence core patch: not in a help desk hidden from clients; without a help desk, the
         // first one clients see rather than a hidden one (HiddenHelpdesks).
+        // ClientFence core patch: the same for the help desks the site does not offer (ClientFence\Site::visible()).
         $hidden = \ClientFence\Mod\Support\HiddenHelpdesks::ids($this->getDi());
-        if ($hidden !== []) {
+        if ($hidden !== [] || \ClientFence\Site::visible($this->getDi(), 'helpdesk') !== null) {
             if (isset($data['support_helpdesk_id'])) {
-                if (in_array((int) $data['support_helpdesk_id'], $hidden, true)) {
+                if (in_array((int) $data['support_helpdesk_id'], $hidden, true) || !\ClientFence\Site::shows($this->getDi(), 'helpdesk', (int) $data['support_helpdesk_id'])) {
                     throw new \ClientFence\InformationException('Helpdesk invalid');
                 }
             } else {
@@ -226,7 +227,8 @@ class Guest extends \ClientFence\Api\AbstractApi
         $repo = $this->getService()->getKbArticleRepository();
 
         // ClientFence core patch: not the articles of categories hidden from clients (HiddenKbCategories).
-        $qb = $repo->getSearchQueryBuilder(KbArticle::ACTIVE, $search, $cat, \ClientFence\Mod\Support\HiddenKbCategories::ids($this->getDi()));
+        // ClientFence core patch: nor of those the site does not offer (HiddenKbCategories::notShown()).
+        $qb = $repo->getSearchQueryBuilder(KbArticle::ACTIVE, $search, $cat, \ClientFence\Mod\Support\HiddenKbCategories::notShown($this->getDi()));
 
         return $this->getDi()['pager']->paginateDoctrineQuery($qb, PaginationOptions::fromArray($data), $this->getIdentity(), false, $this->getService()->kbArticleViewsEnabled());
     }
@@ -253,7 +255,8 @@ class Guest extends \ClientFence\Api\AbstractApi
             : $repo->findOneActiveBySlug($slug);
 
         // ClientFence core patch: nor one in a category hidden from clients (HiddenKbCategories).
-        if (!$article instanceof KbArticle || \ClientFence\Mod\Support\HiddenKbCategories::isHidden($this->getDi(), $article->getCategory()?->getId())) {
+        // ClientFence core patch: nor one in a category the site does not offer (HiddenKbCategories::notShown()).
+        if (!$article instanceof KbArticle || in_array($article->getCategory()?->getId(), \ClientFence\Mod\Support\HiddenKbCategories::notShown($this->getDi()), true)) {
             throw new \ClientFence\InformationException('Article item not found', [], 404); // ClientFence core patch: a 404 page, not a 500
         }
 
@@ -271,7 +274,8 @@ class Guest extends \ClientFence\Api\AbstractApi
 
         $data['article_status'] = KbArticle::ACTIVE;
         // ClientFence core patch: without the categories hidden from clients (HiddenKbCategories).
-        $data['exclude_ids'] = \ClientFence\Mod\Support\HiddenKbCategories::ids($this->getDi());
+        // ClientFence core patch: nor the categories the site does not offer (HiddenKbCategories::notShown()).
+        $data['exclude_ids'] = \ClientFence\Mod\Support\HiddenKbCategories::notShown($this->getDi());
         $q = $data['q'] ?? null;
 
         /** @var \ClientFence\Mod\Support\Repository\KbArticleCategoryRepository $repo */
@@ -304,7 +308,8 @@ class Guest extends \ClientFence\Api\AbstractApi
             : $repo->findOneBySlug($slug);
 
         // ClientFence core patch: nor a category hidden from clients (HiddenKbCategories).
-        if (!$cat instanceof KbArticleCategory || \ClientFence\Mod\Support\HiddenKbCategories::isHidden($this->getDi(), $cat->getId())) {
+        // ClientFence core patch: nor a category the site does not offer (HiddenKbCategories::notShown()).
+        if (!$cat instanceof KbArticleCategory || in_array($cat->getId(), \ClientFence\Mod\Support\HiddenKbCategories::notShown($this->getDi()), true)) {
             throw new \ClientFence\InformationException('Knowledge Base category not found', [], 404); // ClientFence core patch: a 404 page, not a 500
         }
 

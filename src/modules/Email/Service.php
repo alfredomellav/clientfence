@@ -55,9 +55,9 @@ class Service implements \ClientFence\InjectionAwareInterface
      * Cache of the parsed "Bcc" setting for the lifetime of this instance, so an invalid
      * configured address is logged once per batch run rather than once per queued email.
      *
-     * @var string[]|null
+     * @var array<string, list<string>>
      */
-    private ?array $validatedBccAddresses = null;
+    private array $validatedBccAddresses = [];
 
     public function __construct()
     {
@@ -315,9 +315,10 @@ class Service implements \ClientFence\InjectionAwareInterface
     /**
      * ClientFence core patch: an email is built on its site (ClientFence\Site): a staff email on the primary site, where
      * staff sign in; any other on the site of the invoice, order, ticket or quote it is about, else of its client
-     * (Site::forRecord()); one with neither (a plain address) on the request's.
+     * (Site::forRecordStrict()); one with neither (a plain address) on the request's.
      * A staff email: to_staff or to_admin, or a staff template sent to a plain address (STAFF_TEMPLATES, mod_staff_*).
      * The record: `<type>` with an id (the API arrays), `<type>_id`, or the first of a `<type>s` list.
+     * When that site is unavailable, the queue holds the template inputs until it can render on that site.
      */
     public function sendTemplate($data)
     {
@@ -330,7 +331,37 @@ class Service implements \ClientFence\InjectionAwareInterface
                 $id = $type === 'client' ? ($data['to_client'] ?? null)
                     : $field($data[$type] ?? null, 'id') ?? $data[$type . '_id'] ?? $field($field($data[$type . 's'] ?? null, 0), 'id');
                 if (is_numeric($id) && (int) $id > 0) {
-                    $site = \ClientFence\Site::forRecord($this->di, $type, (int) $id);
+                    // ClientFence core patch: resolve the stored site before choosing an email template.
+                    $storedSite = null;
+                    try {
+                        $site = \ClientFence\Site::forRecordStrict($this->di, $type, (int) $id, $storedSite);
+                    } catch (\ClientFence\SiteUnavailableException $e) {
+                        // ClientFence core patch: a sign-in email asked for on the primary site goes out from there, where an account of a down site signs in (Site::emailAccounts()).
+                        if (in_array($data['code'], self::SIGN_IN_LINK_TEMPLATES, true) && \ClientFence\Site::ofRequest($this->di)->key === null) {
+                            $site = \ClientFence\Site::primary();
+
+                            break;
+                        }
+                        if ($storedSite === null || in_array($data['code'], self::SIGN_IN_LINK_TEMPLATES, true)) {
+                            throw $e;
+                        }
+
+                        // ClientFence core patch: render only after the owning site can answer its mail hooks.
+                        $attachment = $data['attachment'] ?? null;
+                        unset($data['attachment']);
+                        $payload = $this->di['crypt']->encrypt(json_encode($data, JSON_THROW_ON_ERROR));
+                        $queue = $this->_queue($data['to'] ?? '', '', $data['code'], $payload, client_id: $data['to_client'] ?? null, attachment: $attachment, persist: false);
+                        $queue->setStatus(QueuedEmail::STATUS_TEMPLATE_WAIT);
+                        $em = $this->di['em'];
+                        $db = $em->getConnection();
+                        $db->transactional(function () use ($em, $db, $queue, $storedSite): void {
+                            $em->persist($queue);
+                            $em->flush();
+                            $db->update('email_queue', ['site' => $storedSite], ['id' => $queue->getId()]);
+                        });
+
+                        return true;
+                    }
 
                     break;
                 }
@@ -340,7 +371,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         return $site === null ? $this->sendTemplateOnSite($data) : \ClientFence\Site::within($this->di, $site, fn () => $this->sendTemplateOnSite($data));
     }
 
-    private function sendTemplateOnSite($data)
+    private function sendTemplateOnSite($data, bool $deferred = false)
     {
         $required = [
             'code' => 'Template code not passed',
@@ -360,11 +391,11 @@ class Service implements \ClientFence\InjectionAwareInterface
         unset($vars['default_description'], $vars['default_subject'], $vars['default_template'], $vars['code'], $vars['send_now'], $vars['throw_exceptions'], $vars['attachment']);
 
         // ClientFence core patch: API callers send 1/0 for these flags; sendMail() takes bool (a 1 threw a TypeError).
-        $send_now = (bool) ($data['send_now'] ?? false);
+        $send_now = !$deferred && (bool) ($data['send_now'] ?? false);
         $throw_exceptions = (bool) ($data['throw_exceptions'] ?? false);
         $attachment = $data['attachment'] ?? null;
         // ClientFence core patch: page emails should arrive promptly while cron keeps its batch limit.
-        $after_response = !(isset($this->di['is_cron']) && $this->di['is_cron']);
+        $after_response = !$deferred && empty($this->di['is_cron']);
 
         $template = $this->getOrCreateTemplateByCode($data['code'], $data);
 
@@ -463,8 +494,10 @@ class Service implements \ClientFence\InjectionAwareInterface
         $companyEmail = $systemService->getParamValue('company_email');
         $companyName = $systemService->getParamValue('company_name');
 
-        $from = $data['from'] ?? (!empty($customEmail) ? $customEmail : $companyEmail);
-        $from_name = $data['from_name'] ?? (!empty($customName) ? $customName : $companyName);
+        // ClientFence core patch: the sender of the email's site (SiteMail), unless the caller names one.
+        $siteSender = SiteMail::presentation($this->di);
+        $from = $data['from'] ?? $siteSender['from_email'] ?? (!empty($customEmail) ? $customEmail : $companyEmail);
+        $from_name = $data['from_name'] ?? $siteSender['from_name'] ?? (!empty($customName) ? $customName : $companyName);
 
         $sent = false;
 
@@ -954,6 +987,25 @@ class Service implements \ClientFence\InjectionAwareInterface
         $systemService = $this->di['mod_service']('System');
         [$subjectTemplate, $contentTemplate] = $this->getEffectiveTemplateParts($template);
 
+        // ClientFence core patch: the site's own version of the template (SiteMail) in the recipient's language; one that
+        // fails to render sends the core's text below.
+        $siteVersion = SiteMail::template($this->di, $template->getActionCode(), $locale ?? $this->recipientLocale(null));
+        if ($siteVersion !== null) {
+            try {
+                return [$systemService->renderEmailSubjectString($siteVersion[0], $vars, $timezone, $locale), $this->renderMessage($siteVersion[1], $vars, $timezone, $locale)];
+            } catch (\ClientFence\Exception $e) {
+                $this->di['logger']->setChannel('email')->warning(sprintf('Email template "%s": the version of site %s failed, the core text was sent: %s', $template->getActionCode(), \ClientFence\Site::current($this->di)->key, $e->getMessage()));
+                // ClientFence core patch: a broken site template uses the shipped text before any global edits.
+                $default = $this->getDefaultTemplate($template->getActionCode());
+                if ($default !== null) {
+                    return [
+                        $systemService->renderEmailSubjectString($default['subject'], $vars, $timezone, $locale),
+                        $this->renderMessage($default['content'], $vars, $timezone, $locale),
+                    ];
+                }
+            }
+        }
+
         // ClientFence core patch: the template's version in the recipient's language when it has one (Translations.php);
         // a version that fails to render sends the default text and records the error on the template, which only a
         // save or the template check clears while the template has versions.
@@ -1021,9 +1073,20 @@ class Service implements \ClientFence\InjectionAwareInterface
         }
 
         $systemService = $this->di['mod_service']('system');
-        $from_name = $systemService->getParamValue('company_name');
-
-        $this->sendMail($email->getRecipients(), $email->getSender(), $email->getSubject(), $email->getContentHtml(), $to_name, $from_name, $email->getClientId(), null, false, false, $this->loggedAttachmentToArray($email));
+        // ClientFence core patch: a logged email is queued again on the site it was built on (its own, else its client's: ClientFence\Site::keySql()), with that site's sender name and transport (SiteMail).
+        // Its own site also without a strict primary site: the copy leaves as the email it repeats did.
+        $send = function () use ($email, $to_name, $systemService): void {
+            $from_name = SiteMail::presentation($this->di)['from_name'] ?? $systemService->getParamValue('company_name');
+            $this->sendMail($email->getRecipients(), $email->getSender(), $email->getSubject(), $email->getContentHtml(), $to_name, $from_name, $email->getClientId(), null, false, false, $this->loggedAttachmentToArray($email));
+        };
+        $active = \ClientFence\Site::active($this->di);
+        $key = $active ? $this->di['dbal']->fetchOne('SELECT ' . \ClientFence\Site::keySql($this->di, 'e.site', 'c.site') . ' FROM activity_client_email e LEFT JOIN client c ON c.id = e.client_id WHERE e.id = ?', [(int) $email->getId()]) : null;
+        // On the email's own site (no key: the primary site's), never the request's.
+        if ($active) {
+            \ClientFence\Site::within($this->di, \ClientFence\Site::byKey($this->di, is_string($key) ? $key : null), $send);
+        } else {
+            $send();
+        }
 
         $this->di['logger']->info('Resent email #%s', $email->getId());
 
@@ -1442,6 +1505,23 @@ class Service implements \ClientFence\InjectionAwareInterface
     }
 
     /**
+     * ClientFence core patch: staff move one queued email whose site cannot serve now to the main site
+     * (ClientFence\Site::moveToPrimary()). Only an email still to be built moves (owner 2026-12-01): it is built there
+     * with the main site's sender; a built one would keep its own site's sender.
+     */
+    public function moveQueuedToPrimary(int $id, \Model_Admin $staff): bool
+    {
+        if ($this->di['dbal']->fetchOne('SELECT status FROM email_queue WHERE id = ?', [$id]) !== QueuedEmail::STATUS_TEMPLATE_WAIT) {
+            throw new \ClientFence\InformationException('Only an email that is still waiting to be built can be moved to the main site.');
+        }
+        \ClientFence\Site::moveToPrimary($this->di, 'email_queue', $id, $staff);
+        // Due at the next cron run: findDueBatch() takes a waiting email only after the stale time.
+        $this->di['dbal']->update('email_queue', ['updated_at' => date('Y-m-d H:i:s', time() - (QueuedEmailRepository::SENDING_STALE_MINUTES + 1) * 60)], ['id' => $id]);
+
+        return true;
+    }
+
+    /**
      * Sends emails from queue, respecting the configured time limit and emails per cron limit.
      * If an email fails to be sent, it will be skipped and retried on the next cron run until the retry limit is reached.
      */
@@ -1510,11 +1590,41 @@ class Service implements \ClientFence\InjectionAwareInterface
         if ($extensionService->isExtensionActive('mod', 'demo')) {
             return false;
         }
+        $stale = new \DateTime('-' . QueuedEmailRepository::SENDING_STALE_MINUTES . ' minutes');
+        if ($queue->getStatus() === QueuedEmail::STATUS_TEMPLATE_WAIT) {
+            $em = $this->di['em'];
+            $db = $em->getConnection();
+            // Claim the template and replace it with its rendered emails in one transaction.
+            try {
+                return $db->transactional(function () use ($db, $em, $queue, $stale): bool {
+                    $claimed = $db->executeStatement(
+                        'UPDATE email_queue SET updated_at = ? WHERE id = ? AND status = ? AND updated_at < ?',
+                        [date('Y-m-d H:i:s'), $queue->getId(), QueuedEmail::STATUS_TEMPLATE_WAIT, $stale->format('Y-m-d H:i:s')],
+                    );
+                    if ($claimed === 0) {
+                        return false;
+                    }
+                    $site = SiteMail::deliverySite($this->di, (int) $queue->getId());
+                    $data = json_decode((string) $this->di['crypt']->decrypt($queue->getContent()), true, flags: JSON_THROW_ON_ERROR);
+                    $data['attachment'] = $this->queuedAttachmentToArray($queue);
+                    \ClientFence\Site::within($this->di, $site, fn () => $this->sendTemplateOnSite($data, deferred: true));
+                    $em->remove($queue);
+                    $em->flush();
+
+                    return true;
+                });
+            } catch (\Throwable $e) {
+                $db->update('email_queue', ['updated_at' => date('Y-m-d H:i:s')], ['id' => $queue->getId(), 'status' => QueuedEmail::STATUS_TEMPLATE_WAIT]);
+                $this->di['logger']->setChannel('email')->error($e->getMessage());
+
+                return false;
+            }
+        }
         if (!$sensitive) {
             // ClientFence core patch: shutdown and cron must not send the same queued email.
             $claimed = $this->di['em']->getConnection()->executeStatement(
-                "UPDATE email_queue SET status = 'sending', updated_at = ? WHERE id = ? AND (status IN (?, ?, ?) OR (status = 'sending' AND updated_at < ?))",
-                [date('Y-m-d H:i:s'), $queue->getId(), QueuedEmail::STATUS_UNSENT, QueuedEmail::STATUS_PENDING, QueuedEmail::STATUS_FAILED, (new \DateTime('-' . QueuedEmailRepository::SENDING_STALE_MINUTES . ' minutes'))->format('Y-m-d H:i:s')]
+                "UPDATE email_queue SET status = 'sending', updated_at = ? WHERE id = ? AND (status IN (?, ?, ?) OR (status IN ('sending', ?) AND updated_at < ?))",
+                [date('Y-m-d H:i:s'), $queue->getId(), QueuedEmail::STATUS_UNSENT, QueuedEmail::STATUS_PENDING, QueuedEmail::STATUS_FAILED, QueuedEmail::STATUS_SITE_WAIT, $stale->format('Y-m-d H:i:s')]
             );
             if ($claimed === 0) {
                 return false;
@@ -1533,7 +1643,6 @@ class Service implements \ClientFence\InjectionAwareInterface
         $settings = $mod->getConfig();
         $log = !$sensitive && isset($settings['log_enabled']) && $settings['log_enabled'];
 
-        $transport = $settings['mailer'] ?? 'sendmail';
         $sender = [
             'email' => $queue->getSender(),
             'name' => $queue->getFromName(),
@@ -1544,16 +1653,24 @@ class Service implements \ClientFence\InjectionAwareInterface
         ];
 
         $attachment = $this->queuedAttachmentToArray($queue);
-
+        // ClientFence core patch: the email log keeps the site the email was built on (ClientFence\Site::recordScope()).
+        $site = null;
         try {
-            $mail = new \ClientFence\Mail($sender, $recipient, $queue->getSubject(), $queue->getContent(), $transport, $settings['custom_dsn'] ?? null);
+            // ClientFence core patch: the transport of the site the email was queued for (SiteMail), else the Email settings'.
+            $queueId = $sensitive ? null : (int) $queue->getId();
+            $deliverySite = SiteMail::deliverySite($this->di, $queueId);
+            $delivery = SiteMail::transport($this->di, $queueId, $settings, $deliverySite);
+            $site = $log ? ($this->di['dbal']->fetchOne('SELECT site FROM email_queue WHERE id = ?', [(int) $queue->getId()]) ?: null) : null;
+            // ClientFence core patch: resolve mailHeaders for the same site as the transport.
+            $headers = SiteMail::headers($this->di, $deliverySite);
+            $mail = new \ClientFence\Mail($sender, $recipient, $queue->getSubject(), $queue->getContent(), $delivery['mailer'] ?? 'sendmail', $delivery['custom_dsn'] ?? null);
 
             if ($attachment !== null) {
                 $mail->attach($attachment['content'], $attachment['name'], $attachment['mime']);
             }
 
             // ClientFence core patch: a Reply-To kept for this email (ReplyTo.php) wins over the setting.
-            $replyTo = ReplyTo::find($this->di, (int) $queue->getId()) ?? ($settings['reply_to'] ?? null);
+            $replyTo = ReplyTo::find($this->di, (int) $queue->getId()) ?? (array_key_exists('reply_to', $headers) ? $headers['reply_to'] : ($settings['reply_to'] ?? null));
             if (!empty($replyTo)) {
                 if (filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
                     $mail->addReplyTo($replyTo);
@@ -1569,9 +1686,10 @@ class Service implements \ClientFence\InjectionAwareInterface
             }
 
             // ClientFence core patch: sign-in links must never be copied to the configured Bcc recipients.
-            if (!$sensitive && !empty($settings['bcc_email'])) {
-                $this->validatedBccAddresses ??= $this->parseBccAddresses((string) $settings['bcc_email']);
-                $bccAddresses = $this->validatedBccAddresses;
+            if (!$sensitive) {
+                $bccAddresses = $headers['bcc'] ?? (!empty($settings['bcc_email'])
+                    ? ($this->validatedBccAddresses[$deliverySite->key ?? ''] ??= $this->parseBccAddresses((string) $settings['bcc_email']))
+                    : []);
                 if ($bccAddresses !== []) {
                     $mail->addBcc($bccAddresses);
                 }
@@ -1583,12 +1701,12 @@ class Service implements \ClientFence\InjectionAwareInterface
                 return true;
             }
 
-            $mail->send($settings);
+            $mail->send($delivery);
 
             // It sent without causing an exception (error), so we are safe to log it now
             if ($log) {
                 $activityService = $this->di['mod_service']('activity');
-                $activityService->logEmail($queue->getSubject(), $queue->getClientId(), $queue->getSender(), $queue->getRecipient(), $queue->getContent(), null, $attachment);
+                $activityService->logEmail($queue->getSubject(), $queue->getClientId(), $queue->getSender(), $queue->getRecipient(), $queue->getContent(), null, $attachment, $site);
             }
 
             try {
@@ -1600,6 +1718,16 @@ class Service implements \ClientFence\InjectionAwareInterface
             } catch (\Exception $e) {
                 $this->di['logger']->setChannel('email')->error($e->getMessage());
             }
+        } catch (\ClientFence\SiteUnavailableException $e) {
+            // ClientFence core patch: defer unavailable sites without consuming a send attempt.
+            $queue->setStatus(QueuedEmail::STATUS_SITE_WAIT);
+            $this->di['em']->flush();
+            $this->di['logger']->setChannel('email')->error($e->getMessage());
+            if ($throw_exceptions) {
+                throw $e;
+            }
+
+            return false;
         } catch (\Throwable $e) { // ClientFence core patch: an \Error too, or the email stays 'sending' and the batch stops.
             $message = $e->getMessage();
             $this->di['logger']->setChannel('email')->error($e->getMessage());
@@ -1620,7 +1748,7 @@ class Service implements \ClientFence\InjectionAwareInterface
                 // The email failed to send after the max number of tries. This might be because of a server error, so let's be sure to log it which gives the client the ability to resend it.
                 if ($log) {
                     $activityService = $this->di['mod_service']('activity');
-                    $activityService->logEmail($queue->getSubject(), $queue->getClientId(), $queue->getSender(), $queue->getRecipient(), $queue->getContent(), null, $attachment);
+                    $activityService->logEmail($queue->getSubject(), $queue->getClientId(), $queue->getSender(), $queue->getRecipient(), $queue->getContent(), null, $attachment, $site);
                 }
                 $this->di['em']->remove($queue);
                 $this->di['em']->flush();

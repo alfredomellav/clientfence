@@ -132,6 +132,11 @@ class ServiceSubscription implements InjectionAwareInterface
         $sql = 'SELECT *
             FROM subscription
             WHERE 1 ';
+        // ClientFence core patch: staff see the subscriptions of their sites' invoices only, one without an invoice by its client's site (ClientFence\Site::staffSql()).
+        if (($site = \ClientFence\Site::staffSql($this->di, 'invoice', 'cf_i')) !== null) {
+            $sql .= " AND ((rel_id IS NOT NULL AND EXISTS (SELECT 1 FROM invoice cf_i WHERE cf_i.id = subscription.rel_id AND {$site}))"
+                . ' OR (rel_id IS NULL AND EXISTS (SELECT 1 FROM client cf_c WHERE cf_c.id = subscription.client_id AND ' . \ClientFence\Site::staffSql($this->di, 'client', 'cf_c') . ')))';
+        }
 
         $id = $data['id'] ?? null;
         $sid = $data['sid'] ?? null;
@@ -461,8 +466,9 @@ class ServiceSubscription implements InjectionAwareInterface
                     // A domain whose product or TLD price is missing cannot renew by subscription; the invoice lists must still load.
                     try {
                         $product = $productService->findProductById((int) $order->product_id);
-                        $renewalLine = $productService->inCurrency((string) $order->currency)->getProductRenewalLineConfig($product, $config);
-                    } catch (\ClientFence\Exception) {
+                        // ClientFence core patch: the renewal price of the order's site; while it cannot be read, no subscription.
+                        $renewalLine = $productService->inCurrency((string) $order->currency, \ClientFence\Mod\Product\CurrencyPrices::orderSite($this->di, (int) $order->id))->getProductRenewalLineConfig($product, $config);
+                    } catch (\ClientFence\Exception|\ClientFence\SiteUnavailableException) {
                         return null;
                     }
                     $rate = $this->di['mod_service']('Currency')->getCurrencyRepository()->getRateByCode($order->currency);

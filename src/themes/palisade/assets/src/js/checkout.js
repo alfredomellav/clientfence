@@ -682,11 +682,23 @@ export default function initCheckout(root) {
         if (registrantShown()) {
           Object.assign(account, registrant());
         }
+        // Forum #189: with sign-up off, an account is made only with a product in the cart (Clientfence Service::signupOpen()).
+        // Apply already put the plan there with its code.
+        const added = !state.planInCart;
+        if (added) {
+          await api('guest', 'cart/add_item', cartItem());
+          state.planInCart = true;
+        }
         await api('guest', 'client/create', account);
         // With "auto login after sign-up" on (Settings → Clients), the sign-up signed in too, with
         // its own CAPTCHA. Otherwise the customer signs in on the sign-in page (a second sign-in
         // here would need a second CAPTCHA, which the login refuses).
         if (!(await api('client', 'profile/get').then(() => true, () => false))) {
+          // The cart goes back to how it was, so the page after the sign-in starts as before.
+          if (added) {
+            await api('guest', 'cart/reset');
+            state.planInCart = false;
+          }
           showAccountReady();
           setBusy(false);
           return;

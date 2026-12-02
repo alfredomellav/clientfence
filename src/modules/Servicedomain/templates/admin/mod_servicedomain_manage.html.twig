@@ -28,6 +28,7 @@
                 <div><dt>{{ 'Nameserver 2'|trans }}</dt><dd>{{ service.ns2|default('-') }}</dd></div>
                 <div><dt>{{ 'Nameserver 3'|trans }}</dt><dd>{{ service.ns3|default('-') }}</dd></div>
                 <div><dt>{{ 'Nameserver 4'|trans }}</dt><dd>{{ service.ns4|default('-') }}</dd></div>
+                <div><dt>{{ 'Nameserver 5'|trans }}</dt><dd>{{ service.ns5|default('-') }}</dd></div>
                 <div><dt>{{ 'Transfer Code'|trans }}</dt><dd>{{ service.transfer_code|default('-') }}</dd></div>
                 <div><dt>{{ 'Locked'|trans }}</dt><dd id="locked-value">{{ mf.boolean_badge(service.locked, 'Yes'|trans, 'No'|trans, 'text-bg-danger', 'text-bg-success') }}</dd></div>
                 <div><dt>{{ 'Privacy Protection'|trans }}</dt><dd id="privacy-value">{{ mf.boolean_badge(service.privacy, 'Enabled'|trans, 'Disabled'|trans, 'text-bg-danger', 'text-bg-success') }}</dd></div>
@@ -110,6 +111,10 @@
                     <div class="col-lg-6">
                         <label class="form-label">{{ 'Nameserver 4'|trans }}</label>
                         <input class="form-control" type="text" name="ns4" value="{{ request.ns4|default(service.ns4) }}">
+                    </div>
+                    <div class="col-lg-6">
+                        <label class="form-label">{{ 'Nameserver 5'|trans }}</label>
+                        <input class="form-control" type="text" name="ns5" value="{{ request.ns5|default(service.ns5) }}">
                     </div>
                 </div>
                 <input type="hidden" name="order_id" value="{{ order.id }}">

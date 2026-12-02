@@ -207,6 +207,40 @@ test('throws exception when a tld requires a transfer code and none is provided'
     'whitespace only' => ['   '],
 ]);
 
+test('a standardised .co.uk transfer requires a code even when the saved flag is off', function (): void {
+    // Isolate the registrar alias from tests that load the real adapter.
+    $script = <<<'PHP'
+<?php
+require 'src/vendor/autoload.php';
+require 'tests/Helpers/Container.php';
+require 'tests/Helpers/DummyBean.php';
+define('DEBUG', false);
+Mockery::mock('alias:ClientFence\Config')->shouldReceive('getProperty')->andReturn(false);
+Mockery::mock('alias:Registrar_Adapter_Nominet')->shouldReceive('ukStandardised')->andReturnTrue();
+
+$tld = new Model_Tld();
+$tld->loadBean(new Tests\Helpers\DummyBean());
+$tld->tld = '.co.uk';
+$tld->active = true;
+$tld->require_transfer_code = 0;
+$service = Mockery::mock(ClientFence\Mod\Servicedomain\Service::class)->makePartial();
+$service->shouldReceive('tldFindOneByTld')->with('.co.uk')->andReturn($tld);
+$service->shouldReceive('canBeTransferred')->with($tld, 'example')->andReturnTrue();
+$service->setDi(Tests\Helpers\container());
+$data = ['action' => 'transfer', 'transfer_sld' => 'example', 'transfer_tld' => '.co.uk'];
+try {
+    $service->validateOrderData($data);
+} catch (ClientFence\InformationException $e) {
+    echo json_encode([$service->tldToApiArray($tld)['require_transfer_code'], $e->getMessage()]);
+}
+Mockery::close();
+PHP;
+    $process = new Symfony\Component\Process\PhpProcess($script, dirname(PATH_ROOT));
+    $process->mustRun();
+
+    expect(json_decode($process->getOutput(), true))->toBe([true, 'A transfer code (EPP/auth code) is required to transfer example.co.uk']);
+});
+
 test('a transfer takes the TLD shortest term', function (?string $periods, ?int $minYears, string $expected): void {
     $tldModel = new Model_Tld();
     $tldModel->loadBean(new Tests\Helpers\DummyBean());
@@ -456,7 +490,7 @@ test('rejects a crafted order for an inactive tld before contacting the registra
         ->toThrow(ClientFence\InformationException::class, 'TLD is not active');
 })->with(['register', 'transfer']);
 
-test('creates a transfer service with one year despite client-supplied registration years', function (): void {
+test('creates a transfer service with one year despite client-supplied registration years', function (array $own, ?string $ns5): void {
     $service = new Service();
     $tldModel = new Model_Tld();
     $tldModel->loadBean(new Tests\Helpers\DummyBean());
@@ -469,7 +503,7 @@ test('creates a transfer service with one year despite client-supplied registrat
         'transfer_sld' => 'example',
         'transfer_tld' => '.com',
         'register_years' => 5,
-    ];
+    ] + $own;
 
     $orderServiceMock = Mockery::mock(OrderService::class);
     $orderServiceMock->shouldReceive('getConfig')
@@ -481,6 +515,7 @@ test('creates a transfer service with one year despite client-supplied registrat
         'nameserver_2' => 'ns2.example.com',
         'nameserver_3' => 'ns3.example.com',
         'nameserver_4' => 'ns4.example.com',
+        'nameserver_5' => 'ns5.example.com',
     ];
     $systemServiceMock = Mockery::mock(SystemService::class);
     $systemServiceMock->shouldReceive('getNameservers')
@@ -541,10 +576,15 @@ test('creates a transfer service with one year despite client-supplied registrat
 
     $result = $serviceMock->action_create($order);
     expect($result)->toBeInstanceOf(Model_ServiceDomain::class)
-        ->and($result->period)->toBe(1);
-});
+        ->and($result->period)->toBe(1)
+        ->and($result->ns5)->toBe($ns5);
+})->with([
+    'portal nameservers' => [[], 'ns5.example.com'],
+    // An order with its own four nameservers (placed before the fifth existed) does not get the portal's fifth.
+    'own nameservers' => [['ns1' => 'a.test', 'ns2' => 'b.test', 'ns3' => 'c.test', 'ns4' => 'd.test'], null],
+]);
 
-test('a domain ordered with hosting gets the hosting server nameservers', function (): void {
+test('a domain ordered with hosting uses the nameservers shared by its hosting servers', function (?bool $shared): void {
     $service = new Service();
     $tldModel = new Model_Tld();
     $tldModel->loadBean(new Tests\Helpers\DummyBean());
@@ -565,15 +605,25 @@ test('a domain ordered with hosting gets the hosting server nameservers', functi
         ->andReturn($data);
 
     $systemServiceMock = Mockery::mock(SystemService::class);
-    $systemServiceMock->shouldNotReceive('getNameservers');
     $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
-    // The hosting order has no service yet (manual setup): the server it was ordered for.
+    $nameservers = ['ns1' => 'ns1.server-a.test', 'ns2' => 'ns2.server-a.test', 'ns3' => null, 'ns4' => 'ns4.server-a.test', 'ns5' => 'ns5.server-a.test'];
     $dbalMock->shouldReceive('fetchAssociative')->once()
         ->with(Mockery::pattern('/FROM client_order o/'), ['c9_1', 1, 7])
-        ->andReturn(['config' => '{"server_id":"4"}', 'service_hosting_server_id' => null]);
-    $dbalMock->shouldReceive('fetchAssociative')->once()
-        ->with(Mockery::pattern('/FROM service_hosting_server/'), [4])
-        ->andReturn(['ns1' => 'ns1.server-a.test', 'ns2' => 'ns2.server-a.test', 'ns3' => null, 'ns4' => null]);
+        ->andReturn(['config' => $shared === null ? '{"server_id":"4"}' : '{"server_id":"4","server_group_id":3}', 'service_hosting_server_id' => null]);
+    if ($shared === null) {
+        $dbalMock->shouldReceive('fetchAssociative')->once()
+            ->with(Mockery::pattern('/ns4, ns5 FROM service_hosting_server/'), [4])
+            ->andReturn($nameservers);
+    } else {
+        $dbalMock->expects('fetchOne')->with(Mockery::pattern('/FROM service_hosting_server_group/'), [3])->andReturn('[4,5]');
+        $dbalMock->expects('fetchAllAssociative')->with(Mockery::pattern('/ns4, ns5 FROM service_hosting_server /'), [[4, 5]], [Doctrine\DBAL\ArrayParameterType::INTEGER])
+            ->andReturn([$nameservers, ['ns1' => ' NS1.server-a.test ', 'ns2' => 'ns2.server-a.test', 'ns3' => '', 'ns4' => 'NS4.server-a.test', 'ns5' => $shared ? 'NS5.server-a.test' : 'ns5.server-b.test']]);
+    }
+    if ($shared === false) {
+        $systemServiceMock->expects('getNameservers')->andReturn(['nameserver_1' => 'ns1.default.test', 'nameserver_2' => 'ns2.default.test', 'nameserver_3' => '', 'nameserver_4' => '', 'nameserver_5' => 'ns5.default.test']);
+    } else {
+        $systemServiceMock->shouldNotReceive('getNameservers');
+    }
 
     $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
     $serviceMock->shouldReceive('tldFindOneByTld')
@@ -631,8 +681,10 @@ test('a domain ordered with hosting gets the hosting server nameservers', functi
     $order->group_id = 'c9_1';
 
     $result = $serviceMock->action_create($order);
-    expect([$result->ns1, $result->ns2, $result->ns3])->toBe(['ns1.server-a.test', 'ns2.server-a.test', '']);
-});
+    expect([$result->ns1, $result->ns2, $result->ns3, $result->ns4, $result->ns5])->toBe($shared === false
+        ? ['ns1.default.test', 'ns2.default.test', '', '', 'ns5.default.test']
+        : ['ns1.server-a.test', 'ns2.server-a.test', '', 'ns4.server-a.test', 'ns5.server-a.test']);
+})->with(['single server' => [null], 'group with different nameservers' => [false], 'group with matching nameservers' => [true]]);
 
 test('throws exception when creating action with missing nameservers', function (): void {
     $service = new Service();
@@ -1094,6 +1146,7 @@ test('deletes action', function (): void {
 
 test('updates nameservers', function (): void {
     $service = new Service();
+    $domain = new Registrar_Domain();
     $registrarAdapterMock = Mockery::mock('Registrar_Adapter_Custom');
     $registrarAdapterMock->shouldReceive('modifyNs')
         ->atLeast()->once();
@@ -1101,7 +1154,7 @@ test('updates nameservers', function (): void {
     $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
     $serviceMock->shouldReceive('_getD')
         ->atLeast()->once()
-        ->andReturn([new Registrar_Domain(), $registrarAdapterMock]);
+        ->andReturn([$domain, $registrarAdapterMock]);
 
     $dbMock = Mockery::mock('ClientFence\Database');
     $dbMock->shouldReceive('store')
@@ -1118,13 +1171,18 @@ test('updates nameservers', function (): void {
         'ns2' => 'ns2.example.com',
         'ns3' => 'ns3.example.com',
         'ns4' => 'ns4.example.com',
+        'ns5' => 'ns5.example.com',
     ];
 
     $serviceDomainModel = new Model_ServiceDomain();
     $serviceDomainModel->loadBean(new Tests\Helpers\DummyBean());
     $result = $serviceMock->updateNameservers($serviceDomainModel, $data);
 
-    expect($result)->toBeTrue();
+    expect($result)->toBeTrue()
+        ->and([$serviceDomainModel->ns5, $domain->getNs5()])->toBe(['ns5.example.com', 'ns5.example.com'])
+        // Staff may clear Nameserver 1 and keep two others (a registrar drops the blank slot).
+        ->and($serviceMock->updateNameservers($serviceDomainModel, ['ns1' => '', 'ns2' => 'ns2.example.com', 'ns3' => 'ns3.example.com']))->toBeTrue()
+        ->and($serviceMock->updateNameservers($serviceDomainModel, ['ns1' => 'первичный.домен.рф', 'ns2' => 'резервный.домен.рф']))->toBeTrue();
 });
 
 test('throws exception when updating nameservers with missing ns1 or ns2', function (array $data): void {
@@ -1137,6 +1195,9 @@ test('throws exception when updating nameservers with missing ns1 or ns2', funct
 })->with([
     [['ns2' => 'ns2.example.com']],
     [['ns1' => 'ns1.example.com']],
+    [['ns1' => '', 'ns2' => 'ns2.example.com']],
+    [['ns1' => 'ns1.example.com', 'ns2' => ' ', 'ns3' => '']],
+    [['ns1' => "\u{00A0}\u{202F}\u{3164}", 'ns2' => 'ns2.example.com']],
 ]);
 
 test('updates contacts', function (): void {
@@ -1239,6 +1300,45 @@ test('gets transfer code', function (): void {
 
     expect($result)->toBeString();
     expect($result)->toBe($epp);
+});
+
+test('returns the transfer code result in the requested format', function (string $epp, bool $details, string|array $expected): void {
+    $registrarAdapterMock = Mockery::mock('Registrar_Adapter_Custom');
+    $registrarAdapterMock->shouldReceive('getEpp')
+        ->once()
+        ->andReturn($epp);
+
+    $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $serviceMock->shouldReceive('_getD')
+        ->once()
+        ->andReturn([new Registrar_Domain(), $registrarAdapterMock]);
+
+    $serviceDomainModel = new Model_ServiceDomain();
+    $serviceDomainModel->loadBean(new Tests\Helpers\DummyBean());
+
+    expect($serviceMock->getTransferCode($serviceDomainModel, $details))->toBe($expected);
+})->with([
+    'emailed message' => [Registrar_AdapterAbstract::EPP_EMAILED, false, 'The registrar has emailed the transfer code to the domain contact.'],
+    'emailed details' => [Registrar_AdapterAbstract::EPP_EMAILED, true, ['code' => '', 'emailed' => true]],
+    'transfer code details' => ['EPPCODE', true, ['code' => 'EPPCODE', 'emailed' => false]],
+]);
+
+test('throws when the registrar returns an empty transfer code', function (): void {
+    $registrarAdapterMock = Mockery::mock('Registrar_Adapter_Custom');
+    $registrarAdapterMock->shouldReceive('getEpp')
+        ->once()
+        ->andReturn('');
+
+    $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $serviceMock->shouldReceive('_getD')
+        ->once()
+        ->andReturn([new Registrar_Domain(), $registrarAdapterMock]);
+
+    $serviceDomainModel = new Model_ServiceDomain();
+    $serviceDomainModel->loadBean(new Tests\Helpers\DummyBean());
+
+    expect(fn () => $serviceMock->getTransferCode($serviceDomainModel))
+        ->toThrow(Registrar_Exception::class, 'The transfer code could not be retrieved automatically. Please contact support to receive it.');
 });
 
 test('locks domain', function (): void {
@@ -1557,7 +1657,7 @@ test('preserves the existing expiration date when the registrar has none', funct
 
 test('syncWhois replaces stored nameservers with the registrar nameservers', function (): void {
     $domain = new Registrar_Domain();
-    foreach (range(1, 4) as $index) {
+    foreach (range(1, 5) as $index) {
         $domain->{'setNs' . $index}('ns' . $index . '.stored.example');
     }
     $adapter = Mockery::mock(Registrar_Adapter_Custom::class);
@@ -1570,7 +1670,7 @@ test('syncWhois replaces stored nameservers with the registrar nameservers', fun
 
     $model = new Model_ServiceDomain();
     $model->loadBean(new Tests\Helpers\DummyBean());
-    foreach (range(1, 4) as $index) {
+    foreach (range(1, 5) as $index) {
         $model->{'ns' . $index} = 'ns' . $index . '.stored.example';
     }
     $order = new Model_ClientOrder();
@@ -1583,8 +1683,8 @@ test('syncWhois replaces stored nameservers with the registrar nameservers', fun
 
     $service->syncWhoisPublic($model, $order);
 
-    expect([$model->ns1, $model->ns2, $model->ns3, $model->ns4])
-        ->toBe(['ns1.registrar.example', 'ns2.registrar.example', '', '']);
+    expect([$model->ns1, $model->ns2, $model->ns3, $model->ns4, $model->ns5])
+        ->toBe(['ns1.registrar.example', 'ns2.registrar.example', '', '', '']);
 });
 
 test('syncWhois stores null dates when registrar dates are unavailable', function (): void {
@@ -1698,6 +1798,7 @@ test('converts to api array', function (?Model_Admin $identity, string $dbLoadCa
     $model->ns2 = 'ns2.example.com';
     $model->ns3 = 'ns3.example.com';
     $model->ns4 = 'ns4.example.com';
+    $model->ns5 = 'ns5.example.com';
     $model->period = 'period';
     $model->privacy = 'privacy';
     $model->locked = 'locked';
@@ -1783,6 +1884,7 @@ test('converts to api array', function (?Model_Admin $identity, string $dbLoadCa
     expect($result['ns2'])->toBe($model->ns2);
     expect($result['ns3'])->toBe($model->ns3);
     expect($result['ns4'])->toBe($model->ns4);
+    expect($result['ns5'])->toBe($model->ns5);
     expect($result['period'])->toBe($model->period);
     expect($result['privacy'])->toBe($model->privacy);
     expect($result['locked'])->toBe($model->locked);
@@ -2971,6 +3073,7 @@ test('updates domain', function (): void {
         'ns2' => 'ns2.example.com',
         'ns3' => 'ns3.example.com',
         'ns4' => 'ns4.example.com',
+        'ns5' => 'ns5.example.com',
         'period' => 1,
         'privacy' => 1,
         'locked' => 1,
@@ -2983,7 +3086,8 @@ test('updates domain', function (): void {
 
     $result = $service->updateDomain($model, $data);
 
-    expect($result)->toBeTrue();
+    expect($result)->toBeTrue()
+        ->and($model->ns5)->toBe('ns5.example.com');
 });
 
 test('handles domain sync failures without blocking other domains', function (Throwable $failure): void {

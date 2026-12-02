@@ -125,7 +125,7 @@ class Service implements InjectionAwareInterface
         $this->filesystem = new Filesystem();
     }
 
-    public function getSearchQuery($data): array
+    public function getSearchQuery($data, bool $clientArea = false): array
     {
         $select = 'p.*';
         if (!empty($data['summary'])) {
@@ -167,6 +167,12 @@ class Service implements InjectionAwareInterface
         if ($id) {
             $sql .= ' AND p.id = :id';
             $params['id'] = $id;
+        }
+
+        // ClientFence core patch: the client area of a site that keeps its records apart lists that site's invoices only (ClientFence\Site::recordScope()).
+        if ($clientArea && ($scope = \ClientFence\Site::scopeSql($this->di, 'p.site', 'p.client_id', 'site_scope')) !== null) {
+            $sql .= ' AND ' . $scope[0];
+            $params += $scope[1];
         }
 
         if ($id_nr) {
@@ -242,6 +248,12 @@ class Service implements InjectionAwareInterface
             $params['search_numeric_id'] = (int) preg_replace('/[^0-9]/', '', (string) $search);
             $params['search_like'] = '%' . $search . '%';
             $params['search'] = $search;
+        }
+
+        // ClientFence core patch: a staff list narrowed to one site (ClientFence\Site::where(), checked by the admin API).
+        if (isset($data[\ClientFence\Site::FILTER]) && ($site = \ClientFence\Site::where($this->di, $data[\ClientFence\Site::FILTER], 'p.site', 'cl.site')) !== null) {
+            $sql .= ' AND ' . $site[0];
+            $params += $site[1];
         }
 
         // ClientFence core patch: a count that skips the totals and the columns (Pagination's third
@@ -375,7 +387,12 @@ class Service implements InjectionAwareInterface
         $result['subtotal'] = $total;
         $result['total'] = $total + $tax;
         // ClientFence core patch: the EU VAT reverse-charge note (Invoice/EuVat.php).
-        $result['reverse_charge'] = EuVat::reverseCharge($this->di, $row, (float) $tax);
+        // ClientFence core patch: saved invoice views stay available when the reverse-charge policy cannot be read.
+        try {
+            $result['reverse_charge'] = EuVat::reverseCharge($this->di, $row, (float) $tax);
+        } catch (\ClientFence\SiteUnavailableException | \ClientFence\InformationException) {
+            $result['reverse_charge'] = false;
+        }
         $result['status'] = $row['status'];
         // ClientFence core patch: what an unpaid invoice has received and its balance due (WHMCS).
         $unpaid = $row['status'] === \Model_Invoice::STATUS_UNPAID;
@@ -419,7 +436,8 @@ class Service implements InjectionAwareInterface
          */
         $client = isset($row['client_id']) ? $this->di['db']->load('Client', $row['client_id']) : null;
         // ClientFence core patch (GitHub #51): seller details an invoice did not store come in its client's language.
-        $c = $systemService->getCompany($client instanceof \Model_Client ? ($client->lang ?: null) : null);
+        // ClientFence core patch: and from the invoice's site (ClientFence\Site), also on a staff page.
+        $c = \ClientFence\Site::within($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id), fn (): array => $systemService->getCompany($client instanceof \Model_Client ? ($client->lang ?: null) : null));
         $address = self::sellerAddress($c, $row['seller_address'] ?? null);
         // The PDF has three address lines: blank lines are dropped, a fourth or later line joins the third.
         $addressLines = array_values(array_filter(array_map('trim', explode("\n", $address)), static fn (string $line): bool => $line !== ''));
@@ -913,7 +931,24 @@ class Service implements InjectionAwareInterface
         /** @var \ClientFence\Mod\Currency\Repository\CurrencyRepository $currencyRepository */
         $currencyRepository = $currencyService->getCurrencyRepository();
 
-        $invoice->serie = (string) $systemService->getParamValue('invoice_series_paid');
+        // ClientFence core patch: an invoice of a site with its own series takes its paid prefix, and its next paid number
+        // when the series has one (ClientFence\NumberSeries); only here, so a paid invoice is never numbered twice.
+        $keep = false;
+        try {
+            $series = \ClientFence\NumberSeries::of($this->di, 'invoice', (int) $invoice->id);
+        } catch (\Throwable $e) {
+            // A payment is never refused for its number: the invoice keeps the one it has.
+            $this->di['logger']->warning('Invoice #%s keeps its number when paid: %s', $invoice->id, $e->getMessage());
+            [$series, $keep] = [null, true];
+        }
+        // A site's invoice numbered in that site's series (its module now off) keeps it: the core's paid prefix would
+        // print a number of the primary site's series.
+        $keep = $keep || ($series === null && $invoice->site !== null && (string) $invoice->serie !== (string) $systemService->getParamValue('invoice_series'));
+        // Without a next paid number it keeps its number: one issued before the site had this series keeps its prefix
+        // too, as that number is another counter's.
+        $keep = $keep || ($series !== null && $series->paidNext === null && (string) $invoice->serie !== $series->invoice);
+        // @phpstan-ignore nullsafe.neverNull (the invoice's site column may be NULL: then $series is null and $keep false)
+        $invoice->serie = $keep ? $invoice->serie : ($series?->paid ?? (string) $systemService->getParamValue('invoice_series_paid'));
         $invoice->approved = true;
 
         $currencyRate = $currencyRepository->getRateByCode((string) $invoice->currency);
@@ -925,7 +960,11 @@ class Service implements InjectionAwareInterface
         $invoice->status = \Model_Invoice::STATUS_PAID;
         $invoice->paid_at = date('Y-m-d H:i:s');
         $invoice->updated_at = date('Y-m-d H:i:s');
-        $this->di['db']->store($invoice);
+        if ($series !== null && $series->paidNext !== null) {
+            $this->storeNumbered($invoice, $series->paid, $series->paidNext);
+        } else {
+            $this->di['db']->store($invoice);
+        }
 
         $this->countIncome($invoice);
         $productService = $this->di['mod_service']('Product');
@@ -967,6 +1006,24 @@ class Service implements InjectionAwareInterface
      * The task execution markAsPaid() performs with $execute, for callers that must run it after
      * their own lock has been released.
      */
+    /**
+     * ClientFence core patch (CF-291): a payment's writes in one transaction. A rollback also takes back what they set on the
+     * caller's $invoice: a later save of that object (a note on Add New Order) wrote the paid status back without its payment.
+     */
+    private function inPaymentTransaction(\Model_Invoice $invoice, \Closure $work): mixed
+    {
+        $before = $invoice->unbox()->getProperties();
+        try {
+            return $this->di['dbal']->transactional($work);
+        } catch (\Throwable $e) {
+            foreach ($before as $column => $value) {
+                $invoice->{$column} = $value;
+            }
+
+            throw $e;
+        }
+    }
+
     private function executeInvoiceItemTasks(\Model_Invoice $invoice): void
     {
         $invoiceItemService = $this->di['mod_service']('Invoice', 'InvoiceItem');
@@ -1041,24 +1098,26 @@ class Service implements InjectionAwareInterface
             throw new InformationException('An Add funds invoice is paid in full only.');
         }
         $transactionService = $this->di['mod_service']('Invoice', 'Transaction');
-        $id = (int) $transactionService->create([
-            'invoice_id' => $invoice->id,
-            'gateway_id' => (int) $payGateway->id,
-            'currency' => $invoice->currency,
-            'amount' => $amount,
-            'txn_id' => $transactionId,
-            'source' => 'admin',
-        ]);
-        $transaction = $this->di['db']->getExistingModelById('Transaction', $id, 'Transaction not found');
-        // create() returns the processed transaction that already has this ID on the method.
-        if ($transaction->status === \Model_Transaction::STATUS_PROCESSED) {
-            throw new InformationException('This transaction ID is already recorded.');
-        }
-        // Claimed at once, so cron never hands it to the gateway's adapter; a failure leaves it an error, which cron skips.
-        if (!$transactionService->claimForProcessing($id)) {
-            throw new InformationException('Another request is being processed. Please try again.');
-        }
-        try {
+        // ClientFence core patch (CF-291): the receipt and its credit are written together. A failure between them kept the
+        // credit with the receipt unprocessed, and a retry made a new receipt and credited it again.
+        $id = $this->di['dbal']->transactional(function () use ($transactionService, $invoice, $payGateway, $amount, $transactionId): int {
+            $id = (int) $transactionService->create([
+                'invoice_id' => $invoice->id,
+                'gateway_id' => (int) $payGateway->id,
+                'currency' => $invoice->currency,
+                'amount' => $amount,
+                'txn_id' => $transactionId,
+                'source' => 'admin',
+            ]);
+            $transaction = $this->di['db']->getExistingModelById('Transaction', $id, 'Transaction not found');
+            // create() returns the processed transaction that already has this ID on the method.
+            if ($transaction->status === \Model_Transaction::STATUS_PROCESSED) {
+                throw new InformationException('This transaction ID is already recorded.');
+            }
+            // Claimed at once, so cron never hands it to the gateway's adapter.
+            if (!$transactionService->claimForProcessing($id)) {
+                throw new InformationException('Another request is being processed. Please try again.');
+            }
             $transaction->amount = $amount;
             $transaction->currency = $invoice->currency;
             $transactionService->debitTransaction($transaction);
@@ -1066,14 +1125,9 @@ class Service implements InjectionAwareInterface
             $transaction->note = sprintf('%s transaction No: %s', $payGateway->name ?: $payGateway->gateway, $transactionId);
             $transaction->updated_at = date('Y-m-d H:i:s');
             $this->di['db']->store($transaction);
-        } catch (\Throwable $e) {
-            $transaction->status = \Model_Transaction::STATUS_ERROR;
-            $transaction->error = $e->getMessage();
-            $transaction->updated_at = date('Y-m-d H:i:s');
-            $this->di['db']->store($transaction);
 
-            throw $e;
-        }
+            return $id;
+        });
         // As after a gateway part payment (CF-171): the fee is on what is left.
         if ($invoice->gateway_id && PendingPayments::forInvoice($this->di, (int) $invoice->id) === null) {
             GatewayFees::apply($this->di, $invoice, (int) $invoice->gateway_id);
@@ -1112,49 +1166,65 @@ class Service implements InjectionAwareInterface
         $gatewayCode = (string) ($payGateway->gateway ?? '');
         $manual = $gatewayCode === 'Custom' || (preg_match('/^[A-Za-z0-9_]+$/', $gatewayCode) === 1 && is_subclass_of($this->di['mod_service']('Invoice', 'PayGateway')->getAdapterClassName($payGateway), \Payment_Adapter_Custom::class));
         if (!$isDeposit || $invoiceTotal > 0) {
-            $transactionService = $this->di['mod_service']('Invoice', 'Transaction');
-            $newtx = $transactionService->create([
-                'invoice_id' => $invoice->id,
-                'gateway_id' => $invoice->gateway_id,
-                'currency' => $invoice->currency,
-                'status' => 'received',
-                'source' => 'admin',
-                'post' => [
+            // ClientFence core patch (CF-291): the receipt, the balance entries and the paid status are written together, as
+            // tryPayWithCredits() does; a failure left the invoice paid with the receipt unprocessed or an Add funds without its
+            // credit. The paid event and tasks run after the commit.
+            $result = $this->inPaymentTransaction($invoice, function () use ($invoice, $payGateway, $transactionId, $invoiceTotal, $isDeposit, $credited, $manual): bool {
+                $transactionService = $this->di['mod_service']('Invoice', 'Transaction');
+                $newtx = $transactionService->create([
                     'invoice_id' => $invoice->id,
+                    'gateway_id' => $invoice->gateway_id,
+                    'currency' => $invoice->currency,
+                    'status' => 'received',
+                    'source' => 'admin',
+                    'post' => [
+                        'invoice_id' => $invoice->id,
+                        'txn_id' => $transactionId,
+                    ],
                     'txn_id' => $transactionId,
-                ],
-                'txn_id' => $transactionId,
-            ]);
-            $transaction = $this->di['db']->getExistingModelById('Transaction', $newtx, 'Transaction not found');
-            if ((int) $transaction->invoice_id !== (int) $invoice->id) {
-                throw new InformationException('Transaction ID is already associated with another invoice.');
-            }
-            // ClientFence core patch (CF-177): create() returns a part payment that already has this ID; storing the rest on it
-            // would overwrite that payment's amount.
-            if ($transaction->status === \Model_Transaction::STATUS_PROCESSED) {
-                throw new InformationException('This transaction ID is already recorded.');
-            }
-            // Cron hands a received transaction to its gateway's adapter: claimed at once, so the card gateway is never called.
-            if (!$manual && !$this->di['mod_service']('Invoice', 'Transaction')->claimForProcessing((int) $transaction->id)) {
-                throw new InformationException('Another request is being processed. Please try again.');
-            }
-
-            if (!$isDeposit) {
-                $this->useRecordedPayments($invoice, $credited);
-            }
-            $result = $this->markAsPaid($invoice, false);
-            if ($result) {
-                if ($isDeposit) {
-                    $this->creditDepositBalanceIfNeeded($invoice, $payGateway, $transactionId, $invoiceTotal);
+                ]);
+                $transaction = $this->di['db']->getExistingModelById('Transaction', $newtx, 'Transaction not found');
+                if ((int) $transaction->invoice_id !== (int) $invoice->id) {
+                    throw new InformationException('Transaction ID is already associated with another invoice.');
                 }
-                $transaction->amount = $invoiceTotal;
-                $transaction->currency = $invoice->currency;
-                $transaction->status = \Model_Transaction::STATUS_PROCESSED;
-                // ClientFence core patch: pay_gateway has no title column; name is the method's label.
-                $gatewayTitle = $payGateway->name ?: $payGateway->gateway;
-                $transaction->note = (string) $transactionId !== '' ? sprintf('%s transaction No: %s', $gatewayTitle, $transactionId) : sprintf('%s manual payment', $gatewayTitle);
-                $transaction->updated_at = date('Y-m-d H:i:s');
-                $this->di['db']->store($transaction);
+                // ClientFence core patch (CF-177): create() returns a part payment that already has this ID; storing the rest on it
+                // would overwrite that payment's amount.
+                if ($transaction->status === \Model_Transaction::STATUS_PROCESSED) {
+                    throw new InformationException('This transaction ID is already recorded.');
+                }
+                // Cron hands a received transaction to its gateway's adapter: claimed at once, so the card gateway is never called.
+                if (!$manual && !$this->di['mod_service']('Invoice', 'Transaction')->claimForProcessing((int) $transaction->id)) {
+                    throw new InformationException('Another request is being processed. Please try again.');
+                }
+
+                if (!$isDeposit) {
+                    $this->useRecordedPayments($invoice, $credited);
+                }
+                $result = $this->markAsPaid($invoice, false, false, true);
+                if ($result) {
+                    if ($isDeposit) {
+                        $this->creditDepositBalanceIfNeeded($invoice, $payGateway, $transactionId, $invoiceTotal);
+                    }
+                    $transaction->amount = $invoiceTotal;
+                    $transaction->currency = $invoice->currency;
+                    $transaction->status = \Model_Transaction::STATUS_PROCESSED;
+                    // ClientFence core patch: pay_gateway has no title column; name is the method's label.
+                    $gatewayTitle = $payGateway->name ?: $payGateway->gateway;
+                    $transaction->note = (string) $transactionId !== '' ? sprintf('%s transaction No: %s', $gatewayTitle, $transactionId) : sprintf('%s manual payment', $gatewayTitle);
+                    $transaction->updated_at = date('Y-m-d H:i:s');
+                    $this->di['db']->store($transaction);
+                }
+
+                return $result;
+            });
+            if ($result) {
+                $this->firePaymentReceivedEvent($invoice);
+                $this->executeInvoiceItemTasks($invoice);
+                // ClientFence core patch (CF-182): a Mass Pay invoice's payment is on the balance now: it pays the invoices it
+                // lists. After the commit (they fire their own paid events) and after this invoice's own paid event and tasks.
+                if ($isDeposit) {
+                    MassPay::settle($this->di, $invoice);
+                }
             }
 
             return $result;
@@ -1237,10 +1307,6 @@ class Service implements InjectionAwareInterface
             'type' => 'invoice',
             'rel_id' => (string) $invoice->id,
         ]);
-        // ClientFence core patch (CF-182): a Mass Pay invoice's payment is on the balance now: it pays the invoices it lists.
-        if (MassPay::inItems($items)) {
-            MassPay::settle($this->di, $invoice);
-        }
     }
 
     public function validateAdminMarkAsPaidRequest(array $data, ?\Model_Invoice $invoice = null, bool $needsReference = true): \Model_PayGateway
@@ -1354,7 +1420,9 @@ class Service implements InjectionAwareInterface
             $currencyService = $this->di['mod_service']('currency');
             /** @var \ClientFence\Mod\Currency\Repository\CurrencyRepository $currencyRepository */
             $currencyRepository = $currencyService->getCurrencyRepository();
-            $currency = $currencyRepository->findDefault();
+            // ClientFence core patch: an invoice without a client currency uses its site’s default when supplied.
+            $site = \ClientFence\Site::forNew($this->di, (int) $client->id);
+            $currency = \ClientFence\Mod\Currency\Service::siteDefault($this->di, $site) ?? $currencyRepository->findDefault();
 
             if (!$currency instanceof Currency) {
                 throw new \ClientFence\Exception('Default currency not found');
@@ -1379,16 +1447,21 @@ class Service implements InjectionAwareInterface
         $model->text_2 = $data['text_2'] ?? $model->text_2;
         $model->created_at = date('Y-m-d H:i:s');
         $model->updated_at = date('Y-m-d H:i:s');
-        $invoiceId = $this->di['db']->store($model);
+        // ClientFence core patch: saved and numbered in one transaction, so a number that cannot be taken
+        // (ClientFence\NumberSeries) leaves no empty draft behind.
+        $invoiceId = $this->di['db']->transaction(function () use ($model): mixed {
+            $id = $this->di['db']->store($model);
+            $this->setInvoiceDefaults($model);
 
-        $this->setInvoiceDefaults($model);
+            return $id;
+        });
 
         if (isset($data['items']) && is_array($data['items'])) {
             $invoiceItemService = $this->di['mod_service']('Invoice', 'InvoiceItem');
             $typedGross = [];
             foreach ($data['items'] as $d) {
                 // ClientFence core patch (CF-137): lines staff type include the tax when prices do, as on the invoice form.
-                $staff = !empty($data['staff_lines']) && is_array($d) && $this->pricesIncludeTax();
+                $staff = !empty($data['staff_lines']) && is_array($d) && $this->pricesIncludeTax((int) $client->id);
                 $itemId = $invoiceItemService->addNew($model, $staff ? $this->staffLineNet($d, (float) $model->taxrate) : $d);
                 $typedGross[$itemId] = $staff ? ($d['price'] ?? null) : null;
             }
@@ -1442,15 +1515,12 @@ class Service implements InjectionAwareInterface
         return implode("\n", array_filter(array_map(static fn ($line): string => trim((string) $line), $lines), static fn (string $line): bool => $line !== ''));
     }
 
-    public function setInvoiceDefaults(\Model_Invoice $model): void
+    public function setInvoiceSeller(\Model_Invoice $model, ?string $locale): void
     {
-        $clientService = $this->di['mod_service']('Client');
         $systemService = $this->di['mod_service']('system');
-        $client = $this->di['db']->load('Client', $model->client_id);
         // ClientFence core patch (GitHub #51): the invoice keeps the seller name and address in its client's language.
-        $seller = $systemService->getCompany($client->lang ?: null);
-
-        $buyer = $clientService->toApiArray($client);
+        // ClientFence core patch: the seller of the site the invoice is on (ClientFence\Site), also when staff make it.
+        $seller = \ClientFence\Site::within($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $model->id), fn (): array => $systemService->getCompany($locale));
 
         $model->seller_company = $seller['name'] ?? null;
         $model->seller_company_vat = $seller['vat_number'] ?? null;
@@ -1458,6 +1528,42 @@ class Service implements InjectionAwareInterface
         $model->seller_address = self::sellerAddress($seller);
         $model->seller_phone = $seller['tel'] ?? null;
         $model->seller_email = $seller['email'] ?? null;
+    }
+
+    /**
+     * ClientFence core patch: an unpaid invoice takes the tax its site has for its client now, as staff changing the rate on
+     * Manage do: lines keep their price, or with prices that include tax the price with tax Manage shows (staffLineNet(),
+     * inclusiveCents()). No tax for the client, as a new invoice (applyInclusiveTax()): one exempt from tax where tax applies
+     * pays the price without tax; with no tax rule for them, the price with tax is kept at rate 0. The caller saves the invoice.
+     */
+    public function takeSiteTax(\Model_Invoice $invoice, \Model_Client $client): void
+    {
+        \ClientFence\Site::on($this->di, 'invoice', (int) $invoice->id, function () use ($invoice, $client): void {
+            $name = '';
+            $taxService = $this->di['mod_service']('Invoice', 'Tax');
+            $rate = $taxService->getTaxRateForClient($client, $name);
+            $gross = [];
+            if ($this->pricesIncludeTax((int) $client->id) && ((float) $rate > 0 || (float) $taxService->getLocationTaxRate($client) <= 0)) {
+                $lines = $this->di['dbal']->fetchAllKeyValue('SELECT id, price FROM invoice_item WHERE invoice_id = ? AND type <> ? AND taxed = 1', [(int) $invoice->id, \Model_InvoiceItem::TYPE_DEPOSIT]);
+                foreach ($lines as $id => $price) {
+                    $gross[$id] = round((float) $price * (100 + (float) $invoice->taxrate) / 100, 2);
+                    $this->di['dbal']->update('invoice_item', ['price' => $this->staffLineNet(['taxed' => 1, 'price' => $gross[$id]], (float) $rate)['price']], ['id' => $id]);
+                }
+            }
+            $invoice->taxname = $name;
+            $invoice->taxrate = $rate;
+            $invoice->tax_adjust = $this->inclusiveCents($invoice, $gross);
+            $invoice->updated_at = date('Y-m-d H:i:s');
+        });
+    }
+
+    public function setInvoiceDefaults(\Model_Invoice $model): void
+    {
+        $clientService = $this->di['mod_service']('Client');
+        $systemService = $this->di['mod_service']('system');
+        $client = $this->di['db']->load('Client', $model->client_id);
+        $this->setInvoiceSeller($model, $client->lang ?: null);
+        $buyer = $clientService->toApiArray($client);
 
         $model->buyer_first_name = $buyer['first_name'] ?? null;
         $model->buyer_last_name = $buyer['last_name'] ?? null;
@@ -1486,8 +1592,10 @@ class Service implements InjectionAwareInterface
         $due_time = strtotime("+{$invoice_due_days} day");
         $model->due_at = date('Y-m-d H:i:s', $due_time);
 
+        // ClientFence core patch: an invoice of a site with its own series is numbered in it when it is saved below (ClientFence\NumberSeries).
+        $series = \ClientFence\NumberSeries::of($this->di, 'invoice', (int) $model->id);
         $model->serie = $systemService->getParamValue('invoice_series');
-        $model->nr = $this->getNextInvoiceNumber();
+        $model->nr = $series === null ? $this->getNextInvoiceNumber() : null;
         $model->hash = bin2hex(random_bytes(random_int(15, 30)));
         $model->hash_expires_at = $this->computeHashExpiration();
 
@@ -1506,7 +1614,24 @@ class Service implements InjectionAwareInterface
             $model->text_2 = $defaultNote;
         }
 
-        $this->di['db']->store($model);
+        if ($series !== null) {
+            $this->storeNumbered($model, $series->invoice, $series->invoiceNext);
+        } else {
+            $this->di['db']->store($model);
+        }
+    }
+
+    /**
+     * ClientFence: gives an invoice the next number of `$counter`'s series (with prefix `$serie`, by default `$counter`)
+     * and saves it in one transaction, so a save that fails gives the number back (ClientFence\NumberSeries).
+     */
+    private function storeNumbered(\Model_Invoice $model, string $counter, int $next, ?string $serie = null): void
+    {
+        $this->di['db']->transaction(function () use ($model, $counter, $next, $serie): void {
+            $model->serie = $serie ?? $counter;
+            $model->nr = \ClientFence\NumberSeries::take($this->di['dbal'], $counter, $next);
+            $this->di['db']->store($model);
+        });
     }
 
     public function approveInvoice(\Model_Invoice $invoice, array $data): bool
@@ -1559,8 +1684,11 @@ class Service implements InjectionAwareInterface
         }
     }
 
-    /** ClientFence core patch: $withoutFee when only account credit pays (not after a gateway payment): no gateway fee (GatewayFees.php). */
-    public function tryPayWithCredits(\Model_Invoice $invoice, bool $withoutFee = false): bool
+    /**
+     * ClientFence core patch: $withoutFee when only account credit pays (not after a gateway payment): no gateway fee (GatewayFees.php).
+     * $deferEvents: the caller fires the paid event and runs the tasks after its own transaction commits (applyCredit()).
+     */
+    public function tryPayWithCredits(\Model_Invoice $invoice, bool $withoutFee = false, bool $deferEvents = false): bool
     {
         if (!$invoice->approved) {
             return false;
@@ -1671,8 +1799,10 @@ class Service implements InjectionAwareInterface
             $this->di['dbal']->fetchOne('SELECT RELEASE_LOCK(:lock_name)', ['lock_name' => $lockName]);
         }
 
-        $this->firePaymentReceivedEvent($invoice);
-        $this->executeInvoiceItemTasks($invoice);
+        if (!$deferEvents) {
+            $this->firePaymentReceivedEvent($invoice);
+            $this->executeInvoiceItemTasks($invoice);
+        }
 
         return true;
     }
@@ -1719,46 +1849,53 @@ class Service implements InjectionAwareInterface
         if ($amount <= 0) {
             throw new InformationException('Enter an amount greater than zero.');
         }
-        // ClientFence core patch: credit pays without the gateway fee; what it leaves due gets it again (GatewayFees.php).
-        $fee = GatewayFees::remove($this->di, $invoice);
         $covered = false;
 
         try {
-            $covered = Tools::withLock($this->di, 'fb:credit_payment:client:' . (int) $invoice->client_id, function () use ($invoice, $amount, $fee): bool {
-                $current = $this->di['dbal']->fetchAssociative('SELECT * FROM invoice WHERE id = ?', [$invoice->id]);
-                if ($current === false || $current['status'] !== \Model_Invoice::STATUS_UNPAID) {
-                    throw new InformationException('Credit can only be applied to an unpaid invoice.');
-                }
-                foreach ($current as $column => $value) {
-                    $invoice->{$column} = $value;
-                }
-                if ($this->isInvoiceTypeDeposit($invoice)) {
-                    throw new InformationException('You may not pay a deposit invoice with this payment gateway.');
-                }
-                $client = $this->di['db']->getExistingModelById('Client', (int) $invoice->client_id, 'Client not found');
-                if (strtoupper((string) $client->currency) !== strtoupper((string) $invoice->currency)) {
-                    throw new InformationException('The credit is in :currency and cannot pay an invoice in another currency.', [':currency' => $client->currency]);
-                }
-                $due = $this->getBalanceDue($invoice);
-                $max = min($due, $this->getFreeCredit((int) $client->id));
-                // ClientFence core patch: an amount asked with the fee still on the invoice pays what is due without it.
-                if ($amount <= round($due + $fee, 2)) {
-                    $amount = min($amount, $due);
-                }
-                if ($amount > $max) {
-                    throw new InformationException('You can apply at most :amount.', [':amount' => number_format(max(0.0, $max), 2) . ' ' . $invoice->currency]);
-                }
-                $this->di['dbal']->insert('invoice_credit', ['invoice_id' => $invoice->id, 'client_id' => $client->id, 'amount' => $amount, 'created_at' => date('Y-m-d H:i:s')]);
+            // ClientFence core patch (CF-291): the fee removal, the credit set aside and the payment it covers are written
+            // together; a failure left the fee removed and the credit set aside on an unpaid invoice. The paid event and tasks
+            // run after the commit.
+            $paid = Tools::withLock($this->di, 'fb:credit_payment:client:' . (int) $invoice->client_id, function () use ($invoice, $amount, &$covered): bool {
+                return $this->inPaymentTransaction($invoice, function () use ($invoice, $amount, &$covered): bool {
+                    // ClientFence core patch: credit pays without the gateway fee; what it leaves due gets it again (GatewayFees.php).
+                    $fee = GatewayFees::remove($this->di, $invoice);
+                    $current = $this->di['dbal']->fetchAssociative('SELECT * FROM invoice WHERE id = ?', [$invoice->id]);
+                    if ($current === false || $current['status'] !== \Model_Invoice::STATUS_UNPAID) {
+                        throw new InformationException('Credit can only be applied to an unpaid invoice.');
+                    }
+                    foreach ($current as $column => $value) {
+                        $invoice->{$column} = $value;
+                    }
+                    if ($this->isInvoiceTypeDeposit($invoice)) {
+                        throw new InformationException('You may not pay a deposit invoice with this payment gateway.');
+                    }
+                    $client = $this->di['db']->getExistingModelById('Client', (int) $invoice->client_id, 'Client not found');
+                    if (strtoupper((string) $client->currency) !== strtoupper((string) $invoice->currency)) {
+                        throw new InformationException('The credit is in :currency and cannot pay an invoice in another currency.', [':currency' => $client->currency]);
+                    }
+                    $due = $this->getBalanceDue($invoice);
+                    $max = min($due, $this->getFreeCredit((int) $client->id));
+                    // ClientFence core patch: an amount asked with the fee still on the invoice pays what is due without it.
+                    if ($amount <= round($due + $fee, 2)) {
+                        $amount = min($amount, $due);
+                    }
+                    if ($amount > $max) {
+                        throw new InformationException('You can apply at most :amount.', [':amount' => number_format(max(0.0, $max), 2) . ' ' . $invoice->currency]);
+                    }
+                    $this->di['dbal']->insert('invoice_credit', ['invoice_id' => $invoice->id, 'client_id' => $client->id, 'amount' => $amount, 'created_at' => date('Y-m-d H:i:s')]);
+                    $covered = $amount >= $due;
 
-                return $amount >= $due;
+                    return $covered && $this->tryPayWithCredits($invoice, false, true);
+                });
             });
         } finally {
             if (!$covered && $invoice->gateway_id) {
                 GatewayFees::apply($this->di, $invoice, (int) $invoice->gateway_id);
             }
         }
-        if ($covered) {
-            $this->tryPayWithCredits($invoice);
+        if ($paid) {
+            $this->firePaymentReceivedEvent($invoice);
+            $this->executeInvoiceItemTasks($invoice);
         }
 
         return true;
@@ -1876,7 +2013,9 @@ class Service implements InjectionAwareInterface
                 throw new InformationException('Refunds are handled by hand (Invoice settings), so this refund cannot be recorded.');
             }
             if ($refunded <= 0 && ($amount === null || round($amount, 2) === round($this->getTotalWithTax($invoice), 2))) {
-                $result = $this->refundInvoiceLocked($invoice, $note);
+                // ClientFence core patch: a refund invoice is on the site of the invoice it refunds (ClientFence\Site::on()).
+                // ClientFence core patch: a refund is recorded also for a lapsed or retired brand: the money has moved.
+                $result = \ClientFence\Site::on($this->di, 'invoice', (int) $invoice->id, fn (): ?int => $this->refundInvoiceLocked($invoice, $note), false);
                 if ($toCredit && $result !== null) {
                     $this->refundToCredit($invoice, round($this->getTotalWithTax($invoice), 2), $result);
                 }
@@ -2300,8 +2439,13 @@ class Service implements InjectionAwareInterface
                     $this->addNote($new, $note);
                 }
 
-                if ($logic == 'negative_invoice') {
-                    $new->serie = (string) $systemService->getParamValue('invoice_series_paid') ?: $invoice->serie;
+                // ClientFence core patch: on a site with its own series, the refund invoice takes its paid series, or the paid prefix with the next invoice number (ClientFence\NumberSeries).
+                $series = $logic == 'negative_invoice' ? \ClientFence\NumberSeries::of($this->di, 'invoice', (int) $new->id) : null;
+                if ($series !== null) {
+                    $this->storeNumbered($new, $series->paidNext !== null ? $series->paid : $series->invoice, $series->paidNext ?? $series->invoiceNext, $series->paid);
+                } elseif ($logic == 'negative_invoice') {
+                    // ClientFence core patch: the core counter goes with the core prefix: the source's may be a site series' (NumberSeries).
+                    $new->serie = (string) $systemService->getParamValue('invoice_series_paid') ?: (string) $systemService->getParamValue('invoice_series');
                     // ClientFence core patch: refund documents share the invoice series and must reserve its next number.
                     $new->nr = $this->getNextInvoiceNumber();
                     $this->di['db']->store($new);
@@ -2340,6 +2484,13 @@ class Service implements InjectionAwareInterface
     // is released; a plain read in another request would still see the old counter until then.
     private function numberCreditNote(\Model_Invoice $new): void
     {
+        // ClientFence core patch: a credit note of a site with its own series is numbered in it (ClientFence\NumberSeries).
+        $series = \ClientFence\NumberSeries::of($this->di, 'invoice', (int) $new->id);
+        if ($series !== null) {
+            $this->storeNumbered($new, $series->creditNote, $series->creditNoteNext);
+
+            return;
+        }
         $systemService = $this->di['mod_service']('system');
         Tools::withLock($this->di, 'fb:invoice_cn_number', function () use ($systemService, $new): void {
             $next_nr = $this->di['dbal']->fetchOne('SELECT value FROM setting WHERE param = ? FOR UPDATE', ['invoice_cn_starting_number']) ?: 1;
@@ -2358,6 +2509,12 @@ class Service implements InjectionAwareInterface
      * counted: the money stays as account credit.
      */
     public function creditNote(int $sourceId, string $title, float $net, bool $taxed, string $note, ?int $orderId = null, ?float $total = null): int
+    {
+        // On the site of the invoice it is for (ClientFence\Site::on()); also for a lapsed or retired brand: it records credit given back.
+        return \ClientFence\Site::on($this->di, 'invoice', $sourceId, fn (): int => $this->creditNoteOnSite($sourceId, $title, $net, $taxed, $note, $orderId, $total), false);
+    }
+
+    private function creditNoteOnSite(int $sourceId, string $title, float $net, bool $taxed, string $note, ?int $orderId, ?float $total): int
     {
         $source = $this->di['db']->getExistingModelById('Invoice', $sourceId, 'Invoice not found');
         $new = $this->di['db']->dispense('Invoice');
@@ -2410,7 +2567,9 @@ class Service implements InjectionAwareInterface
         // charged again later), or showed a payment it never had.
         $result = Tools::withLock($this->di, 'fb:credit_payment:client:' . (int) $model->client_id, function () use ($model, $data): bool {
             $this->refreshStatus($model);
-            return $this->updateInvoiceLocked($model, $data);
+
+            // ClientFence core patch: an invoice is edited with its own site's tax policy (ServiceTax::siteSettings()).
+            return \ClientFence\Site::on($this->di, 'invoice', (int) $model->id, fn (): bool => $this->updateInvoiceLocked($model, $data));
         });
         // After the lock: tryPayWithCredits() takes it itself.
         $this->payIfCovered($model);
@@ -2446,7 +2605,7 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch (CF-137): with prices that include tax, a price typed on a taxed line includes the tax, as
         // at checkout (WHMCS Inclusive Tax); before the amount check, so a line saved as shown is unchanged.
         $typedGross = [];
-        if ($this->pricesIncludeTax()) {
+        if ($this->pricesIncludeTax((int) $model->client_id)) {
             $rate = (float) ($data['taxrate'] ?? $model->taxrate);
             if (isset($data['new_item']) && is_array($data['new_item'])) {
                 $typedGross['new'] = $data['new_item']['price'] ?? null;
@@ -2489,6 +2648,7 @@ class Service implements InjectionAwareInterface
 
         $this->di['events_manager']->fire(['event' => 'onBeforeAdminInvoiceUpdate', 'params' => $data]);
 
+        $model->status = $markPaid ? $previousStatus : ($data['status'] ?? (empty($model->status) ? null : $model->status));
         $previousGateway = $model->gateway_id;
         if (!empty($data['gateway_id'])) {
             $gateway = $this->di['db']->load('PayGateway', $data['gateway_id']);
@@ -2497,6 +2657,10 @@ class Service implements InjectionAwareInterface
             }
             if (!$gateway->enabled) {
                 throw new InformationException('Payment gateway is not enabled');
+            }
+            // ClientFence core patch: only a newly chosen method must be one the invoice's categories allow.
+            if (!$markPaid && (int) $data['gateway_id'] !== (int) $previousGateway) {
+                ServicePayGateway::assertInvoiceGateway($this->di, $model, (int) $data['gateway_id']);
             }
             $model->gateway_id = intval($data['gateway_id']);
         } elseif (array_key_exists('gateway_id', $data) && $data['gateway_id'] === null) {
@@ -2539,7 +2703,6 @@ class Service implements InjectionAwareInterface
 
         $model->serie = $data['serie'] ?? (empty($model->serie) ? null : $model->serie);
         $model->nr = $data['nr'] ?? (empty($model->nr) ? null : $model->nr);
-        $model->status = $markPaid ? $previousStatus : ($data['status'] ?? (empty($model->status) ? null : $model->status));
         // ClientFence core patch (QA r10 C-6): a payment recorded here is booked when it is recorded, as Mark as paid does (a
         // date before it put a renewal paid after a downgrade before that credit, so a refund counted it as funding it).
         if ($markPaid) {
@@ -2636,9 +2799,18 @@ class Service implements InjectionAwareInterface
         return true;
     }
 
-    /** ClientFence: whether catalog prices include tax ("Prices include tax" in the Tax settings, WHMCS Inclusive Tax). */
-    public function pricesIncludeTax(): bool
+    /**
+     * ClientFence: whether catalog prices include tax ("Prices include tax" in the Tax settings, WHMCS Inclusive Tax), for
+     * work for client `$clientId` (0: none) on its site (ServiceTax::siteSettings()).
+     */
+    public function pricesIncludeTax(int $clientId = 0): bool
     {
+        // ClientFence core patch: a site's own tax policy replaces the Tax settings.
+        $site = ServiceTax::siteSettings($this->di, $clientId);
+        if ($site !== null) {
+            return $site['enabled'] && $site['inclusive'];
+        }
+
         return (int) $this->di['dbal']->fetchOne("SELECT COUNT(*) FROM setting WHERE param IN ('tax_enabled', 'tax_inclusive') AND value = '1'") === 2;
     }
 
@@ -2650,7 +2822,7 @@ class Service implements InjectionAwareInterface
      */
     public function applyInclusiveTax(\Model_Invoice $invoice): void
     {
-        if (!$this->pricesIncludeTax()) {
+        if (!$this->pricesIncludeTax((int) $invoice->client_id)) {
             return;
         }
         $rate = (float) $invoice->taxrate;
@@ -2691,7 +2863,7 @@ class Service implements InjectionAwareInterface
     private function inclusiveCents(\Model_Invoice $invoice, array $typedGross = []): float
     {
         $rate = (float) $invoice->taxrate;
-        if ($rate <= 0 || !$this->pricesIncludeTax()) {
+        if ($rate <= 0 || !$this->pricesIncludeTax((int) $invoice->client_id)) {
             return 0.0;
         }
         $lines = $this->di['dbal']->fetchAllAssociative('SELECT id, price, quantity FROM invoice_item WHERE invoice_id = ? AND type <> ? AND taxed = 1', [(int) $invoice->id, \Model_InvoiceItem::TYPE_DEPOSIT]);
@@ -2856,11 +3028,7 @@ class Service implements InjectionAwareInterface
         // request within a minute of a paid renewal (a double click, or staff and the client at once) is refused: it
         // charged the client twice for one period.
         $invoice = Tools::withLock($this->di, 'fb:renewal:order:' . (int) $model->id, function () use ($model, $due_days): \Model_Invoice {
-            $paidAt = $this->di['dbal']->fetchOne(
-                'SELECT MAX(i.paid_at) FROM invoice i JOIN invoice_item ii ON ii.invoice_id = i.id WHERE ii.type = ? AND ii.rel_id = ? AND i.status = ?',
-                [\Model_InvoiceItem::TYPE_ORDER, (string) $model->id, \Model_Invoice::STATUS_PAID]
-            );
-            if (is_string($paidAt) && strtotime($paidAt) > time() - 60) {
+            if ($this->renewedMomentAgo((int) $model->id)) {
                 throw new \ClientFence\InformationException('This order was renewed a moment ago. Reload the page to see it.');
             }
             $invoice = $this->generateForOrder($model, $due_days);
@@ -2939,9 +3107,27 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: one renewal invoice per order. Under the order's lock the unpaid invoice is
         // read again: "Renew Now" clicked twice made two invoices, each paid from credit.
         return Tools::withLock($this->di, 'fb:renewal:order:' . (int) $order->id, function () use ($order, $due_days) {
-            $unpaid = $this->di['dbal']->fetchOne('SELECT unpaid_invoice_id FROM client_order WHERE id = ?', [$order->id]);
-            if ($unpaid) {
-                $order->unpaid_invoice_id = (int) $unpaid;
+            if (\ClientFence\ServiceTypes::usage($this->di) !== []) {
+                // ClientFence core patch: renewal usage and pricing need the order as it stands after waiting for its lock.
+                $current = $this->di['dbal']->fetchAssociative('SELECT * FROM client_order WHERE id = ?', [$order->id]);
+                // An order moved to another client while this waited is not renewed for the caller that checked the old one.
+                if ($current === false || (int) $current['client_id'] !== (int) $order->client_id) {
+                    throw new InformationException('Order not found');
+                }
+                $bean = $order->unbox();
+                // A stored model keeps its load-time history, so only a model with unsaved changes keeps edited fields.
+                $edited = (bool) $bean->getMeta('changed');
+                foreach ($current as $field => $value) {
+                    if ($field === 'unpaid_invoice_id' || !$edited || $bean->old($field) === $order->{$field}) {
+                        $order->{$field} = $value;
+                    }
+                }
+                $bean->setMeta('sys.orig', $current);
+            } else {
+                $unpaid = $this->di['dbal']->fetchOne('SELECT unpaid_invoice_id FROM client_order WHERE id = ?', [$order->id]);
+                if ($unpaid) {
+                    $order->unpaid_invoice_id = (int) $unpaid;
+                }
             }
 
             return $this->generateForOrderLocked($order, $due_days);
@@ -2964,7 +3150,8 @@ class Service implements InjectionAwareInterface
         }
 
         // ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php).
-        $renewalLine = $productService->inCurrency((string) $order->currency)->getProductRenewalLineConfig($product, $config);
+        // ClientFence core patch: the renewal price of the order's own site, on the invoice and the domain page alike.
+        $renewalLine = $productService->inCurrency((string) $order->currency, \ClientFence\Mod\Product\CurrencyPrices::orderSite($this->di, (int) $order->id))->getProductRenewalLineConfig($product, $config);
         $price = $renewalLine['price'] * $rate;
         // ClientFence core patch: a free domain renews free while its hosting lasts (WHMCS free domain renewal).
         if ($productService->hasFreeDomainRenewal((int) $order->id)) {
@@ -3008,28 +3195,43 @@ class Service implements InjectionAwareInterface
             // As the renewal invoice: the order's recurring promotion, else the client's recurring automatic one (not stored here).
             $promo = $productService->getRenewalPromoAdjustment($order, (float) $line['price'], (float) $years)
                 ?? $productService->getAutoRenewalPromoAdjustment($order, $client, (float) $line['price'], (float) $years, true);
-        } catch (\ClientFence\Exception) {
+            // ClientFence core patch: a site that cannot price the renewal now leaves the line out too.
+        } catch (\ClientFence\Exception|\ClientFence\SiteUnavailableException) {
             return null; // no renewal price (a TLD not on sale here): the page leaves the line out, the renewal says why
         } finally {
             [$order->period, $order->config] = $kept;
         }
         // Rounded as the stored invoice lines are: the price per year, then the discount line.
         [$unit, $off] = [round($line['price'], 2), round((float) ($promo['discount_amount'] ?? 0), 2)];
-        // Prices that include tax lose it for a client exempt from tax (applyInclusiveTax()).
-        $taxService = $this->di['mod_service']('Invoice', 'Tax');
-        if ($this->pricesIncludeTax() && (float) $taxService->getTaxRateForClient($client) <= 0 && ($rate = (float) $taxService->getLocationTaxRate($client)) > 0) {
-            [$unit, $off] = [round($unit * 100 / (100 + $rate), 2), round($off * 100 / (100 + $rate), 2)];
-        }
-        $amount = max(0.0, $unit * $years - $off);
-        // Prices without tax: the invoice adds it on the line total (taxOf()).
-        if (!$this->pricesIncludeTax()) {
-            $amount += self::taxOf($amount, (float) $taxService->getTaxRateForClient($client), 0.0);
+        // ClientFence core patch: the tax of the renewal invoice, made on the order's site (ServiceTax::siteSettings()).
+        // ClientFence core patch: an unavailable site hides the renewal preview without blocking the domain page.
+        try {
+            $amount = \ClientFence\Site::on($this->di, 'order', (int) $order->id, function () use ($client, $unit, $off, $years): float {
+                // Prices that include tax lose it for a client exempt from tax (applyInclusiveTax()).
+                $taxService = $this->di['mod_service']('Invoice', 'Tax');
+                $inclusive = $this->pricesIncludeTax((int) $client->id);
+                if ($inclusive && (float) $taxService->getTaxRateForClient($client) <= 0 && ($rate = (float) $taxService->getLocationTaxRate($client)) > 0) {
+                    [$unit, $off] = [round($unit * 100 / (100 + $rate), 2), round($off * 100 / (100 + $rate), 2)];
+                }
+                $amount = max(0.0, $unit * $years - $off);
+
+                // Prices without tax: the invoice adds it on the line total (taxOf()).
+                return $inclusive ? $amount : $amount + self::taxOf($amount, (float) $taxService->getTaxRateForClient($client), 0.0);
+            });
+        } catch (\ClientFence\SiteUnavailableException) {
+            return null;
         }
 
         return ['amount' => round($amount, 2), 'years' => $years, 'free' => $productService->hasFreeDomainRenewal((int) $order->id)];
     }
 
     protected function generateForOrderLocked(\Model_ClientOrder $order, $due_days = null, ?\Model_Invoice $into = null, bool $finish = true)
+    {
+        // ClientFence core patch: an order's invoice is on the order's site (ClientFence\Site::on()).
+        return \ClientFence\Site::on($this->di, 'order', (int) $order->id, fn () => $this->generateForOrderOnSite($order, $due_days, $into, $finish));
+    }
+
+    private function generateForOrderOnSite(\Model_ClientOrder $order, $due_days, ?\Model_Invoice $into, bool $finish)
     {
         // check if we do have invoice prepared already
         if ($order->unpaid_invoice_id !== null) {
@@ -3042,6 +3244,7 @@ class Service implements InjectionAwareInterface
             $orderService->unsetUnpaidInvoice($order);
         }
 
+        $endingPeriod = (string) $order->period;
         $price = $order->price;
         $line = [
             'price' => $order->price,
@@ -3087,9 +3290,12 @@ class Service implements InjectionAwareInterface
             $proforma->approved = false;
             $proforma->created_at = date('Y-m-d H:i:s');
             $proforma->updated_at = date('Y-m-d H:i:s');
-            $this->di['db']->store($proforma);
-
-            $this->setInvoiceDefaults($proforma);
+            // ClientFence core patch: saved and numbered in one transaction, so a renewal whose number cannot be taken
+            // (ClientFence\NumberSeries) leaves no empty draft for the next cron run to add to.
+            $this->di['db']->transaction(function () use ($proforma): void {
+                $this->di['db']->store($proforma);
+                $this->setInvoiceDefaults($proforma);
+            });
         }
 
         $invoiceItemService = $this->di['mod_service']('Invoice', 'InvoiceItem');
@@ -3101,7 +3307,7 @@ class Service implements InjectionAwareInterface
             : \Model_InvoiceItem::TASK_RENEW;
         $invoiceItemService->generateFromOrder($proforma, $order, $task, $price, $line);
         if ($task === \Model_InvoiceItem::TASK_RENEW) {
-            $this->addUsageLines($proforma, $order);
+            $this->addUsageLines($proforma, $order, $endingPeriod);
         }
         if ($finish) {
             $this->finishRenewalInvoice($proforma, $order, $due_days);
@@ -3115,16 +3321,48 @@ class Service implements InjectionAwareInterface
      * addUsageLine() (ServiceTypes, with the module's contract), in module-name order. A module that fails loses only the
      * lines it added in that call, logged. A gateway subscription pays a fixed amount, so its orders get no usage.
      */
-    private function addUsageLines(\Model_Invoice $invoice, \Model_ClientOrder $order): void
+    private function addUsageLines(\Model_Invoice $invoice, \Model_ClientOrder $order, string $endingPeriod): void
     {
         $modules = \ClientFence\ServiceTypes::usage($this->di);
         if ($modules === [] || $this->di['mod_service']('Invoice', 'Subscription')->hasGatewaySubscriptionForOrder($order)) {
             return;
         }
+
+        // ClientFence core patch: usage after an early invoice's cutoff stays available for the next invoice.
+        $issuedAt = time();
+        $expiry = $order->expires_at;
+        $timestamp = strtotime((string) $expiry);
+        $end = $timestamp !== false && date('Y-m-d H:i:s', $timestamp) === $expiry ? $timestamp : null;
+        try {
+            $period = $endingPeriod ? $this->di['period']($endingPeriod)->getCode() : null;
+        } catch (\ClientFence\Exception) {
+            $period = null;
+        }
+        $start = null;
+        if ($end !== null && $period !== null) {
+            $orderService = $this->di['mod_service']('Order');
+            $anchor = $orderService->orderActivatedAt($order);
+            $anchorTime = strtotime((string) $anchor);
+            if ($anchorTime === false || date('Y-m-d H:i:s', $anchorTime) !== $anchor) {
+                $anchor = null;
+            }
+            $start = $orderService->periodEnd($period, $end, $anchor, -1, $orderService->prorataDay($order));
+            $activated = strtotime((string) $order->activated_at);
+            if ($activated !== false && date('Y-m-d H:i:s', $activated) === $order->activated_at) {
+                $start = max($start, $activated);
+            }
+            $start = $start < $end ? $start : null;
+        }
+        $context = [
+            'period' => $period,
+            'period_start' => $start,
+            'period_end' => $end,
+            'observed_cutoff' => min($issuedAt, $end ?? $issuedAt),
+        ];
         foreach ($modules as $module) {
             $last = (int) $this->di['dbal']->fetchOne('SELECT COALESCE(MAX(id), 0) FROM invoice_item WHERE invoice_id = ?', [(int) $invoice->id]);
             try {
-                $this->di['mod_service']($module)->bill_usage($invoice, $order);
+                $this->di['mod_service']($module)->bill_usage($invoice, $order, $context);
             } catch (\Throwable $e) {
                 // All or nothing per module: a line it added before it failed goes too.
                 $this->di['dbal']->executeStatement("DELETE FROM invoice_item WHERE invoice_id = ? AND rel_id = ? AND unit = 'usage' AND id > ?", [(int) $invoice->id, (string) $order->id, $last]);
@@ -3154,7 +3392,12 @@ class Service implements InjectionAwareInterface
     {
         $id = $order->gateway_id ? $this->di['mod_service']('Invoice', 'PayGateway')->enabledFor((int) $order->gateway_id, (string) $order->currency) : null;
 
-        return $id !== null && !$this->di['mod_service']('Invoice', 'Subscription')->hasGatewaySubscriptionForOrder($order) ? $id : null;
+        if ($id === null || $this->di['mod_service']('Invoice', 'Subscription')->hasGatewaySubscriptionForOrder($order)) {
+            return null;
+        }
+        $allowed = ServicePayGateway::orderCategoryGateways($this->di, [(int) $order->id]);
+
+        return $allowed === null || in_array($id, $allowed, true) ? $id : null;
     }
 
     protected function finishRenewalInvoice(\Model_Invoice $proforma, \Model_ClientOrder $order, $due_days = null): void
@@ -3185,38 +3428,51 @@ class Service implements InjectionAwareInterface
      * by a gateway subscription, or with an unpaid invoice already, keeps its own: those are returned for the
      * one-by-one path.
      */
-    protected function renewTogether(array $ids, $orderService): array
+    protected function renewTogether(array $ids, $orderService, bool $dueOnly = true, ?int &$invoiceId = null): array
     {
         $subscriptions = $this->di['mod_service']('Invoice', 'Subscription');
         $alone = [];
-        $invoice = $first = null;
+        $invoice = $first = $allowed = null;
         foreach ($ids as $id) {
             try {
-                Tools::withLock($this->di, 'fb:renewal:order:' . $id, function () use ($id, $orderService, $subscriptions, &$alone, &$invoice, &$first): void {
-                    if ($orderService->getSoonExpiringActiveOrders(['id' => $id]) === []) {
+                Tools::withLock($this->di, 'fb:renewal:order:' . $id, function () use ($id, $orderService, $dueOnly, $subscriptions, &$alone, &$invoice, &$first, &$allowed): void {
+                    if ($dueOnly && $orderService->getSoonExpiringActiveOrders(['id' => $id]) === []) {
                         return;
                     }
                     $order = $this->di['db']->getExistingModelById('ClientOrder', $id);
                     $unpaid = $this->di['dbal']->fetchOne('SELECT unpaid_invoice_id FROM client_order WHERE id = ?', [$id]);
                     $order->unpaid_invoice_id = $unpaid ? (int) $unpaid : null;
                     $existing = $unpaid ? $this->di['db']->load('Invoice', (int) $unpaid) : null;
-                    if (($existing instanceof \Model_Invoice && $existing->status === \Model_Invoice::STATUS_UNPAID) || $subscriptions->hasGatewaySubscriptionForOrder($order)) {
+                    // A staff selection sent twice goes one by one, where renewInvoice() refuses a renewal paid a moment ago.
+                    if (($existing instanceof \Model_Invoice && $existing->status === \Model_Invoice::STATUS_UNPAID) || $subscriptions->hasGatewaySubscriptionForOrder($order) || (!$dueOnly && $this->renewedMomentAgo($id))) {
+                        $alone[] = $id;
+
+                        return;
+                    }
+                    $gateways = ServicePayGateway::orderCategoryGateways($this->di, [$id]);
+                    $common = $allowed === null ? $gateways : ($gateways === null ? $allowed : array_intersect($allowed, $gateways));
+                    if ($common === []) {
                         $alone[] = $id;
 
                         return;
                     }
                     $invoice = $this->generateForOrderLocked($order, null, $invoice, false);
                     $first ??= $order;
+                    $allowed = $common;
                 });
             } catch (\Exception $e) {
                 $this->di['logger']->warning($e->getMessage());
             }
         }
         if ($invoice instanceof \Model_Invoice && $first instanceof \Model_ClientOrder) {
+            $invoiceId = (int) $invoice->id;
             try {
-                $this->finishRenewalInvoice($invoice, $first);
-                $this->applyPartCreditToRenewal($invoice);
-                $this->approveInvoice($invoice, ['id' => $invoice->id, 'use_credits' => true]);
+                // On the orders' site, as one order's renewal (generateForOrderLocked()).
+                \ClientFence\Site::on($this->di, 'order', (int) $first->id, function () use ($invoice, $first): void {
+                    $this->finishRenewalInvoice($invoice, $first);
+                    $this->applyPartCreditToRenewal($invoice);
+                    $this->approveInvoice($invoice, ['id' => $invoice->id, 'use_credits' => true]);
+                });
             } catch (\Exception $e) {
                 $this->di['logger']->warning($e->getMessage());
             }
@@ -3242,6 +3498,31 @@ class Service implements InjectionAwareInterface
             $orders[(int) $id] = $order;
         }
         $created = $skipped = [];
+        // As WHMCS, Separate Invoices does not apply here: staff chose these services to invoice together.
+        if (count($orders) > 1) {
+            $groups = [];
+            foreach ($orders as $id => $order) {
+                if ($order->expires_at !== null) {
+                    $groups[$this->renewalGroupKey($order->unbox()->getProperties())][] = $id;
+                }
+            }
+            $orderService = $this->di['mod_service']('order');
+            foreach ($groups as $group) {
+                if (count($group) < 2) {
+                    continue;
+                }
+                $invoiceId = null;
+                $alone = $this->renewTogether($group, $orderService, false, $invoiceId);
+                if ($invoiceId === null) {
+                    // Nothing renewed together (each one refused): one by one, so each is renewed or reported as before.
+                    continue;
+                }
+                $created[] = $invoiceId;
+                foreach (array_diff($group, $alone) as $id) {
+                    unset($orders[$id]);
+                }
+            }
+        }
         foreach ($orders as $id => $order) {
             $invoiceId = Tools::withLock($this->di, 'fb:renewal:order:' . $id, function () use ($order): ?int {
                 $unpaid = $this->di['dbal']->fetchOne(
@@ -3252,7 +3533,12 @@ class Service implements InjectionAwareInterface
                     return null;
                 }
 
-                return (int) $this->renewInvoice($order, []);
+                try {
+                    return (int) $this->renewInvoice($order, []);
+                } catch (\ClientFence\SiteUnavailableException) {
+                    // ClientFence core patch: a lapsed or retired brand's order waits; the other selected orders still renew.
+                    return null;
+                }
             });
             if ($invoiceId === null) {
                 $skipped[] = $id;
@@ -3262,6 +3548,30 @@ class Service implements InjectionAwareInterface
         }
 
         return ['invoice_ids' => $created, 'skipped_order_ids' => $skipped];
+    }
+
+    private function renewedMomentAgo(int $orderId): bool
+    {
+        $paidAt = $this->di['dbal']->fetchOne(
+            'SELECT MAX(i.paid_at) FROM invoice i JOIN invoice_item ii ON ii.invoice_id = i.id WHERE ii.type = ? AND ii.rel_id = ? AND i.status = ?',
+            [\Model_InvoiceItem::TYPE_ORDER, (string) $orderId, \Model_Invoice::STATUS_PAID]
+        );
+
+        return is_string($paidAt) && strtotime($paidAt) > time() - 60;
+    }
+
+    /** The orders that renew on one invoice share this key (Generate Due Invoices and Invoice Selected Items, as WHMCS). */
+    private function renewalGroupKey(array $order): string
+    {
+        // ClientFence core patch: services with different payment methods renew on separate invoices, as WHMCS: the method
+        // the invoice gets (renewalGatewayId()), so one that is left out renews with the client's choice.
+        $model = empty($order['gateway_id']) ? null : $this->di['db']->load('ClientOrder', (int) $order['id']);
+        $gatewayId = $model instanceof \Model_ClientOrder ? $this->renewalGatewayId($model) : null;
+        // ClientFence core patch: services of different sites renew on separate invoices, each on its own site (ClientFence\Site::on()).
+        // An order made before a site module was switched on has no site of its own: its client's.
+        $site = $order['site'] ?? \ClientFence\Site::storedKey($this->di, 'order', (int) $order['id']);
+
+        return ($order['client_id'] ?? '') . '|' . ($order['currency'] ?? '') . '|' . substr((string) ($order['expires_at'] ?? ''), 0, 10) . '|' . $gatewayId . '|' . $site;
     }
 
     public function generateInvoicesForExpiringOrders(?int $clientId = null): bool
@@ -3275,11 +3585,7 @@ class Service implements InjectionAwareInterface
 
         $groups = [];
         foreach ($orders as $order) {
-            // ClientFence core patch: services with different payment methods renew on separate invoices, as WHMCS: the method
-            // the invoice gets (renewalGatewayId()), so one that is left out renews with the client's choice.
-            $model = empty($order['gateway_id']) ? null : $this->di['db']->load('ClientOrder', (int) $order['id']);
-            $gatewayId = $model instanceof \Model_ClientOrder ? $this->renewalGatewayId($model) : null;
-            $groups[($order['client_id'] ?? '') . '|' . ($order['currency'] ?? '') . '|' . substr((string) ($order['expires_at'] ?? ''), 0, 10) . '|' . $gatewayId][] = (int) $order['id'];
+            $groups[$this->renewalGroupKey($order)][] = (int) $order['id'];
         }
         $single = [];
         foreach ($groups as $key => $ids) {
@@ -3423,8 +3729,10 @@ class Service implements InjectionAwareInterface
 
     public function counter(): array
     {
+        // ClientFence core patch: the counts keep to the sites the staff member may view (ClientFence\Site::staffSql()).
+        $site = \ClientFence\Site::staffSql($this->di, 'invoice', 'invoice');
         $sql = 'SELECT status, count(id) as counter
-                 FROM invoice
+                 FROM invoice' . ($site === null ? '' : ' WHERE ' . $site) . '
                  group by status';
         $rows = $this->di['db']->getAll($sql);
         $data = [];
@@ -3564,12 +3872,13 @@ class Service implements InjectionAwareInterface
         $proforma->approved = $this->_isAutoApproved();
         $proforma->created_at = date('Y-m-d H:i:s');
         $proforma->updated_at = date('Y-m-d H:i:s');
-        $this->di['db']->store($proforma);
-
-        $this->setInvoiceDefaults($proforma);
-
-        $invoiceItemService = $this->di['mod_service']('Invoice', 'InvoiceItem');
-        $invoiceItemService->generateForAddFunds($proforma, $amount);
+        // ClientFence core patch: saved, numbered and given its line in one transaction: a number that cannot be taken
+        // (ClientFence\NumberSeries) leaves no approved invoice without a number or line in the client's list.
+        $this->di['db']->transaction(function () use ($proforma, $amount): void {
+            $this->di['db']->store($proforma);
+            $this->setInvoiceDefaults($proforma);
+            $this->di['mod_service']('Invoice', 'InvoiceItem')->generateForAddFunds($proforma, $amount);
+        });
         // ClientFence core patch: every new invoice has this event (ClientFence\Site).
         $this->di['events_manager']->fire(['event' => 'onAfterNewInvoice', 'params' => ['id' => (int) $proforma->id], 'isolated' => true]);
 
@@ -3598,7 +3907,12 @@ class Service implements InjectionAwareInterface
         if (!$gtw->enabled) {
             throw new \ClientFence\Exception('Payment method not enabled', null, 814);
         }
+        // ClientFence core patch: a new payment only with a gateway the invoice's site offers (ClientFence\Site::visible()).
+        if (!\ClientFence\Site::shows($this->di, 'gateway', (int) $gtw->id, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id))) {
+            throw new InformationException('Payment method not found', null, 813);
+        }
 
+        ServicePayGateway::assertInvoiceGateway($this->di, $invoice, (int) $gtw->id);
         $subscribeService = $this->di['mod_service']('Invoice', 'Subscription');
         $payGatewayService = $this->di['mod_service']('Invoice', 'PayGateway');
         if ($subscribeService->isSubscribable($invoice->id) && $payGatewayService->canPerformRecurrentPayment($gtw) && $allowSubscribe) {
@@ -3703,18 +4017,23 @@ class Service implements InjectionAwareInterface
 
     protected function renderInvoicePdfContent(\Model_Invoice $invoiceModel, array $invoice, ?string $locale = null): string
     {
-        // ClientFence core patch: the PDF's website and logo are on the invoice's site (ClientFence\Site::forRecord()).
-        return \ClientFence\Site::within($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoiceModel->id), fn (): string => $this->renderInvoicePdfOnSite($invoiceModel, $invoice, $locale));
+        // ClientFence core patch: the PDF's website and logo are on the invoice's site (ClientFence\Site::forDocument()).
+        return \ClientFence\Site::within($this->di, \ClientFence\Site::forDocument($this->di, 'invoice', (int) $invoiceModel->id), fn (): string => $this->renderInvoicePdfOnSite($invoiceModel, $invoice, $locale));
     }
 
     private function renderInvoicePdfOnSite(\Model_Invoice $invoiceModel, array $invoice, ?string $locale): string
     {
         $systemService = $this->di['mod_service']('system');
         $locale ??= ($invoice['client']['lang'] ?? '') ?: \Locale::getDefault();
+        // ClientFence core patch: PDF presentation uses the invoice's owning site.
+        $creditNote = $invoiceModel->status === \Model_Invoice::STATUS_REFUNDED
+            && (($invoice['total'] ?? 0) < 0 || array_intersect(array_column($invoice['lines'] ?? [], 'task'), [self::CREDIT_NOTE_TASK, self::CREDIT_NOTE_TAKEN_BACK_TASK]) !== []);
+        $presentation = PdfPresentation::resolve($this->di, $creditNote ? 'credit_note' : 'invoice', $locale);
         // ClientFence core patch (GitHub #51): the footer and bank block name the seller as the invoice stored it, in its client's language.
         $c = $systemService->getCompany(($invoice['client']['lang'] ?? '') ?: null);
-        // The document title and signature in the PDF's language, as its labels (forum #181); the seller's name stays as above.
-        $c = array_replace($c, array_intersect_key($systemService->getCompany($locale), array_flip(['invoice_title', 'signature'])));
+        $template = isset($presentation['template']) ? $presentation['template'] . '-invoice.twig' : $this->getPdfTemplate();
+        // The document title, tax number label and signature in the language of the PDF's labels (forum #181): the built-in PDF prints English where its font lacks the script; the seller's name stays as above.
+        $c = array_replace($c, array_intersect_key($systemService->getCompany($template === 'custom-invoice.twig' ? $locale : RtlPdf::labels($locale)), array_flip(['invoice_title', 'tax_label', 'signature'])));
 
         if (isset($invoiceModel->currency)) {
             $currencyCode = $invoiceModel->currency;
@@ -3725,9 +4044,9 @@ class Service implements InjectionAwareInterface
 
         $sellerLines = 0;
         $buyerLines = 0;
-        $logoSource = '';
+        $logoSource = $presentation['logo'] ?? '';
 
-        if (!empty($c['logo_url'])) {
+        if ($logoSource === '' && !empty($c['logo_url'])) {
             [$logoSource] = $this->getPdfLogoSource($c['logo_url']);
         }
 
@@ -3745,7 +4064,6 @@ class Service implements InjectionAwareInterface
             'locale' => $locale,
         ];
 
-        $template = $this->getPdfTemplate();
         if ($template !== 'custom-invoice.twig') {
             return InvoicePdf::render($this->di, $vars, $locale);
         }
@@ -4069,6 +4387,10 @@ class Service implements InjectionAwareInterface
 
         // ClientFence core patch: a draft (not yet issued) is not the client's yet: not shown or paid by its link (WHMCS hides drafts).
         if ($invoice->approved !== null && (int) $invoice->approved === 0) {
+            throw new InformationException('Invoice was not found', [], 404);
+        }
+        // ClientFence core patch: on a site that keeps its records apart, only that site's invoices (ClientFence\Site::recordScope()).
+        if (!\ClientFence\Site::recordInScope($this->di, 'invoice', (int) $invoice->id)) {
             throw new InformationException('Invoice was not found', [], 404);
         }
 
@@ -4486,6 +4808,9 @@ class Service implements InjectionAwareInterface
             $this->di['logger']->info("Generated renewal invoice #{$invoice->id} for subscription payment (SID: {$subscriptionSid}).");
 
             return $invoice;
+        } catch (\ClientFence\SiteUnavailableException $e) {
+            // ClientFence core patch: no renewal under another site's settings: the caller keeps the payment as account credit.
+            throw new \ClientFence\SiteUnavailableException(sprintf('Order #%d is not renewed while its site cannot serve', $originalOrderId ?? 0), 0, $e);
         } catch (\Exception $e) {
             $this->di['logger']->warning('Failed to generate renewal invoice for subscription payment: ' . $e->getMessage());
 

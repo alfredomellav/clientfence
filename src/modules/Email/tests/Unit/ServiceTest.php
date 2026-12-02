@@ -2774,3 +2774,43 @@ test('sendTemplate takes 1 for send_now as API callers send it', function (): vo
 
     expect($service->sendTemplate(['code' => 'mod_email_test', 'to' => 'someone@example.test', 'send_now' => 1, 'throw_exceptions' => 0]))->toBeTrue();
 });
+
+test('a broken brand template uses the shipped template before global translations and edits', function (): void {
+    $code = 'mod_invoice_paid';
+    $template = emailTemplate($code, 7, ['subject' => 'Global subject', 'content' => 'Global body']);
+    $template->setIsOverridden(true);
+    $templates = Mockery::mock(ClientFence\Mod\Email\Repository\EmailTemplateRepository::class);
+    $templates->allows('findOneByActionCode')->with($code)->andReturn($template);
+    $system = Mockery::mock(ClientFence\Mod\System\Service::class);
+    $system->expects('renderEmailSubjectString')->with('Broken brand subject', [], null, 'fr_FR')
+        ->andThrow(new ClientFence\InformationException('Brand rendering failed'));
+    $system->allows('renderEmailSubjectString')->andReturnArg(0);
+    $shop = new class {
+        public function mailTemplate(ClientFence\Site $site, string $code, string $locale): array
+        {
+            return ['subject' => 'Broken brand subject', 'content' => 'Brand body'];
+        }
+    };
+    $extension = Tests\Helpers\extensionServiceWithoutClientfence();
+    $extension->allows('getCoreAndActiveModules')->andReturn(['shop']);
+    $module = Mockery::mock(ClientFence\Module::class);
+    $module->allows('hasManifest')->andReturn(true);
+    $module->allows('getManifest')->andReturn(['sites' => true]);
+    $module->allows('cannotRun')->andReturn(null);
+    $di = container();
+    $di['em'] = emailBuildEm(templateRepo: $templates);
+    $di['em']->allows('getConnection')->andReturn(emailVersionDb());
+    $di['mod'] = $di->protect(fn () => $module);
+    $di['mod_service'] = $di->protect(moduleService(['extension' => $extension, 'shop' => $shop, 'system' => $system]));
+    $di['site'] = new ClientFence\Site('https://shop.example.test/', 'shop.example.test', 'shop/shop');
+    $service = Mockery::mock(ClientFence\Mod\Email\Service::class)->makePartial();
+    $service->allows('getVars')->andReturn(['preview' => true]);
+    $service->allows('renderMessage')->andReturnArg(0);
+    $service->setDi($di);
+
+    [$subject, $content] = $service->renderTemplate($code, [], [], null, 'fr_FR');
+
+    expect($subject)->toContain('Payment received: invoice')
+        ->and($content)->toContain('This email is your receipt.')
+        ->and(array_column($di['logger']->calls, 'method'))->toContain('warning');
+});

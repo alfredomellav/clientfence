@@ -41,7 +41,8 @@ use ClientFence\InformationException;
  *     desk takes clients only or guest tickets are off (sender told).
  * Quoted earlier messages are cut at the break lines (WHMCS's list, editable) and at "On ...
  * wrote:" lines. Attachments become ticket files (TicketFiles rules); others are named in the
- * message. Nothing a sender writes can break the import of the next message.
+ * message. Nothing a sender writes can break the import of the next message. A mailbox is read on its
+ * help desk's site (ClientFence\Site::onHelpdesk()); while that site cannot be worked out its mail waits.
  */
 final class MailImport
 {
@@ -134,7 +135,8 @@ final class MailImport
             foreach ($mailboxes as $mailbox) {
                 $helpdeskId = (int) $mailbox['helpdesk_id'];
                 try {
-                    $done[$helpdeskId] = self::readMailbox($di, $mailbox);
+                    // On the help desk's site (ClientFence\Site::onHelpdesk()): its new tickets and the replies to their senders are that site's.
+                    $done[$helpdeskId] = \ClientFence\Site::onHelpdesk($di, $helpdeskId, static fn (): int => self::readMailbox($di, $mailbox));
                     self::recordRun($db, $helpdeskId, true, $done[$helpdeskId] === 1 ? '1 email handled' : $done[$helpdeskId] . ' emails handled');
                 } catch (\Throwable $e) {
                     self::recordRun($db, $helpdeskId, false, $e->getMessage());
@@ -230,13 +232,18 @@ final class MailImport
         // From domain is still matched, but the message is flagged and staff see a red warning.
         [$verified, $why] = self::verifySender($di, $message);
         $unverified = $verified ? null : $why;
-        $client = self::clientByEmail($db, $sender);
         $users = self::usersByEmail($db, $sender);
 
         $ticketId = self::ticketIdFromSubject($message->subject);
         // A merged ticket's number leads to the ticket it went into (TicketMerge).
         $ticketId = $ticketId !== null ? (TicketMerge::target($di, $ticketId) ?? $ticketId) : null;
         $ticket = $ticketId !== null ? $db->fetchAssociative('SELECT t.*, h.can_reopen FROM support_ticket t LEFT JOIN support_helpdesk h ON h.id = t.support_helpdesk_id WHERE t.id = ?', [$ticketId]) : false;
+        // ClientFence core patch: a reply is matched with the ticket's own client; a new ticket with the account of the
+        // help desk's site's pool of accounts (ClientFence\Site::emailScope()), as the same email can be in several.
+        $scope = '';
+        $client = $ticket !== false && $ticket['client_id'] !== null
+            ? self::clientByEmail($db, $sender, 'id = ?', (int) $ticket['client_id'])
+            : self::clientByEmail($db, $sender, 'email_scope = ?', $scope = \ClientFence\Site::emailScope($di));
         if ($ticket !== false) {
             $base = ['status' => self::REPLIED, 'ticket_id' => (int) $ticket['id'], 'helpdesk_id' => (int) $ticket['support_helpdesk_id'], 'unverified' => $unverified];
             $ticketClient = $ticket['client_id'] !== null ? (int) $ticket['client_id'] : 0;
@@ -270,6 +277,9 @@ final class MailImport
         if ($client !== null) {
             return $base + ['client_id' => (int) $client['id']];
         }
+        // ClientFence core patch: an authorized user's new ticket goes to one of their accounts in that same pool only.
+        $pool = $users === [] ? [] : $db->fetchFirstColumn('SELECT id FROM client WHERE id IN (' . implode(', ', array_keys($users)) . ') AND email_scope = ?', [$scope]);
+        $users = array_intersect_key($users, array_flip(array_map(intval(...), $pool)));
         if ($users !== []) {
             $user = reset($users);
 
@@ -516,7 +526,7 @@ final class MailImport
             throw new InformationException('This email is being imported already.');
         }
         try {
-            $result = self::process($di, $raw, (int) $row['helpdesk_id'], true);
+            $result = \ClientFence\Site::onHelpdesk($di, (int) $row['helpdesk_id'], static fn (): array => self::process($di, $raw, (int) $row['helpdesk_id'], true));
         } catch (\Throwable $e) {
             $db->update(self::LOG_TABLE, ['status' => $row['status']], ['id' => $logId]);
 
@@ -1125,14 +1135,14 @@ final class MailImport
     }
 
     /**
-     * The client with this email, whatever its status (suspended and canceled clients can still
-     * write to support).
+     * The client with this email and `$where` (a condition with one placeholder, for `$value`),
+     * whatever its status (suspended and canceled clients can still write to support).
      *
      * @return array<string, mixed>|null
      */
-    private static function clientByEmail(Connection $db, string $email): ?array
+    private static function clientByEmail(Connection $db, string $email, string $where, int|string $value): ?array
     {
-        $row = $db->fetchAssociative('SELECT id, status FROM client WHERE LOWER(email) = ? ORDER BY id LIMIT 1', [$email]);
+        $row = $db->fetchAssociative('SELECT id, status FROM client WHERE LOWER(email) = ? AND ' . $where . ' ORDER BY id LIMIT 1', [$email, $value]);
 
         return $row === false ? null : $row;
     }

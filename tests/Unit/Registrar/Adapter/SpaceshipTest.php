@@ -202,8 +202,12 @@ test('domain details set the expiry and registration at noon UTC, the lock, priv
         ->and($details->getPrivacyEnabled())->toBeTrue()
         ->and([$details->getNs1(), $details->getNs2(), $details->getNs3(), $details->getNs4()])->toBe(['ns1.host.net', 'ns2.host.net', 'ns3.host.net', '']);
 
-    $unlocked = spaceshipAdapter(['GET /v1/domains/example.com' => ['expirationDate' => '2027-03-04T00:00:00.000Z', 'eppStatuses' => [], 'privacyProtection' => ['level' => 'public']]])->getDomainDetails(spaceshipDomain());
-    expect($unlocked->getLocked())->toBeFalse()->and($unlocked->getPrivacyEnabled())->toBeFalse();
+    $unlocked = spaceshipAdapter(['GET /v1/domains/example.com' => [
+        'expirationDate' => '2027-03-04T00:00:00.000Z', 'eppStatuses' => [], 'privacyProtection' => ['level' => 'public'],
+        'nameservers' => ['provider' => 'custom', 'hosts' => ['ns1.host.net', 'ns2.host.net', 'ns3.host.net', 'ns4.host.net', 'ns5.host.net']],
+    ]])->getDomainDetails(spaceshipDomain());
+    expect($unlocked->getLocked())->toBeFalse()->and($unlocked->getPrivacyEnabled())->toBeFalse()
+        ->and($unlocked->getNs5())->toBe('ns5.host.net');
 });
 
 test('domain details without an expiry throw instead of keeping the stored one', function (): void {

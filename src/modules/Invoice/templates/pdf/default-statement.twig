@@ -1,0 +1,107 @@
+{#
+ # The built-in account statement PDF as a template. Copy this file to 'custom-statement.twig' (and
+ # default-statement.css to 'custom-statement.css') to change the layout; the statement PDF then comes from your
+ # copy (Dompdf).
+ # Variables: statement, company (the seller, in the client's language), logo_source (the site's PDF logo, or
+ # empty), locale, css.
+ #}
+{% set seller = [
+	company.name|default(''),
+	(company.address_1|default('') ~ ' ' ~ company.address_2|default('') ~ ' ' ~ company.address_3|default(''))|trim,
+	company.email|default(''),
+	company.tel|default(''),
+]|filter(line => line|trim is not empty) %}
+{% set client = statement.client %}
+{% set buyer = [client.company, client.name, client.email]|filter(line => line|trim is not empty) %}
+{% if statement.from == '' and statement.to == '' %}
+	{% set period = 'All dates'|trans %}
+{% else %}
+	{% set period = (statement.from ?: 'Account opening'|trans) ~ ' – ' ~ (statement.to ?: today) %}
+{% endif %}
+<!DOCTYPE html>
+<html lang="{{ locale|replace({'_': '-'}) }}">
+	<head>
+		<meta http-equiv='Content-Type' content='text/html; charset=utf-8'/>
+		<title>{{ 'Account statement'|trans }}</title>
+		<style>
+			{{ css|raw }}
+		</style>
+	</head>
+	<body>
+		{% if logo_source is not empty %}
+			<img src='{{ logo_source }}' class='CompanyLogo'>
+		{% endif %}
+		<h1>{{ 'Account statement'|trans }}</h1>
+
+		<table class='Parties'>
+			<tr>
+				<td>
+					<b>{{ 'From'|trans }}</b><br>
+					{% for line in seller %}{{ line }}<br>{% endfor %}
+				</td>
+				<td>
+					<b>{{ 'To'|trans }}</b><br>
+					{% for line in buyer %}{{ line }}<br>{% endfor %}
+					{{ 'Client number'|trans }}: {{ client.id }}
+				</td>
+			</tr>
+		</table>
+
+		<table class='Details'>
+			<tr>
+				<td style='width: 50%'>{{ 'Statement period'|trans }}: {{ period }}</td>
+				<td style='width: 20%'>{{ 'Currency'|trans }}: {{ statement.currency }}</td>
+				<td style='width: 30%'>{{ 'Date'|trans }}: {{ today }}</td>
+			</tr>
+		</table>
+
+		<table class='Summary'>
+			<tr>
+				<td>{{ 'Opening balance'|trans }}<br><b>{{ statement.opening|format_currency(statement.currency, [], 'en_US') }}</b></td>
+				<td>{{ 'Billed'|trans }}<br><b>{{ statement.debit|format_currency(statement.currency, [], 'en_US') }}</b></td>
+				<td>{{ 'Paid'|trans }}<br><b>{{ statement.credit|format_currency(statement.currency, [], 'en_US') }}</b></td>
+				<td>{{ 'Closing balance'|trans }}<br><b>{{ statement.closing|format_currency(statement.currency, [], 'en_US') }}</b></td>
+			</tr>
+		</table>
+
+		<table class='Items'>
+			<tr class='Head'>
+				<td style='width: 14%'>{{ 'Date'|trans }}</td>
+				<td style='width: 41%'>{{ 'Description'|trans }}</td>
+				<td class='end' style='width: 15%'>{{ 'Debit'|trans }}</td>
+				<td class='end' style='width: 15%'>{{ 'Credit'|trans }}</td>
+				<td class='end' style='width: 15%'>{{ 'Balance'|trans }}</td>
+			</tr>
+			{% if statement.from != '' %}
+				<tr>
+					<td>{{ statement.from }}</td>
+					<td>{{ 'Opening balance'|trans }}</td>
+					<td></td>
+					<td></td>
+					<td class='end'>{{ statement.opening|format_currency(statement.currency, [], 'en_US') }}</td>
+				</tr>
+			{% endif %}
+			{% for line in statement.lines %}
+				<tr>
+					<td>{{ line.date }}</td>
+					<td>{{ line.title }}{% if line.detail is not null %}<br><span class='Detail'>{{ line.detail }}</span>{% endif %}</td>
+					<td class='end'>{% if line.debit > 0 %}{{ line.debit|format_currency(statement.currency, [], 'en_US') }}{% endif %}</td>
+					<td class='end'>{% if line.credit > 0 %}{{ line.credit|format_currency(statement.currency, [], 'en_US') }}{% endif %}</td>
+					<td class='end'>{{ line.balance|format_currency(statement.currency, [], 'en_US') }}</td>
+				</tr>
+			{% else %}
+				<tr>
+					<td colspan='5'>{{ 'No invoices, payments or credit in this period.'|trans }}</td>
+				</tr>
+			{% endfor %}
+			<tr class='Total'>
+				<td></td>
+				<td>{{ 'Closing balance'|trans }}</td>
+				<td class='end'>{{ statement.debit|format_currency(statement.currency, [], 'en_US') }}</td>
+				<td class='end'>{{ statement.credit|format_currency(statement.currency, [], 'en_US') }}</td>
+				<td class='end'>{{ statement.closing|format_currency(statement.currency, [], 'en_US') }}</td>
+			</tr>
+		</table>
+		<p class='muted-text'>{{ 'A balance below zero is the amount due; above zero is account credit.'|trans }}</p>
+	</body>
+</html>

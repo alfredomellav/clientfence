@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace ClientFence\Mod\Invoice\Api;
 
 use ClientFence\Mod\Invoice\PaymentReversal;
+use ClientFence\Mod\Invoice\Quotes;
 use ClientFence\Mod\Invoice\Receipts;
 use ClientFence\Mod\Invoice\SavedCards;
 use ClientFence\InformationException;
@@ -37,6 +38,8 @@ class Admin extends \ClientFence\Api\AbstractApi
         $this->checkPermissions('invoice', 'view');
 
         $service = $this->getService();
+        // ClientFence core patch: the site filter (ClientFence\Site, only with a site module; never the caller's own value).
+        $data[\ClientFence\Site::FILTER] = \ClientFence\Site::staffFilter($this->getDi(), $data['site'] ?? null);
         // ClientFence core patch: the cheaper count query getSearchQuery() gives.
         [$sql, $params, $countSql] = $service->getSearchQuery($data);
         $pager = $this->getDi()['pager']->getPaginatedResultSet($sql, $params, PaginationOptions::fromArray($data), $countSql);
@@ -45,6 +48,9 @@ class Admin extends \ClientFence\Api\AbstractApi
                 $pager['list'][$key] = $service->toApiSummaryArray($item);
             }
 
+            // ClientFence core patch: each invoice's site name (ClientFence\Site::named(), only with a site module).
+            $pager['list'] = \ClientFence\Site::named($this->getDi(), 'invoice', $pager['list']);
+
             return $pager;
         }
 
@@ -52,6 +58,7 @@ class Admin extends \ClientFence\Api\AbstractApi
             $invoice = $this->getDi()['db']->getExistingModelById('Invoice', $item['id'], 'Invoice not found');
             $pager['list'][$key] = $service->toApiArray($invoice, true, $this->getIdentity());
         }
+        $pager['list'] = \ClientFence\Site::named($this->getDi(), 'invoice', $pager['list']);
 
         return $pager;
     }
@@ -76,6 +83,9 @@ class Admin extends \ClientFence\Api\AbstractApi
         $invoice['not_sent'] = $model->approved && $model->status === \Model_Invoice::STATUS_UNPAID && $this->getService()->isInvoiceNotSent($model);
         // ClientFence core patch (CF-177): the staff-recorded payments of an unpaid invoice that Reverse can take back.
         $invoice['reversible_payments'] = $model->status === \Model_Invoice::STATUS_UNPAID ? array_keys(PaymentReversal::partPayments($this->getDi(), (int) $model->id)) : [];
+        // ClientFence core patch: only staff who can act on every site can move a waiting invoice.
+        $invoice['site_waiting'] = \ClientFence\Site::staffSites($this->getDi(), 'act') === null
+            && \ClientFence\Site::waits($this->getDi(), 'invoice', (int) $model->id);
 
         return $invoice;
     }
@@ -131,6 +141,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * Uses clients details, such as currency assigned to client.
      * If client currency is not defined, sets default currency for client.
      *
+     * @optional string $site - A site the client may use (Site::onClientSite()); defaults to the client’s site.
      * @optional bool $approve - set true to approve invoice after preparation. Defaults to false
      * @optional int $gateway_id - Selected payment gateway id
      * @optional array $items - list of invoice lines. One line is array of line parameters
@@ -147,7 +158,9 @@ class Admin extends \ClientFence\Api\AbstractApi
         $client = $this->getDi()['db']->getExistingModelById('Client', $data['client_id'], 'Client not found');
 
         // ClientFence core patch (CF-137): the lines are staff's, so with prices that include tax their prices do too.
-        $invoice = $this->getService()->prepareInvoice($client, ['staff_lines' => true, 'prices_include_tax' => false] + $data);
+        // ClientFence core patch: staff may choose the site for a new invoice.
+        $invoice = \ClientFence\Site::onClientSite($this->getDi(), (int) $data['client_id'], $data['site'] ?? null,
+            fn () => $this->getService()->prepareInvoice($client, ['staff_lines' => true, 'prices_include_tax' => false] + $data));
 
         return $invoice->id;
     }
@@ -584,6 +597,39 @@ class Admin extends \ClientFence\Api\AbstractApi
         $this->checkPermissions('invoice', 'manage_invoices');
 
         return $this->getService()->sendInvoice($this->_getInvoice($data));
+    }
+
+    /**
+     * ClientFence core patch: move one invoice whose site is not available now to the main site, on purpose
+     * (ClientFence\Site::moveToPrimary()). Only the invoice moves (its lines, payments and subscription follow it by
+     * its id); its client, orders, credit notes and other invoices keep their sites. From then on its PDF, emails and
+     * charges use the main site's settings. Refused while its site is available.
+     */
+    #[RequiredParams(['id' => 'Invoice ID is missing'])]
+    public function move_to_main_site($data): bool
+    {
+        $this->checkPermissions('invoice', 'manage_invoices');
+
+        $di = $this->getDi();
+        $di['dbal']->transactional(function () use ($di, $data): void {
+            $id = (int) $this->_getInvoice($data)->id;
+            \ClientFence\Site::moveToPrimary($di, 'invoice', $id, $this->getIdentity());
+            // ClientFence core patch: reload after the site changes so saving the seller keeps the new site.
+            $invoice = $di['db']->load('Invoice', $id);
+            // An invoice with money received (paid, refunded or part paid) keeps the seller it was booked with.
+            if ($invoice->status === \Model_Invoice::STATUS_UNPAID && $this->getService()->getAmountPaid($invoice) <= 0) {
+                $client = $di['db']->load('Client', $invoice->client_id);
+                $this->getService()->setInvoiceSeller($invoice, $client->lang ?: null);
+                // ClientFence core patch: and the main site's tax for its client; the gateway fee follows the new total, as on Manage.
+                $this->getService()->takeSiteTax($invoice, $client);
+                $di['db']->store($invoice);
+                if ($invoice->gateway_id) {
+                    \ClientFence\Mod\Invoice\GatewayFees::apply($di, $invoice, (int) $invoice->gateway_id);
+                }
+            }
+        });
+
+        return true;
     }
 
     /**
@@ -1460,20 +1506,39 @@ class Admin extends \ClientFence\Api\AbstractApi
     public function quote_get($data): array
     {
         $this->checkPermissions('invoice', 'view');
-        \ClientFence\Mod\Invoice\Quotes::ensure($this->getDi());
+        $di = $this->getDi();
+        Quotes::ensure($di);
+        $quote = Quotes::get($di, (int) ($data['id'] ?? 0));
 
-        return \ClientFence\Mod\Invoice\Quotes::get($this->getDi(), (int) ($data['id'] ?? 0));
+        // ClientFence core patch: staff can share the public link on the quote's own site.
+        return $quote + ['url' => Quotes::link($di, $quote)];
     }
 
     /**
      * ClientFence: creates or updates a quote (Quotes::save()). Returns its id.
+     *
+     * @optional string $site - Site::onClientSite() checks a client's choice; Site::onKey() selects a prospect's site.
+     *                        Edits keep the stored site.
      */
     public function quote_save($data): int
     {
         $this->checkPermissions('invoice', 'manage_invoices');
-        \ClientFence\Mod\Invoice\Quotes::ensure($this->getDi());
+        $di = $this->getDi();
+        Quotes::ensure($di);
+        $data = is_array($data) ? $data : [];
+        $adminId = (int) $this->getIdentity()->id;
+        $save = static fn (): int => Quotes::save($di, $data, $adminId);
+        $id = (int) ($data['id'] ?? 0);
+        // ClientFence core patch: site selection applies to new quotes before validating the recipient.
+        if ($id > 0) {
+            return \ClientFence\Site::on($di, 'quote', $id, $save);
+        }
+        $clientId = (int) ($data['client_id'] ?? 0);
+        $site = $data['site'] ?? null;
 
-        return \ClientFence\Mod\Invoice\Quotes::save($this->getDi(), is_array($data) ? $data : [], (int) $this->getIdentity()->id);
+        return $clientId > 0
+            ? \ClientFence\Site::onClientSite($di, $clientId, $site, $save)
+            : \ClientFence\Site::onKey($di, is_string($site) ? $site : null, $save);
     }
 
     /**

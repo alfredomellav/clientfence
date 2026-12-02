@@ -35,5 +35,7 @@
             </div>
         </div>
         <footer class="auth-footer d-lg-none"><span dir="ltr">&copy; {{ 'now'|date('Y') }} {{ guest.system_company.name }}</span></footer>
+        {# ClientFence core patch: the "Powered by ClientFence" line on the sign-in screens too. #}
+        {{ include('partials/powered_by.html.twig') }}
     </main>
 </div>

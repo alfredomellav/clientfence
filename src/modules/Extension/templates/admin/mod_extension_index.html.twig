@@ -51,12 +51,16 @@
                                             {% set icon_filename = ext.icon_url|split('/')|last %}
                                             {% if (icon_filename != 'cog.svg') and (icon_filename|split('.')|last == 'svg' and ext.icon_path|default(false)) %}
                                                 <span class="bf-tile cf-tile-teal">{{ source (ext.icon_path, ignore_missing = true) }}</span>
+                                            {# ClientFence core patch: a module without its own icon gets the cog of the icon set (there is no cog.svg file). #}
+                                            {% elseif ext.icon_url|default('') in ['', 'assets/icons/cog.svg'] %}
+                                                <span class="bf-tile cf-tile-teal"><svg class="icon" aria-hidden="true"><use href="#settings" /></svg></span>
                                             {% else %}
                                                 <span class="bf-tile cf-tile-teal"><img src="{{ ext.icon_url|default('assets/icons/cog.svg') }}" alt="{{ ext.name }}"></span>
                                             {% endif %}
                                         </td>
                                         <td>
-                                            <strong>{{ ext.name|trans }}</strong> <span class="text-secondary">{{ ext.version }}</span>
+                                            {# ClientFence core patch: a module's manifest badge (a short tag, as written) next to its name. #}
+                                            <strong>{{ ext.name|trans }}</strong>{% if ext.badge|default('') %} <span class="cf-mod-badge">{{ ext.badge }}</span>{% endif %} <span class="text-secondary">{{ ext.version }}</span>
                                             {% if ext.type == 'mod' %}<span class="bf-chip ms-1{{ ext.status == 'installed' ? ' bf-tone-ok' }}">{{ ext.status == 'installed' ? 'Active'|trans : 'Inactive'|trans }}</span>{% endif %}<br>
                                             <span>by <a href="{{ ext.author_url }}" target="_blank">{{ ext.author }}</a></span>
                                         </td>

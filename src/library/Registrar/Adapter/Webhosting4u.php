@@ -194,7 +194,7 @@ class Registrar_Adapter_Webhosting4u extends Registrar_AdapterAbstract implement
         // Only when the reply has them, and scalars only: the field's shape is undocumented.
         if (is_array($info['nameservers'] ?? null)) {
             $hosts = array_values(array_filter(array_map(static fn (mixed $h): string => is_scalar($h) ? trim((string) $h) : '', $info['nameservers'])));
-            foreach ([1, 2, 3, 4] as $i) {
+            foreach ([1, 2, 3, 4, 5] as $i) {
                 $domain->{'setNs' . $i}($hosts[$i - 1] ?? '');
             }
         }
@@ -552,10 +552,9 @@ class Registrar_Adapter_Webhosting4u extends Registrar_AdapterAbstract implement
         return 'domains/' . rawurlencode($domain->getName()) . '/' . $action;
     }
 
-    /** ns1 to ns4, and an empty ns5 (WebHosting|4U takes five; ClientFence stores four). */
     private function nameservers(Registrar_Domain $domain): array
     {
-        return ['ns1' => (string) $domain->getNs1(), 'ns2' => (string) $domain->getNs2(), 'ns3' => (string) $domain->getNs3(), 'ns4' => (string) $domain->getNs4(), 'ns5' => ''];
+        return ['ns1' => (string) $domain->getNs1(), 'ns2' => (string) $domain->getNs2(), 'ns3' => (string) $domain->getNs3(), 'ns4' => (string) $domain->getNs4(), 'ns5' => (string) $domain->getNs5()];
     }
 
     private function registrant(Registrar_Domain $domain): array

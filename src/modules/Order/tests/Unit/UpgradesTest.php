@@ -29,6 +29,8 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use ClientFence\InformationException;
 
+use function Tests\Helpers\sitePrices;
+
 const UPGRADES_NOW = '2026-10-16 09:00:00';
 
 function upgradesDb(): Connection
@@ -40,9 +42,12 @@ function upgradesDb(): Connection
             . ' w_enabled INTEGER DEFAULT 0, m_enabled INTEGER DEFAULT 0, q_enabled INTEGER DEFAULT 0, b_enabled INTEGER DEFAULT 0, a_enabled INTEGER DEFAULT 0, bia_enabled INTEGER DEFAULT 0, tria_enabled INTEGER DEFAULT 0)',
         'CREATE TABLE currency (code TEXT PRIMARY KEY, conversion_rate REAL)',
         'CREATE TABLE client_order_meta (id INTEGER PRIMARY KEY, client_order_id INTEGER, name TEXT, value TEXT, created_at TEXT, updated_at TEXT)',
-        'CREATE TABLE client (id INTEGER PRIMARY KEY, currency TEXT, lang TEXT)',
+        'CREATE TABLE client (id INTEGER PRIMARY KEY, currency TEXT, lang TEXT, site TEXT NULL)',
         'CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, product_id INTEGER, service_id INTEGER, service_type TEXT, title TEXT, status TEXT, period TEXT, price REAL, quantity INTEGER DEFAULT 1,'
-            . ' discount REAL, currency TEXT, expires_at TEXT, unpaid_invoice_id INTEGER, config TEXT, updated_at TEXT)',
+            . ' discount REAL, currency TEXT, expires_at TEXT, unpaid_invoice_id INTEGER, config TEXT, updated_at TEXT, site TEXT NULL)',
+        'CREATE TABLE service_hosting (id INTEGER PRIMARY KEY, service_hosting_server_id INTEGER, username TEXT)',
+        'CREATE TABLE service_hosting_hp (id INTEGER PRIMARY KEY, config TEXT)',
+        'CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, manager TEXT)',
         'CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, hash TEXT, serie TEXT, nr TEXT, updated_at TEXT, taxrate REAL, tax_adjust REAL DEFAULT 0, refund REAL DEFAULT 0, paid_at TEXT, created_at TEXT)',
         'CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, task TEXT, rel_id TEXT, title TEXT, price REAL, quantity INTEGER, unit TEXT, period TEXT, taxed INTEGER)',
         'CREATE TABLE subscription (id INTEGER PRIMARY KEY, rel_type TEXT, rel_id INTEGER, status TEXT, sid TEXT, pay_gateway_id INTEGER)',
@@ -84,6 +89,11 @@ function upgradesDb(): Connection
     $product(21, 'Host M', ['a' => 200], ['type' => 'hosting', 'config' => ['server_id' => 1, 'hosting_plan_id' => 8]]);
     $product(22, 'Host X', ['a' => 400], ['type' => 'hosting', 'config' => ['server_id' => 2, 'hosting_plan_id' => 9]]);
     $product(23, 'Host R', ['a' => 300], ['type' => 'hosting', 'config' => ['server_id' => 1, 'hosting_plan_id' => 10, 'reseller' => true]]);
+    foreach ([7, 8, 9, 10] as $planId) {
+        $db->insert('service_hosting_hp', ['id' => $planId]);
+    }
+    $db->insert('service_hosting_server', ['id' => 1, 'manager' => 'Custom']);
+    $db->insert('service_hosting', ['id' => 105, 'service_hosting_server_id' => 1, 'username' => 'example']);
 
     $db->insert('currency', ['code' => 'USD', 'conversion_rate' => 1]);
     $db->insert('currency', ['code' => 'EUR', 'conversion_rate' => 0.9]);
@@ -121,7 +131,7 @@ final class UpgradesTestDb
 
     public function load(string $type, int $id): ?object
     {
-        $table = ['ClientOrder' => 'client_order', 'Client' => 'client', 'Invoice' => 'invoice', 'InvoiceItem' => 'invoice_item', 'PayGateway' => 'pay_gateway'][$type];
+        $table = ['ClientOrder' => 'client_order', 'Client' => 'client', 'Invoice' => 'invoice', 'InvoiceItem' => 'invoice_item', 'PayGateway' => 'pay_gateway', 'ServiceHosting' => 'service_hosting', 'ServiceHostingHp' => 'service_hosting_hp'][$type];
         $row = $this->db->fetchAssociative("SELECT * FROM {$table} WHERE id = ?", [$id]);
         if ($row === false) {
             return null;
@@ -151,14 +161,6 @@ final class UpgradesTestDb
 
     public function getExistingModelById(string $type, int $id, string $message = ''): object
     {
-        if ($type === 'ServiceHostingHp') {
-            $hp = new Model_ServiceHostingHp();
-            $hp->loadBean(new Tests\Helpers\DummyBean());
-            $hp->id = $id;
-
-            return $hp;
-        }
-
         return $this->load($type, $id) ?? throw new InformationException($message);
     }
 
@@ -314,11 +316,7 @@ function upgradesContainer(Connection $db, array $orderConfig = [], array $fail 
 
             public function getOrderService(Model_ClientOrder $order): Model_ServiceHosting
             {
-                $service = new Model_ServiceHosting();
-                $service->loadBean(new Tests\Helpers\DummyBean());
-                $service->id = (int) $order->service_id;
-
-                return $service;
+                return $this->di['db']->load('ServiceHosting', (int) $order->service_id);
             }
         },
         'servicehosting' => new class($facade, $fail['panel'] ?? null) {
@@ -561,12 +559,60 @@ test('a retired product moves to its listed products but not to its own cycles',
     expect(Upgrades::options($di, upgradesOrder($di, 6), UPGRADES_NOW))->toMatchArray(['available' => false, 'reason' => 'There is nothing to change this service to.']);
 });
 
-test('hosting moves only within its server and reseller kind', function (): void {
+test('hosting moves only within its server, server group and reseller kind', function (): void {
     $di = upgradesContainer(upgradesDb());
     // 365 days, 77 left: credit 100 × 77 / 365 = 21.10, Host M for the days left 42.19.
     expect(upgradesOptionTable($di, 5))->toBe(['21/1Y' => ['upgrade', 21.1, 42.19, 21.09, '2027-01-01 00:00:00']])
         ->and(Upgrades::compatible(['type' => 'hosting', 'is_addon' => false, 'config' => ['server_id' => 1]], ['type' => 'hosting', 'is_addon' => false, 'config' => ['server_id' => 1]]))->toBeFalse()
+        ->and(Upgrades::compatible(
+            ['type' => 'hosting', 'is_addon' => false, 'config' => ['server_id' => 1, 'hosting_plan_id' => 1, 'server_group_id' => 1]],
+            ['type' => 'hosting', 'is_addon' => false, 'config' => ['server_id' => 1, 'hosting_plan_id' => 1, 'server_group_id' => 2]],
+        ))->toBeFalse()
         ->and(Upgrades::compatible(['type' => 'custom', 'is_addon' => true, 'config' => []], ['type' => 'custom', 'is_addon' => false, 'config' => []]))->toBeFalse();
+});
+
+test('hosting moves check the service server against the plan', function (int $planServerId, bool $fits, int $targetServerId = 1): void {
+    $db = upgradesDb();
+    foreach ([20 => 7, 21 => 8] as $productId => $planId) {
+        $db->update('product', ['config' => json_encode(['server_id' => $productId === 21 ? $targetServerId : 1, 'server_group_id' => 4, 'hosting_plan_id' => $planId])], ['id' => $productId]);
+    }
+    $db->insert('service_hosting_server', ['id' => 2, 'manager' => 'Custom']);
+    $db->update('service_hosting', ['service_hosting_server_id' => 2, 'username' => null], ['id' => 105]);
+    $db->update('service_hosting_hp', ['config' => json_encode(['server_id' => $planServerId])], ['id' => 8]);
+    $di = upgradesContainer($db);
+    $order = upgradesOrder($di, 5);
+
+    expect(in_array(21, array_column(Upgrades::options($di, $order, UPGRADES_NOW)['options'], 'product_id'), true))->toBe($fits)
+        ->and(isset(Upgrades::moveTargets($di, $order)[21]))->toBe($fits);
+})->with([
+    'plan bound to another server' => [1, false],
+    'plan fits a service without a username' => [2, true],
+    'same group with different default servers' => [2, true, 2],
+]);
+
+test('a pending hosting order without a service row can move to a different plan', function (): void {
+    $db = upgradesDb();
+    $db->update('client_order', ['service_id' => null, 'status' => 'pending_setup'], ['id' => 5]);
+    $db->update('service_hosting_hp', ['config' => '{"server_id":1}'], ['id' => 8]);
+    $di = upgradesContainer($db);
+
+    expect(Upgrades::moveTargets($di, upgradesOrder($di, 5)))->toHaveKey(21);
+});
+
+test('changing a pending hosting order uses the target product server group', function (): void {
+    $db = upgradesDb();
+    $db->update('client_order', ['service_id' => null, 'status' => 'pending_setup', 'config' => '{"server_group_id":9}'], ['id' => 5]);
+    $di = upgradesContainer($db);
+
+    foreach ([21 => ['server_group_id' => 4], 20 => []] as $targetId => $group) {
+        foreach ([20 => 7, 21 => 8] as $productId => $planId) {
+            $db->update('product', ['config' => json_encode(['server_id' => 1, 'hosting_plan_id' => $planId] + $group)], ['id' => $productId]);
+        }
+        Upgrades::staffMove($di, 5, $targetId, false, false);
+
+        $config = json_decode($db->fetchOne('SELECT config FROM client_order WHERE id = 5'), true);
+        expect(array_intersect_key($config, ['server_group_id' => true]))->toBe($group);
+    }
 });
 
 /**
@@ -773,7 +819,10 @@ test('monthly to yearly upgrade: invoiced, then applied once when paid', functio
         ->and($db->fetchOne('SELECT status FROM ' . Upgrades::TABLE))->toBe('applied')
         ->and($db->fetchOne('SELECT COUNT(*) FROM client_balance'))->toBe(0)
         ->and($di['status_notes']->getArrayCopy())->toBe([[1, 'Upgrade from Starter (1M) to Pro (1Y)']])
-        ->and($di['events'][0])->toBe(['event' => 'onAfterOrderUpgrade', 'params' => ['id' => 1, 'upgrade_id' => $result['id'], 'kind' => 'upgrade', 'from_product_id' => 1, 'to_product_id' => 2]]);
+        ->and($di['events']->getArrayCopy())->toBe([
+            ['event' => 'onBeforeOrderProductChange', 'params' => ['id' => 1, 'product_id' => 2]],
+            ['event' => 'onAfterOrderUpgrade', 'params' => ['id' => 1, 'upgrade_id' => $result['id'], 'kind' => 'upgrade', 'from_product_id' => 1, 'to_product_id' => 2]],
+        ]);
 
     // The paid event and the cron both arriving: applied once.
     Upgrades::onPaid($di, $result['id'], UPGRADES_NOW);
@@ -1098,6 +1147,21 @@ test('a hosting upgrade paid at expiry fails for staff without changing the plan
         ->and($db->fetchAssociative('SELECT client_order_id, action, status FROM ' . ActionFailures::TABLE))->toBe(['client_order_id' => 5, 'action' => 'upgrade', 'status' => 'open']);
 });
 
+test('a paid hosting upgrade refuses a plan bound to another server before canceling subscriptions', function (): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    $di['services']['invoice_subscription']->shouldNotReceive('cancelForOrder');
+    $result = Upgrades::request($di, upgradesOrder($di, 5), 21, '1Y', UPGRADES_NOW);
+    $db->update('service_hosting_hp', ['config' => '{"server_id":2}'], ['id' => 8]);
+    upgradesPay($db, $result['id']);
+
+    Upgrades::onPaid($di, $result['id'], UPGRADES_NOW);
+
+    expect($db->fetchAssociative('SELECT status, error FROM ' . Upgrades::TABLE))
+        ->toBe(['status' => 'failed', 'error' => 'This hosting plan belongs to another server.'])
+        ->and($di['db']->planChanges)->toBe([]);
+});
+
 test('a failed subscription cancellation leaves the hosting panel plan unchanged', function (): void {
     $db = upgradesDb();
     $di = upgradesContainer($db);
@@ -1377,8 +1441,45 @@ test('a service keeps the options its new product also has, priced for the new c
     expect($db->fetchAssociative('SELECT product_id, price FROM client_order WHERE id = 1'))->toBe(['product_id' => 2, 'price' => 53.0])
         ->and(upgradesOrderOptions($db, 1))->toBe(['options' => [$o['ram'] => $o['4gb'], $o['backups'] => 1], 'lines' => ['RAM=5', 'Backups=3']])
         ->and($di['status_notes'][0][1])->toBe('Upgrade from Starter (1M) to Pro (1M); options: RAM: 4 GB, Backups, Support: Basic to RAM: 4 GB, Backups')
-        ->and($di['events'][0]['params']['options_changed'])->toBeTrue();
+        ->and($di['events'][1]['params']['options_changed'])->toBeTrue();
 });
+
+test('client quotes and staff moves keep an extra with the same option code at the new price', function (string $code, int $chosen, float $price, array $lines, bool $keepSharedGroup = false, bool $requiredQuantity = false): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    $o = upgradesWithOptions($di);
+    $db->update('product_option', ['code' => 'extra'], ['id' => $o['backups']]);
+    $group = Options::saveGroup($di, ['title' => 'Pro extras']);
+    Options::saveOption($di, ['group_id' => $group, 'title' => 'Legacy backups', 'type' => 'yesno', 'code' => $code, 'hidden' => true, 'values' => [['m_price' => '7']]]);
+    $extra = Options::saveOption($di, ['group_id' => $group, 'title' => 'Backups', 'type' => 'yesno', 'code' => $code, 'values' => [['m_price' => '7']]]);
+    $groups = $keepSharedGroup ? Options::productGroups($di, 2) : [];
+    Options::setProductGroups($di, 2, [...$groups, $group]);
+    $choice = $keepSharedGroup ? [$o['ram'] => $o['4gb'], $o['backups'] => 1] : [];
+    $choice[$extra] = $chosen;
+    if ($requiredQuantity) {
+        $source = Options::saveOption($di, ['group_id' => Options::productGroups($di, 1)[0], 'title' => 'Seats', 'type' => 'quantity', 'code' => 'seats', 'values' => [['m_price' => '2']]]);
+        $target = Options::saveOption($di, ['group_id' => $group, 'title' => 'Seats', 'type' => 'quantity', 'code' => 'seats', 'qty_min' => 1, 'values' => [['m_price' => '2']]]);
+        $config = json_decode((string) upgradesOrder($di, 1)->config, true);
+        $config['options'][$source] = 0;
+        $db->update('client_order', ['config' => json_encode($config)], ['id' => 1]);
+        $choice[$target] = 1;
+    }
+
+    $listed = [];
+    foreach (Upgrades::options($di, upgradesOrder($di, 1), UPGRADES_NOW)['options'] as $entry) {
+        $listed[$entry['product_id'] . '/' . $entry['period']] = [$entry['price'], $entry['options']];
+    }
+    expect($listed['2/1M'])->toBe([$price, $choice]);
+
+    Upgrades::staffMove($di, 1, 2, true, false);
+    expect(upgradesOrderOptions($db, 1))->toBe(['options' => $choice, 'lines' => $lines])
+        ->and($db->fetchOne('SELECT price FROM client_order WHERE id = 1'))->toBe($price);
+})->with([
+    'same code' => ['extra', 1, 52.0, ['Backups=7']],
+    'different code' => ['other', 0, 45.0, []],
+    'same code with a shared option' => ['extra', 0, 53.0, ['RAM=5', 'Backups=3'], true],
+    'quantity below the new minimum uses the default' => ['other', 0, 47.0, ['Seats=2'], false, true],
+]);
 
 test('options change quotes include invoice tax rounded to cents', function (?float $rate, float $optionPrice, float $net, float $total): void {
     $db = upgradesDb();
@@ -1571,6 +1672,31 @@ test('an options change is refused when nothing changes, mixed with a move, or n
         // A product without options has nothing to change.
         ->and(Upgrades::options($di, upgradesOrder($di, 2), UPGRADES_NOW)['options_change'])->toBeFalse()
         ->and(fn () => Upgrades::optionsQuote($di, upgradesOrder($di, 2), [], UPGRADES_NOW))->toThrow(InformationException::class, 'cannot be changed here');
+});
+
+test('upgrade options hide changes for a service on an unavailable site', function (): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    $db->update('client_order', ['site' => 'shop/retired'], ['id' => 1]);
+    $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+    $module = Mockery::mock(ClientFence\Module::class);
+    $module->shouldReceive('cannotRun')->andReturn(null);
+    $di['mod'] = $di->protect(fn () => $module);
+    $service = $di['mod_service'];
+    $shop = new class {
+        public function siteByKey(string $key): ?ClientFence\Site
+        {
+            return null;
+        }
+    };
+    unset($di['mod_service']);
+    $di['mod_service'] = $di->protect(fn (string $name, string $sub = '') => $name === 'shop' ? $shop : $service($name, $sub));
+
+    expect(Upgrades::options($di, upgradesOrder($di, 1), UPGRADES_NOW))->toMatchArray([
+        'available' => false, 'options' => [], 'options_change' => false,
+    ])
+        // The staff order page opens too (order/options_get), at the main site's prices.
+        ->and(Upgrades::staffView($di, 1))->toHaveKey('options');
 });
 
 test('a service of a product no longer on sale can still change its options', function (): void {
@@ -2242,6 +2368,24 @@ test('Recalculate on Save prices a service from its own product for its cycle, i
     expect(fn () => Upgrades::recalculate($di, 1, 'USD', '1M', $config))->toThrow(InformationException::class, 'no longer fit');
 });
 
+test('Recalculate on Save keeps a site\'s option price in another currency exact: EGP 1.25 at a rate of 50', function (): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    $o = upgradesWithOptions($di);
+    // The currency table as the core has it (CurrencyPrices reads id and is_default).
+    $db->executeStatement('DROP TABLE currency');
+    $db->executeStatement('CREATE TABLE currency (id INTEGER PRIMARY KEY, code TEXT NOT NULL, conversion_rate REAL NOT NULL, is_default INTEGER NOT NULL DEFAULT 0)');
+    $db->insert('currency', ['code' => 'USD', 'conversion_rate' => 1, 'is_default' => 1]);
+    $db->insert('currency', ['code' => 'EGP', 'conversion_rate' => 50]);
+    ClientFence\Mod\Product\CurrencyPrices::reset();
+    $backups = (int) $db->fetchOne('SELECT id FROM product_option_value WHERE option_id = ?', [$o['backups']]);
+    sitePrices($di, fn (string $resource, int $id, string $period, string $field, string $currency): ?float => [$resource, $id, $period, $field, $currency] === ['option_value', $backups, '1M', 'price', 'EGP'] ? 1.25 : null);
+    $config = (string) $db->fetchOne('SELECT config FROM client_order WHERE id = 1');
+
+    // Starter 5 and RAM 4 GB 5 (USD, converted) and the site's Backups at EGP 1.25: 501.25, not 501.50.
+    expect(Upgrades::recalculate($di, 1, 'EGP', '1M', $config, new ClientFence\Site('https://b.example.test/', 'b.example.test', 'shop/b'))['price'])->toBe(501.25);
+});
+
 function upgradesOrderService(Pimple\Container $di, array &$notes): ClientFence\Mod\Order\Service
 {
     $service = Mockery::mock(ClientFence\Mod\Order\Service::class)->makePartial();
@@ -2392,3 +2536,41 @@ test('Edit Order saves the service payment method: an enabled gateway that takes
     $service->updateOrder($order, ['gateway_id' => '']);
     expect($order->gateway_id)->toBeNull();
 });
+
+test('upgrades refuse a hidden option or value mapped to a new option ID', function (string $resource): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    $o = upgradesWithOptions($di);
+    $db->update('product_option', ['code' => 'backup'], ['id' => $o['backups']]);
+    $group = Options::saveGroup($di, ['title' => 'Pro extras']);
+    Options::saveOption($di, ['group_id' => $group, 'title' => 'Backups', 'type' => 'yesno', 'code' => 'backup', 'values' => [['m_price' => '7']]]);
+    Options::setProductGroups($di, 2, [$group]);
+    $brand = new class($resource) {
+        public function __construct(private string $resource)
+        {
+        }
+
+        public function visibility(string $resource, \ClientFence\Site $site): ?array
+        {
+            return $resource === $this->resource ? [] : null;
+        }
+    };
+    $mod = Mockery::mock(\ClientFence\Module::class);
+    $mod->allows(['hasManifest' => true, 'getManifest' => ['sites' => true], 'cannotRun' => null]);
+    $extension = Mockery::mock();
+    $extension->allows('getCoreAndActiveModules')->andReturn(['brand']);
+    $services = $di['mod_service'];
+    unset($di['mod_service']);
+    $di['mod_service'] = $di->protect(fn (string $name, string $sub = '') => match ($name) {
+        'extension' => $extension,
+        'brand' => $brand,
+        default => $services($name, $sub),
+    });
+    $di['mod'] = $di->protect(fn () => $mod);
+    $di['site'] = new \ClientFence\Site('https://shop.example.test/', 'shop.example.test', 'brand/shop');
+    \ClientFence\Site::forgetProviders($di);
+
+    $quotes = Upgrades::options($di, upgradesOrder($di, 1), UPGRADES_NOW)['options'];
+
+    expect(array_column($quotes, 'product_id'))->not->toContain(2);
+})->with(['hidden option' => ['option'], 'hidden value' => ['option_value']]);

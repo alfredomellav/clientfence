@@ -69,6 +69,23 @@ class ProductRepository extends EntityRepository
                 ->setParameter('type', $data['type']);
         }
 
+        // ClientFence core patch: guest pairs use a separate query from the store list.
+        if (!empty($data['exclude_types'])) {
+            $qb->andWhere('(p.type IS NULL OR p.type NOT IN (:exclude_types))')
+                ->setParameter('exclude_types', $data['exclude_types']);
+        }
+
+        // ClientFence core patch: only the products the site offers (ClientFence\Site::visible(); none for an empty list).
+        // ClientFence core patch: visibility(product_category) limits products before pagination.
+        if (isset($data['visible_category_ids'])) {
+            $qb->andWhere('p.productCategoryId IN (:visible_category_ids)')
+                ->setParameter('visible_category_ids', $data['visible_category_ids'] ?: [0]);
+        }
+        if (isset($data['visible_ids'])) {
+            $qb->andWhere('p.id IN (:visible_ids)')
+                ->setParameter('visible_ids', $data['visible_ids'] ?: [0]);
+        }
+
         // ClientFence core patch: the same status and hidden filters as the product list (the store's pairs listed disabled and hidden products).
         if (!empty($data['status'])) {
             $qb->andWhere('p.status = :status')
@@ -101,6 +118,23 @@ class ProductRepository extends EntityRepository
         if (!empty($data['type'])) {
             $qb->andWhere('p.type = :type')
                 ->setParameter('type', $data['type']);
+        }
+
+        // ClientFence core patch: exclude switched-off types before paginating the store list.
+        if (!empty($data['exclude_types'])) {
+            $qb->andWhere('(p.type IS NULL OR p.type NOT IN (:exclude_types))')
+                ->setParameter('exclude_types', $data['exclude_types']);
+        }
+
+        // ClientFence core patch: only the store products the site offers, before paginating (ClientFence\Site::visible()).
+        // ClientFence core patch: visibility(product_category) limits products before pagination.
+        if (isset($data['visible_category_ids'])) {
+            $qb->andWhere('p.productCategoryId IN (:visible_category_ids)')
+                ->setParameter('visible_category_ids', $data['visible_category_ids'] ?: [0]);
+        }
+        if (isset($data['visible_ids'])) {
+            $qb->andWhere('p.id IN (:visible_ids)')
+                ->setParameter('visible_ids', $data['visible_ids'] ?: [0]);
         }
 
         if (!empty($data['status'])) {

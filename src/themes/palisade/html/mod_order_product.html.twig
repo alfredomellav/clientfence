@@ -41,7 +41,8 @@
 {% set profile = client ? client.profile_get : null %}
 {% set form = product.form_id and guest.extension_is_on({ mod: 'formbuilder' }) ? guest.formbuilder_get({ id: product.form_id }) : null %}
 {# ClientFence core patch: an invoice with a recurring line (the plan, a recurring add-on, a hosting plan's domain) can start a subscription, so recurring-only gateways are offered too, as checkout accepts them. #}
-{% set methods = guest.invoice_payment_methods({ amount: 0, currency: cart_currency.code, subscribable: product.pricing.type != 'once' or product.type == 'hosting' ? 1 : 0 }) %}
+{# ClientFence core patch: only the methods the product's category allows (product_id), as checkout accepts. #}
+{% set methods = guest.invoice_payment_methods({ amount: 0, currency: cart_currency.code, product_id: product.id, subscribable: product.pricing.type != 'once' or product.type == 'hosting' ? 1 : 0 }) %}
 {% set order = ['1W', '1M', '3M', '6M', '1Y', '2Y', '3Y'] %}
 {% set prices = {} %}
 {% if product.pricing.type == 'recurrent' %}
@@ -57,7 +58,10 @@
 {% set back = 'order/' ~ product.slug ~ (back_query ? '?' ~ back_query|url_encode : '') %}
 {# ClientFence core patch: the sign-up here asks name, email, password, country and the custom fields shown on the order form (and the VAT number
    where EU VAT numbers are checked); a store requiring more signs up on its sign-up page. #}
-{% set signup_page = store.signup|default(false) and guest.client_required|filter(n => n not in ['first_name', 'last_name', 'email', 'password', 'country'] and not (n == 'company_vat' and guest.clientfence_eu_vat))|length > 0 %}
+{% set signup_extra = guest.client_required|filter(n => n not in ['first_name', 'last_name', 'email', 'password', 'country'] and not (n == 'company_vat' and guest.clientfence_eu_vat))|length > 0 %}
+{% set signup_page = store.signup|default(false) and signup_extra %}
+{# ClientFence core patch: with sign-up off, as WHMCS, the account is still made here with the order (store_info order_signup). #}
+{% set signup_here = (store.signup|default(false) or store.order_signup|default(false)) and not signup_extra %}
 {% set addons = [] %}
 {% for addon in product.addons|default([]) %}
     {% set aprices = {} %}
@@ -104,7 +108,7 @@
     signedIn: client ? true : false,
     cartCount: guest.cart_count,
     linkRedo: link_redo,
-    signup: store.signup|default(false) and not signup_page,
+    signup: signup_here,
     balance: profile ? (profile.balance|default(0)) : 0,
     tax: client ? client.clientfence_tax : { name: '', rate: 0 },
     urls: {
@@ -307,7 +311,7 @@
                     {% if registrant %}{{ include('partials/registrant_fields.html.twig', { fields: registrant, country: profile.country|default(''), hidden: true }) }}{% endif %}
                 {% elseif signup_page %}
                     <p class="mb-0">{{ 'Create your account first, then come back to this page.'|trans }} <a href="{{ 'signup'|url({back: '/' ~ back}) }}">{{ 'Sign up'|trans }}</a> · <a href="{{ 'login'|url({back: '/' ~ back}) }}">{{ 'Sign in'|trans }}</a></p>
-                {% elseif store.signup|default(false) %}
+                {% elseif signup_here %}
                     {# Shown once the account is made but the sign-up did not sign in (checkout.js). #}
                     <div class="alert alert-info" role="status" tabindex="-1" data-bf-account-ready hidden>
                         <p class="mb-2">{{ 'Your account is ready. Sign in to place your order; you come back here.'|trans }}</p>
@@ -383,17 +387,19 @@
                     <span class="bf-error" data-bf-promo-msg hidden></span>
                 </div>
                 <button type="button" class="bf-linkbtn" data-bf-promo-remove hidden>{{ 'Remove the promo code'|trans }}</button>
+                {# ClientFence core patch: the Terms and Privacy Policy addresses of the site the page is on (ClientFence\Site::presentation()), else these pages. #}
+                {% set terms_href = guest.system_company.terms_url|default('tos'|url) %}{% set privacy_href = guest.system_company.privacy_url|default('privacy-policy'|url) %}
                 {% if settings.checkout_tos|default('0') == 'explicit' %}
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" id="bf-tos" required>
-                        <label class="form-check-label" for="bf-tos">{{ 'I agree to the'|trans }} <a href="{{ 'tos'|url }}" target="_blank">{{ 'Terms of Service'|trans }}</a> {{ 'and'|trans }} <a href="{{ 'privacy-policy'|url }}" target="_blank">{{ 'Privacy Policy'|trans }}</a>.</label>
+                        <label class="form-check-label" for="bf-tos">{{ 'I agree to the'|trans }} <a href="{{ terms_href }}" target="_blank">{{ 'Terms of Service'|trans }}</a> {{ 'and'|trans }} <a href="{{ privacy_href }}" target="_blank">{{ 'Privacy Policy'|trans }}</a>.</label>
                     </div>
                 {% endif %}
                 <button type="submit" class="btn btn-primary bf-pay-btn" data-bf-pay></button>
                 <button type="button" class="btn bf-btn-ghost w-100 d-inline-flex align-items-center justify-content-center gap-2" data-bf-add-cart><svg class="icon" aria-hidden="true"><use href="#shopping-cart"/></svg> {{ 'Add to cart'|trans }}</button>
                 <span class="bf-hint bf-small" data-bf-hint></span>
                 {% if settings.checkout_tos|default('0') == 'implicit' %}
-                    <span class="bf-hint bf-small">{{ 'By completing your order, you agree to our'|trans }} <a href="{{ 'tos'|url }}" target="_blank">{{ 'Terms of Service'|trans }}</a> {{ 'and'|trans }} <a href="{{ 'privacy-policy'|url }}" target="_blank">{{ 'Privacy Policy'|trans }}</a>.</span>
+                    <span class="bf-hint bf-small">{{ 'By completing your order, you agree to our'|trans }} <a href="{{ terms_href }}" target="_blank">{{ 'Terms of Service'|trans }}</a> {{ 'and'|trans }} <a href="{{ privacy_href }}" target="_blank">{{ 'Privacy Policy'|trans }}</a>.</span>
                 {% endif %}
             </div>
         </aside>

@@ -59,14 +59,17 @@ final class Notifications
         }
     }
 
-    /** Sends a notification to a client account. `$url` is relative to the client area. */
-    public static function client(\Pimple\Container $di, int $clientId, string $kind, array $params, string $url, ?string $dedupe = null): void
+    /**
+     * Sends a notification to a client account. `$url` is relative to the client area. `$record` ([type, id], a
+     * ClientFence\Site::RECORDS type) is what it is about: a site that keeps its records apart shows it only there.
+     */
+    public static function client(\Pimple\Container $di, int $clientId, string $kind, array $params, string $url, ?string $dedupe = null, ?array $record = null): void
     {
         if ($clientId <= 0) {
             return;
         }
         try {
-            self::add($di, self::CLIENT, $clientId, $kind, $params, $url, $dedupe);
+            self::add($di, self::CLIENT, $clientId, $kind, $params, $url, $dedupe, $record === null ? null : \ClientFence\Site::ownKey($di, $record[0], (int) $record[1]));
         } catch (\Throwable $e) {
             $di['logger']->warning('Client notification %s not saved: %s', $kind, $e->getMessage());
         }
@@ -76,7 +79,9 @@ final class Notifications
     public static function unread(\Pimple\Container $di, string $audience, int $recipientId): int
     {
         try {
-            return (int) self::db($di)->fetchOne('SELECT COUNT(*) FROM ' . self::TABLE . ' WHERE audience = ? AND recipient_id = ? AND read_at IS NULL', [$audience, $recipientId]);
+            [$site, $siteArgs] = self::siteFilter($di, $audience);
+
+            return (int) self::db($di)->fetchOne('SELECT COUNT(*) FROM ' . self::TABLE . ' WHERE audience = ? AND recipient_id = ? AND read_at IS NULL' . $site, [$audience, $recipientId, ...$siteArgs]);
         } catch (\Throwable) {
             return 0;
         }
@@ -86,7 +91,8 @@ final class Notifications
     public static function unreadRows(\Pimple\Container $di, string $audience, int $recipientId): array
     {
         try {
-            $rows = self::db($di)->fetchAllAssociative('SELECT id, url FROM ' . self::TABLE . ' WHERE audience = ? AND recipient_id = ? AND read_at IS NULL AND kind <> ?', [$audience, $recipientId, self::DISMISSED]);
+            [$site, $siteArgs] = self::siteFilter($di, $audience);
+            $rows = self::db($di)->fetchAllAssociative('SELECT id, url FROM ' . self::TABLE . ' WHERE audience = ? AND recipient_id = ? AND read_at IS NULL AND kind <> ?' . $site, [$audience, $recipientId, self::DISMISSED, ...$siteArgs]);
         } catch (\Throwable) {
             return [];
         }
@@ -104,7 +110,8 @@ final class Notifications
     public static function latest(\Pimple\Container $di, string $audience, int $recipientId, callable $base, int $limit = self::LIST_SIZE): array
     {
         try {
-            $rows = self::db($di)->fetchAllAssociative('SELECT id, kind, params, url, created_at, read_at FROM ' . self::TABLE . ' WHERE audience = ? AND recipient_id = ? AND kind <> ? ORDER BY id DESC LIMIT ' . max(1, min(100, $limit)), [$audience, $recipientId, self::DISMISSED]);
+            [$site, $siteArgs] = self::siteFilter($di, $audience);
+            $rows = self::db($di)->fetchAllAssociative('SELECT id, kind, params, url, created_at, read_at FROM ' . self::TABLE . ' WHERE audience = ? AND recipient_id = ? AND kind <> ?' . $site . ' ORDER BY id DESC LIMIT ' . max(1, min(100, $limit)), [$audience, $recipientId, self::DISMISSED, ...$siteArgs]);
         } catch (\Throwable) {
             return [];
         }
@@ -128,8 +135,9 @@ final class Notifications
     /** Marks one notification of the recipient (`$id`) or all of them (null) as read. */
     public static function markRead(\Pimple\Container $di, string $audience, int $recipientId, ?int $id = null): int
     {
-        $sql = 'UPDATE ' . self::TABLE . ' SET read_at = ? WHERE audience = ? AND recipient_id = ? AND read_at IS NULL';
-        $args = [date('Y-m-d H:i:s'), $audience, $recipientId];
+        [$site, $siteArgs] = self::siteFilter($di, $audience);
+        $sql = 'UPDATE ' . self::TABLE . ' SET read_at = ? WHERE audience = ? AND recipient_id = ? AND read_at IS NULL' . $site;
+        $args = [date('Y-m-d H:i:s'), $audience, $recipientId, ...$siteArgs];
         if ($id !== null) {
             $sql .= ' AND id = ?';
             $args[] = $id;
@@ -145,7 +153,8 @@ final class Notifications
     public static function url(\Pimple\Container $di, string $audience, int $recipientId, int $id): ?string
     {
         try {
-            $url = self::db($di)->fetchOne('SELECT url FROM ' . self::TABLE . ' WHERE audience = ? AND recipient_id = ? AND id = ?', [$audience, $recipientId, $id]);
+            [$site, $siteArgs] = self::siteFilter($di, $audience);
+            $url = self::db($di)->fetchOne('SELECT url FROM ' . self::TABLE . ' WHERE audience = ? AND recipient_id = ? AND id = ?' . $site, [$audience, $recipientId, $id, ...$siteArgs]);
         } catch (\Throwable) {
             return null;
         }
@@ -319,7 +328,7 @@ final class Notifications
     {
         $order = self::order($di, $orderId);
         if ($order !== null) {
-            self::client($di, (int) $order['client_id'], $kind, ['title' => $order['title']], 'order/service/manage/' . $orderId);
+            self::client($di, (int) $order['client_id'], $kind, ['title' => $order['title']], 'order/service/manage/' . $orderId, record: ['order', $orderId]);
         }
     }
 
@@ -334,7 +343,7 @@ final class Notifications
     {
         $invoice = self::invoice($di, $invoiceId);
         if ($invoice !== null && $invoice['total'] > 0) {
-            self::client($di, $invoice['client_id'], 'invoice_new', ['number' => $invoice['number'], 'amount' => $invoice['amount']], 'invoice/' . $invoice['hash'], 'invoice_new:' . $invoiceId);
+            self::client($di, $invoice['client_id'], 'invoice_new', ['number' => $invoice['number'], 'amount' => $invoice['amount']], 'invoice/' . $invoice['hash'], 'invoice_new:' . $invoiceId, ['invoice', $invoiceId]);
         }
     }
 
@@ -347,7 +356,7 @@ final class Notifications
         }
         $overdue = $invoice['due_at'] !== '' && strtotime($invoice['due_at']) < time();
         $kind = $overdue ? 'invoice_overdue' : 'invoice_due';
-        self::client($di, $invoice['client_id'], $kind, ['number' => $invoice['number'], 'date' => self::date($invoice['due_at'])], 'invoice/' . $invoice['hash'], $kind . ':' . $invoiceId);
+        self::client($di, $invoice['client_id'], $kind, ['number' => $invoice['number'], 'date' => self::date($invoice['due_at'])], 'invoice/' . $invoice['hash'], $kind . ':' . $invoiceId, ['invoice', $invoiceId]);
     }
 
     /** An invoice was paid: its client and the staff who see invoices are told. */
@@ -357,7 +366,7 @@ final class Notifications
         if ($invoice === null || $invoice['total'] <= 0) {
             return;
         }
-        self::client($di, $invoice['client_id'], 'invoice_paid', ['number' => $invoice['number']], 'invoice/' . $invoice['hash'], 'invoice_paid:' . $invoiceId);
+        self::client($di, $invoice['client_id'], 'invoice_paid', ['number' => $invoice['number']], 'invoice/' . $invoice['hash'], 'invoice_paid:' . $invoiceId, ['invoice', $invoiceId]);
         self::staff($di, 'payment_received', ['number' => $invoice['number'], 'amount' => $invoice['amount']], 'invoice/manage/' . $invoiceId, 'invoice', null, 'invoice_paid:' . $invoiceId);
     }
 
@@ -380,7 +389,7 @@ final class Notifications
     {
         $ticket = self::db($di)->fetchAssociative('SELECT id, subject, client_id FROM support_ticket WHERE id = ?', [$ticketId]);
         if ($ticket !== false && $ticket['client_id'] !== null) {
-            self::client($di, (int) $ticket['client_id'], 'ticket_answered', ['id' => $ticketId, 'subject' => (string) $ticket['subject']], 'support/ticket/' . $ticketId);
+            self::client($di, (int) $ticket['client_id'], 'ticket_answered', ['id' => $ticketId, 'subject' => (string) $ticket['subject']], 'support/ticket/' . $ticketId, record: ['ticket', $ticketId]);
         }
     }
 
@@ -423,7 +432,7 @@ final class Notifications
             [date('Y-m-d H:i:s'), date('Y-m-d H:i:s', time() + self::RENEW_DAYS * 86400)]
         );
         foreach ($rows as $row) {
-            self::client($di, (int) $row['client_id'], 'order_renews', ['title' => (string) $row['title'], 'date' => self::date((string) $row['expires_at'])], 'order/service/manage/' . $row['id'], 'renews:' . $row['id'] . ':' . substr((string) $row['expires_at'], 0, 10));
+            self::client($di, (int) $row['client_id'], 'order_renews', ['title' => (string) $row['title'], 'date' => self::date((string) $row['expires_at'])], 'order/service/manage/' . $row['id'], 'renews:' . $row['id'] . ':' . substr((string) $row['expires_at'], 0, 10), ['order', (int) $row['id']]);
         }
 
         $domains = $db->fetchAllAssociative(
@@ -434,7 +443,7 @@ final class Notifications
         foreach ($domains as $row) {
             $params = ['domain' => $row['sld'] . $row['tld'], 'date' => self::date((string) $row['expires_at'])];
             $key = 'domain:' . $row['id'] . ':' . substr((string) $row['expires_at'], 0, 10);
-            self::client($di, (int) $row['client_id'], 'domain_expires', $params, 'order/service/manage/' . $row['id'], $key);
+            self::client($di, (int) $row['client_id'], 'domain_expires', $params, 'order/service/manage/' . $row['id'], $key, ['order', (int) $row['id']]);
             self::staff($di, 'domain_expiring', $params, 'order/manage/' . $row['id'], 'order', null, $key);
         }
     }
@@ -500,8 +509,21 @@ final class Notifications
         return $out;
     }
 
+    /**
+     * The client bell's condition on a site that keeps its records apart (ClientFence\Site::recordScope()): the notices
+     * about that site's records, and those about no record. Staff see all of theirs.
+     *
+     * @return array{0: string, 1: list<string>}
+     */
+    private static function siteFilter(\Pimple\Container $di, string $audience): array
+    {
+        $scope = $audience === self::CLIENT ? \ClientFence\Site::recordScope($di) : null;
+
+        return $scope === null ? ['', []] : [' AND (site IS NULL OR site = ?)', [$scope]];
+    }
+
     /** Whether the row was saved (false: the recipient already had its dedupe key). */
-    private static function add(\Pimple\Container $di, string $audience, int $recipientId, string $kind, array $params, string $url, ?string $dedupe): bool
+    private static function add(\Pimple\Container $di, string $audience, int $recipientId, string $kind, array $params, string $url, ?string $dedupe, ?string $site = null): bool
     {
         $row = [
             'audience' => $audience,
@@ -513,6 +535,10 @@ final class Notifications
             'created_at' => date('Y-m-d H:i:s'),
             'read_at' => null,
         ];
+        // The site of the record it is about: '' the primary site's; without a site module or a record, none (shown on every site).
+        if ($site !== null) {
+            $row['site'] = $site;
+        }
         $db = self::db($di);
         try {
             $db->insert(self::TABLE, $row);

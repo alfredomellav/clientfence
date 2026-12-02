@@ -190,12 +190,14 @@
 
                             {{ mf.recaptcha }}
 
+                            {# ClientFence core patch: the Terms and Privacy Policy addresses of the site the page is on (ClientFence\Site::presentation()), else these pages. #}
+                            {% set terms_href = guest.system_company.terms_url|default('tos'|url) %}{% set privacy_href = guest.system_company.privacy_url|default('privacy-policy'|url) %}
                             {% if settings.signup_tos|default('0') == 'explicit' %}
                                 <div class="form-check mb-1">
                                     <input class="form-check-input" type="checkbox" value="" id="flexCheckDefault" required>
                                     <label class="form-check-label" for="flexCheckDefault">
                                         {# TODO: Make this translatable once support for placeholders is implemented #}
-                                        <span>I agree to the <a href="{{ 'tos'|url }}" target="_blank">{{ 'Terms of Service'|trans }}</a> and <a href="{{ 'privacy-policy'|url }}" target="_blank">{{ 'Privacy Policy'|trans }}</a>.</span>
+                                        <span>I agree to the <a href="{{ terms_href }}" target="_blank">{{ 'Terms of Service'|trans }}</a> and <a href="{{ privacy_href }}" target="_blank">{{ 'Privacy Policy'|trans }}</a>.</span>
                                     </label>
                                 </div>
                             {% endif %}
@@ -207,7 +209,7 @@
                             {% if settings.signup_tos|default('0') == 'implicit' %}
                                 <div class="mb-1">
                                     {# TODO: Make this translatable once support for placeholders is implemented #}
-                                    <span class="text-muted mb-1">By creating an account, you agree to our <a href="{{ 'tos'|url }}" target="_blank">{{ 'Terms of Service'|trans }}</a> and <a href="{{ 'privacy-policy'|url }}" target="_blank">{{ 'Privacy Policy'|trans }}</a>.</span>
+                                    <span class="text-muted mb-1">By creating an account, you agree to our <a href="{{ terms_href }}" target="_blank">{{ 'Terms of Service'|trans }}</a> and <a href="{{ privacy_href }}" target="_blank">{{ 'Privacy Policy'|trans }}</a>.</span>
                                 </div>
                             {% endif %}
                         </form>

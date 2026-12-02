@@ -480,19 +480,26 @@ class ServicePayGateway implements InjectionAwareInterface
     /**
      * @return mixed[]
      */
-    public function getActive(array $data): array
+    public function getActive(array $data, ?array $categoryGateways = null, ?\ClientFence\Site $site = null): array
     {
         $format = $data['format'] ?? null;
 
         $gateways = $this->di['db']->find('PayGateway', 'enabled = 1 ORDER BY position, id');
         $result = [];
         foreach ($gateways as $gtw) {
+            if ($categoryGateways !== null && !in_array((int) $gtw->id, $categoryGateways, true)) {
+                continue;
+            }
             // ClientFence core patch: a gateway whose adapter is missing (its module cannot run here) is not offered, so the
             // others still are.
             try {
                 // ClientFence core patch: with a currency, only the gateways that take it; with single, only those that take one-time
                 // payments (a service's Payment Method on Edit Order).
                 if ((!empty($data['currency']) && !$this->acceptsCurrency($gtw, (string) $data['currency'])) || (!empty($data['single']) && !$this->canPerformSinglePayment($gtw))) {
+                    continue;
+                }
+                // ClientFence core patch: only the gateways the site offers for a new payment (ClientFence\Site::visible()).
+                if (!\ClientFence\Site::shows($this->di, 'gateway', (int) $gtw->id, $site)) {
                     continue;
                 }
                 if ($format == 'pairs') {
@@ -523,6 +530,92 @@ class ServicePayGateway implements InjectionAwareInterface
         }
 
         return $result;
+    }
+
+    public static function categoryGateways(\Pimple\Container $di, array $productIds): ?array
+    {
+        if ($productIds === []) {
+            return null;
+        }
+        $lists = $di['dbal']->fetchFirstColumn(
+            'SELECT DISTINCT c.gateways FROM product p JOIN product_category c ON c.id = p.product_category_id WHERE p.id IN (?) AND c.gateways IS NOT NULL',
+            [array_values(array_unique($productIds))], [\Doctrine\DBAL\ArrayParameterType::INTEGER],
+        );
+        $allowed = null;
+        foreach ($lists as $list) {
+            $ids = array_map(intval(...), json_decode($list, true, flags: JSON_THROW_ON_ERROR));
+            if ($ids !== []) {
+                $allowed = $allowed === null ? $ids : array_values(array_intersect($allowed, $ids));
+            }
+        }
+
+        return $allowed;
+    }
+
+    public static function invoiceCategoryGateways(\Pimple\Container $di, \Model_Invoice $invoice): ?array
+    {
+        if ($invoice->status !== \Model_Invoice::STATUS_UNPAID) {
+            return null;
+        }
+        $invoiceIds = [(int) $invoice->id, ...array_keys(MassPay::lines($di, (int) $invoice->id))];
+        $db = $di['dbal'];
+        $items = $db->fetchAllAssociative(
+            "SELECT DISTINCT rel_id, type, task FROM invoice_item WHERE invoice_id IN (?) AND (type = ? OR unit = 'usage' OR (type = ? AND task = ?)) AND rel_id IS NOT NULL",
+            [$invoiceIds, \Model_InvoiceItem::TYPE_ORDER, \Model_InvoiceItem::TYPE_HOOK_CALL, \ClientFence\Mod\Order\Upgrades::EVENT],
+            [\Doctrine\DBAL\ArrayParameterType::INTEGER],
+        );
+        $orderIds = $upgradeIds = [];
+        foreach ($items as $item) {
+            if ($item['type'] === \Model_InvoiceItem::TYPE_HOOK_CALL && $item['task'] === \ClientFence\Mod\Order\Upgrades::EVENT) {
+                // ClientFence core patch: the upgrade's hook line links it before the upgrade record receives its invoice ID.
+                $upgradeIds[] = (int) json_decode($item['rel_id'], true)['upgrade_id'];
+            } else {
+                $orderIds[] = (int) $item['rel_id'];
+            }
+        }
+        if ($upgradeIds !== []) {
+            $orderIds = array_merge($orderIds, $db->fetchFirstColumn(
+                'SELECT order_id FROM ' . \ClientFence\Mod\Order\Upgrades::TABLE . ' WHERE id IN (?)',
+                [$upgradeIds], [\Doctrine\DBAL\ArrayParameterType::INTEGER],
+            ));
+        }
+
+        return self::orderCategoryGateways($di, $orderIds);
+    }
+
+    public static function orderCategoryGateways(\Pimple\Container $di, array $orderIds): ?array
+    {
+        if ($orderIds === []) {
+            return null;
+        }
+        $db = $di['dbal'];
+        $orders = $db->fetchAllAssociative(
+            'SELECT o.product_id, o.config, o.group_id, o.client_id, p.is_addon FROM client_order o JOIN product p ON p.id = o.product_id WHERE o.id IN (?)',
+            [$orderIds], [\Doctrine\DBAL\ArrayParameterType::INTEGER],
+        );
+        $products = [];
+        foreach ($orders as $order) {
+            $productId = $order['product_id'];
+            if ($order['is_addon']) {
+                $parent = (int) (json_decode((string) $order['config'], true)['addon_for'] ?? 0);
+                if ($parent > 0) {
+                    $productId = $db->fetchOne('SELECT product_id FROM client_order WHERE id = ?', [$parent]) ?: $productId;
+                } elseif ($order['group_id']) {
+                    $productId = $db->fetchOne('SELECT product_id FROM client_order WHERE group_id = ? AND client_id = ? AND group_master = 1 ORDER BY id LIMIT 1', [$order['group_id'], $order['client_id']]) ?: $productId;
+                }
+            }
+            $products[] = (int) $productId;
+        }
+
+        return self::categoryGateways($di, $products);
+    }
+
+    public static function assertInvoiceGateway(\Pimple\Container $di, \Model_Invoice $invoice, int $gatewayId): void
+    {
+        $allowed = self::invoiceCategoryGateways($di, $invoice);
+        if ($allowed !== null && !in_array($gatewayId, $allowed, true)) {
+            throw new InformationException(__trans('Payment method not found'), null, 813);
+        }
     }
 
     public function resolveGatewayLogo(array $logoConfig): string
@@ -705,8 +798,22 @@ class ServicePayGateway implements InjectionAwareInterface
             $p['invoice_id'] = $model->id;
         }
 
-        // ClientFence core patch: an invoice's payment notice goes to the request's site (ClientFence\Site); the gateway's own address shown to staff stays on the portal URL.
-        return ($model instanceof \Model_Invoice ? \ClientFence\Site::current($this->di)->url : SYSTEM_URL) . 'ipn.php?' . http_build_query($p);
+        // ClientFence core patch: payment notices go to the portal URL, which keeps working while a site module is switched off; the payer's way back stays on the payer's site.
+        return SYSTEM_URL . 'ipn.php?' . http_build_query($p);
+    }
+
+    /**
+     * ClientFence core patch: where ipn.php sends the payer back: the page of invoice `$invoiceId` on the site the payer
+     * came back to when `$hash` is that invoice's, else null (the notice's own answer is shown).
+     */
+    public function invoiceReturnUrl(?int $invoiceId, string $hash): ?string
+    {
+        $stored = $invoiceId === null ? false : $this->di['dbal']->fetchOne('SELECT hash FROM invoice WHERE id = ?', [$invoiceId]);
+        if (!is_string($stored) || $stored === '' || !hash_equals($stored, $hash)) {
+            return null;
+        }
+
+        return $this->di['url']->link('invoice/' . $stored);
     }
 
     /**

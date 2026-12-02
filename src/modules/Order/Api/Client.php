@@ -36,10 +36,11 @@ class Client extends \ClientFence\Api\AbstractApi
         // the client pages never filter on it).
         unset($data['meta']);
 
+        // ClientFence core patch: the client area's lists (ClientFence\Site::recordScope()).
         if (isset($data['expiring'])) {
-            [$query, $bindings] = $this->getService()->getSoonExpiringActiveOrdersQuery($data);
+            [$query, $bindings] = $this->getService()->getSoonExpiringActiveOrdersQuery($data, true);
         } else {
-            [$query, $bindings] = $this->getService()->getSearchQuery($data);
+            [$query, $bindings] = $this->getService()->getSearchQuery($data, true);
         }
 
         $pager = $this->getDi()['pager']->getPaginatedResultSet($query, $bindings, PaginationOptions::fromArray($data));
@@ -77,7 +78,8 @@ class Client extends \ClientFence\Api\AbstractApi
     public function addons($data): array
     {
         $model = $this->_getOrder($data);
-        $list = $this->getService()->getOrderAddonsList($model);
+        // ClientFence core patch: on a site that keeps its records apart, the add-ons bought on that site only (ClientFence\Site::recordScope()).
+        $list = array_filter($this->getService()->getOrderAddonsList($model), fn (Order|\Model_ClientOrder $addon): bool => \ClientFence\Site::recordInScope($this->getDi(), 'order', (int) ($addon instanceof Order ? $addon->getId() : $addon->id)));
         $result = [];
         foreach ($list as $order) {
             $result[] = $this->getService()->toApiArray($order, true, $this->getIdentity());
