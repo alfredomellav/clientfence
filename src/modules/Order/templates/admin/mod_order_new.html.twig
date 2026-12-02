@@ -25,9 +25,11 @@
     {# ClientFence core patch: no quantity for a product type of one unit per order (ServiceTypes). #}
     {# ClientFence core patch: "Already set up" runs the activation of a type that declares import (ServiceTypes), so its label says it links (hosting has its own). #}
     {# ClientFence core patch: "Already set up" asks for the fields a type declares in import_fields (ServiceTypes) to identify the existing service. #}
+    {# ClientFence core patch: a new service asks for the fields a type declares in order_fields (ServiceTypes), as its client order form does. #}
     {% set imports = p.type != 'hosting' and (service_type(p.type).import ?? false) is same as(true) %}
     {% set import_fields = imports ? (service_type(p.type).import_fields ?? [])|map(f => { 'key': f.key, 'label': f.label|trans, 'hint': f.hint is defined ? f.hint|trans : '' }) : [] %}
-    {% set products = products|merge([{ 'id': p.id, 'title': p.title, 'type': p.type, 'periods': cycles, 'quantity': p.allow_quantity_select and not (service_type(p.type).single_unit ?? false), 'imports': imports, 'import_fields': import_fields }]) %}
+    {% set order_fields = p.type == 'hosting' ? [] : (service_type(p.type).order_fields ?? [])|map(f => { 'key': f.key, 'label': f.label|trans, 'hint': f.hint is defined ? f.hint|trans : '' }) %}
+    {% set products = products|merge([{ 'id': p.id, 'title': p.title, 'type': p.type, 'periods': cycles, 'quantity': p.allow_quantity_select and not (service_type(p.type).single_unit ?? false), 'imports': imports, 'import_fields': import_fields, 'order_fields': order_fields }]) %}
 {% endfor %}
 {% set tlds = [] %}
 {% for t in guest.serviceDomain_tlds %}
@@ -205,7 +207,7 @@
     function addProduct(id) {
         const p = product(id);
         if (!p) return;
-        state.products.push({ key: ++uid, productId: p.id, period: p.periods[0]?.code || '', qty: 1, domain: '', price: '', import: false, username: '', password: '', fields: {}, start: TODAY });
+        state.products.push({ key: ++uid, productId: p.id, period: p.periods[0]?.code || '', qty: 1, domain: '', price: '', import: false, username: '', password: '', fields: {}, orderFields: {}, start: TODAY });
         render();
     }
     function addDomain(data = {}) {
@@ -271,6 +273,9 @@
                     ${it.import ? p.import_fields.map((f) => `<div class="col-md-6"><label class="form-label" for="x${it.key}-${esc(f.key)}">${esc(f.label)}</label>
                         <input class="form-control" type="text" id="x${it.key}-${esc(f.key)}" data-field="${esc(f.key)}" value="${esc(Object.hasOwn(it.fields, f.key) ? it.fields[f.key] : '')}" autocomplete="off">
                         ${f.hint ? `<small class="form-hint">${esc(f.hint)}</small>` : ''}</div>`).join('') : ''}
+                    ${it.import ? '' : p.order_fields.map((f) => `<div class="col-md-6"><label class="form-label" for="k${it.key}-${esc(f.key)}">${esc(f.label)}</label>
+                        <input class="form-control" type="text" id="k${it.key}-${esc(f.key)}" data-order-field="${esc(f.key)}" value="${esc(Object.hasOwn(it.orderFields, f.key) ? it.orderFields[f.key] : '')}" autocomplete="off">
+                        ${f.hint ? `<small class="form-hint">${esc(f.hint)}</small>` : ''}</div>`).join('')}
                 </div></div>`;
         }).join('') : `<p class="text-secondary text-center mb-0">${esc(text.noProducts)}</p>`;
 
@@ -326,6 +331,8 @@
             const item = { product_id: p.id, period: it.period || null, quantity: Math.max(1, parseInt(it.qty, 10) || 1), price: it.price.trim(), config: { _start_date: it.start, import: it.import ? 1 : 0 } };
             // Under their own key, so a declared name never meets the cart's keys; sent as typed (a credential may hold spaces).
             if (it.import && p.import_fields.length) item.config._import_fields = Object.fromEntries(p.import_fields.map((f) => [f.key, Object.hasOwn(it.fields, f.key) ? it.fields[f.key] : '']));
+            // As the client order form sends them: trimmed, and only when filled in.
+            if (!it.import) p.order_fields.forEach((f) => { const v = Object.hasOwn(it.orderFields, f.key) ? it.orderFields[f.key].trim() : ''; if (v) item.config[f.key] = v; });
             if (p.type === 'hosting') {
                 const linked = state.domains.find((d) => d.linkedTo === it.key);
                 // A subdomain is an own domain too: split at the TLD (shop.example + .com), not at the first dot.
@@ -409,6 +416,7 @@
         const key = Number(card.dataset.key);
         const it = state.products.find((x) => x.key === key) || state.domains.find((x) => x.key === key);
         if (e.target.dataset.field) { it.fields[e.target.dataset.field] = e.target.value; schedule(); return; }
+        if (e.target.dataset.orderField) { it.orderFields[e.target.dataset.orderField] = e.target.value; schedule(); return; }
         const f = e.target.dataset.f;
         if (!f) return;
         it[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
@@ -417,6 +425,7 @@
             if (!p.periods.some((c) => c.code === it.period)) it.period = p.periods[0]?.code || '';
             // A value entered for one product's type is never sent for another's.
             it.fields = {};
+            it.orderFields = {};
             if (p.type !== 'hosting') state.domains.forEach((d) => { if (d.linkedTo === key) d.linkedTo = null; });
         }
         if (f === 'domain') state.domains.forEach((d) => { if (d.linkedTo === key) d.name = it.domain; });

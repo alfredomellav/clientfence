@@ -10300,6 +10300,10 @@
         "done": "ClientFence core patch: \"Already set up\" asks for the fields a type declares in import_fields (ServiceTypes) to identify the existing service."
     },
     {
+        "file": "modules/Order/templates/admin/mod_order_new.html.twig",
+        "done": "ClientFence core patch: a new service asks for the fields a type declares in order_fields (ServiceTypes), as its client order form does."
+    },
+    {
         "file": "modules/Order/Service.php",
         "done": "ClientFence core patch: nor what staff entered for \"Already set up\" (ServiceTypes import_fields)."
     },

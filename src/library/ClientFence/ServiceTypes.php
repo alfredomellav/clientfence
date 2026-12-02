@@ -40,6 +40,10 @@ namespace ClientFence;
  *   values, as typed, are in the order config under "_import_fields" (getConfig($order)['_import_fields'][$key]; keys
  *   [a-z][a-z0-9_]*, each once); clients never send or see them (Product\Service::prepareCartProductConfig(), toApiArray()).
  *   A module whose attachOrderConfig() keeps only listed keys must keep "import" and "_import_fields" too;
+ * - "order_fields": [{"key", "label", "hint"}] — the text inputs staff fill in on Add New Order for a new service (not
+ *   when "Already set up" is ticked; label and the optional hint are translated). Each value, trimmed, goes into the
+ *   order config under its key only when not empty, as the client's order form would send it, so the module's
+ *   validateOrderData() checks it. Keys [a-z][a-z0-9_]*, each once, never "import" or "domain";
  * - "icon": an icon of the client theme's sprite for its services in the cart, the services list and the service page.
  *
  * At the manifest root, any module (a service module or not) declares its hooks:
@@ -104,8 +108,10 @@ final class ServiceTypes
             unset($declared['changeable']);
         }
         // A malformed list (the manifest edited after the check) would break staff Add New Order.
-        if (array_key_exists('import_fields', $declared) && !self::validImportFields($declared)) {
-            unset($declared['import_fields']);
+        foreach (['import_fields', 'order_fields'] as $name) {
+            if (array_key_exists($name, $declared) && !self::validFields($declared, $name)) {
+                unset($declared[$name]);
+            }
         }
 
         return $declared;
@@ -314,7 +320,8 @@ final class ServiceTypes
             'service.changeable' => 'is_bool',
             'service.import' => 'is_bool',
             'service.icon' => 'is_string',
-            'service.import_fields' => static fn (mixed $v): bool => self::validImportFields(['import_fields' => $v] + $manifest['service']),
+            'service.import_fields' => static fn (mixed $v): bool => self::validFields(['import_fields' => $v] + $manifest['service'], 'import_fields'),
+            'service.order_fields' => static fn (mixed $v): bool => self::validFields(['order_fields' => $v], 'order_fields'),
         ];
         foreach ($rules as $path => $valid) {
             [$key, $sub] = explode('.', $path) + [1 => null];
@@ -391,14 +398,17 @@ final class ServiceTypes
         return is_array($map) ? array_change_key_case($map) : [];
     }
 
-    /** A list of {key, label, hint?} with distinct keys (a letter first: never a number or a JS prototype name), in a "service" that declares "import": true. */
-    private static function validImportFields(array $service): bool
+    /**
+     * `$service[$name]` is a list of {key, label, hint?} with distinct keys (a letter first: never a number or a JS
+     * prototype name); import_fields needs "import": true, order_fields never replaces the "import" or "domain" the page sends.
+     */
+    private static function validFields(array $service, string $name): bool
     {
-        $fields = $service['import_fields'] ?? null;
-        if (($service['import'] ?? null) !== true || !is_array($fields) || !array_is_list($fields)) {
+        $fields = $service[$name] ?? null;
+        if (($name === 'import_fields' && ($service['import'] ?? null) !== true) || !is_array($fields) || !array_is_list($fields)) {
             return false;
         }
-        $keys = [];
+        $keys = $name === 'order_fields' ? ['import' => true, 'domain' => true] : [];
         foreach ($fields as $field) {
             if (!is_array($field) || !is_string($field['key'] ?? null) || preg_match('/^[a-z][a-z0-9_]*$/D', $field['key']) !== 1 || isset($keys[$field['key']])
                 || !is_string($field['label'] ?? null) || (array_key_exists('hint', $field) && !is_string($field['hint']))) {
