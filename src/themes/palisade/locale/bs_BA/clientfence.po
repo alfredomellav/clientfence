@@ -39682,3 +39682,8 @@ msgstr "Unesite puni naziv svoje domene, npr. example.com, a ne samo ekstenziju.
 #: src/modules/Invoice/ServiceInvoiceItem.php
 msgid "Domain :domain renewal"
 msgstr "Obnova domene :domain"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "Mail DNS"
+msgstr "DNS za poštu"

@@ -33857,3 +33857,8 @@ msgstr "Введите своё полное доменное имя, напри
 #: src/modules/Invoice/ServiceInvoiceItem.php
 msgid "Domain :domain renewal"
 msgstr "Продление домена :domain"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "Mail DNS"
+msgstr "DNS для почты"

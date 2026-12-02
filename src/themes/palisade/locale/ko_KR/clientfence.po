@@ -39666,3 +39666,8 @@ msgstr "도메인 확장자만 입력하지 말고, example.com과 같이 전체
 #: src/modules/Invoice/ServiceInvoiceItem.php
 msgid "Domain :domain renewal"
 msgstr "도메인 :domain 갱신"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "Mail DNS"
+msgstr "메일 DNS"

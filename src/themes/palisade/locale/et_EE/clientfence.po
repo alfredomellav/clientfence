@@ -39674,3 +39674,8 @@ msgstr "Sisestage oma täielik domeeninimi, näiteks example.com, mitte ainult d
 #: src/modules/Invoice/ServiceInvoiceItem.php
 msgid "Domain :domain renewal"
 msgstr "Domeeni :domain pikendamine"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "Mail DNS"
+msgstr "E-posti DNS"

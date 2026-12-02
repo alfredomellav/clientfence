@@ -23,7 +23,9 @@
 {% endblock %}
 
 {% set tabs = ['usage', 'dns', 'email', 'backups']|filter(f => f in account.features and (f != 'email' or account.email)) %}
-{% set first = tabs|first %}
+{# ClientFence core patch: an order whose features an extension narrowed to no usage (onServicehostingOrderFeatures) is mail only: it opens on Email, its DNS tab reads "Mail DNS" and it has no Visit website button. #}
+{% set mail_only = 'usage' not in account.features %}
+{% set first = mail_only and 'email' in tabs ? 'email' : tabs|first %}
 
 {% block content %}
 {# ClientFence core patch: a Back link to the list this page belongs to. #}
@@ -57,7 +59,7 @@
                     {{ 'Control panel'|trans }}
                 </button>
                 {% endif %}
-                {% if account.domain %}
+                {% if account.domain and not mail_only %}
                     <a class="btn btn-outline-secondary" href="https://{{ account.domain }}" target="_blank" rel="noopener">
                         <svg class="icon icon-sm" aria-hidden="true"><use href="#external-link"/></svg>
                         {{ 'Visit website'|trans }}
@@ -82,7 +84,7 @@
     <li class="nav-item" role="presentation">
         <button type="button" class="nav-link{% if first == 'dns' %} active{% endif %}" data-bs-toggle="pill" data-bs-target="#clientfence-hosting-domains" role="tab" aria-controls="clientfence-hosting-domains" aria-selected="{{ first == 'dns' ? 'true' : 'false' }}">
             <svg class="icon icon-sm" aria-hidden="true"><use href="#world"/></svg>
-            {{ 'Domains'|trans }}
+            {{ mail_only ? 'Mail DNS'|trans : 'Domains'|trans }}
         </button>
     </li>
     {% endif %}

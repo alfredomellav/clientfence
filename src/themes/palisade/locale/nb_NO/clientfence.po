@@ -39674,3 +39674,8 @@ msgstr "Skriv inn hele domenenavnet, for eksempel example.com, ikke bare endelse
 #: src/modules/Invoice/ServiceInvoiceItem.php
 msgid "Domain :domain renewal"
 msgstr "Fornyelse av domenet :domain"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "Mail DNS"
+msgstr "DNS for e-post"

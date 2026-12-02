@@ -36068,3 +36068,8 @@ msgstr "Hãy nhập đầy đủ tên miền của quý khách, ví dụ example
 #: src/modules/Invoice/ServiceInvoiceItem.php
 msgid "Domain :domain renewal"
 msgstr "Gia hạn tên miền :domain"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "Mail DNS"
+msgstr "DNS email"

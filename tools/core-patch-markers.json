@@ -12034,5 +12034,13 @@
     {
         "file": "modules/Invoice/ServiceInvoiceItem.php",
         "done": "ClientFence core patch: a domain's renewal line says renewal, not the registration or transfer its order is named for."
+    },
+    {
+        "file": "modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig",
+        "done": "ClientFence core patch: an order whose features an extension narrowed to no usage (onServicehostingOrderFeatures) is mail only"
+    },
+    {
+        "file": "modules/Servicehosting/Controller/Client.php",
+        "done": "ClientFence core patch: a mail-only order (no usage feature, see mod_servicehosting_account) gets the mail checks only."
     }
 ]

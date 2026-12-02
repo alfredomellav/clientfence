@@ -33657,3 +33657,8 @@ msgstr "Yalnızca uzantıyı değil, example.com gibi tam alan adınızı girin.
 #: src/modules/Invoice/ServiceInvoiceItem.php
 msgid "Domain :domain renewal"
 msgstr ":domain alan adı yenilemesi"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "Mail DNS"
+msgstr "Posta DNS’i"

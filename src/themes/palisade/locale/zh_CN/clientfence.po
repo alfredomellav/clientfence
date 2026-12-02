@@ -35445,3 +35445,8 @@ msgstr "请输入您的完整域名，例如 example.com，不要只输入域名
 #: src/modules/Invoice/ServiceInvoiceItem.php
 msgid "Domain :domain renewal"
 msgstr "域名 :domain 续费"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "Mail DNS"
+msgstr "邮件 DNS"

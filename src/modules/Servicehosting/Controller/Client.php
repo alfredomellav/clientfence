@@ -81,8 +81,13 @@ class Client implements \ClientFence\InjectionAwareInterface
         $this->panelOn();
 
         $query = $this->di['request']->query;
+        // ClientFence core patch: a mail-only order (no usage feature, see mod_servicehosting_account) gets the mail checks only.
+        $mailOnly = false;
+        foreach ($this->di['api_client']->servicehosting_accounts() as $account) {
+            $mailOnly = $mailOnly || ($account['order_id'] === (int) $id && !in_array('usage', $account['features'], true));
+        }
 
-        return $app->render('mod_servicehosting_account_domains', ['order_id' => (int) $id, 'refresh' => $query->getBoolean('refresh'), 'website' => $query->getString('website')]);
+        return $app->render('mod_servicehosting_account_domains', ['order_id' => (int) $id, 'refresh' => $query->getBoolean('refresh'), 'website' => $query->getString('website'), 'mail_only' => $mailOnly]);
     }
 
     /**

@@ -16510,6 +16510,10 @@ msgstr ""
 msgid "Mail Action"
 msgstr ""
 
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail DNS"
+msgstr ""
+
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Mail app settings"
 msgstr ""

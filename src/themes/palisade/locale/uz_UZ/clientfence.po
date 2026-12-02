@@ -34030,3 +34030,8 @@ msgstr "Faqat domen kengaytmasini emas, example.com kabi to‘liq domen nomingiz
 #: src/modules/Invoice/ServiceInvoiceItem.php
 msgid "Domain :domain renewal"
 msgstr ":domain domenini yangilash"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "Mail DNS"
+msgstr "Pochta DNS’i"

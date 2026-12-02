@@ -35999,3 +35999,8 @@ msgstr "Adja meg a teljes domainnevét, például example.com, ne csak a végző
 #: src/modules/Invoice/ServiceInvoiceItem.php
 msgid "Domain :domain renewal"
 msgstr "A(z) :domain domain megújítása"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "Mail DNS"
+msgstr "Levelezési DNS"

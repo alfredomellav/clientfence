@@ -39674,3 +39674,8 @@ msgstr "শুধু ডোমেইন এক্সটেনশন নয়, �
 #: src/modules/Invoice/ServiceInvoiceItem.php
 msgid "Domain :domain renewal"
 msgstr "ডোমেইন :domain নবায়ন"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "Mail DNS"
+msgstr "মেইল DNS"

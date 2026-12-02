@@ -36445,3 +36445,8 @@ msgstr "Antakaa koko verkkotunnus, esimerkiksi example.com, ei pelkkää pääte
 #: src/modules/Invoice/ServiceInvoiceItem.php
 msgid "Domain :domain renewal"
 msgstr "Verkkotunnuksen :domain uusinta"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "Mail DNS"
+msgstr "Sähköpostin DNS"

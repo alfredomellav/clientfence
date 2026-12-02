@@ -39682,3 +39682,8 @@ msgstr "Zadajte celý názov svojej domény, napríklad example.com, nie iba jej
 #: src/modules/Invoice/ServiceInvoiceItem.php
 msgid "Domain :domain renewal"
 msgstr "Obnovenie domény :domain"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "Mail DNS"
+msgstr "DNS pošty"

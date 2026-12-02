@@ -35504,3 +35504,8 @@ msgstr "Introduceți numele complet al domeniului, de exemplu example.com, nu do
 #: src/modules/Invoice/ServiceInvoiceItem.php
 msgid "Domain :domain renewal"
 msgstr "Reînnoirea domeniului :domain"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "Mail DNS"
+msgstr "DNS pentru e-mail"

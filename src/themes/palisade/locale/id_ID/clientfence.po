@@ -36160,3 +36160,8 @@ msgstr "Masukkan nama domain lengkap Anda, seperti example.com, bukan hanya ekst
 #: src/modules/Invoice/ServiceInvoiceItem.php
 msgid "Domain :domain renewal"
 msgstr "Perpanjangan domain :domain"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "Mail DNS"
+msgstr "DNS email"

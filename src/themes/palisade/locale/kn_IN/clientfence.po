@@ -39674,3 +39674,8 @@ msgstr "ಎಕ್ಸ್‌ಟೆನ್ಶನ್ ಮಾತ್ರ ನಮೂದಿ�
 #: src/modules/Invoice/ServiceInvoiceItem.php
 msgid "Domain :domain renewal"
 msgstr "ಡೊಮೇನ್ :domain ನವೀಕರಣ"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "Mail DNS"
+msgstr "ಮೇಲ್ DNS"

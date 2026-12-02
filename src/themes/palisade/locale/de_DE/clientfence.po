@@ -35467,3 +35467,8 @@ msgstr "Geben Sie Ihren vollständigen Domainnamen ein, zum Beispiel example.com
 #: src/modules/Invoice/ServiceInvoiceItem.php
 msgid "Domain :domain renewal"
 msgstr "Verlängerung der Domain :domain"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "Mail DNS"
+msgstr "Mail-DNS"
