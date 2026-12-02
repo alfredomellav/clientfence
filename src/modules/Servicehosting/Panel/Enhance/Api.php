@@ -54,17 +54,17 @@ final class Api
         return $this->cached($path, $query, [404]);
     }
 
-    public function post(string $path, array $body = [], array $query = [], array $tolerate = []): mixed
+    public function post(string $path, mixed $body = [], array $query = [], array $tolerate = []): mixed
     {
         return $this->change('POST', $path, $body, $query, $tolerate);
     }
 
-    public function put(string $path, array $body = [], array $tolerate = []): mixed
+    public function put(string $path, mixed $body = [], array $tolerate = []): mixed
     {
         return $this->change('PUT', $path, $body, [], $tolerate);
     }
 
-    public function patch(string $path, array $body = [], array $tolerate = []): mixed
+    public function patch(string $path, mixed $body = [], array $tolerate = []): mixed
     {
         return $this->change('PATCH', $path, $body, [], $tolerate);
     }
@@ -133,7 +133,7 @@ final class Api
         return $this->cache[$key][1];
     }
 
-    private function change(string $method, string $path, ?array $body, array $query, array $tolerate): mixed
+    private function change(string $method, string $path, mixed $body, array $query, array $tolerate): mixed
     {
         // A change makes earlier answers stale.
         $this->cache = [];
@@ -141,7 +141,7 @@ final class Api
         return $this->send($method, $path, $body, $query, $tolerate);
     }
 
-    private function send(string $method, string $path, ?array $body, array $query, array $tolerate = [], bool $redirect = false): mixed
+    private function send(string $method, string $path, mixed $body, array $query, array $tolerate = [], bool $redirect = false): mixed
     {
         $url = $this->baseUrl . '/api' . $path . ($query === [] ? '' : '?' . http_build_query($query));
         $options = [
@@ -155,7 +155,7 @@ final class Api
             $options['max_redirects'] = 0;
         }
         if ($body !== null) {
-            // Enhance reads an empty JSON object, not an empty list.
+            // Enhance reads an empty JSON object, not an empty list; some calls take a single value (a boolean, a string).
             $options['body'] = $body === [] ? '{}' : json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
             $options['headers']['Content-Type'] = 'application/json';
         }
