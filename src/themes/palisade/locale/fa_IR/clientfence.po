@@ -35566,3 +35566,7 @@ msgstr "به مشتریان امکان دهید با چند کلیک WordPress،
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access."
 msgstr "هاستینگ فقط ایمیل در Enhance. برای نمونه، طرح‌هایی با ۱، ۵ یا ۱۰ صندوق ایمیل بفروشید. مشتریان صندوق‌های ایمیل، گذرواژه‌ها، ارسال به نشانی دیگر و پاسخ‌های خودکار را در بخش مشتری مدیریت می‌کنند و بدون دسترسی به پنل کنترل، پیام‌ها را در وب‌میل می‌خوانند."
+
+#: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Client/templates/admin/mod_client_manage.html.twig src/modules/Client/templates/admin/mod_client_new_form.html.twig …
+msgid "Close"
+msgstr "بستن"
