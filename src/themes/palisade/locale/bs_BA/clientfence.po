@@ -39751,3 +39751,8 @@ msgstr "Omogućite klijentima da iz klijentske zone u nekoliko klikova instalira
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access."
 msgstr "Hosting samo za e-poštu na Enhance. Prodajte pakete s, naprimjer, 1, 5 ili 10 poštanskih sandučića. Klijenti iz klijentske zone upravljaju sandučićima, lozinkama, prosljeđivanjem i automatskim odgovorima, a poštu čitaju u webmailu bez pristupa kontrolnom panelu."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website and the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a WAF rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "Omogućite svakom klijentu vlastiti sigurnosni panel u klijentskoj zoni uz cPFence na Enhance. Klijenti mogu vidjeti status WAF-a za svoju web-stranicu i zahtjeve koje je WAF blokirao, pokrenuti skeniranje na zlonamjerni softver i pregledati zaražene datoteke i one u karantinu. Ako pravilo WAF-a blokira njihovu stranicu, mogu ga odabrati s popisa pravila koja je sigurno isključiti. Jednim klikom otvaraju kontrolnu tablu prometa u LogSpot. Vi birate šta svaki proizvod prikazuje."

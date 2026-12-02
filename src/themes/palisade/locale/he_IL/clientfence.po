@@ -40590,3 +40590,8 @@ msgstr "אפשרו ללקוחות להתקין את WordPress, Joomla, n8n ו-Op
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access."
 msgstr "אחסון דוא״ל בלבד ב-Enhance. מכרו תוכניות עם 1, 5 או 10 תיבות דואר, למשל. הלקוחות מנהלים תיבות דואר, סיסמאות, העברה ותשובות אוטומטיות מאזור הלקוחות, וקוראים הודעות בדואר אינטרנט ללא גישה ללוח הבקרה."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website and the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a WAF rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "תנו לכל לקוח לוח אבטחה משלו באזור הלקוחות, עם cPFence על גבי Enhance. הלקוחות יכולים לראות את מצב ה-WAF של האתר שלהם ואת הבקשות שהוא חסם, להפעיל סריקה לאיתור נוזקות ולראות קבצים נגועים וקבצים בהסגר. אם כלל WAF חוסם את האתר שלהם, אפשר לכבות אותו מתוך רשימת כללים שבטוח לכבות. בלחיצה אחת נפתח לוח בקרת התעבורה שלהם ב-LogSpot. אתם בוחרים מה כל מוצר מציג."

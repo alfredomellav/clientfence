@@ -36112,3 +36112,8 @@ msgstr "Хостинг лише для пошти на Enhance. Продавай
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig src/modules/Invoice/templates/admin/mod_invoice_subscription.html.twig src/modules/Invoice/templates/admin/mod_invoice_transaction.html.twig …
 msgid "Manage"
 msgstr "Керувати"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website and the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a WAF rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "Надайте кожному клієнту власну панель безпеки в клієнтській області з cPFence на Enhance. Клієнти можуть переглядати стан WAF для свого сайту й запити, які заблокував WAF, запускати перевірку на шкідливе ПЗ та переглядати заражені файли й файли в карантині. Якщо правило WAF блокує їхній сайт, його можна вимкнути, вибравши зі списку правил, які безпечно вимикати. Панель трафіку в LogSpot відкривається одним кліком. Ви вибираєте, що показує кожен продукт."

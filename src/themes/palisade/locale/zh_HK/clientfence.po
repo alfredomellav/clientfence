@@ -39735,3 +39735,8 @@ msgstr "讓客戶在客戶區按幾下即可安裝 WordPress、Joomla、n8n 和 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access."
 msgstr "在 Enhance 上提供純電郵寄存，例如銷售包含 1、5 或 10 個郵箱的計劃。客戶可在客戶區管理郵箱、密碼、轉寄和自動回覆，並透過網頁郵件閱讀電郵，毋須存取控制台。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website and the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a WAF rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "透過 Enhance 上的 cPFence，在客戶區為每位客戶提供專屬安全面板。客戶可查看自己網站的 WAF 狀態和 WAF 封鎖的請求、掃描惡意程式，以及查看受感染和已隔離的檔案。如有WAF 規則封鎖了自己的網站，客戶可從可安全停用的規則清單中選取並停用該規則。只需按一下，即可開啟自己的 LogSpot 流量主控台。您可選擇每個產品顯示的內容。"

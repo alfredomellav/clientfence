@@ -39743,3 +39743,8 @@ msgstr "Müştərilərə WordPress, Joomla, n8n və OpenClaw-u müştəri paneli
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access."
 msgstr "Enhance üzərində yalnız e-poçt hostinqi. Məsələn, 1, 5 və ya 10 poçt qutusu olan planlar satın. Müştərilər poçt qutularını, parolları, yönləndirməni və avtomatik cavabları müştəri panelindən idarə edir və idarəetmə panelinə giriş olmadan poçtu Webmail-də oxuyurlar."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website and the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a WAF rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "Enhance üzərində cPFence ilə hər müştəriyə müştəri panelində öz təhlükəsizlik panelini verin. Müştərilər saytlarının WAF statusuna və WAF-ın blokladığı sorğulara baxa, zərərli proqramlar üçün skan apara və yoluxmuş və karantinə alınmış faylları görə bilərlər. Saytlarını bloklayan WAF qaydasını təhlükəsiz siyahıdan seçib söndürə bilərlər. LogSpot trafik idarə paneli bir kliklə açılır. Hər məhsulun nəyi göstərəcəyini siz seçirsiniz."
