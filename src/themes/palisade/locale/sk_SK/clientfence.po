@@ -39733,7 +39733,7 @@ msgstr "Centrum zabezpečenia pre klientov"
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
-msgstr "Dajte každému klientovi vlastný panel zabezpečenia v klientskej zóne vďaka cPFence na Enhance. Klienti môžu zapínať a vypínať firewall webu, zobraziť blokované požiadavky, spustiť kontrolu na prítomnosť malvéru a zobraziť infikované súbory aj súbory v karanténe. Ak pravidlo firewallu blokuje ich web, môžu ho vypnúť výberom zo zoznamu pravidiel, ktoré možno bezpečne vypnúť. Nástenka prenosu dát v LogSpot sa otvorí jedným kliknutím. Podpora ďalších ovládacích panelov pribudne čoskoro."
+msgstr "Dajte každému klientovi vlastný panel zabezpečenia v klientskej zóne vďaka cPFence na Enhance. Klienti môžu zapínať a vypínať firewall webu, zobraziť blokované požiadavky, spustiť kontrolu na prítomnosť malvéru a zobraziť infikované súbory aj súbory v karanténe. Ak pravidlo firewallu blokuje ich web, môžu ho vypnúť výberom zo zoznamu pravidiel, ktoré možno bezpečne vypnúť. Prehľad prevádzky v LogSpot sa otvorí jedným kliknutím. Podpora ďalších ovládacích panelov pribudne čoskoro."
 
 # To translate (tools/locales.py starter).
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
@@ -39742,7 +39742,7 @@ msgstr "Správca aplikácií pre klientov"
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard."
-msgstr "Dajte každému klientovi vlastný panel zabezpečenia v klientskej zóne vďaka cPFence na Enhance. Klienti môžu zapínať a vypínať firewall webu, zobraziť blokované požiadavky, spustiť kontrolu na prítomnosť malvéru a zobraziť infikované súbory aj súbory v karanténe. Ak pravidlo firewallu blokuje ich web, môžu ho vypnúť výberom zo zoznamu pravidiel, ktoré možno bezpečne vypnúť. Nástenka prenosu dát v LogSpot sa otvorí jedným kliknutím."
+msgstr "Dajte každému klientovi vlastný panel zabezpečenia v klientskej zóne vďaka cPFence na Enhance. Klienti môžu zapínať a vypínať firewall webu, zobraziť blokované požiadavky, spustiť kontrolu na prítomnosť malvéru a zobraziť infikované súbory aj súbory v karanténe. Ak pravidlo firewallu blokuje ich web, môžu ho vypnúť výberom zo zoznamu pravidiel, ktoré možno bezpečne vypnúť. Prehľad prevádzky v LogSpot sa otvorí jedným kliknutím."
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Let clients install WordPress, Joomla, n8n and OpenClaw in a few clicks from the client area, then run their WordPress sites there: plugins and themes from the WordPress directory, users and passwords, maintenance mode, WordPress updates for every site at once, and one-click sign-in to WordPress admin. Works on Enhance."
@@ -39755,4 +39755,9 @@ msgstr "Hosting iba pre e-mail na Enhance. Predávajte balíky napríklad s 1, 5
 # To translate (tools/locales.py starter).
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website and the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a WAF rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. You choose what each product shows."
-msgstr "Dajte každému klientovi vlastný panel zabezpečenia v klientskej zóne vďaka cPFence na Enhance. Klienti môžu zobraziť stav WAF na svojom webe a požiadavky, ktoré WAF zablokoval, spustiť kontrolu na prítomnosť malvéru a zobraziť infikované súbory aj súbory v karanténe. Ak pravidlo WAF blokuje ich web, môžu ho vypnúť výberom zo zoznamu pravidiel, ktoré možno bezpečne vypnúť. Nástenka prenosu dát v LogSpot sa otvorí jedným kliknutím. Vy rozhodujete, čo jednotlivé produkty zobrazujú."
+msgstr "Dajte každému klientovi vlastný panel zabezpečenia v klientskej zóne vďaka cPFence na Enhance. Klienti môžu zobraziť stav WAF na svojom webe a požiadavky, ktoré WAF zablokoval, spustiť kontrolu na prítomnosť malvéru a zobraziť infikované súbory aj súbory v karanténe. Ak pravidlo WAF blokuje ich web, môžu ho vypnúť výberom zo zoznamu pravidiel, ktoré možno bezpečne vypnúť. Prehľad prevádzky v LogSpot sa otvorí jedným kliknutím. Vy rozhodujete, čo jednotlivé produkty zobrazujú."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website, run a malware scan and view infected and quarantined files. One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "Dajte každému klientovi vlastný panel zabezpečenia v klientskej zóne vďaka cPFence na Enhance. Klienti môžu zobraziť stav WAF na svojom webe, spustiť kontrolu na prítomnosť malvéru a zobraziť infikované súbory aj súbory v karanténe. Prehľad prevádzky v LogSpot sa otvorí jedným kliknutím. Vy rozhodujete, čo jednotlivé produkty zobrazujú."

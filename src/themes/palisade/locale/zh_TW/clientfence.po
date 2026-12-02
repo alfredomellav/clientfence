@@ -36626,3 +36626,8 @@ msgstr "管理"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website and the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a WAF rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. You choose what each product shows."
 msgstr "透過 Enhance 上的 cPFence，在客戶區為每位客戶提供專屬安全面板。客戶可查看自己網站的 WAF 狀態和 WAF 封鎖的請求、掃描惡意軟體，並查看受感染和已隔離的檔案。如果WAF 規則封鎖了自己的網站，客戶可從可安全停用的規則清單中選取並停用該規則。只要按一下，就能開啟自己的 LogSpot 流量儀表板。您可以選擇每項產品顯示的內容。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website, run a malware scan and view infected and quarantined files. One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "透過 Enhance 上的 cPFence，在客戶區為每位客戶提供專屬安全面板。客戶可查看自己網站的 WAF 狀態、掃描惡意軟體，並查看受感染和已隔離的檔案。只要按一下，就能開啟自己的 LogSpot 流量儀表板。您可以選擇每項產品顯示的內容。"

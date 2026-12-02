@@ -39748,3 +39748,8 @@ msgstr "Enhance-এ শুধু ইমেইল হোস্টিং। যে
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website and the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a WAF rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. You choose what each product shows."
 msgstr "Enhance-এ cPFence দিয়ে ক্লায়েন্ট এরিয়ায় প্রতিটি ক্লায়েন্টকে নিজস্ব নিরাপত্তা প্যানেল দিন। ক্লায়েন্টরা নিজেদের ওয়েবসাইটের WAF-এর অবস্থা ও WAF যে অনুরোধগুলো ব্লক করেছে সেগুলো দেখতে, ম্যালওয়্যার স্ক্যান চালাতে এবং সংক্রমিত ও কোয়ারেন্টিনে রাখা ফাইল দেখতে পারেন। কোনো WAF নিয়ম তাঁদের সাইট ব্লক করলে নিরাপদ তালিকা থেকে সেটি বন্ধ করতে পারেন। এক ক্লিকেই LogSpot-এর ট্রাফিক ড্যাশবোর্ড খুলবে। প্রতিটি পণ্য কী দেখাবে, তা আপনি বেছে নেন।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website, run a malware scan and view infected and quarantined files. One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "Enhance-এ cPFence দিয়ে ক্লায়েন্ট এরিয়ায় প্রতিটি ক্লায়েন্টকে নিজস্ব নিরাপত্তা প্যানেল দিন। ক্লায়েন্টরা নিজেদের ওয়েবসাইটের WAF-এর অবস্থা দেখতে, ম্যালওয়্যার স্ক্যান চালাতে এবং সংক্রমিত ও কোয়ারেন্টিনে রাখা ফাইল দেখতে পারেন। এক ক্লিকেই LogSpot-এর ট্রাফিক ড্যাশবোর্ড খুলবে। প্রতিটি পণ্য কী দেখাবে, তা আপনি বেছে নেন।"

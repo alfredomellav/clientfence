@@ -35329,3 +35329,8 @@ msgstr "Alojamiento solo de correo en Enhance. Venda planes de, por ejemplo, 1, 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website and the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a WAF rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. You choose what each product shows."
 msgstr "Ofrezca a cada cliente su propio panel de seguridad en el área de cliente con cPFence en Enhance. Los clientes pueden ver el estado del WAF de su web y las solicitudes que ha bloqueado, buscar malware y consultar los archivos infectados y en cuarentena. Si una regla del WAF bloquea su web, pueden desactivarla desde una lista segura. Con un clic abren su panel de tráfico en LogSpot. Usted decide qué muestra cada producto."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website, run a malware scan and view infected and quarantined files. One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "Ofrezca a cada cliente su propio panel de seguridad en el área de cliente con cPFence en Enhance. Los clientes pueden ver el estado del WAF de su web, buscar malware y consultar los archivos infectados y en cuarentena. Con un clic abren su panel de tráfico en LogSpot. Usted decide qué muestra cada producto."

@@ -35519,3 +35519,8 @@ msgstr "在 Enhance 上提供纯邮箱托管。例如，可销售包含 1、5 �
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website and the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a WAF rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. You choose what each product shows."
 msgstr "借助 Enhance 上的 cPFence，为每位客户在客户区提供专属安全面板。客户可以查看自己网站的 WAF 状态和 WAF 拦截的请求、扫描恶意软件，并查看受感染和已隔离的文件。如果某条WAF 规则拦截了自己的网站，只要该规则在可安全停用的列表中，客户就能将其关闭。只需点击一次，即可打开自己的 LogSpot 流量仪表盘。您可以选择每个产品显示哪些内容。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website, run a malware scan and view infected and quarantined files. One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "借助 Enhance 上的 cPFence，为每位客户在客户区提供专属安全面板。客户可以查看自己网站的 WAF 状态、扫描恶意软件，并查看受感染和已隔离的文件。只需点击一次，即可打开自己的 LogSpot 流量仪表盘。您可以选择每个产品显示哪些内容。"

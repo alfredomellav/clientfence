@@ -35003,3 +35003,8 @@ msgstr "نظرة عامة"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website and the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a WAF rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. You choose what each product shows."
 msgstr "امنح كل عميل لوحة أمان خاصة به في منطقة العملاء، مدعومة بـ cPFence على Enhance. يمكن للعملاء الاطلاع على حالة WAF لموقعهم والطلبات التي حظرها WAF، وفحص الموقع بحثًا عن البرمجيات الخبيثة وعرض الملفات المصابة والمعزولة. ويمكنهم تعطيل قاعدة WAF من قائمة آمنة إذا كانت تحظر موقعهم. بنقرة واحدة يفتحون لوحة التحكم بحركة البيانات في LogSpot. تختار ما يعرضه كل منتج."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website, run a malware scan and view infected and quarantined files. One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "امنح كل عميل لوحة أمان خاصة به في منطقة العملاء، مدعومة بـ cPFence على Enhance. يمكن للعملاء الاطلاع على حالة WAF لموقعهم، وفحص الموقع بحثًا عن البرمجيات الخبيثة وعرض الملفات المصابة والمعزولة. بنقرة واحدة يفتحون لوحة التحكم بحركة البيانات في LogSpot. تختار ما يعرضه كل منتج."

@@ -40595,3 +40595,8 @@ msgstr "אחסון דוא״ל בלבד ב-Enhance. מכרו תוכניות עם 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website and the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a WAF rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. You choose what each product shows."
 msgstr "תנו לכל לקוח לוח אבטחה משלו באזור הלקוחות, עם cPFence על גבי Enhance. הלקוחות יכולים לראות את מצב ה-WAF של האתר שלהם ואת הבקשות שהוא חסם, להפעיל סריקה לאיתור נוזקות ולראות קבצים נגועים וקבצים בהסגר. אם כלל WAF חוסם את האתר שלהם, אפשר לכבות אותו מתוך רשימת כללים שבטוח לכבות. בלחיצה אחת נפתח לוח בקרת התעבורה שלהם ב-LogSpot. אתם בוחרים מה כל מוצר מציג."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website, run a malware scan and view infected and quarantined files. One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "תנו לכל לקוח לוח אבטחה משלו באזור הלקוחות, עם cPFence על גבי Enhance. הלקוחות יכולים לראות את מצב ה-WAF של האתר שלהם, להפעיל סריקה לאיתור נוזקות ולראות קבצים נגועים וקבצים בהסגר. בלחיצה אחת נפתח לוח בקרת התעבורה שלהם ב-LogSpot. אתם בוחרים מה כל מוצר מציג."
