@@ -35497,3 +35497,20 @@ msgstr "客户安全中心"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
 msgstr "借助 Enhance 上的 cPFence，为每位客户在客户区提供专属安全面板。客户可以开启或关闭网站防火墙、查看被拦截的请求、扫描恶意软件，并查看受感染和已隔离的文件。如果某条防火墙规则拦截了自己的网站，只要该规则在可安全停用的列表中，客户就能将其关闭。只需点击一次，即可打开自己的 LogSpot 流量仪表盘。即将支持其他控制面板。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client App Manager"
+msgstr "客户应用管理器"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard."
+msgstr "借助 Enhance 上的 cPFence，为每位客户在客户区提供专属安全面板。客户可以开启或关闭网站防火墙、查看被拦截的请求、扫描恶意软件，并查看受感染和已隔离的文件。如果某条防火墙规则拦截了自己的网站，只要该规则在可安全停用的列表中，客户就能将其关闭。只需点击一次，即可打开自己的 LogSpot 流量仪表盘。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Let clients install WordPress, Joomla, n8n and OpenClaw in a few clicks from the client area, then run their WordPress sites there: plugins and themes from the WordPress directory, users and passwords, maintenance mode, WordPress updates for every site at once, and one-click sign-in to WordPress admin. Works on Enhance."
+msgstr "让客户在客户区点击几次即可安装 WordPress、Joomla、n8n 和 OpenClaw，并在同一处管理 WordPress 网站。客户可以管理来自 WordPress 目录的插件和主题、用户、密码及维护模式，一次更新所有网站上的 WordPress，还可一键登录 WordPress 管理后台。适用于 Enhance。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access."
+msgstr "在 Enhance 上提供纯邮箱托管。例如，可销售包含 1、5 或 10 个邮箱的套餐。客户在客户区管理邮箱、密码、转发和自动回复，并在网页邮箱中阅读邮件，无需访问控制面板。"

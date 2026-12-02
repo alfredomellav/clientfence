@@ -39726,3 +39726,20 @@ msgstr "Sikkerhedscenter for kunder"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
 msgstr "Giv hver kunde sit eget sikkerhedspanel i kundeområdet med cPFence på Enhance. Kunderne kan slå webstedets firewall til eller fra, se blokerede anmodninger, scanne for malware og se inficerede filer og filer i karantæne. Hvis en firewallregel blokerer deres websted, kan de slå den fra via en liste over regler, der er sikre at deaktivere. Trafikoversigten i LogSpot åbnes med ét klik. Understøttelse af flere kontrolpaneler følger snart."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client App Manager"
+msgstr "Programstyring for kunder"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard."
+msgstr "Giv hver kunde sit eget sikkerhedspanel i kundeområdet med cPFence på Enhance. Kunderne kan slå webstedets firewall til eller fra, se blokerede anmodninger, scanne for malware og se inficerede filer og filer i karantæne. Hvis en firewallregel blokerer deres websted, kan de slå den fra via en liste over regler, der er sikre at deaktivere. Trafikoversigten i LogSpot åbnes med ét klik."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Let clients install WordPress, Joomla, n8n and OpenClaw in a few clicks from the client area, then run their WordPress sites there: plugins and themes from the WordPress directory, users and passwords, maintenance mode, WordPress updates for every site at once, and one-click sign-in to WordPress admin. Works on Enhance."
+msgstr "Lad kunder installere WordPress, Joomla, n8n og OpenClaw med få klik fra kundeområdet og administrere deres WordPress-websteder samme sted. De kan administrere plugins og temaer fra WordPress-biblioteket, brugere, adgangskoder og vedligeholdelsestilstand, opdatere WordPress på alle websteder på én gang og logge ind i WordPress-administrationen med ét klik. Fungerer på Enhance."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access."
+msgstr "Hosting kun til e-mail på Enhance. Sælg pakker med f.eks. 1, 5 eller 10 postkasser. Kunderne styrer postkasser, adgangskoder, videresendelse og autosvar fra kundeområdet og læser deres mail i webmail uden adgang til kontrolpanelet."
