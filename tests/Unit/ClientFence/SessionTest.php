@@ -159,6 +159,24 @@ test('session validation ignores a non-string session cookie', function (): void
     expect(invokePrivate(createSession(), 'canUseSession'))->toBeNull();
 });
 
+test('the session handler accepts and refreshes only stored session IDs', function (): void {
+    $pdo = new PDO('sqlite::memory:');
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->exec('CREATE TABLE session (id TEXT PRIMARY KEY, content TEXT, modified_at INTEGER)');
+    $pdo->exec("INSERT INTO session (id, modified_at) VALUES ('stored', 1)");
+    $handler = new PdoSessionHandler($pdo);
+
+    expect($handler->validateId('unknown'))->toBeFalse()
+        ->and($handler->validateId('stored'))->toBeTrue();
+
+    $now = time();
+    expect($handler->updateTimestamp('stored', ''))->toBeTrue()
+        ->and($pdo->query("SELECT modified_at FROM session WHERE id = 'stored'")->fetchColumn())->toBeGreaterThanOrEqual($now);
+
+    expect($handler->updateTimestamp('unknown', ''))->toBeTrue()
+        ->and($pdo->query("SELECT COUNT(*) FROM session WHERE id = 'unknown'")->fetchColumn())->toBe(0);
+});
+
 test('a session deleted while a request ran is not written back by that request', function (): void {
     // QA r6 A-01: a password change deletes the other sessions; a request of one of them still running wrote its row back.
     $pdo = new PDO('sqlite::memory:');

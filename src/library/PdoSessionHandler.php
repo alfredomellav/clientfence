@@ -16,7 +16,7 @@ declare(strict_types=1);
  * @author Fabien Potencier <fabien@symfony.com>
  * @author Michael Williams <michael.williams@funsational.com>
  */
-class PdoSessionHandler implements SessionHandlerInterface
+class PdoSessionHandler implements SessionHandlerInterface, SessionUpdateTimestampHandlerInterface
 {
     /**
      * @var PDO PDO instance
@@ -113,6 +113,33 @@ class PdoSessionHandler implements SessionHandlerInterface
         } catch (PDOException $e) {
             throw new RuntimeException("PDOException was thrown when trying to manipulate session data: {$e->getMessage()}.", 0, $e);
         }
+    }
+
+    // ClientFence core patch: strict mode relies on the save handler to validate incoming IDs.
+    public function validateId(string $id): bool
+    {
+        $dbTable = $this->dbOptions['db_table'];
+        $dbIdCol = $this->dbOptions['db_id_col'];
+
+        $stmt = $this->pdo->prepare("SELECT $dbIdCol FROM $dbTable WHERE $dbIdCol = :id");
+        $stmt->bindParam(':id', $id, PDO::PARAM_STR);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_NUM) !== [];
+    }
+
+    public function updateTimestamp(string $id, string $data): bool
+    {
+        $dbTable = $this->dbOptions['db_table'];
+        $dbIdCol = $this->dbOptions['db_id_col'];
+        $dbTimeCol = $this->dbOptions['db_time_col'];
+
+        $stmt = $this->pdo->prepare("UPDATE $dbTable SET $dbTimeCol = :time WHERE $dbIdCol = :id");
+        $stmt->bindParam(':id', $id, PDO::PARAM_STR);
+        $stmt->bindValue(':time', time(), PDO::PARAM_INT);
+        $stmt->execute();
+
+        return true;
     }
 
     public function read($id): string|false
