@@ -11314,8 +11314,10 @@ msgid "The first run comes with the next cron run, or run the checks now."
 msgstr "Ensimmäinen ajo tulee seuraavan cron-ajon mukana, tai suorita tarkistukset nyt."
 
 #: src/modules/Security/Checks/dangerousFunctions.php
-msgid "The following PHP functions are enabled, potentially being a security concern:\n"
-msgstr "Seuraavat PHP-funktiot ovat käytössä, mikä voi olla tietoturvariski:\n"
+msgid ""
+"The following PHP functions are enabled, potentially being a security concern:\n"
+msgstr ""
+"Seuraavat PHP-funktiot ovat käytössä, mikä voi olla tietoturvariski:\n"
 
 #: src/modules/Support/templates/admin/mod_support_ticket.html.twig
 msgid "The full message history, oldest first."
@@ -36496,4 +36498,4 @@ msgstr "Asiakkaan tietoturvakeskus"
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
-msgstr "Tarjoa jokaiselle asiakkaalle oma tietoturvapaneeli asiakasalueella cPFence-ratkaisulla Enhance-alustalla. Asiakkaat voivat ottaa sivuston palomuurin käyttöön tai poistaa sen käytöstä, tarkastella estettyjä pyyntöjä, etsiä haittaohjelmia ja nähdä tartunnan saaneet ja karanteeniin siirretyt tiedostot. Jos palomuurisääntö estää heidän sivustonsa, he voivat poistaa sen käytöstä turvallisesti poistettavien sääntöjen luettelosta. Liikenteen hallintapaneeli avautuu LogSpot-palvelussa yhdellä napsautuksella. Muiden hallintapaneelien tuki on tulossa pian."
+msgstr "Tarjoa jokaiselle asiakkaalle asiakasalueella oma tietoturvapaneeli, jonka toiminnasta Enhance-alustalla vastaa cPFence. Asiakkaat voivat ottaa sivuston palomuurin käyttöön tai poistaa sen käytöstä, tarkastella estettyjä pyyntöjä, etsiä haittaohjelmia ja nähdä tartunnan saaneet ja karanteeniin siirretyt tiedostot. Jos palomuurisääntö estää heidän sivustonsa, he voivat poistaa sen käytöstä turvallisesti poistettavien sääntöjen luettelosta. Liikenteen hallintapaneeli avautuu LogSpot-palvelussa yhdellä napsautuksella. Muiden hallintapaneelien tuki on tulossa pian."
