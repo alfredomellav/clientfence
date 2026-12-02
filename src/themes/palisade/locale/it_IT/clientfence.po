@@ -35127,3 +35127,8 @@ msgstr "Offra a ogni cliente un pannello di sicurezza personale nell’area clie
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website, run a malware scan and view infected and quarantined files. One click opens their LogSpot traffic dashboard. You choose what each product shows."
 msgstr "Offra a ogni cliente un pannello di sicurezza personale nell’area clienti, grazie a cPFence su Enhance. I clienti possono vedere lo stato del WAF del proprio sito, avviare una scansione antimalware e consultare i file infetti e quelli in quarantena. Con un clic aprono la loro dashboard del traffico in LogSpot. È lei a scegliere cosa mostra ciascun prodotto."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/Service.php
+msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
+msgstr "La banca sta ancora elaborando un pagamento per questa fattura. Sarà possibile eliminare la fattura solo quando il pagamento sarà completato o risulterà non riuscito."

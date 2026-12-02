@@ -39745,3 +39745,8 @@ msgstr "Enhance의 cPFence를 통해 고객 영역에서 각 고객에게 전용
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website, run a malware scan and view infected and quarantined files. One click opens their LogSpot traffic dashboard. You choose what each product shows."
 msgstr "Enhance의 cPFence를 통해 고객 영역에서 각 고객에게 전용 보안 패널을 제공하세요. 고객은 본인 웹사이트의 WAF 상태를 확인하고, 악성코드를 검사하고, 감염되거나 격리된 파일을 볼 수 있습니다. 클릭 한 번으로 LogSpot 트래픽 대시보드가 열립니다. 각 제품에 표시할 항목은 직접 선택할 수 있습니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/Service.php
+msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
+msgstr "은행에서 이 청구서의 결제를 아직 처리하고 있습니다. 결제가 완료되거나 실패한 후에만 청구서를 삭제할 수 있습니다."

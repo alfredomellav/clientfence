@@ -39753,3 +39753,8 @@ msgstr "მიეცით თითოეულ კლიენტს საკ
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website, run a malware scan and view infected and quarantined files. One click opens their LogSpot traffic dashboard. You choose what each product shows."
 msgstr "მიეცით თითოეულ კლიენტს საკუთარი უსაფრთხოების პანელი კლიენტის პანელში, რომელიც Enhance-ზე cPFence-ის მეშვეობით მუშაობს. კლიენტებს შეუძლიათ ნახონ თავიანთი ვებსაიტის WAF-ის სტატუსი, გაუშვან სკანირება მავნე პროგრამების გამოსავლენად და ნახონ ინფიცირებული და კარანტინში მოთავსებული ფაილები. ერთი დაწკაპუნებით გახსნიან ტრაფიკის მთავარ გვერდს LogSpot-ში. თქვენ ირჩევთ, რას აჩვენებს თითოეული პროდუქტი."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/Service.php
+msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
+msgstr "ბანკი ჯერ კიდევ ამუშავებს ამ ინვოისთან დაკავშირებულ გადახდას. ინვოისის წაშლა შესაძლებელია მხოლოდ მას შემდეგ, რაც გადახდა წარმატებით ან წარუმატებლად დასრულდება."

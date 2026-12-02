@@ -1542,6 +1542,10 @@ msgstr ""
 msgid "A payment for this invoice is still clearing."
 msgstr ""
 
+#: src/modules/Invoice/Service.php
+msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
+msgstr ""
+
 #: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
 msgid "A payment reminder is emailed for invoices %list%."
 msgstr ""
