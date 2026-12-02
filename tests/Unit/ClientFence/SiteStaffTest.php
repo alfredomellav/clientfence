@@ -578,6 +578,36 @@ test('a new record goes on a site the staff member may act on: the chosen one, e
         ->and($check('email_send', ['client_id' => 5, 'to' => 'x@example.test']))->toBeTrue();
 });
 
+test('staff may send a template email only to a client on a site where they can act', function (): void {
+    $world = staffSites();
+    $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
+    staffSignedIn($world);
+    $send = fn (int $id) => ClientFence\Api\StaffSiteCheck::check($world->di, 'email', 'template_send', ['to_client' => $id]);
+
+    expect(fn () => $send(6))->toThrow(InformationException::class, 'You cannot work on this site.')
+        ->and($send(5))->toBeNull();
+});
+
+test('a waiting invoice has no move flag for staff restricted to some sites', function (): void {
+    $world = staffSites();
+    $world->shop->down = true;
+    $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
+    staffSignedIn($world);
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new Tests\Helpers\DummyBean());
+    $invoice->id = 1;
+    $invoice->status = Model_Invoice::STATUS_CANCELED;
+    $world->di['db']->allows('getExistingModelById')->with('Invoice', 1, 'Invoice was not found')->andReturn($invoice);
+    $service = Mockery::mock(ClientFence\Mod\Invoice\Service::class);
+    $service->allows('toApiArray')->andReturn([]);
+    $api = new ClientFence\Mod\Invoice\Api\Admin();
+    $api->setDi($world->di);
+    $api->setIdentity($world->di['loggedin_admin']);
+    $api->setService($service);
+
+    expect($api->get(['id' => 1])['site_waiting'])->toBeFalse();
+});
+
 test('the client and ticket lists keep to the staff member\'s sites in their Doctrine query', function (): void {
     $world = staffSites();
     $world->di['em'] = $em = staffSitesEm($world->db);

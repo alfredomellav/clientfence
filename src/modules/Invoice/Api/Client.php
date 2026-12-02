@@ -281,8 +281,10 @@ class Client extends \ClientFence\Api\AbstractApi
         $di = $this->getDi();
         $client = $this->getIdentity();
         $invoice = Receipts::clientUnpaidInvoice($di, (int) $client->id, (string) ($data['hash'] ?? ''));
-        // ClientFence core patch: a receipt only for a method the invoice's site offers.
-        $gateway = Receipts::manualGateway($di, (int) ($data['gateway_id'] ?? 0), $invoice);
+        $gatewayId = (int) ($data['gateway_id'] ?? 0);
+        // ClientFence core patch: a receipt only for a method the invoice's site and product categories allow.
+        \ClientFence\Mod\Invoice\ServicePayGateway::assertInvoiceGateway($di, $invoice, $gatewayId);
+        $gateway = Receipts::manualGateway($di, $gatewayId, $invoice);
 
         return Receipts::send($di, $client, $invoice, $gateway, $di['request']->files->get('receipt'));
     }

@@ -155,6 +155,9 @@ final class StaffSiteCheck
                 $named[] = [$type, (int) $data[$param], $type === 'client' && $mod !== 'client' && !in_array($call, self::CLIENT_CHANGES, true) ? 'view' : $operation];
             }
         }
+        if ($call === 'email_template_send' && isset($data['to_client'])) {
+            $named[] = ['client', is_scalar($data['to_client']) ? (int) $data['to_client'] : throw $refused, $operation];
+        }
         foreach ($idType === null ? [] : $ids as $id) {
             $named[] = [$idType, $id, $operation];
         }

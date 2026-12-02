@@ -109,6 +109,28 @@ test('hosted payment excludes a method restricted by the invoice categories', fu
     expect((new ReflectionMethod($controller, 'offered'))->invoke($controller, $invoice, 9))->toBeFalse();
 });
 
+test('receipt uploads refuse a manual method excluded by the invoice categories', function (): void {
+    [$di, $invoice] = categoryGatewayFixture();
+    $di['dbal']->insert('invoice_item', ['invoice_id' => 5, 'type' => 'order', 'rel_id' => '10']);
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $client->id = 3;
+    $gateway = new Model_PayGateway();
+    $gateway->loadBean(new Tests\Helpers\DummyBean());
+    $gateway->id = 9;
+    $di['db']->allows('findOne')->with('Invoice', 'hash = ? AND client_id = ? AND approved = 1', ['receipt123', 3])->andReturn($invoice);
+    $di['db']->allows('findOne')->with('PayGateway', 'id = ? AND enabled = 1', [9])->andReturn($gateway);
+    $gatewayService = Mockery::mock(ServicePayGateway::class);
+    $gatewayService->allows('getAdapterClassName')->with($gateway)->andReturn(Payment_Adapter_Custom::class);
+    $di['mod_service'] = $di->protect(Tests\Helpers\moduleService(['invoice:paygateway' => $gatewayService]));
+    $api = new ClientFence\Mod\Invoice\Api\Client();
+    $api->setDi($di);
+    $api->setIdentity($client);
+
+    expect(fn () => $api->receipt_send(['hash' => 'receipt123', 'gateway_id' => 9]))
+        ->toThrow(ClientFence\InformationException::class, 'Payment method not found');
+});
+
 test('a paid service change invoice uses the category of the order on its upgrade record', function (): void {
     [$di, $invoice] = categoryGatewayFixture();
     $di['dbal']->executeStatement('CREATE TABLE client_order_upgrade (id INTEGER PRIMARY KEY, order_id INTEGER)');

@@ -10861,7 +10861,7 @@
     },
     {
         "file": "modules/Invoice/Api/Client.php",
-        "done": "ClientFence core patch: a receipt only for a method the invoice's site offers."
+        "done": "ClientFence core patch: a receipt only for a method the invoice's site and product categories allow."
     },
     {
         "file": "modules/Invoice/Api/Guest.php",
@@ -11777,7 +11777,7 @@
     },
     {
         "file": "modules/Email/Api/Admin.php",
-        "done": "ClientFence core patch: whether each email waits for a site that cannot serve now (ClientFence\\Site::waits()), so staff can move it."
+        "done": "ClientFence core patch: only staff who can act on every site can move a waiting email."
     },
     {
         "file": "modules/Email/Api/Admin.php",
@@ -11789,11 +11789,27 @@
     },
     {
         "file": "modules/Invoice/Api/Admin.php",
-        "done": "ClientFence core patch: its site cannot serve now, so its PDF, emails and charges wait (move_to_main_site())."
+        "done": "ClientFence core patch: only staff who can act on every site can move a waiting invoice."
     },
     {
         "file": "modules/Invoice/Api/Admin.php",
         "done": "ClientFence core patch: move one invoice whose site is not available now to the main site, on purpose"
+    },
+    {
+        "file": "modules/Invoice/Api/Admin.php",
+        "done": "ClientFence core patch: reload after the site changes so saving the seller keeps the new site."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "public function setInvoiceSeller("
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: an unpaid invoice takes the tax its site has for its client now"
+    },
+    {
+        "file": "modules/Invoice/Api/Admin.php",
+        "done": "ClientFence core patch: and the main site's tax for its client; the gateway fee follows the new total, as on Manage."
     },
     {
         "file": "modules/Invoice/templates/admin/mod_invoice_invoice.html.twig",
@@ -11865,7 +11881,7 @@
     },
     {
         "file": "modules/Invoice/Api/Client.php",
-        "done": "ServicePayGateway::assertInvoiceGateway($di, $invoice"
+        "done": "ServicePayGateway::assertInvoiceGateway($di, $invoice, (int) ($data['gateway_id'] ?? 0));"
     },
     {
         "file": "modules/Invoice/Api/Guest.php",

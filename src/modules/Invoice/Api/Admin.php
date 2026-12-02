@@ -83,8 +83,9 @@ class Admin extends \ClientFence\Api\AbstractApi
         $invoice['not_sent'] = $model->approved && $model->status === \Model_Invoice::STATUS_UNPAID && $this->getService()->isInvoiceNotSent($model);
         // ClientFence core patch (CF-177): the staff-recorded payments of an unpaid invoice that Reverse can take back.
         $invoice['reversible_payments'] = $model->status === \Model_Invoice::STATUS_UNPAID ? array_keys(PaymentReversal::partPayments($this->getDi(), (int) $model->id)) : [];
-        // ClientFence core patch: its site cannot serve now, so its PDF, emails and charges wait (move_to_main_site()).
-        $invoice['site_waiting'] = \ClientFence\Site::waits($this->getDi(), 'invoice', (int) $model->id);
+        // ClientFence core patch: only staff who can act on every site can move a waiting invoice.
+        $invoice['site_waiting'] = \ClientFence\Site::staffSites($this->getDi(), 'act') === null
+            && \ClientFence\Site::waits($this->getDi(), 'invoice', (int) $model->id);
 
         return $invoice;
     }
@@ -609,7 +610,24 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('invoice', 'manage_invoices');
 
-        \ClientFence\Site::moveToPrimary($this->getDi(), 'invoice', (int) $this->_getInvoice($data)->id, $this->getIdentity());
+        $di = $this->getDi();
+        $di['dbal']->transactional(function () use ($di, $data): void {
+            $id = (int) $this->_getInvoice($data)->id;
+            \ClientFence\Site::moveToPrimary($di, 'invoice', $id, $this->getIdentity());
+            // ClientFence core patch: reload after the site changes so saving the seller keeps the new site.
+            $invoice = $di['db']->load('Invoice', $id);
+            // An invoice with money received (paid, refunded or part paid) keeps the seller it was booked with.
+            if ($invoice->status === \Model_Invoice::STATUS_UNPAID && $this->getService()->getAmountPaid($invoice) <= 0) {
+                $client = $di['db']->load('Client', $invoice->client_id);
+                $this->getService()->setInvoiceSeller($invoice, $client->lang ?: null);
+                // ClientFence core patch: and the main site's tax for its client; the gateway fee follows the new total, as on Manage.
+                $this->getService()->takeSiteTax($invoice, $client);
+                $di['db']->store($invoice);
+                if ($invoice->gateway_id) {
+                    \ClientFence\Mod\Invoice\GatewayFees::apply($di, $invoice, (int) $invoice->gateway_id);
+                }
+            }
+        });
 
         return true;
     }

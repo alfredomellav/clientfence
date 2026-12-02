@@ -1515,16 +1515,12 @@ class Service implements InjectionAwareInterface
         return implode("\n", array_filter(array_map(static fn ($line): string => trim((string) $line), $lines), static fn (string $line): bool => $line !== ''));
     }
 
-    public function setInvoiceDefaults(\Model_Invoice $model): void
+    public function setInvoiceSeller(\Model_Invoice $model, ?string $locale): void
     {
-        $clientService = $this->di['mod_service']('Client');
         $systemService = $this->di['mod_service']('system');
-        $client = $this->di['db']->load('Client', $model->client_id);
         // ClientFence core patch (GitHub #51): the invoice keeps the seller name and address in its client's language.
         // ClientFence core patch: the seller of the site the invoice is on (ClientFence\Site), also when staff make it.
-        $seller = \ClientFence\Site::within($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $model->id), fn (): array => $systemService->getCompany($client->lang ?: null));
-
-        $buyer = $clientService->toApiArray($client);
+        $seller = \ClientFence\Site::within($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $model->id), fn (): array => $systemService->getCompany($locale));
 
         $model->seller_company = $seller['name'] ?? null;
         $model->seller_company_vat = $seller['vat_number'] ?? null;
@@ -1532,6 +1528,42 @@ class Service implements InjectionAwareInterface
         $model->seller_address = self::sellerAddress($seller);
         $model->seller_phone = $seller['tel'] ?? null;
         $model->seller_email = $seller['email'] ?? null;
+    }
+
+    /**
+     * ClientFence core patch: an unpaid invoice takes the tax its site has for its client now, as staff changing the rate on
+     * Manage do: lines keep their price, or with prices that include tax the price with tax Manage shows (staffLineNet(),
+     * inclusiveCents()). No tax for the client, as a new invoice (applyInclusiveTax()): one exempt from tax where tax applies
+     * pays the price without tax; with no tax rule for them, the price with tax is kept at rate 0. The caller saves the invoice.
+     */
+    public function takeSiteTax(\Model_Invoice $invoice, \Model_Client $client): void
+    {
+        \ClientFence\Site::on($this->di, 'invoice', (int) $invoice->id, function () use ($invoice, $client): void {
+            $name = '';
+            $taxService = $this->di['mod_service']('Invoice', 'Tax');
+            $rate = $taxService->getTaxRateForClient($client, $name);
+            $gross = [];
+            if ($this->pricesIncludeTax((int) $client->id) && ((float) $rate > 0 || (float) $taxService->getLocationTaxRate($client) <= 0)) {
+                $lines = $this->di['dbal']->fetchAllKeyValue('SELECT id, price FROM invoice_item WHERE invoice_id = ? AND type <> ? AND taxed = 1', [(int) $invoice->id, \Model_InvoiceItem::TYPE_DEPOSIT]);
+                foreach ($lines as $id => $price) {
+                    $gross[$id] = round((float) $price * (100 + (float) $invoice->taxrate) / 100, 2);
+                    $this->di['dbal']->update('invoice_item', ['price' => $this->staffLineNet(['taxed' => 1, 'price' => $gross[$id]], (float) $rate)['price']], ['id' => $id]);
+                }
+            }
+            $invoice->taxname = $name;
+            $invoice->taxrate = $rate;
+            $invoice->tax_adjust = $this->inclusiveCents($invoice, $gross);
+            $invoice->updated_at = date('Y-m-d H:i:s');
+        });
+    }
+
+    public function setInvoiceDefaults(\Model_Invoice $model): void
+    {
+        $clientService = $this->di['mod_service']('Client');
+        $systemService = $this->di['mod_service']('system');
+        $client = $this->di['db']->load('Client', $model->client_id);
+        $this->setInvoiceSeller($model, $client->lang ?: null);
+        $buyer = $clientService->toApiArray($client);
 
         $model->buyer_first_name = $buyer['first_name'] ?? null;
         $model->buyer_last_name = $buyer['last_name'] ?? null;

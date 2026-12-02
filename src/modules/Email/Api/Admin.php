@@ -622,9 +622,10 @@ class Admin extends \ClientFence\Api\AbstractApi
             $repo->getSearchQueryBuilder($data),
             PaginationOptions::fromArray($data),
         );
-        // ClientFence core patch: whether each email waits for a site that cannot serve now (ClientFence\Site::waits()), so staff can move it.
+        // ClientFence core patch: only staff who can act on every site can move a waiting email.
+        $canMove = \ClientFence\Site::staffSites($this->getDi(), 'act') === null;
         foreach ($pager['list'] as $i => $row) {
-            $pager['list'][$i]['site_waiting'] = ($row['status'] ?? null) === \ClientFence\Mod\Email\Entity\QueuedEmail::STATUS_TEMPLATE_WAIT && \ClientFence\Site::waits($this->getDi(), 'email_queue', (int) $row['id']);
+            $pager['list'][$i]['site_waiting'] = $canMove && ($row['status'] ?? null) === \ClientFence\Mod\Email\Entity\QueuedEmail::STATUS_TEMPLATE_WAIT && \ClientFence\Site::waits($this->getDi(), 'email_queue', (int) $row['id']);
         }
 
         return $pager;
