@@ -36649,3 +36649,8 @@ msgstr "Tehtävälista"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Your open tasks counted on the menu, so nothing is forgotten."
 msgstr "Valikossa näkyy avointen tehtäviesi määrä, jotta yksikään ei unohdu."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "Muistutus: :title"

@@ -35669,3 +35669,8 @@ msgstr "Aufgabenliste"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Your open tasks counted on the menu, so nothing is forgotten."
 msgstr "Die Anzahl Ihrer offenen Aufgaben steht im Menü, damit Sie keine vergessen."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "Erinnerung: :title"

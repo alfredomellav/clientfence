@@ -35706,3 +35706,8 @@ msgstr "Sarcini de îndeplinit"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Your open tasks counted on the menu, so nothing is forgotten."
 msgstr "Numărul sarcinilor dumneavoastră deschise apare în meniu, astfel încât să nu uitați niciuna."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "Memento: :title"

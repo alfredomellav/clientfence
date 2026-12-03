@@ -36306,3 +36306,8 @@ msgstr "Εργασίες προς εκτέλεση"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Your open tasks counted on the menu, so nothing is forgotten."
 msgstr "Στο μενού εμφανίζεται ο αριθμός των ανοιχτών εργασιών σας για να μην ξεχάσετε καμία."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "Υπενθύμιση: :title"

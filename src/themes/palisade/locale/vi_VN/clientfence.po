@@ -36270,3 +36270,8 @@ msgstr "Việc cần làm"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Your open tasks counted on the menu, so nothing is forgotten."
 msgstr "Số công việc còn mở của bạn xuất hiện trên menu để bạn không bỏ sót việc nào."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "Lời nhắc: :title"

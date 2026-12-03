@@ -39884,3 +39884,8 @@ msgstr "Úlohy na vybavenie"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Your open tasks counted on the menu, so nothing is forgotten."
 msgstr "Počet svojich otvorených úloh nájdete v ponuke, aby ste na žiadnu nezabudli."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "Pripomenutie: :title"

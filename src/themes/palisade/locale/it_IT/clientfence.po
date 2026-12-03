@@ -35250,3 +35250,8 @@ msgstr "Attività da svolgere"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Your open tasks counted on the menu, so nothing is forgotten."
 msgstr "Il menu mostra il numero delle sue attività aperte per ricordarle tutte."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "Promemoria: :title"

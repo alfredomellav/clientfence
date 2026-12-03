@@ -36205,3 +36205,8 @@ msgstr "Teendők"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Your open tasks counted on the menu, so nothing is forgotten."
 msgstr "A menüben látható a nyitott feladatainak száma, hogy egyikről se feledkezzen meg."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "Emlékeztető: :title"

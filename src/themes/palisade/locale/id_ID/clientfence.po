@@ -36362,3 +36362,8 @@ msgstr "Daftar tugas"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Your open tasks counted on the menu, so nothing is forgotten."
 msgstr "Jumlah tugas terbuka Anda ditampilkan di menu agar tidak ada yang terlupakan."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "Pengingat: :title"

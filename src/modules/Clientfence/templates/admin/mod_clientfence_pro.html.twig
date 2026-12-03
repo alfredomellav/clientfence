@@ -40,7 +40,7 @@
                 'Search, and download the list as a CSV file.'|trans,
                 'Staff see their own and their group’s tasks; Super Administrators see them all.'|trans
             ] },
-        'reminders': { 'name': 'Reminders'|trans, 'text': 'Set reminders for yourself or your team and get an alert when one is due.'|trans, 'image': null, 'soon': true,
+        'reminders': { 'name': 'Reminders'|trans, 'text': 'Set reminders for yourself or your team and get an alert when one is due.'|trans, 'image': null, 'soon': false,
             'lead': 'Never miss a follow-up, a renewal call or a promised check again.'|trans,
             'features': [
                 'Reminders for yourself, a staff member or a whole staff group.'|trans,
@@ -48,7 +48,7 @@
                 'Repeat daily, weekly or monthly, or snooze for an hour or a day.'|trans,
                 'Link a client, so the reminder says who it is about.'|trans
             ] },
-        'bulkdomains': { 'name': 'Bulk domain editor'|trans, 'text': 'Change many domain extensions and domains at once: registrar, prices and order settings of extensions; nameservers, lock and privacy of domains.'|trans, 'image': null, 'soon': true,
+        'bulkdomains': { 'name': 'Bulk domain editor'|trans, 'text': 'Change many domain extensions and domains at once: registrar, prices and order settings of extensions; nameservers, lock and privacy of domains.'|trans, 'image': null, 'soon': false,
             'lead': 'Stop opening domains one by one: pick many and change them together.'|trans,
             'features': [
                 'Set the registrar, prices and order settings of many domain extensions at once.'|trans,
@@ -158,8 +158,8 @@
                                 <tr><th scope="row">{{ 'Client Security Center'|trans }}{{ _self.tip('Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website, run a malware scan and view infected and quarantined files. One click opens their LogSpot traffic dashboard. You choose what each product shows.'|trans) }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
                                 <tr><th scope="row">{{ 'Client App Manager'|trans }}{{ _self.tip('Let clients install WordPress, Joomla, n8n and OpenClaw in a few clicks from the client area, then run their WordPress sites there: plugins and themes from the WordPress directory, users and passwords, maintenance mode, WordPress updates for every site at once, and one-click sign-in to WordPress admin. Works on Enhance.'|trans) }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
                                 <tr><th scope="row">{{ tools.tasks.name }}{{ _self.tip(tools.tasks.text) }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
-                                <tr><th scope="row">{{ tools.reminders.name }}{{ _self.tip(tools.reminders.text) }}</th><td><span class="cf-pro-soon">{{ 'Coming soon'|trans }}</span></td><td><span class="cf-pro-soon">{{ 'Coming soon'|trans }}</span></td></tr>
-                                <tr><th scope="row">{{ tools.bulkdomains.name }}{{ _self.tip(tools.bulkdomains.text) }}</th><td><span class="cf-pro-soon">{{ 'Coming soon'|trans }}</span></td><td><span class="cf-pro-soon">{{ 'Coming soon'|trans }}</span></td></tr>
+                                <tr><th scope="row">{{ tools.reminders.name }}{{ _self.tip(tools.reminders.text) }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
+                                <tr><th scope="row">{{ tools.bulkdomains.name }}{{ _self.tip(tools.bulkdomains.text) }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
                                 <tr><th scope="row">{{ 'No “Powered by” link'|trans }}{{ _self.tip('Free installs show “Powered by ClientFence” at the bottom of the client area, store and sign-in pages. With a paid plan it is gone, so your portal shows only your brand.'|trans) }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
                             </tbody>
                         </table>

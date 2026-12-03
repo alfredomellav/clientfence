@@ -35703,3 +35703,8 @@ msgstr "کارهای انجام‌دادنی"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Your open tasks counted on the menu, so nothing is forgotten."
 msgstr "تعداد وظایف باز شما در منو نمایش داده می‌شود تا هیچ‌کدام فراموش نشود."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "یادآوری: :title"

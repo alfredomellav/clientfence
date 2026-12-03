@@ -39876,3 +39876,8 @@ msgstr "ಮಾಡಬೇಕಾದ ಕಾರ್ಯಗಳು"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Your open tasks counted on the menu, so nothing is forgotten."
 msgstr "ಯಾವ ಕಾರ್ಯವೂ ಮರೆತುಹೋಗದಂತೆ ನಿಮ್ಮ ತೆರೆದ ಕಾರ್ಯಗಳ ಸಂಖ್ಯೆ ಮೆನುವಿನಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "ಜ್ಞಾಪನೆ: :title"

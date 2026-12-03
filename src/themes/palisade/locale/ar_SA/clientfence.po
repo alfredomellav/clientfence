@@ -35131,3 +35131,8 @@ msgstr "المهام المطلوب إنجازها"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Your open tasks counted on the menu, so nothing is forgotten."
 msgstr "يظهر عدد مهامك المفتوحة في القائمة كي لا تنسى أياً منها."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "تذكير: :title"

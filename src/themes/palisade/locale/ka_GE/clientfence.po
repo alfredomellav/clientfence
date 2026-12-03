@@ -39876,3 +39876,8 @@ msgstr "შესასრულებელი დავალებები"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Your open tasks counted on the menu, so nothing is forgotten."
 msgstr "მენიუში ჩანს თქვენი ღია დავალებების რაოდენობა, რათა არცერთი არ გამოგრჩეთ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "შეხსენება: :title"

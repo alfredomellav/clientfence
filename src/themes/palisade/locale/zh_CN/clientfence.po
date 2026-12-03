@@ -35647,3 +35647,8 @@ msgstr "待办任务"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Your open tasks counted on the menu, so nothing is forgotten."
 msgstr "菜单会显示您名下尚未关闭的任务数量，以免遗漏。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "提醒：:title"
