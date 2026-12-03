@@ -183,8 +183,8 @@ test('the price list discovers active names and fetches reseller prices one slic
     $first = array_slice($names, 0, 25);
     $batch = 'extensions=' . implode('&extensions=', $first);
     $adapter = openproviderAdapter(['GET /tlds' => fn (string $url): array => match (parse_url($url, PHP_URL_QUERY)) {
-        'status=ACT&only_names=true&limit=1000&offset=0' => ['total' => 26, 'results' => array_map($name, array_slice($names, 0, 10))],
-        'status=ACT&only_names=true&limit=1000&offset=10' => ['total' => 26, 'results' => array_map($name, array_slice($names, 10))],
+        'status=ACT&limit=1000&offset=0' => ['total' => 26, 'results' => array_map($name, array_slice($names, 0, 10))],
+        'status=ACT&limit=1000&offset=10' => ['total' => 26, 'results' => array_map($name, array_slice($names, 10))],
         $batch . '&status=ACT&with_price=true&limit=25' => ['results' => array_map($priced, $first)],
         'extensions=ch&status=ACT&with_price=true&limit=25' => ['results' => [$ch, ['name' => 'xyz'], ['name' => 'abc', 'prices' => ['min_period' => 1, 'max_period' => 10]]]],
     }]);
