@@ -298,6 +298,10 @@ class Admin extends \ClientFence\Api\AbstractApi
             return $service->adminCreateClient($data);
         });
         $this->getDi()['events_manager']->fire(['event' => 'onAfterAdminClientCreate', 'params' => $data]);
+        // ClientFence core patch: without the welcome email, the confirmation email still goes (Service::sendRequiredEmailConfirmation()).
+        if (!$data['send_welcome_email']) {
+            $this->getService()->sendRequiredEmailConfirmation($this->getService()->get(['id' => $id]));
+        }
 
         return $id;
     }

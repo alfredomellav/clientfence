@@ -247,6 +247,30 @@ test('create returns int', function (): void {
     expect($result)->toBeInt();
 });
 
+test('create without the welcome email still sends the required confirmation email', function (): void {
+    $adminClient = apiEndpoint(new ClientFence\Mod\Client\Api\Admin());
+    $client = createEntity(ClientFence\Mod\Client\Entity\Client::class, ['id' => 7]);
+
+    $serviceMock = Mockery::mock(ClientFence\Mod\Client\Service::class);
+    $serviceMock->shouldReceive('emailAlreadyRegistered')->andReturn(false);
+    $serviceMock->shouldReceive('adminCreateClient')->once()->andReturn(7);
+    $serviceMock->shouldReceive('get')->once()->with(['id' => 7])->andReturn($client);
+    $serviceMock->shouldReceive('sendRequiredEmailConfirmation')->once()->with($client);
+
+    $eventMock = Mockery::mock('ClientFence\EventManager');
+    $eventMock->shouldReceive('fire');
+    $toolsMock = Mockery::mock(ClientFence\Tools::class);
+    $toolsMock->shouldReceive('validateAndSanitizeEmail');
+
+    $di = container();
+    $di['events_manager'] = $eventMock;
+    $di['tools'] = $toolsMock;
+    $adminClient->setDi($di);
+    $adminClient->setService($serviceMock);
+
+    expect($adminClient->create(['email' => 'email@example.com', 'first_name' => 'John', 'password' => 'StrongPass123', 'send_welcome_email' => false]))->toBe(7);
+});
+
 test('create throws exception when email is already registered', function (): void {
     $adminClient = apiEndpoint(new ClientFence\Mod\Client\Api\Admin());
     $data = [

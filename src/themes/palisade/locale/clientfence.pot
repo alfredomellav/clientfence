@@ -22242,10 +22242,6 @@ msgstr ""
 msgid "Plans"
 msgstr ""
 
-#: src/modules/Client/templates/email/mod_client_signup_admin.html.twig
-msgid "Please also %link%confirm your email address%link_end%. If the link has expired, you can ask for a new one after signing in."
-msgstr ""
-
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "Please be cautious when editing raw order configuration values. Incorrect changes can affect service behavior and billing logic."
 msgstr ""

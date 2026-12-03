@@ -12138,5 +12138,13 @@
     {
         "file": "modules/Client/templates/admin/mod_client_new_form.html.twig",
         "done": "ClientFence core patch: the default currency is preselected; with a site module the first invoice takes the site's default (Invoice/Service.php)."
+    },
+    {
+        "file": "modules/Client/Service.php",
+        "done": "ClientFence core patch: a client made by staff gets the separate confirmation email, as in WHMCS (forum #199),"
+    },
+    {
+        "file": "modules/Client/Api/Admin.php",
+        "done": "// ClientFence core patch: without the welcome email, the confirmation email still goes (Service::sendRequiredEmailConfirmation())."
     }
 ]

@@ -69,6 +69,27 @@ test('approveClientEmailByHash confirms the email the link was sent to', functio
     expect((int) $db->fetchOne('SELECT COUNT(*) FROM extension_meta'))->toBe(0);
 });
 
+test('the staff welcome email carries no confirmation link; the separate confirmation email follows when required', function (bool $required, bool $approved, int $confirmations): void {
+    $client = createEntity(ClientFence\Mod\Client\Entity\Client::class, ['id' => 5, 'email_approved' => $approved]);
+    $emailService = Mockery::mock(ClientFence\Mod\Email\Service::class);
+    $emailService->shouldReceive('sendTemplate')->once()
+        ->with(Mockery::on(fn (array $email): bool => $email['code'] === 'mod_client_signup_admin' && $email['require_email_confirmation'] === false && !isset($email['email_confirmation_link'])));
+
+    $service = Mockery::mock(ClientFence\Mod\Client\Service::class)->makePartial();
+    $service->shouldReceive('createPasswordResetRequestForClient')->andReturn('hash');
+    $service->shouldReceive('sendEmailConfirmationForClient')->times($confirmations)->with($client);
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $emailService);
+    $di['mod_config'] = $di->protect(fn (): array => ['require_email_confirmation' => $required]);
+    $service->setDi($di);
+
+    $service->sendAdminCreatedWelcomeEmailForClient($client);
+})->with([
+    'confirmation required' => [true, false, 1],
+    'address already confirmed' => [true, true, 0],
+    'confirmation off' => [false, false, 0],
+]);
+
 test('approveClientEmailByHash refuses a link sent before the email changed, an old link or one without an email', function (string $tokenEmail, int $age): void {
     [$service, $db] = confirmEmailService('victim@example.com', $tokenEmail === '' ? null : $tokenEmail, date('Y-m-d H:i:s', time() - $age));
 

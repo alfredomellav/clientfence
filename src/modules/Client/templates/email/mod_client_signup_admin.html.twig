@@ -20,8 +20,5 @@
 				<a href="{{ "client/reset-password-confirm/#{hash|default('')}"|url(area: 'client') }}" target="_blank" style="display:inline-block; padding:13px 30px; border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:15px; font-weight:bold; color:{{ guest.system_company.brand_text|default('#ffffff') }}; text-decoration:none;">{{ 'Set your password'|trans }}</a>
 			</td></tr>
 		</table>
-{% if require_email_confirmation|default(false) %}
-		<p style="margin:0 0 16px;">{{ 'Please also %link%confirm your email address%link_end%. If the link has expired, you can ask for a new one after signing in.'|trans_html({}, {'%link%': '<a href="' ~ (email_confirmation_link|default('#'))|e ~ '" target="_blank" style="color:' ~ (guest.system_company.brand_link|default('#2563eb'))|e ~ ';">', '%link_end%': '</a>'}) }}</p>
-{% endif %}
 		<p style="margin:0 0 0;">{{ guest.system_email.signature }}</p>
 {% endblock %}

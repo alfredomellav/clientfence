@@ -1055,18 +1055,26 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
             $email['code'] = 'mod_client_signup_admin';
             $email['hash'] = $this->createPasswordResetRequestForClient($client);
             $email['send_now'] = true;
+            // Customized copies may still test it; false hides their old link (the confirmation is its own email).
             $email['require_email_confirmation'] = false;
-
-            $config = $this->di['mod_config']('client');
-            if (isset($config['require_email_confirmation']) && $config['require_email_confirmation']) {
-                $email['require_email_confirmation'] = true;
-                $email['email_confirmation_link'] = $this->generateEmailConfirmationLink($clientId);
-            }
 
             $emailService = $this->di['mod_service']('email');
             $emailService->sendTemplate($email);
         } catch (\Exception $exc) {
             $this->di['logger']->setChannel('email')->error('Failed to send client welcome email', ['exception' => $exc->getMessage()]);
+        }
+        $this->sendRequiredEmailConfirmation($client);
+    }
+
+    /**
+     * ClientFence core patch: a client made by staff gets the separate confirmation email, as in WHMCS (forum #199),
+     * when the setting asks for one and the address is not confirmed yet.
+     */
+    public function sendRequiredEmailConfirmation(Client|\Model_Client $client): void
+    {
+        $approved = $client instanceof Client ? $client->getEmailApproved() : $client->email_approved;
+        if (!$approved && ($this->di['mod_config']('client')['require_email_confirmation'] ?? false)) {
+            $this->sendEmailConfirmationForClient($client);
         }
     }
 
