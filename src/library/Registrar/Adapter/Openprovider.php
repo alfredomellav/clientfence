@@ -17,7 +17,7 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
 {
     private const LIVE_URL = 'https://api.openprovider.eu/v1';
     private const SANDBOX_URL = 'https://api.sandbox.openprovider.nl/v1';
-    private const PRICE_SLICE = 25;
+    private const PRICE_SLICE = 75;
 
     public $config = [
         'username' => null,

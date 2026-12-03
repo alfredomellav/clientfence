@@ -173,20 +173,20 @@ test('the order form asks the .us questions only, for registrations and transfer
 });
 
 test('the price list discovers active names and fetches reseller prices one slice at a time', function (): void {
-    $names = array_merge(['com'], array_map(fn (int $i): string => 't' . $i, range(1, 24)), ['ch']);
+    $names = array_merge(['com'], array_map(fn (int $i): string => 't' . $i, range(1, 74)), ['ch']);
     $name = fn (string $tld): array => ['name' => $tld];
     $price = fn (float $usd, float $gbp): array => ['product' => ['currency' => 'USD', 'price' => $usd], 'reseller' => ['currency' => 'GBP', 'price' => $gbp]];
     $priced = fn (string $tld): array => ['name' => $tld, 'prices' => ['create_price' => $price(10.5, 9.7), 'renew_price' => $price(11.0, 10.15), 'transfer_price' => $price(10.5, 9.7)]];
     $ch = $priced('ch');
     // A slice with only a renewal price still reports the reseller currency.
     unset($ch['prices']['create_price'], $ch['prices']['transfer_price']);
-    $first = array_slice($names, 0, 25);
+    $first = array_slice($names, 0, 75);
     $batch = 'extensions=' . implode('&extensions=', $first);
     $adapter = openproviderAdapter(['GET /tlds' => fn (string $url): array => match (parse_url($url, PHP_URL_QUERY)) {
-        'status=ACT&limit=1000&offset=0' => ['total' => 26, 'results' => array_map($name, array_slice($names, 0, 10))],
-        'status=ACT&limit=1000&offset=10' => ['total' => 26, 'results' => array_map($name, array_slice($names, 10))],
-        $batch . '&status=ACT&with_price=true&limit=25' => ['results' => array_map($priced, $first)],
-        'extensions=ch&status=ACT&with_price=true&limit=25' => ['results' => [$ch, ['name' => 'xyz'], ['name' => 'abc', 'prices' => ['min_period' => 1, 'max_period' => 10]]]],
+        'status=ACT&limit=1000&offset=0' => ['total' => 76, 'results' => array_map($name, array_slice($names, 0, 10))],
+        'status=ACT&limit=1000&offset=10' => ['total' => 76, 'results' => array_map($name, array_slice($names, 10))],
+        $batch . '&status=ACT&with_price=true&limit=75' => ['results' => array_map($priced, $first)],
+        'extensions=ch&status=ACT&with_price=true&limit=75' => ['results' => [$ch, ['name' => 'xyz'], ['name' => 'abc', 'prices' => ['min_period' => 1, 'max_period' => 10]]]],
     }]);
 
     $result = $adapter->getTldPrices();
