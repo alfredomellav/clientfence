@@ -11856,6 +11856,14 @@
         "done": "ClientFence core patch: category storefront fields and translations can be saved on creation."
     },
     {
+        "file": "modules/Product/Api/Admin.php",
+        "done": "updateCategory($model, $title, $description, $icon_url, $data)"
+    },
+    {
+        "file": "modules/Product/Api/Admin.php",
+        "done": "createCategory($title, $description, $icon_url, $data)"
+    },
+    {
         "file": "modules/Product/Api/Guest.php",
         "done": "ClientFence core patch: a category's direct link remains available when hidden."
     },
