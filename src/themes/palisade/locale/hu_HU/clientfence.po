@@ -36087,3 +36087,12 @@ msgstr "Adjon minden ügyfélnek saját biztonsági panelt az ügyfélfelületen
 #: src/modules/Invoice/Service.php
 msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
 msgstr "A számlához tartozó fizetés feldolgozása még folyamatban van a banknál. A számla csak akkor törölhető, ha a fizetés sikeresen lezárult vagy meghiúsult."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "Az Ön biztonsága érdekében itt nem jelennek meg a bejelentkezési vagy megerősítő hivatkozást tartalmazó e-mailek, például a jelszó visszaállításához vagy az e-mail-cím megerősítéséhez küldött levelek."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "Itt találja az Önnek küldött e-maileket."

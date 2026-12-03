@@ -39766,3 +39766,12 @@ msgstr "Omogućite svakom klijentu vlastiti sigurnosni panel u klijentskoj zoni 
 #: src/modules/Invoice/Service.php
 msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
 msgstr "Banka još obrađuje uplatu za ovu fakturu. Fakturu možete izbrisati tek kada uplata bude izvršena ili ne uspije."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "Radi vaše sigurnosti ovdje ne prikazujemo e-mailove s linkom za prijavu ili potvrdu, poput onih za poništavanje lozinke ili potvrdu e-mail adrese."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "Ovdje možete naći e-mailove koje smo vam poslali."

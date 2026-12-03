@@ -36152,3 +36152,12 @@ msgstr "Cung cấp cho mỗi khách hàng một bảng điều khiển bảo m�
 #: src/modules/Invoice/Service.php
 msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
 msgstr "Ngân hàng vẫn đang xử lý một khoản thanh toán cho hóa đơn này. Chỉ có thể xóa hóa đơn sau khi khoản thanh toán hoàn tất hoặc thất bại."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "Để bảo vệ quý khách, chúng tôi không hiển thị ở đây những email có liên kết đăng nhập hoặc xác nhận, chẳng hạn như email đặt lại mật khẩu hoặc xác nhận địa chỉ email."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "Tại đây, quý khách có thể xem các email chúng tôi đã gửi cho quý khách."

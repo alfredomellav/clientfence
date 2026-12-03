@@ -12514,6 +12514,10 @@ msgstr ""
 msgid "For the account types, choose any organizational directory and personal Microsoft accounts."
 msgstr ""
 
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr ""
+
 #: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
 msgid "For your security, passwords are never sent by email. Sign in to the client area to open your control panel directly or to set a new hosting password."
 msgstr ""
@@ -13495,7 +13499,7 @@ msgid "Here is what needs you today."
 msgstr ""
 
 #: src/modules/Email/templates/client/mod_email_index.html.twig
-msgid "Here you can find all the emails we've sent you."
+msgid "Here you can find the emails we've sent you."
 msgstr ""
 
 #: src/modules/Client/templates/client/mod_client_balance.html.twig

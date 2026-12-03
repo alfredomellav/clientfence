@@ -39758,3 +39758,12 @@ msgstr "Enhance ನಲ್ಲಿ cPFence ಬಳಸಿ ಪ್ರತಿ ಕ್ಲ�
 #: src/modules/Invoice/Service.php
 msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
 msgstr "ಬ್ಯಾಂಕ್ ಈ ಇನ್‌ವಾಯ್ಸ್‌ಗೆ ಸಂಬಂಧಿಸಿದ ಪಾವತಿಯನ್ನು ಇನ್ನೂ ಪ್ರಕ್ರಿಯೆಗೊಳಿಸುತ್ತಿದೆ. ಪಾವತಿ ಪೂರ್ಣಗೊಳ್ಳುವವರೆಗೆ ಅಥವಾ ವಿಫಲವಾಗುವವರೆಗೆ ಇನ್‌ವಾಯ್ಸ್ ಅನ್ನು ಅಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "ನಿಮ್ಮ ಸುರಕ್ಷತೆಗಾಗಿ, ಸೈನ್ ಇನ್ ಮಾಡಲು ಅಥವಾ ದೃಢೀಕರಿಸಲು ಲಿಂಕ್ ಹೊಂದಿರುವ ಇಮೇಲ್‌ಗಳನ್ನು ಇಲ್ಲಿ ತೋರಿಸುವುದಿಲ್ಲ, ಉದಾಹರಣೆಗೆ ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸಲು ಅಥವಾ ನಿಮ್ಮ ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ದೃಢೀಕರಿಸಲು ಕಳುಹಿಸಿದ ಇಮೇಲ್‌ಗಳು."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "ನಾವು ನಿಮಗೆ ಕಳುಹಿಸಿದ ಇಮೇಲ್‌ಗಳು ಇಲ್ಲಿ ಸಿಗುತ್ತವೆ."

@@ -36244,3 +36244,12 @@ msgstr "Berikan setiap klien panel keamanan sendiri di Area Klien dengan cPFence
 #: src/modules/Invoice/Service.php
 msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
 msgstr "Bank masih memproses pembayaran untuk faktur ini. Faktur baru dapat dihapus setelah pembayaran selesai atau gagal."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "Demi keamanan Anda, email yang berisi tautan untuk masuk atau melakukan konfirmasi, seperti email untuk mereset kata sandi atau mengonfirmasi alamat email Anda, tidak ditampilkan di sini."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "Di sini Anda dapat melihat email yang telah kami kirim kepada Anda."

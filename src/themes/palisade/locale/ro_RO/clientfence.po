@@ -35588,3 +35588,12 @@ msgstr "Oferiți fiecărui client propriul panou de securitate în zona clientul
 #: src/modules/Invoice/Service.php
 msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
 msgstr "Banca încă procesează o plată pentru această factură. Puteți șterge factura numai după ce plata se finalizează sau eșuează."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "Pentru siguranța dumneavoastră, aici nu afișăm e-mailurile cu link de autentificare sau de confirmare, cum ar fi cele pentru resetarea parolei sau confirmarea adresei de e-mail."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "Aici găsiți e-mailurile pe care vi le-am trimis."

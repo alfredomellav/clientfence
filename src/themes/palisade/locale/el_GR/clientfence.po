@@ -36188,3 +36188,12 @@ msgstr "Δώστε σε κάθε πελάτη το δικό του πάνελ α
 #: src/modules/Invoice/Service.php
 msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
 msgstr "Η τράπεζα επεξεργάζεται ακόμη μια πληρωμή για αυτό το παραστατικό. Μπορείτε να διαγράψετε το παραστατικό μόνο αφού ολοκληρωθεί ή αποτύχει η πληρωμή."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "Για την ασφάλειά σας, εδώ δεν εμφανίζονται email με σύνδεσμο σύνδεσης ή επιβεβαίωσης, όπως αυτά για την επαναφορά του κωδικού πρόσβασης ή την επιβεβαίωση της διεύθυνσης email σας."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "Εδώ θα βρείτε τα email που σας έχουμε στείλει."

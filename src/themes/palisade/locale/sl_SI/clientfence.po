@@ -39774,3 +39774,12 @@ msgstr "Z uporabo cPFence na Enhance ponudite vsaki stranki lastno varnostno plo
 #: src/modules/Invoice/Service.php
 msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
 msgstr "Banka še obdeluje plačilo za ta račun. Račun lahko izbrišete šele, ko plačilo uspe ali spodleti."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "Zaradi vaše varnosti tukaj ne prikazujemo e-poštnih sporočil s povezavo za prijavo ali potrditev, na primer za ponastavitev gesla ali potrditev e-poštnega naslova."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "Tukaj najdete e-poštna sporočila, ki smo vam jih poslali."

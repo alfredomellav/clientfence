@@ -36636,3 +36636,12 @@ msgstr "透過 Enhance 上的 cPFence，在客戶區為每位客戶提供專屬�
 #: src/modules/Invoice/Service.php
 msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
 msgstr "銀行仍在處理這張發票的一筆付款。只有在該筆付款完成或失敗後，才能刪除發票。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "為了保障您的安全，這裡不會列出含有登入或確認連結的電子郵件，例如用來重設密碼或確認電子郵件地址的郵件。"
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "您可以在這裡查看我們寄給您的電子郵件。"

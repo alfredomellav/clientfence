@@ -39758,3 +39758,12 @@ msgstr "Andke igale kliendile kliendialal oma turvapaneel, mis töötab Enhance�
 #: src/modules/Invoice/Service.php
 msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
 msgstr "Pank töötleb veel selle arvega seotud makset. Arve saab kustutada alles siis, kui makse on õnnestunud või ebaõnnestunud."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "Teie turvalisuse huvides ei kuvata siin sisselogimis- või kinnituslingiga e-kirju, näiteks parooli lähtestamiseks või e-posti aadressi kinnitamiseks saadetud kirju."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "Siit leiate e-kirjad, mis oleme teile saatnud."

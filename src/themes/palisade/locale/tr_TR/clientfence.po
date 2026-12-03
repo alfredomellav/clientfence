@@ -33741,3 +33741,12 @@ msgstr "Enhance üzerinde cPFence ile her müşteriye müşteri alanında kendi 
 #: src/modules/Invoice/Service.php
 msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
 msgstr "Banka bu faturaya ait bir ödemeyi hâlâ işliyor. Fatura ancak ödeme tamamlandığında veya başarısız olduğunda silinebilir."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "Güvenliğiniz için, parola sıfırlama ve e-posta adresi onaylama iletileri gibi giriş veya onay bağlantısı içeren e-postalar burada listelenmez."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "Size gönderdiğimiz e-postaları burada bulabilirsiniz."

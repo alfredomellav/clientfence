@@ -35560,3 +35560,12 @@ msgstr "Geef elke klant een eigen beveiligingspaneel in het klantgedeelte met cP
 #: src/modules/Invoice/Service.php
 msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
 msgstr "Een betaling voor deze factuur is nog in behandeling bij de bank. U kunt de factuur pas verwijderen als de betaling is voltooid of mislukt."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "Voor uw veiligheid tonen we hier geen e-mails met een aanmeld- of bevestigingslink, zoals e-mails om uw wachtwoord opnieuw in te stellen of uw e-mailadres te bevestigen."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "Hier vindt u de e-mails die we u hebben gestuurd."

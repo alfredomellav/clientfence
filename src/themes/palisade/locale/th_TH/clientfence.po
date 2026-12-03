@@ -33809,3 +33809,12 @@ msgstr "มอบแผงความปลอดภัยส่วนตัว
 #: src/modules/Invoice/Service.php
 msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
 msgstr "ธนาคารยังประมวลผลการชำระเงินสำหรับใบแจ้งหนี้นี้อยู่ จะลบใบแจ้งหนี้ได้เมื่อการชำระเงินสำเร็จหรือล้มเหลวแล้วเท่านั้น"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "เพื่อความปลอดภัยของคุณ เราจะไม่แสดงอีเมลที่มีลิงก์สำหรับเข้าสู่ระบบหรือยืนยัน เช่น อีเมลสำหรับรีเซ็ตรหัสผ่านหรือยืนยันที่อยู่อีเมลของคุณ ในรายการนี้"
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "คุณสามารถดูอีเมลที่เราส่งให้คุณได้ที่นี่"

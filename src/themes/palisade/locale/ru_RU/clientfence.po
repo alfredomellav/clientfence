@@ -33945,3 +33945,12 @@ msgstr "Предоставьте каждому клиенту собствен�
 #: src/modules/Invoice/Service.php
 msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
 msgstr "Банк ещё обрабатывает платёж по этому счёту. Удалить счёт можно только после того, как платёж пройдёт или завершится неудачей."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "Для вашей безопасности мы не показываем здесь письма со ссылкой для входа или подтверждения, например для сброса пароля или подтверждения адреса электронной почты."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "Здесь вы найдёте письма, которые мы вам отправили."

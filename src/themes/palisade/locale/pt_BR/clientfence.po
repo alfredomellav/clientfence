@@ -28686,3 +28686,12 @@ msgstr "Ofereça a cada cliente um painel de segurança próprio na área do cli
 #: src/modules/Invoice/Service.php
 msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
 msgstr "O banco ainda está processando um pagamento desta fatura. Só é possível excluir a fatura depois que o pagamento for concluído ou falhar."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "Para sua segurança, não exibimos aqui e-mails com link de login ou de confirmação, como os de redefinição de senha ou confirmação do seu endereço de e-mail."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "Aqui você encontra os e-mails que enviamos a você."

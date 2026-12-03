@@ -39758,3 +39758,12 @@ msgstr "Giv hver kunde sit eget sikkerhedspanel i kundeområdet med cPFence på 
 #: src/modules/Invoice/Service.php
 msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
 msgstr "Banken behandler stadig en betaling for denne faktura. Fakturaen kan først slettes, når betalingen er gennemført eller mislykket."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "Af hensyn til din sikkerhed viser vi ikke e-mails med et link til login eller bekræftelse, f.eks. e-mails om nulstilling af din adgangskode eller bekræftelse af din e-mailadresse."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "Her kan du finde de e-mails, vi har sendt dig."

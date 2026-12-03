@@ -39758,3 +39758,12 @@ msgstr "მიეცით თითოეულ კლიენტს საკ
 #: src/modules/Invoice/Service.php
 msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
 msgstr "ბანკი ჯერ კიდევ ამუშავებს ამ ინვოისთან დაკავშირებულ გადახდას. ინვოისის წაშლა შესაძლებელია მხოლოდ მას შემდეგ, რაც გადახდა წარმატებით ან წარუმატებლად დასრულდება."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "თქვენი უსაფრთხოებისთვის აქ არ ჩანს შესვლის ან დადასტურების ბმულის შემცველი წერილები, მაგალითად, პაროლის აღდგენის ან ელფოსტის მისამართის დადასტურების წერილები."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "აქ ნახავთ ელფოსტას, რომელიც გამოგიგზავნეთ."

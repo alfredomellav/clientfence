@@ -35013,3 +35013,12 @@ msgstr "امنح كل عميل لوحة أمان خاصة به في منطقة �
 #: src/modules/Invoice/Service.php
 msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
 msgstr "لا يزال البنك يعالج دفعة لهذه الفاتورة. لا يمكن حذف الفاتورة حتى تكتمل عملية الدفع أو تفشل."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "لحمايتك، لا نعرض هنا الرسائل التي تحتوي على رابط لتسجيل الدخول أو التأكيد، مثل رسائل إعادة تعيين كلمة المرور وتأكيد عنوان البريد الإلكتروني."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "هنا يمكنك العثور على رسائل البريد الإلكتروني التي أرسلناها إليك."
