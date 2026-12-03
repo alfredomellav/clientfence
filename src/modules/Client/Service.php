@@ -898,7 +898,8 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
             throw new InformationException('Invalid locale code: :code', [':code' => $client->getLang()]);
         }
         $client->setTimezone(i18n::validateTimezone($data['timezone'] ?? null));
-        $client->setCurrency($data['currency'] ?? null);
+        // ClientFence core patch: the New client form's empty choice is no currency, not '' (forum #201: the balance showed "¤0.00").
+        $client->setCurrency(($data['currency'] ?? null) ?: null);
 
         $client->setCustom1($data['custom_1'] ?? null);
         $client->setCustom2($data['custom_2'] ?? null);
@@ -940,6 +941,11 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
         $this->di['events_manager']->fire(['event' => 'onBeforeAdminCreateClient', 'params' => $eventParams]);
         // ClientFence core patch: a client can be in several groups (group_ids, Client/Groups.php); group_id alone is one.
         $groupIds = Groups::valid($this->di, (array) ($data['group_ids'] ?? [$data['group_id'] ?? null]));
+        // ClientFence core patch: a client made by staff gets the default currency (forum #201). With a site module the
+        // staff area sees no brand's currency list, so the first order or invoice picks it on the client's site.
+        if (empty($data['currency']) && !\ClientFence\Site::active($this->di)) {
+            $data['currency'] = $this->di['mod_service']('currency')->getCurrencyRepository()->findDefault()?->getCode();
+        }
         $client = $this->createClient($data);
         $client->setClientGroupId($groupIds[0] ?? null);
         $this->di['em']->persist($client);

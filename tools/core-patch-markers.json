@@ -12146,5 +12146,21 @@
     {
         "file": "modules/Client/Api/Admin.php",
         "done": "// ClientFence core patch: without the welcome email, the confirmation email still goes (Service::sendRequiredEmailConfirmation())."
+    },
+    {
+        "file": "modules/Client/Service.php",
+        "done": "ClientFence core patch: the New client form's empty choice is no currency, not '' (forum #201: the balance showed \"¤0.00\")."
+    },
+    {
+        "file": "library/ClientFence/UpdatePatcher.php",
+        "done": "ClientFence core patch (forum #201): clients made by staff with no currency chosen were saved with '' instead of none."
+    },
+    {
+        "file": "themes/palisade/html/layout_default.html.twig",
+        "done": "ClientFence core patch: a client without a currency sees the default one, as on the Wallet page (forum #201); a top-up needs a currency (Invoice\\Service::generateFundsInvoice())."
+    },
+    {
+        "file": "modules/Client/Service.php",
+        "done": "ClientFence core patch: a client made by staff gets the default currency (forum #201). With a site module the"
     }
 ]

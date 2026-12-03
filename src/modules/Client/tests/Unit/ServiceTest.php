@@ -934,6 +934,37 @@ test('isClientTaxable returns correct value', function ($getParamValueReturn, $t
     expect($result)->toEqual($expected);
 })->with('isClientTaxableProvider');
 
+test('adminCreateClient gives a client made by staff the default currency when none is chosen', function (array $data, string $saved): void {
+    $service = new ClientFence\Mod\Client\Service();
+    $eventManagerMock = Mockery::mock('ClientFence\EventManager');
+    $eventManagerMock->shouldReceive('fire');
+    $modMock = Mockery::mock(ClientFence\Module::class)->makePartial();
+    $modMock->shouldReceive('getConfig')->andReturn([]);
+    $repo = Mockery::mock(ClientFence\Mod\Currency\Repository\CurrencyRepository::class);
+    $repo->shouldReceive('findDefault')->andReturn(createEntity(ClientFence\Mod\Currency\Entity\Currency::class, ['code' => 'EUR']));
+    $currencyService = Mockery::mock(ClientFence\Mod\Currency\Service::class);
+    $currencyService->shouldReceive('getCurrencyRepository')->andReturn($repo);
+
+    $di = container();
+    $di['events_manager'] = $eventManagerMock;
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['mod'] = $di->protect(fn (): Mockery\MockInterface => $modMock);
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $currencyService);
+    $di['password'] = Mockery::mock(ClientFence\PasswordManager::class)->shouldIgnoreMissing();
+    $client = null;
+    $di['em']->shouldReceive('persist')->andReturnUsing(function (object $persisted) use (&$client): void {
+        $client ??= $persisted;
+    });
+    $service->setDi($di);
+
+    $service->adminCreateClient(['password' => uniqid(), 'email' => 'test@unit.vm', 'first_name' => 'test', 'send_welcome_email' => false] + $data);
+    expect($client->getCurrency())->toBe($saved);
+})->with([
+    'empty choice' => [['currency' => ''], 'EUR'],
+    'no currency sent' => [[], 'EUR'],
+    'a chosen currency' => [['currency' => 'USD'], 'USD'],
+]);
+
 test('adminCreateClient returns int', function (): void {
     $service = new ClientFence\Mod\Client\Service();
 
@@ -942,6 +973,7 @@ test('adminCreateClient returns int', function (): void {
         'email' => 'test@unit.vm',
         'first_name' => 'test',
         'aid' => 'LEGACY-1001',
+        'currency' => 'USD',
     ];
 
     $eventManagerMock = Mockery::mock('ClientFence\EventManager');
