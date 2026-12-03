@@ -3447,11 +3447,11 @@ msgstr "Alleen database"
 
 #: src/modules/System/Service.php
 msgid "Database Patches Pending"
-msgstr "Databasepatches in behandeling"
+msgstr "Openstaande databasepatches"
 
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Database Patches Pending:"
-msgstr "Databasepatches in behandeling:"
+msgstr "Openstaande databasepatches:"
 
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Database and configuration patches are being applied. Keep this tab open until the request completes."
@@ -7990,7 +7990,7 @@ msgstr "Ontvangen betalingen en verzonden terugbetalingen per dag van een maand.
 
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Pending"
-msgstr "In behandeling"
+msgstr "Openstaand"
 
 #: src/modules/Invoice/templates/admin/mod_invoice_subscriptions.html.twig
 msgid "Pending Cancellation"
@@ -27641,7 +27641,7 @@ msgstr "Maak ook de affiliatecommissie ongedaan"
 
 #: src/modules/Client/templates/admin/widgets/mod_client_affiliate_pane.html.twig
 msgid "Amounts are in the affiliate's currency. Pending commissions clear after the clearing days if the service is still active."
-msgstr "Bedragen staan in de valuta van de affiliate. Commissies in behandeling worden na de vrijgavedagen vrijgegeven als de dienst nog actief is."
+msgstr "Bedragen staan in de valuta van de affiliate. Openstaande commissies worden na de vrijgavedagen vrijgegeven als de dienst nog actief is."
 
 #: src/modules/Client/Affiliates/Link.php
 msgid "An affiliate cannot be referred to its own orders."
@@ -27689,7 +27689,7 @@ msgstr "Bonusstorting"
 
 #: src/modules/Client/templates/admin/widgets/mod_client_affiliate_pane.html.twig
 msgid "Cancel this pending commission? It will not be paid."
-msgstr "Deze commissie in behandeling annuleren? Ze wordt niet uitbetaald."
+msgstr "Deze openstaande commissie annuleren? Ze wordt niet uitbetaald."
 
 #: src/modules/Client/Affiliates/Payouts.php
 msgid "Choose how the payout was paid."
@@ -27821,7 +27821,7 @@ msgstr "Zo deed uw affiliatelink het vorige maand, en dit zijn uw saldi van vand
 
 #: src/modules/Client/templates/admin/mod_client_settings_affiliates.html.twig
 msgid "How long a commission stays pending, so refunds and cancellations can take it back. 0: it clears at once."
-msgstr "Hoe lang een commissie in behandeling blijft, zodat terugbetalingen en annuleringen haar kunnen terugnemen. 0: ze wordt meteen vrijgegeven."
+msgstr "Hoe lang een commissie openstaand blijft, zodat terugbetalingen en annuleringen haar kunnen terugnemen. 0: ze wordt meteen vrijgegeven."
 
 #: src/modules/Client/templates/admin/mod_client_settings_affiliates.html.twig
 msgid "How long a visit through an affiliate link counts (the clientfence_aff cookie; the last link clicked wins)."
@@ -27907,7 +27907,7 @@ msgstr "Eenmalige commissie: alleen betalen op de eerste betaalde factuur van el
 
 #: src/modules/Client/Affiliates/Affiliates.php
 msgid "Only a pending commission can be cancelled."
-msgstr "Alleen een commissie in behandeling kan worden geannuleerd."
+msgstr "Alleen een openstaande commissie kan worden geannuleerd."
 
 #: src/modules/Client/templates/admin/mod_client_affiliates_list.html.twig
 msgid "Open an affiliate for its referred orders, commissions and payouts. Amounts are in each affiliate's currency."
@@ -35665,7 +35665,7 @@ msgstr "Begin- en einddatum met het label ‘Achterstallig’ als een taak te la
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Statuses (Pending, In progress, On hold, Completed) with status notes."
-msgstr "Statussen (In afwachting, In behandeling, Gepauzeerd, Voltooid) met statusnotities."
+msgstr "Statussen (Openstaand, In uitvoering, Gepauzeerd, Voltooid) met statusnotities."
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Stop opening domains one by one: pick many and change them together."
