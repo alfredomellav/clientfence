@@ -12134,5 +12134,9 @@
     {
         "file": "modules/Support/Controller/Client.php",
         "done": "// ClientFence core patch: and the attachment's ticket must be on a site the staff member may view."
+    },
+    {
+        "file": "modules/Client/templates/admin/mod_client_new_form.html.twig",
+        "done": "ClientFence core patch: the default currency is preselected; with a site module the first invoice takes the site's default (Invoice/Service.php)."
     }
 ]
