@@ -36197,3 +36197,112 @@ msgstr "Για την ασφάλειά σας, εδώ δεν εμφανίζον�
 #: src/modules/Email/templates/client/mod_email_index.html.twig
 msgid "Here you can find the emails we've sent you."
 msgstr "Εδώ θα βρείτε τα email που σας έχουμε στείλει."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a reminder is due."
+msgstr "Ειδοποίηση στο καμπανάκι και email όταν έρθει η ώρα μιας υπενθύμισης."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a task is assigned to you."
+msgstr "Ειδοποίηση στο καμπανάκι και email όταν σας ανατίθεται εργασία."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "A to-do task was assigned to you: :title"
+msgstr "Σας ανατέθηκε εργασία: :title"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Assign a task to one staff member or to a whole staff group."
+msgstr "Αναθέστε μια εργασία σε ένα μέλος ή σε ολόκληρη ομάδα προσωπικού."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bulk domain editor"
+msgstr "Μαζική επεξεργασία ονομάτων χώρου"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change many domain extensions and domains at once: registrar, prices and order settings of extensions; nameservers, lock and privacy of domains."
+msgstr "Αλλάξτε πολλές καταλήξεις και ονόματα χώρου ταυτόχρονα: καταχωρητή, τιμές και ρυθμίσεις παραγγελιών για τις καταλήξεις, καθώς και nameservers, κλείδωμα και απόρρητο για τα ονόματα χώρου."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change the nameservers, lock or privacy of many client domains in one step."
+msgstr "Αλλάξτε σε ένα βήμα τους nameservers, το κλείδωμα ή το απόρρητο πολλών ονομάτων χώρου πελατών."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Keep your team’s work in one place. Hand each task to the right person and see at a glance what is done, what is waiting and what is late."
+msgstr "Συγκεντρώστε την εργασία της ομάδας σας σε ένα μέρος. Αναθέστε κάθε εργασία στο κατάλληλο άτομο και δείτε με μια ματιά τι ολοκληρώθηκε, τι εκκρεμεί και τι καθυστερεί."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so everyone knows who the task is for."
+msgstr "Συνδέστε έναν πελάτη για να γνωρίζουν όλοι για ποιον γίνεται η εργασία."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so the reminder says who it is about."
+msgstr "Συνδέστε έναν πελάτη ώστε η υπενθύμιση να δείχνει ποιον αφορά."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Never miss a follow-up, a renewal call or a promised check again."
+msgstr "Μην ξεχάσετε καμία επόμενη επικοινωνία, κλήση για ανανέωση ή έλεγχο που υποσχεθήκατε."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan staff work: create tasks, assign them to a staff member or a staff group, link a client, set start and end dates and a status, and get an alert when a task is assigned to you."
+msgstr "Προγραμματίστε την εργασία του προσωπικού: δημιουργήστε εργασίες, αναθέστε τες σε ένα μέλος ή μια ομάδα προσωπικού, συνδέστε έναν πελάτη και ορίστε ημερομηνίες έναρξης και λήξης και κατάσταση. Λάβετε ειδοποίηση όταν σας ανατίθεται εργασία."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Pro Tools"
+msgstr "Εργαλεία Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Raise or lower extension prices by a percentage, with a preview first."
+msgstr "Αυξήστε ή μειώστε τις τιμές των καταλήξεων κατά ένα ποσοστό με προεπισκόπηση της αλλαγής."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders"
+msgstr "Υπενθυμίσεις"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders for yourself, a staff member or a whole staff group."
+msgstr "Υπενθυμίσεις για εσάς, ένα μέλος ή ολόκληρη ομάδα προσωπικού."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Repeat daily, weekly or monthly, or snooze for an hour or a day."
+msgstr "Επανάληψη κάθε μέρα, εβδομάδα ή μήνα ή αναβολή για μία ώρα ή μία μέρα."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Runs in the background, with a result for each domain; you can run the failed ones again with one click."
+msgstr "Οι αλλαγές εκτελούνται στο παρασκήνιο και βλέπετε το αποτέλεσμα για κάθε όνομα χώρου. Μπορείτε να επαναλάβετε τις αλλαγές που απέτυχαν με ένα κλικ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Search, and download the list as a CSV file."
+msgstr "Κάντε αναζήτηση στη λίστα και κατεβάστε τη ως αρχείο CSV."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set reminders for yourself or your team and get an alert when one is due."
+msgstr "Ορίστε υπενθυμίσεις για εσάς ή την ομάδα σας και λάβετε ειδοποίηση όταν έρθει η ώρα."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set the registrar, prices and order settings of many domain extensions at once."
+msgstr "Ορίστε καταχωρητή, τιμές και ρυθμίσεις παραγγελιών για πολλές καταλήξεις ονομάτων χώρου ταυτόχρονα."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Staff see their own and their group’s tasks; Super Administrators see them all."
+msgstr "Τα μέλη του προσωπικού βλέπουν τις δικές τους εργασίες και της ομάδας τους. Οι Υπερδιαχειριστές τις βλέπουν όλες."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Start and end dates, with an Overdue tag when a task runs late."
+msgstr "Ημερομηνίες έναρξης και λήξης με την ένδειξη «Εκπρόθεσμο» όταν μια εργασία καθυστερεί."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Statuses (Pending, In progress, On hold, Completed) with status notes."
+msgstr "Καταστάσεις (Σε εκκρεμότητα, Σε εξέλιξη, Σε παύση, Ολοκληρώθηκε) με σημειώσεις κατάστασης."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop opening domains one by one: pick many and change them together."
+msgstr "Επιλέξτε πολλά ονόματα χώρου και αλλάξτε τα μαζί χωρίς να τα ανοίγετε ένα ένα."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "To-do tasks"
+msgstr "Εργασίες προς εκτέλεση"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Your open tasks counted on the menu, so nothing is forgotten."
+msgstr "Στο μενού εμφανίζεται ο αριθμός των ανοιχτών εργασιών σας για να μην ξεχάσετε καμία."

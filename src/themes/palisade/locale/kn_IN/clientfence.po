@@ -39767,3 +39767,112 @@ msgstr "ನಿಮ್ಮ ಸುರಕ್ಷತೆಗಾಗಿ, ಸೈನ್ ಇ�
 #: src/modules/Email/templates/client/mod_email_index.html.twig
 msgid "Here you can find the emails we've sent you."
 msgstr "ನಾವು ನಿಮಗೆ ಕಳುಹಿಸಿದ ಇಮೇಲ್‌ಗಳು ಇಲ್ಲಿ ಸಿಗುತ್ತವೆ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a reminder is due."
+msgstr "ಜ್ಞಾಪನೆಯ ಸಮಯ ಬಂದಾಗ ಗಂಟೆಯ ಐಕಾನ್‌ನಲ್ಲಿ ಸೂಚನೆ ಮತ್ತು ಇಮೇಲ್ ಬರುತ್ತದೆ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a task is assigned to you."
+msgstr "ನಿಮಗೆ ಕಾರ್ಯವನ್ನು ವಹಿಸಿದಾಗ ಗಂಟೆಯ ಐಕಾನ್‌ನಲ್ಲಿ ಸೂಚನೆ ಮತ್ತು ಇಮೇಲ್ ಬರುತ್ತದೆ."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "A to-do task was assigned to you: :title"
+msgstr "ನಿಮಗೆ ಕಾರ್ಯವನ್ನು ವಹಿಸಲಾಗಿದೆ: :title"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Assign a task to one staff member or to a whole staff group."
+msgstr "ಒಬ್ಬ ಸಿಬ್ಬಂದಿ ಸದಸ್ಯರಿಗೆ ಅಥವಾ ಇಡೀ ಸಿಬ್ಬಂದಿ ಗುಂಪಿಗೆ ಕಾರ್ಯವನ್ನು ವಹಿಸಿ."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bulk domain editor"
+msgstr "ಡೊಮೇನ್‌ಗಳ ಸಾಮೂಹಿಕ ಸಂಪಾದಕ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change many domain extensions and domains at once: registrar, prices and order settings of extensions; nameservers, lock and privacy of domains."
+msgstr "ಹಲವು ಡೊಮೇನ್ ವಿಸ್ತರಣೆಗಳು ಮತ್ತು ಡೊಮೇನ್‌ಗಳನ್ನು ಒಟ್ಟಿಗೆ ಬದಲಿಸಿ. ವಿಸ್ತರಣೆಗಳ ರಿಜಿಸ್ಟ್ರಾರ್, ಬೆಲೆಗಳು ಮತ್ತು ಆರ್ಡರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಹಾಗೂ ಡೊಮೇನ್‌ಗಳ ನೇಮ್‌ಸರ್ವರ್‌ಗಳು, ಲಾಕ್ ಮತ್ತು ಗೌಪ್ಯತೆಯನ್ನು ಬದಲಿಸಿ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change the nameservers, lock or privacy of many client domains in one step."
+msgstr "ಗ್ರಾಹಕರ ಹಲವು ಡೊಮೇನ್‌ಗಳ ನೇಮ್‌ಸರ್ವರ್‌ಗಳು, ಲಾಕ್ ಅಥವಾ ಗೌಪ್ಯತೆಯನ್ನು ಒಂದೇ ಹಂತದಲ್ಲಿ ಬದಲಿಸಿ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Keep your team’s work in one place. Hand each task to the right person and see at a glance what is done, what is waiting and what is late."
+msgstr "ತಂಡದ ಕೆಲಸವನ್ನು ಒಂದೇ ಕಡೆ ಇರಿಸಿ. ಪ್ರತಿ ಕಾರ್ಯವನ್ನು ಸೂಕ್ತ ವ್ಯಕ್ತಿಗೆ ವಹಿಸಿ. ಯಾವುದು ಮುಗಿದಿದೆ, ಯಾವುದು ಬಾಕಿ ಇದೆ ಮತ್ತು ಯಾವುದು ತಡವಾಗಿದೆ ಎಂಬುದನ್ನು ಒಂದೇ ನೋಟದಲ್ಲಿ ನೋಡಿ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so everyone knows who the task is for."
+msgstr "ಕಾರ್ಯ ಯಾರಿಗಾಗಿ ಎಂಬುದು ಎಲ್ಲರಿಗೂ ತಿಳಿಯುವಂತೆ ಗ್ರಾಹಕರನ್ನು ಜೋಡಿಸಿ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so the reminder says who it is about."
+msgstr "ಜ್ಞಾಪನೆ ಯಾರಿಗೆ ಸಂಬಂಧಿಸಿದೆ ಎಂಬುದು ತಿಳಿಯುವಂತೆ ಗ್ರಾಹಕರನ್ನು ಜೋಡಿಸಿ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Never miss a follow-up, a renewal call or a promised check again."
+msgstr "ಮತ್ತೆ ಸಂಪರ್ಕಿಸುವುದು, ನವೀಕರಣಕ್ಕಾಗಿ ಕರೆ ಮಾಡುವುದು ಅಥವಾ ಮಾತು ಕೊಟ್ಟಂತೆ ಪರಿಶೀಲಿಸುವುದನ್ನು ಮರೆಯದಿರಿ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan staff work: create tasks, assign them to a staff member or a staff group, link a client, set start and end dates and a status, and get an alert when a task is assigned to you."
+msgstr "ಸಿಬ್ಬಂದಿಯ ಕೆಲಸವನ್ನು ಯೋಜಿಸಿ. ಕಾರ್ಯಗಳನ್ನು ರಚಿಸಿ, ಸಿಬ್ಬಂದಿ ಸದಸ್ಯರಿಗೆ ಅಥವಾ ಸಿಬ್ಬಂದಿ ಗುಂಪಿಗೆ ವಹಿಸಿ, ಗ್ರಾಹಕರನ್ನು ಜೋಡಿಸಿ ಮತ್ತು ಆರಂಭ ಹಾಗೂ ಅಂತ್ಯದ ದಿನಾಂಕಗಳು ಮತ್ತು ಸ್ಥಿತಿಯನ್ನು ನಿಗದಿಪಡಿಸಿ. ನಿಮಗೆ ಕಾರ್ಯವನ್ನು ವಹಿಸಿದಾಗ ಸೂಚನೆ ಪಡೆಯಿರಿ."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Pro Tools"
+msgstr "ಪ್ರೊ ಪರಿಕರಗಳು"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Raise or lower extension prices by a percentage, with a preview first."
+msgstr "ವಿಸ್ತರಣೆಗಳ ಬೆಲೆಗಳನ್ನು ಶೇಕಡಾವಾರು ಹೆಚ್ಚಿಸಿ ಅಥವಾ ಕಡಿಮೆ ಮಾಡಿ. ಮೊದಲು ಬದಲಾವಣೆಗಳ ಪೂರ್ವವೀಕ್ಷಣೆ ನೋಡಿ."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders"
+msgstr "ಜ್ಞಾಪನೆಗಳು"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders for yourself, a staff member or a whole staff group."
+msgstr "ನಿಮಗಾಗಿ, ಸಿಬ್ಬಂದಿ ಸದಸ್ಯರಿಗಾಗಿ ಅಥವಾ ಇಡೀ ಸಿಬ್ಬಂದಿ ಗುಂಪಿಗಾಗಿ ಜ್ಞಾಪನೆಗಳು."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Repeat daily, weekly or monthly, or snooze for an hour or a day."
+msgstr "ಪ್ರತಿದಿನ, ಪ್ರತಿ ವಾರ ಅಥವಾ ಪ್ರತಿ ತಿಂಗಳು ಪುನರಾವರ್ತಿಸಿ ಅಥವಾ ಒಂದು ಗಂಟೆ ಅಥವಾ ಒಂದು ದಿನ ಮುಂದೂಡಿ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Runs in the background, with a result for each domain; you can run the failed ones again with one click."
+msgstr "ಬದಲಾವಣೆಗಳು ಹಿನ್ನೆಲೆಯಲ್ಲಿ ನಡೆಯುತ್ತವೆ ಮತ್ತು ಪ್ರತಿ ಡೊಮೇನ್‌ನ ಫಲಿತಾಂಶ ಕಾಣಿಸುತ್ತದೆ. ಬದಲಾವಣೆ ವಿಫಲವಾದ ಡೊಮೇನ್‌ಗಳಿಗೆ ನೀವು ಒಂದೇ ಕ್ಲಿಕ್‌ನಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಬಹುದು."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Search, and download the list as a CSV file."
+msgstr "ಪಟ್ಟಿಯಲ್ಲಿ ಹುಡುಕಿ ಮತ್ತು ಅದನ್ನು CSV ಫೈಲ್ ಆಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set reminders for yourself or your team and get an alert when one is due."
+msgstr "ನಿಮಗಾಗಿ ಅಥವಾ ನಿಮ್ಮ ತಂಡಕ್ಕಾಗಿ ಜ್ಞಾಪನೆಗಳನ್ನು ಹೊಂದಿಸಿ ಮತ್ತು ಸಮಯ ಬಂದಾಗ ಸೂಚನೆ ಪಡೆಯಿರಿ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set the registrar, prices and order settings of many domain extensions at once."
+msgstr "ಹಲವು ಡೊಮೇನ್ ವಿಸ್ತರಣೆಗಳ ರಿಜಿಸ್ಟ್ರಾರ್, ಬೆಲೆಗಳು ಮತ್ತು ಆರ್ಡರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಒಂದೇ ಬಾರಿಗೆ ಹೊಂದಿಸಿ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Staff see their own and their group’s tasks; Super Administrators see them all."
+msgstr "ಸಿಬ್ಬಂದಿ ತಮ್ಮ ಕಾರ್ಯಗಳನ್ನು ಮತ್ತು ತಮ್ಮ ಗುಂಪಿನ ಕಾರ್ಯಗಳನ್ನು ನೋಡುತ್ತಾರೆ. ಸೂಪರ್ ಅಡ್ಮಿನಿಸ್ಟ್ರೇಟರ್‌ಗಳು ಎಲ್ಲ ಕಾರ್ಯಗಳನ್ನು ನೋಡುತ್ತಾರೆ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Start and end dates, with an Overdue tag when a task runs late."
+msgstr "ಆರಂಭ ಮತ್ತು ಅಂತ್ಯದ ದಿನಾಂಕಗಳು ಕಾಣಿಸುತ್ತವೆ. ಕಾರ್ಯ ತಡವಾದಾಗ “ಗಡುವು ಮೀರಿದೆ” ಎಂಬ ಗುರುತು ಕಾಣಿಸುತ್ತದೆ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Statuses (Pending, In progress, On hold, Completed) with status notes."
+msgstr "ಸ್ಥಿತಿಗಳು (ಬಾಕಿ, ಪ್ರಗತಿಯಲ್ಲಿದೆ, ತಡೆಹಿಡಿಯಲಾಗಿದೆ, ಪೂರ್ಣಗೊಂಡಿದೆ) ಮತ್ತು ಸ್ಥಿತಿಯ ಕುರಿತ ಟಿಪ್ಪಣಿಗಳು."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop opening domains one by one: pick many and change them together."
+msgstr "ಡೊಮೇನ್‌ಗಳನ್ನು ಒಂದೊಂದಾಗಿ ತೆರೆಯದೆ ಹಲವನ್ನು ಆಯ್ಕೆಮಾಡಿ ಒಟ್ಟಿಗೆ ಬದಲಿಸಿ."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "To-do tasks"
+msgstr "ಮಾಡಬೇಕಾದ ಕಾರ್ಯಗಳು"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Your open tasks counted on the menu, so nothing is forgotten."
+msgstr "ಯಾವ ಕಾರ್ಯವೂ ಮರೆತುಹೋಗದಂತೆ ನಿಮ್ಮ ತೆರೆದ ಕಾರ್ಯಗಳ ಸಂಖ್ಯೆ ಮೆನುವಿನಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ."

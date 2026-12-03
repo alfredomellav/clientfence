@@ -5,12 +5,12 @@
    staff reply. Collapsed to icons on large screens, from the button next to the logo or at the
    bottom (clientfence-admin.js keeps the choice); a drawer on small screens. An added module's manifest badge
    (Extension Service getAdminNavigation) shows next to its entries. #}
-{% set known = ['client', 'order', 'invoice', 'support', 'products', 'system', 'security', 'activity', 'extensions'] %}
+{% set known = ['client', 'order', 'invoice', 'support', 'products', 'protools', 'system', 'security', 'activity', 'extensions'] %}
 {% set others = navigation|keys|filter(l => l not in known) %}
 {% set sections = [
     { 'title': 'Daily work'|trans, 'items': ['client', 'order', 'invoice', 'support'] },
     { 'title': 'Catalogue'|trans, 'items': ['products'] },
-    { 'title': 'Administration'|trans, 'items': ['system', 'security', 'activity', 'extensions']|merge(others) }
+    { 'title': 'Administration'|trans, 'items': ['protools', 'system', 'security', 'activity', 'extensions']|merge(others) }
 ] %}
 {% set current_url = guest.system_current_url|default('') %}
 <aside class="bf-sidebar d-print-none" id="bf-sidebar" aria-label="{{ 'Main menu'|trans }}">
@@ -43,7 +43,8 @@
                 {% for location in present %}
                     {% set group = navigation[location] %}
                     {% set active = current_active_menu == location %}
-                    {% set badge = badges[location]|default(0) %}
+                    {# An entry's own `count` (a number from its module's fetchNavigation) adds to its group's badge. #}
+                    {% set badge = badges[location]|default(0) + group.subpages|reduce((sum, p) => sum + p.count|default(0), 0) %}
                     {% if group.subpages|length == 1 %}
                         <a class="bf-item{% if active %} is-active{% endif %}" href="{{ group.subpages[0].uri }}" title="{{ group.label|trans }}"{% if active %} aria-current="page"{% endif %}>
                             <svg class="icon" aria-hidden="true"><use href="#{{ group.class }}" /></svg>
@@ -64,7 +65,7 @@
                             <div class="bf-subnav">
                                 {% for subpage in group.subpages %}
                                     {% set sub_active = current_url != '' and subpage.uri == current_url %}
-                                    <a class="bf-sub{% if sub_active %} is-active{% endif %}" href="{{ subpage.uri }}"{% if sub_active %} aria-current="page"{% endif %}>{{ subpage.label|trans }}{% if subpage.badge|default('') %}<span class="cf-mod-badge">{{ subpage.badge }}</span>{% endif %}</a>
+                                    <a class="bf-sub{% if sub_active %} is-active{% endif %}" href="{{ subpage.uri }}"{% if sub_active %} aria-current="page"{% endif %}>{{ subpage.label|trans }}{% if subpage.badge|default('') %}<span class="cf-mod-badge">{{ subpage.badge }}</span>{% endif %}{% if subpage.count|default(0) > 0 %}<span class="bf-badge" aria-label="{{ subpage.count }}">{{ subpage.count }}</span>{% endif %}</a>
                                 {% endfor %}
                             </div>
                         </details>

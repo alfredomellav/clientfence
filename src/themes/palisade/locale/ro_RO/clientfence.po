@@ -35597,3 +35597,112 @@ msgstr "Pentru siguranța dumneavoastră, aici nu afișăm e-mailurile cu link d
 #: src/modules/Email/templates/client/mod_email_index.html.twig
 msgid "Here you can find the emails we've sent you."
 msgstr "Aici găsiți e-mailurile pe care vi le-am trimis."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a reminder is due."
+msgstr "O notificare la pictograma clopoțel și un e-mail la ora mementoului."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a task is assigned to you."
+msgstr "O notificare la pictograma clopoțel și un e-mail când vi se atribuie o sarcină."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "A to-do task was assigned to you: :title"
+msgstr "Vi s-a atribuit o sarcină: :title"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Assign a task to one staff member or to a whole staff group."
+msgstr "Atribuiți o sarcină unui membru al personalului sau unui întreg grup de personal."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bulk domain editor"
+msgstr "Editor în masă pentru domenii"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change many domain extensions and domains at once: registrar, prices and order settings of extensions; nameservers, lock and privacy of domains."
+msgstr "Modificați mai multe extensii și domenii simultan: registratorul, prețurile și setările de comandă pentru extensii, respectiv nameserverele, blocarea și confidențialitatea pentru domenii."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change the nameservers, lock or privacy of many client domains in one step."
+msgstr "Modificați nameserverele, blocarea sau confidențialitatea mai multor domenii ale clienților într-un singur pas."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Keep your team’s work in one place. Hand each task to the right person and see at a glance what is done, what is waiting and what is late."
+msgstr "Organizați activitatea echipei într-un singur loc. Atribuiți fiecare sarcină persoanei potrivite și vedeți imediat ce s-a finalizat, ce așteaptă și ce a depășit termenul."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so everyone knows who the task is for."
+msgstr "Asociați un client, astfel încât toată lumea să știe pentru cine este sarcina."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so the reminder says who it is about."
+msgstr "Asociați un client pentru ca mementoul să arate la cine se referă."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Never miss a follow-up, a renewal call or a promised check again."
+msgstr "Nu uitați să reveniți, să sunați pentru o reînnoire sau să faceți o verificare promisă."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan staff work: create tasks, assign them to a staff member or a staff group, link a client, set start and end dates and a status, and get an alert when a task is assigned to you."
+msgstr "Planificați activitatea personalului: creați sarcini, atribuiți-le unui membru sau unui grup de personal, asociați un client și stabiliți datele de început și de sfârșit și starea. Primiți o notificare când vi se atribuie o sarcină."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Pro Tools"
+msgstr "Instrumente Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Raise or lower extension prices by a percentage, with a preview first."
+msgstr "Măriți sau reduceți prețurile extensiilor cu un procent și previzualizați mai întâi modificările."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders"
+msgstr "Mementouri"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders for yourself, a staff member or a whole staff group."
+msgstr "Mementouri pentru dumneavoastră, un membru al personalului sau un întreg grup de personal."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Repeat daily, weekly or monthly, or snooze for an hour or a day."
+msgstr "Repetați zilnic, săptămânal sau lunar ori amânați cu o oră sau o zi."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Runs in the background, with a result for each domain; you can run the failed ones again with one click."
+msgstr "Modificările se aplică în fundal. Puteți vedea rezultatul pentru fiecare domeniu și puteți relua operațiunile eșuate cu un singur clic."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Search, and download the list as a CSV file."
+msgstr "Căutați în listă și descărcați-o ca fișier CSV."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set reminders for yourself or your team and get an alert when one is due."
+msgstr "Setați mementouri pentru dumneavoastră sau pentru echipă și primiți o notificare la ora stabilită."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set the registrar, prices and order settings of many domain extensions at once."
+msgstr "Stabiliți registratorul, prețurile și setările de comandă pentru mai multe extensii de domeniu simultan."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Staff see their own and their group’s tasks; Super Administrators see them all."
+msgstr "Membrii personalului văd sarcinile proprii și pe cele ale grupului. Super Administratorii le văd pe toate."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Start and end dates, with an Overdue tag when a task runs late."
+msgstr "Date de început și de sfârșit, cu eticheta „Restantă” când o sarcină depășește termenul."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Statuses (Pending, In progress, On hold, Completed) with status notes."
+msgstr "Stări (În așteptare, În desfășurare, Suspendat, Finalizat) cu note privind starea."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop opening domains one by one: pick many and change them together."
+msgstr "Selectați mai multe domenii și modificați-le împreună fără a le deschide pe rând."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "To-do tasks"
+msgstr "Sarcini de îndeplinit"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Your open tasks counted on the menu, so nothing is forgotten."
+msgstr "Numărul sarcinilor dumneavoastră deschise apare în meniu, astfel încât să nu uitați niciuna."

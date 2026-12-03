@@ -39783,3 +39783,112 @@ msgstr "Zaradi vaše varnosti tukaj ne prikazujemo e-poštnih sporočil s poveza
 #: src/modules/Email/templates/client/mod_email_index.html.twig
 msgid "Here you can find the emails we've sent you."
 msgstr "Tukaj najdete e-poštna sporočila, ki smo vam jih poslali."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a reminder is due."
+msgstr "Obvestilo pri ikoni zvonca in e-pošta ob času opomnika."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a task is assigned to you."
+msgstr "Obvestilo pri ikoni zvonca in e-pošta, ko vam je dodeljeno opravilo."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "A to-do task was assigned to you: :title"
+msgstr "Dodeljeno vam je bilo opravilo: :title"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Assign a task to one staff member or to a whole staff group."
+msgstr "Dodelite opravilo enemu zaposlenemu ali celotni skupini osebja."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bulk domain editor"
+msgstr "Množično urejanje domen"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change many domain extensions and domains at once: registrar, prices and order settings of extensions; nameservers, lock and privacy of domains."
+msgstr "Spremenite več domenskih končnic in domen hkrati: registrarja, cene in nastavitve naročil za končnice ter imenske strežnike, zaklep in zasebnost za domene."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change the nameservers, lock or privacy of many client domains in one step."
+msgstr "V enem koraku spremenite imenske strežnike, zaklep ali zasebnost več domen strank."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Keep your team’s work in one place. Hand each task to the right person and see at a glance what is done, what is waiting and what is late."
+msgstr "Zberite delo ekipe na enem mestu. Vsako opravilo dodelite pravi osebi in takoj preverite, kaj je dokončano, kaj čaka in kaj zamuja."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so everyone knows who the task is for."
+msgstr "Povežite stranko, da bodo vsi vedeli, komu je opravilo namenjeno."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so the reminder says who it is about."
+msgstr "Povežite stranko, da bo iz opomnika razvidno, na koga se nanaša."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Never miss a follow-up, a renewal call or a promised check again."
+msgstr "Ne pozabite na ponovni stik, klic glede podaljšanja ali obljubljeno preverjanje."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan staff work: create tasks, assign them to a staff member or a staff group, link a client, set start and end dates and a status, and get an alert when a task is assigned to you."
+msgstr "Načrtujte delo osebja: ustvarite opravila, jih dodelite zaposlenemu ali skupini osebja, povežite stranko ter nastavite začetni in končni datum ter stanje. Ko vam je dodeljeno opravilo, prejmete obvestilo."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Pro Tools"
+msgstr "Orodja Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Raise or lower extension prices by a percentage, with a preview first."
+msgstr "Zvišajte ali znižajte cene končnic za določen odstotek in si prej oglejte predogled sprememb."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders"
+msgstr "Opomniki"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders for yourself, a staff member or a whole staff group."
+msgstr "Opomniki za vas, zaposlenega ali celotno skupino osebja."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Repeat daily, weekly or monthly, or snooze for an hour or a day."
+msgstr "Ponavljajte dnevno, tedensko ali mesečno ali preložite za eno uro ali en dan."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Runs in the background, with a result for each domain; you can run the failed ones again with one click."
+msgstr "Spremembe se izvajajo v ozadju in za vsako domeno vidite rezultat. Neuspele spremembe lahko ponovite z enim klikom."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Search, and download the list as a CSV file."
+msgstr "Iščite po seznamu in ga prenesite kot datoteko CSV."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set reminders for yourself or your team and get an alert when one is due."
+msgstr "Nastavite opomnike zase ali za svojo ekipo in ob določenem času prejmite obvestilo."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set the registrar, prices and order settings of many domain extensions at once."
+msgstr "Nastavite registrarja, cene in nastavitve naročil za več domenskih končnic hkrati."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Staff see their own and their group’s tasks; Super Administrators see them all."
+msgstr "Zaposleni vidijo svoja opravila in opravila svoje skupine. Glavni skrbniki vidijo vsa opravila."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Start and end dates, with an Overdue tag when a task runs late."
+msgstr "Začetni in končni datum ter oznaka »Zapadlo«, ko opravilo zamuja."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Statuses (Pending, In progress, On hold, Completed) with status notes."
+msgstr "Stanja (Na čakanju, V teku, Začasno ustavljeno, Dokončano) z opombami o stanju."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop opening domains one by one: pick many and change them together."
+msgstr "Izberite več domen in jih spremenite skupaj brez odpiranja vsake posebej."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "To-do tasks"
+msgstr "Seznam opravil"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Your open tasks counted on the menu, so nothing is forgotten."
+msgstr "V meniju je prikazano število vaših odprtih opravil, da nobenega ne pozabite."

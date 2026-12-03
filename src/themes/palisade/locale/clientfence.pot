@@ -1282,6 +1282,14 @@ msgstr ""
 msgid "A bank payment of :amount from :date is clearing."
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a reminder is due."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a task is assigned to you."
+msgstr ""
+
 #: src/modules/Clientfence/Notifications.php
 msgid "A big drop in the reported units of order #:id waits for approval: :title"
 msgstr ""
@@ -1644,6 +1652,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Support.php
 msgid "A ticket file could not be written."
+msgstr ""
+
+#: src/modules/Clientfence/Notifications.php
+msgid "A to-do task was assigned to you: :title"
 msgstr ""
 
 #: src/modules/Servicedomain/Service.php
@@ -4302,6 +4314,10 @@ msgstr ""
 msgid "Assign"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Assign a task to one staff member or to a whole staff group."
+msgstr ""
+
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "Assign an affiliate"
 msgstr ""
@@ -5054,6 +5070,10 @@ msgstr ""
 msgid "Bulk Delete Clients"
 msgstr ""
 
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bulk domain editor"
+msgstr ""
+
 #: src/modules/Order/Controller/Admin.php src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
 msgid "Bulk price update"
 msgstr ""
@@ -5690,6 +5710,10 @@ msgstr ""
 msgid "Change key"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change many domain extensions and domains at once: registrar, prices and order settings of extensions; nameservers, lock and privacy of domains."
+msgstr ""
+
 #: src/themes/palisade/html/mod_order_manage.html.twig
 msgid "Change options"
 msgstr ""
@@ -5712,6 +5736,10 @@ msgstr ""
 
 #: src/modules/Servicedomain/DomainTickets.php
 msgid "Change the nameservers of :domain"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change the nameservers, lock or privacy of many client domains in one step."
 msgstr ""
 
 #: src/modules/Order/Upgrades.php
@@ -6538,7 +6566,7 @@ msgstr ""
 msgid "Client #:id no longer exists."
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Client App Manager"
 msgstr ""
 
@@ -6626,7 +6654,7 @@ msgstr ""
 msgid "Client Profile Updated"
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Client Security Center"
 msgstr ""
 
@@ -10638,7 +10666,7 @@ msgstr ""
 msgid "Email was successfully sent"
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Email-only hosting"
 msgstr ""
 
@@ -15530,6 +15558,10 @@ msgstr ""
 msgid "Keep your personal data up to date."
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Keep your team’s work in one place. Hand each task to the right person and see at a glance what is done, what is waiting and what is late."
+msgstr ""
+
 #: src/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Keeps a line for each request of the kinds ticked here: when, who, the API call, the address, the result, how long it took and the request details with passwords, keys, tokens and card numbers hidden. The answer is never kept. Staff who may view the activity log find it under Activity > System Activity > API log. Nothing is kept while every kind is off."
 msgstr ""
@@ -16152,6 +16184,14 @@ msgstr ""
 
 #: src/themes/palisade/config/settings.html.twig
 msgid "Link Title"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so everyone knows who the task is for."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so the reminder says who it is about."
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_quote.html.twig
@@ -18020,6 +18060,10 @@ msgstr ""
 
 #: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/modules/Client/templates/client/mod_client_users_page.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig …
 msgid "Never"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Never miss a follow-up, a renewal call or a promised check again."
 msgstr ""
 
 #: src/themes/palisade/html/mod_support_tickets.html.twig src/themes/palisade/html/partials/ticket_secrets.html.twig
@@ -22239,6 +22283,10 @@ msgid "Plan made."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan staff work: create tasks, assign them to a staff member or a staff group, link a client, set start and end dates and a status, and get an alert when a task is assigned to you."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Plans"
 msgstr ""
 
@@ -22826,6 +22874,10 @@ msgstr ""
 msgid "Private paths blocked"
 msgstr ""
 
+#: src/modules/Clientfence/Controller/Admin.php src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Pro Tools"
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Pro features"
 msgstr ""
@@ -23368,6 +23420,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Preflight.php
 msgid "Raise memory_limit to 256M or more in this site's PHP settings (php.ini or the hosting panel), then reload this page."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Raise or lower extension prices by a percentage, with a preview first."
 msgstr ""
 
 #: src/modules/Support/TicketFeedback.php
@@ -24218,6 +24274,14 @@ msgstr ""
 msgid "Remaining operational uses"
 msgstr ""
 
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders for yourself, a staff member or a whole staff group."
+msgstr ""
+
 #: src/modules/Client/templates/admin/widgets/mod_client_contacts_pane.html.twig src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/modules/Client/templates/client/mod_client_contacts_page.html.twig …
 msgid "Remove"
 msgstr ""
@@ -24452,6 +24516,10 @@ msgstr ""
 
 #: src/modules/Staff/templates/admin/mod_staff_password_update.html.twig
 msgid "Repeat Password"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Repeat daily, weekly or monthly, or snooze for an hour or a day."
 msgstr ""
 
 #: src/modules/Client/templates/client/mod_client_user_invite.html.twig
@@ -25062,6 +25130,10 @@ msgstr ""
 msgid "Running (started :time)"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Runs in the background, with a result for each domain; you can run the failed ones again with one click."
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig
 msgid "S3-compatible (AWS S3, Backblaze B2, Wasabi, Cloudflare R2, MinIO...)"
 msgstr ""
@@ -25644,6 +25716,10 @@ msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "Search this client’s tickets"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Search, and download the list as a CSV file."
 msgstr ""
 
 #: src/themes/admin_default/html/macro_functions.html.twig
@@ -26530,6 +26606,10 @@ msgstr ""
 msgid "Set priority"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set reminders for yourself or your team and get an alert when one is due."
+msgstr ""
+
 #: src/modules/Support/templates/admin/mod_support_settings_escalation.html.twig
 msgid "Set status"
 msgstr ""
@@ -26560,6 +26640,10 @@ msgstr ""
 
 #: src/modules/Product/templates/admin/mod_product_promos.html.twig
 msgid "Set the public promo code, discount type, value, and validity window."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set the registrar, prices and order settings of many domain extensions at once."
 msgstr ""
 
 #: src/modules/Clientfence/Backups.php
@@ -27398,6 +27482,10 @@ msgstr ""
 msgid "Staff password reset"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Staff see their own and their group’s tasks; Super Administrators see them all."
+msgstr ""
+
 #: src/modules/Activity/templates/admin/mod_activity_api_log.html.twig
 msgid "Staff session"
 msgstr ""
@@ -27456,6 +27544,10 @@ msgstr ""
 
 #: src/modules/Activity/templates/admin/mod_activity_api_log.html.twig src/modules/Activity/templates/admin/mod_activity_index.html.twig src/modules/Client/templates/admin/mod_client_login_history.html.twig …
 msgid "Start Typing the Client Name or ID"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Start and end dates, with an Overdue tag when a task runs late."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig
@@ -27546,6 +27638,10 @@ msgstr ""
 msgid "Statuses"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Statuses (Pending, In progress, On hold, Completed) with status notes."
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "Stays a licence product."
 msgstr ""
@@ -27588,6 +27684,10 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Stop in 1 day"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop opening domains one by one: pick many and change them together."
 msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_cancel_request_notice.html.twig src/modules/Order/templates/admin/mod_order_index.html.twig
@@ -32231,6 +32331,10 @@ msgstr ""
 msgid "To use reCAPTCHA you must get an API key from <a href='https://www.google.com/recaptcha/admin/create'>here</a>"
 msgstr ""
 
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "To-do tasks"
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "To: %email%"
 msgstr ""
@@ -36021,6 +36125,10 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Your logo and color on the client area, the sign-in page, invoices and this admin area."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Your open tasks counted on the menu, so nothing is forgotten."
 msgstr ""
 
 #: src/modules/Order/templates/email/mod_order_hold_refused.html.twig

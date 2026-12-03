@@ -39767,3 +39767,112 @@ msgstr "თქვენი უსაფრთხოებისთვის ა�
 #: src/modules/Email/templates/client/mod_email_index.html.twig
 msgid "Here you can find the emails we've sent you."
 msgstr "აქ ნახავთ ელფოსტას, რომელიც გამოგიგზავნეთ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a reminder is due."
+msgstr "შეხსენების დროს მიიღებთ შეტყობინებას ზარის ხატულასთან და ელფოსტით."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a task is assigned to you."
+msgstr "როცა დავალებას გინიშნავენ, მიიღებთ შეტყობინებას ზარის ხატულასთან და ელფოსტით."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "A to-do task was assigned to you: :title"
+msgstr "მოგენიჭათ დავალება: :title"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Assign a task to one staff member or to a whole staff group."
+msgstr "დავალება მიანიჭეთ ერთ თანამშრომელს ან პერსონალის მთელ ჯგუფს."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bulk domain editor"
+msgstr "დომენების ჯგუფური რედაქტორი"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change many domain extensions and domains at once: registrar, prices and order settings of extensions; nameservers, lock and privacy of domains."
+msgstr "ერთდროულად შეცვალეთ რამდენიმე დომენის დაბოლოება და დომენი: დაბოლოებებისთვის — რეგისტრატორი, ფასები და შეკვეთის პარამეტრები, დომენებისთვის — სახელების სერვერები, დაბლოკვა და კონფიდენციალურობა."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change the nameservers, lock or privacy of many client domains in one step."
+msgstr "ერთი მოქმედებით შეცვალეთ კლიენტების რამდენიმე დომენის სახელების სერვერები, დაბლოკვა ან კონფიდენციალურობა."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Keep your team’s work in one place. Hand each task to the right person and see at a glance what is done, what is waiting and what is late."
+msgstr "თავი მოუყარეთ გუნდის სამუშაოს ერთ სივრცეში. თითოეული დავალება შესაბამის ადამიანს მიანიჭეთ და ერთი შეხედვით ნახეთ, რა დასრულდა, რა ელოდება შესრულებას და რა დაგვიანდა."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so everyone knows who the task is for."
+msgstr "მიაბით კლიენტი, რათა ყველამ იცოდეს, ვისთვის სრულდება დავალება."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so the reminder says who it is about."
+msgstr "მიაბით კლიენტი, რათა შეხსენებაში ჩანდეს, ვის ეხება იგი."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Never miss a follow-up, a renewal call or a promised check again."
+msgstr "არ გამოგრჩეთ განმეორებითი დაკავშირება, განახლების თაობაზე ზარი ან დაპირებული შემოწმება."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan staff work: create tasks, assign them to a staff member or a staff group, link a client, set start and end dates and a status, and get an alert when a task is assigned to you."
+msgstr "დაგეგმეთ პერსონალის სამუშაო: შექმენით დავალებები, მიანიჭეთ თანამშრომელს ან პერსონალის ჯგუფს, მიაბით კლიენტი და მიუთითეთ დაწყებისა და დასრულების თარიღები და სტატუსი. როცა დავალებას გინიშნავენ, შეტყობინება მოგივათ."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Pro Tools"
+msgstr "Pro ხელსაწყოები"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Raise or lower extension prices by a percentage, with a preview first."
+msgstr "გაზარდეთ ან შეამცირეთ დაბოლოებების ფასები პროცენტულად. ჯერ წინასწარ ნახეთ ცვლილებები."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders"
+msgstr "შეხსენებები"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders for yourself, a staff member or a whole staff group."
+msgstr "შეხსენებები თქვენთვის, თანამშრომლისთვის ან პერსონალის მთელი ჯგუფისთვის."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Repeat daily, weekly or monthly, or snooze for an hour or a day."
+msgstr "გაიმეორეთ ყოველდღე, ყოველ კვირას ან ყოველ თვეს, ან გადადეთ ერთი საათით ან ერთი დღით."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Runs in the background, with a result for each domain; you can run the failed ones again with one click."
+msgstr "ცვლილებები ფონურად სრულდება და თითოეული დომენის შედეგს ხედავთ. წარუმატებელი ოპერაციები შეგიძლიათ ერთი დაწკაპუნებით ხელახლა გაუშვათ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Search, and download the list as a CSV file."
+msgstr "მოძებნეთ სიაში და ჩამოტვირთეთ სია CSV ფაილად."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set reminders for yourself or your team and get an alert when one is due."
+msgstr "დააყენეთ შეხსენებები თქვენთვის ან თქვენი გუნდისთვის და მიიღეთ შეტყობინება დანიშნულ დროს."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set the registrar, prices and order settings of many domain extensions at once."
+msgstr "ერთდროულად მიუთითეთ რეგისტრატორი, ფასები და შეკვეთის პარამეტრები რამდენიმე დომენის დაბოლოებისთვის."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Staff see their own and their group’s tasks; Super Administrators see them all."
+msgstr "თანამშრომლები ხედავენ საკუთარ და თავიანთი ჯგუფის დავალებებს. სუპერადმინისტრატორები ყველა დავალებას ხედავენ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Start and end dates, with an Overdue tag when a task runs late."
+msgstr "დაწყებისა და დასრულების თარიღები და ნიშანი „ვადაგადაცილებული“, თუ დავალების ვადა გავიდა."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Statuses (Pending, In progress, On hold, Completed) with status notes."
+msgstr "სტატუსები (მოლოდინში, მიმდინარეობს, შეჩერებული, დასრულებული) და სტატუსის შენიშვნები."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop opening domains one by one: pick many and change them together."
+msgstr "აირჩიეთ რამდენიმე დომენი და შეცვალეთ ერთად, თითოეულის ცალ-ცალკე გახსნის გარეშე."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "To-do tasks"
+msgstr "შესასრულებელი დავალებები"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Your open tasks counted on the menu, so nothing is forgotten."
+msgstr "მენიუში ჩანს თქვენი ღია დავალებების რაოდენობა, რათა არცერთი არ გამოგრჩეთ."

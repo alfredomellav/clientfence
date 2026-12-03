@@ -36096,3 +36096,112 @@ msgstr "Az Ön biztonsága érdekében itt nem jelennek meg a bejelentkezési va
 #: src/modules/Email/templates/client/mod_email_index.html.twig
 msgid "Here you can find the emails we've sent you."
 msgstr "Itt találja az Önnek küldött e-maileket."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a reminder is due."
+msgstr "Értesítés a harang ikonnál és e-mail az emlékeztető időpontjában."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a task is assigned to you."
+msgstr "Értesítés a harang ikonnál és e-mail, amikor feladatot kap."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "A to-do task was assigned to you: :title"
+msgstr "Feladatot kapott: :title"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Assign a task to one staff member or to a whole staff group."
+msgstr "Ossza ki a feladatot egy munkatársnak vagy egy teljes személyzeti csoportnak."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bulk domain editor"
+msgstr "Domainek tömeges szerkesztése"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change many domain extensions and domains at once: registrar, prices and order settings of extensions; nameservers, lock and privacy of domains."
+msgstr "Módosítson egyszerre több domainvégződést és domaint: a végződések regisztrátorát, árait és rendelési beállításait, valamint a domainek névszervereit, zárolását és adatvédelmét."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change the nameservers, lock or privacy of many client domains in one step."
+msgstr "Módosítsa egy lépésben több ügyféldomain névszervereit, zárolását vagy adatvédelmét."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Keep your team’s work in one place. Hand each task to the right person and see at a glance what is done, what is waiting and what is late."
+msgstr "Tartsa egy helyen a csapat munkáját. Bízza az egyes feladatokat a megfelelő emberre, és lássa egy pillantással, mi készült el, mi vár még, és mi késik."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so everyone knows who the task is for."
+msgstr "Kapcsoljon ügyfelet a feladathoz, hogy mindenki lássa, kinek készül."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so the reminder says who it is about."
+msgstr "Kapcsoljon ügyfelet az emlékeztetőhöz, hogy látszódjon, kire vonatkozik."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Never miss a follow-up, a renewal call or a promised check again."
+msgstr "Ne maradjon el egyetlen utánkövetés, megújítási telefonhívás vagy megígért ellenőrzés sem."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan staff work: create tasks, assign them to a staff member or a staff group, link a client, set start and end dates and a status, and get an alert when a task is assigned to you."
+msgstr "Tervezze meg a munkatársak munkáját: hozzon létre feladatokat, ossza ki őket egy munkatársnak vagy személyzeti csoportnak, kapcsoljon hozzájuk ügyfelet, és adja meg a kezdő- és záródátumot, valamint az állapotot. Értesítést kap, amikor feladatot osztanak ki Önnek."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Pro Tools"
+msgstr "Pro eszközök"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Raise or lower extension prices by a percentage, with a preview first."
+msgstr "Emelje vagy csökkentse százalékosan a végződések árát. Előtte nézze meg a módosítások előnézetét."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders"
+msgstr "Emlékeztetők"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders for yourself, a staff member or a whole staff group."
+msgstr "Emlékeztetők saját magának, egy munkatársnak vagy egy teljes személyzeti csoportnak."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Repeat daily, weekly or monthly, or snooze for an hour or a day."
+msgstr "Ismételje naponta, hetente vagy havonta, vagy halassza el egy órával vagy egy nappal."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Runs in the background, with a result for each domain; you can run the failed ones again with one click."
+msgstr "A módosítások a háttérben futnak. Minden domainnél láthatja az eredményt, és egy kattintással újraindíthatja a sikertelen műveleteket."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Search, and download the list as a CSV file."
+msgstr "Keressen a listában, és töltse le CSV-fájlként."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set reminders for yourself or your team and get an alert when one is due."
+msgstr "Állítson be emlékeztetőket magának vagy a csapatának, és kapjon értesítést a megadott időpontban."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set the registrar, prices and order settings of many domain extensions at once."
+msgstr "Állítsa be egyszerre több domainvégződés regisztrátorát, árait és rendelési beállításait."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Staff see their own and their group’s tasks; Super Administrators see them all."
+msgstr "A munkatársak a saját és a csoportjuk feladatait látják. A főadminisztrátorok minden feladatot látnak."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Start and end dates, with an Overdue tag when a task runs late."
+msgstr "Kezdő- és záródátum, késés esetén „Lejárt” címkével."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Statuses (Pending, In progress, On hold, Completed) with status notes."
+msgstr "Állapotok (Függőben, Folyamatban, Szüneteltetve, Befejezve) állapotmegjegyzésekkel."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop opening domains one by one: pick many and change them together."
+msgstr "Válasszon ki több domaint, és módosítsa őket együtt, egyenkénti megnyitás nélkül."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "To-do tasks"
+msgstr "Teendők"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Your open tasks counted on the menu, so nothing is forgotten."
+msgstr "A menüben látható a nyitott feladatainak száma, hogy egyikről se feledkezzen meg."

@@ -39759,3 +39759,112 @@ msgstr "보안을 위해 비밀번호 재설정이나 이메일 주소 확인 �
 #: src/modules/Email/templates/client/mod_email_index.html.twig
 msgid "Here you can find the emails we've sent you."
 msgstr "저희가 보낸 이메일을 여기에서 볼 수 있습니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a reminder is due."
+msgstr "알림 시간이 되면 종 아이콘과 이메일로 알림을 받습니다."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a task is assigned to you."
+msgstr "본인에게 업무가 배정되면 종 아이콘과 이메일로 알림을 받습니다."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "A to-do task was assigned to you: :title"
+msgstr "회원님에게 업무가 배정되었습니다: :title"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Assign a task to one staff member or to a whole staff group."
+msgstr "직원 한 명이나 직원 그룹 전체에 업무를 배정하세요."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bulk domain editor"
+msgstr "도메인 일괄 편집"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change many domain extensions and domains at once: registrar, prices and order settings of extensions; nameservers, lock and privacy of domains."
+msgstr "여러 도메인 확장자와 도메인을 한 번에 변경하세요. 확장자의 등록기관, 가격, 주문 설정과 도메인의 네임서버, 잠금, 개인정보 보호 설정을 변경할 수 있습니다."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change the nameservers, lock or privacy of many client domains in one step."
+msgstr "여러 고객 도메인의 네임서버, 잠금 또는 개인정보 보호 설정을 한 번에 변경하세요."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Keep your team’s work in one place. Hand each task to the right person and see at a glance what is done, what is waiting and what is late."
+msgstr "팀 업무를 한곳에서 관리하세요. 각 업무를 담당자에게 배정하고 완료된 업무, 대기 중인 업무, 기한이 지난 업무를 한눈에 확인하세요."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so everyone knows who the task is for."
+msgstr "모두가 어느 고객을 위한 업무인지 알 수 있도록 고객을 연결하세요."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so the reminder says who it is about."
+msgstr "어느 고객에 관한 알림인지 알 수 있도록 고객을 연결하세요."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Never miss a follow-up, a renewal call or a promised check again."
+msgstr "후속 연락, 갱신 안내 전화, 약속한 점검을 잊지 마세요."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan staff work: create tasks, assign them to a staff member or a staff group, link a client, set start and end dates and a status, and get an alert when a task is assigned to you."
+msgstr "직원 업무를 계획하세요. 업무를 만들어 직원 한 명이나 직원 그룹에 배정하고 고객을 연결한 다음 시작일, 종료일, 상태를 설정하세요. 본인에게 업무가 배정되면 알림이 표시됩니다."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Pro Tools"
+msgstr "Pro 도구"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Raise or lower extension prices by a percentage, with a preview first."
+msgstr "확장자 가격을 일정 비율로 올리거나 내리고 변경 사항을 미리 확인하세요."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders"
+msgstr "알림"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders for yourself, a staff member or a whole staff group."
+msgstr "본인, 직원 한 명 또는 직원 그룹 전체를 위한 알림입니다."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Repeat daily, weekly or monthly, or snooze for an hour or a day."
+msgstr "매일, 매주 또는 매월 반복하거나 한 시간 또는 하루 뒤로 미루세요."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Runs in the background, with a result for each domain; you can run the failed ones again with one click."
+msgstr "변경 작업은 백그라운드에서 실행됩니다. 도메인별 결과를 확인하고 클릭 한 번으로 실패한 작업을 다시 실행할 수 있습니다."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Search, and download the list as a CSV file."
+msgstr "목록을 검색하고 CSV 파일로 다운로드하세요."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set reminders for yourself or your team and get an alert when one is due."
+msgstr "본인이나 팀을 위한 알림을 설정하고 지정한 시간에 알림을 받으세요."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set the registrar, prices and order settings of many domain extensions at once."
+msgstr "여러 도메인 확장자의 등록기관, 가격, 주문 설정을 한 번에 지정하세요."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Staff see their own and their group’s tasks; Super Administrators see them all."
+msgstr "직원은 자신과 소속 그룹의 업무를 볼 수 있습니다. 최고 관리자는 모든 업무를 볼 수 있습니다."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Start and end dates, with an Overdue tag when a task runs late."
+msgstr "시작일과 종료일을 표시하며 기한을 넘긴 업무에는 ‘연체’ 태그가 붙습니다."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Statuses (Pending, In progress, On hold, Completed) with status notes."
+msgstr "업무 상태(대기 중, 진행 중, 보류, 완료됨)와 상태 메모를 확인할 수 있습니다."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop opening domains one by one: pick many and change them together."
+msgstr "도메인을 하나씩 열 필요 없이 여러 개를 선택해 함께 변경하세요."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "To-do tasks"
+msgstr "할 일"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Your open tasks counted on the menu, so nothing is forgotten."
+msgstr "메뉴에 내 미완료 업무 수가 표시되어 할 일을 잊지 않고 확인할 수 있습니다."
