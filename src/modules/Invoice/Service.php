@@ -3851,8 +3851,15 @@ class Service implements InjectionAwareInterface
 
     public function generateFundsInvoice(\Model_Client $client, $amount)
     {
-        if (!$client->currency) {
-            throw new InformationException('You must have at least one active order before you can add funds so you cannot proceed at the current time!');
+        $newCurrency = !$client->currency;
+        if ($newCurrency) {
+            // ClientFence core patch: a first top-up gives the client the default currency, as a first invoice does (forum #201);
+            // with a site module the staff area sees no brand's currencies, so the first order picks it on the client's site.
+            $default = \ClientFence\Site::active($this->di) ? null : $this->di['mod_service']('currency')->getCurrencyRepository()->findDefault();
+            if (!$default instanceof Currency) {
+                throw new InformationException('You must have at least one active order before you can add funds so you cannot proceed at the current time!');
+            }
+            $client->currency = $default->getCode();
         }
 
         if (!$this->isFundsEnabled()) {
@@ -3878,7 +3885,10 @@ class Service implements InjectionAwareInterface
         $proforma->updated_at = date('Y-m-d H:i:s');
         // ClientFence core patch: saved, numbered and given its line in one transaction: a number that cannot be taken
         // (ClientFence\NumberSeries) leaves no approved invoice without a number or line in the client's list.
-        $this->di['db']->transaction(function () use ($proforma, $amount): void {
+        $this->di['db']->transaction(function () use ($proforma, $amount, $client, $newCurrency): void {
+            if ($newCurrency) {
+                $this->di['db']->store($client);
+            }
             $this->di['db']->store($proforma);
             $this->setInvoiceDefaults($proforma);
             $this->di['mod_service']('Invoice', 'InvoiceItem')->generateForAddFunds($proforma, $amount);

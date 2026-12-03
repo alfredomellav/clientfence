@@ -5594,14 +5594,32 @@ test('counts invoices', function (): void {
     expect($result)->toBeArray();
 });
 
-test('throws exception when generating funds invoice without active order', function (): void {
+test('a first top-up gives a client without a currency the default one, saved only with the invoice', function (?string $default, string $error): void {
     $service = new Service();
     $clientModel = new Model_Client();
     $clientModel->loadBean(new Tests\Helpers\DummyBean());
 
-    expect(fn () => $service->generateFundsInvoice($clientModel, 10))
-        ->toThrow(ClientFence\Exception::class, 'You must have at least one active order before you can add funds so you cannot proceed at the current time!');
-});
+    $repo = Mockery::mock(ClientFence\Mod\Currency\Repository\CurrencyRepository::class);
+    $repo->shouldReceive('findDefault')->andReturn($default === null ? null : Tests\Helpers\createEntity(ClientFence\Mod\Currency\Entity\Currency::class, ['code' => $default]));
+    $currencyService = Mockery::mock(ClientFence\Mod\Currency\Service::class);
+    $currencyService->shouldReceive('getCurrencyRepository')->andReturn($repo);
+    $systemService = Mockery::mock(SystemService::class);
+    $systemService->shouldReceive('getParamValue')->with('funds_enabled', true)->andReturn('0');
+    $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->shouldReceive('store')->never();
+
+    $di = container();
+    $di['db'] = $dbMock;
+    $di['mod_service'] = $di->protect(fn (string $name): Mockery\MockInterface => $name === 'currency' ? $currencyService : $systemService);
+    $service->setDi($di);
+
+    // Top-ups off stops it after the currency step, before anything is saved.
+    expect(fn () => $service->generateFundsInvoice($clientModel, 10))->toThrow(ClientFence\Exception::class, $error)
+        ->and($clientModel->currency)->toBe($default);
+})->with([
+    'default found' => ['EUR', 'Adding funds to the account balance is currently disabled'],
+    'no default currency' => [null, 'You must have at least one active order before you can add funds so you cannot proceed at the current time!'],
+]);
 
 test('throws exception when generating funds invoice while the feature is disabled', function (): void {
     $service = new Service();
