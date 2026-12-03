@@ -806,7 +806,25 @@ dataset('sendTemplateExistsStaffProvider', fn (): array => [
         'never',
         'staff@clientfence.com',
     ],
+    // The welcome email is queued with the client, so it reaches the client's email history (GitHub #100).
+    [
+        [
+            'code' => 'mod_client_signup',
+            'default_subject' => 'SUBJECT',
+            'default_template' => 'TEMPLATE',
+            'default_description' => 'DESCRIPTION',
+            'to_client' => 1,
+        ],
+        'atLeastOnce',
+        'never',
+        'staff@clientfence.com',
+    ],
 ]);
+
+test('only the emails with a link or code stay out of the email history, as in WHMCS', function (): void {
+    expect(ClientFence\Mod\Email\Service::SIGN_IN_LINK_TEMPLATES)->not->toContain('mod_client_signup')
+        ->toContain('mod_client_confirm', 'mod_client_password_reset_request', 'mod_client_signup_admin');
+});
 
 test('sendTemplate handles to_staff and to_client options', function (array $data, string $clientGetExpects, string $staffResolveExpects, string $expectedRecipient): void {
     $service = new ClientFence\Mod\Email\Service();

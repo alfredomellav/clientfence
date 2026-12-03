@@ -32,8 +32,9 @@ use Symfony\Component\Finder\Finder;
 class Service implements \ClientFence\InjectionAwareInterface
 {
     /** ClientFence: emails carrying a sign-in, password or email confirmation link. */
+    // ClientFence core patch: the welcome email after sign-up carries no link or code, so it is logged like WHMCS's (GitHub #100).
     public const SIGN_IN_LINK_TEMPLATES = [
-        'mod_client_password_reset_request', 'mod_client_signup_admin', 'mod_client_signup', 'mod_client_confirm',
+        'mod_client_password_reset_request', 'mod_client_signup_admin', 'mod_client_confirm',
         'mod_client_user_password_reset', 'mod_staff_password_reset_request', 'mod_client_user_invite',
         'mod_client_clientfence_signin_pin', 'mod_staff_clientfence_signin_pin',
     ];
