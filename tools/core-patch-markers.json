@@ -5100,6 +5100,10 @@
         "done": "ClientFence core patch: product_translations_get checks the permission of each kind's own module (help desks:"
     },
     {
+        "file": "library/ClientFence/Api/Dispatcher.php",
+        "done": "ClientFence core patch: order_upgrade_rule_get/save check Products (product rules) or Orders (service rules)"
+    },
+    {
         "file": "modules/Client/Api/Client.php",
         "done": "ClientFence core patch: the account's Support PIN for staff to confirm who they talk to (SupportPin.php)."
     },

@@ -209,4 +209,8 @@ test('extension settings calls pass the module gate; other extension calls do no
     // Help desk and order form pages read their texts without Products access; translations_get checks each kind.
     'product translations' => ['product_translations_get', false],
     'other product calls' => ['product_get', true],
+    // The product page reads and saves its upgrade rule without Orders access; upgradeScope() checks each scope.
+    'upgrade rule get' => ['order_upgrade_rule_get', false],
+    'upgrade rule save' => ['order_upgrade_rule_save', false],
+    'other order calls' => ['order_get', true],
 ]);
