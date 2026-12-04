@@ -50,6 +50,8 @@ The Pro tools are in a new Pro Tools admin menu.
 - Staff cannot delete an invoice while a bank payment of it is clearing.
 - ResellerClub and Namecheap write their full replies, with transfer codes and contacts, to the activity log only when debug logging is on.
 - Sign-in sessions: a session ID the site never issued is replaced.
+- Staff whose role allows Products but not Orders can open product pages (they got "You do not have access to the order module").
+- In Arabic and other right-to-left languages, long mailbox names on the client Email tab and long domain names on the hosting cards are cut at the end on phones, so the start of the name stays visible.
 
 ## 1.0.64 (2026-12-01)
 
