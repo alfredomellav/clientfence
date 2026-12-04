@@ -12306,5 +12306,9 @@
     {
         "file": "modules/Staff/templates/admin/mod_staff_manage.html.twig",
         "done": "ClientFence core patch: the staff member's ticket emails, as WHMCS's \"Enable Ticket Notifications\" (Support/TicketEmails.php)."
+    },
+    {
+        "file": "modules/Email/templates/admin/mod_email_settings.html.twig",
+        "done": "ClientFence core patch: the time of the last change too."
     }
 ]

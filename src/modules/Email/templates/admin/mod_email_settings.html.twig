@@ -405,7 +405,8 @@
                                         {{ queuedEmail.created_at|format_datetime }}
                                     </td>
                                     <td>
-                                        {{ queuedEmail.updated_at|format_date }}
+                                        {# ClientFence core patch: the time of the last change too. #}
+                                        {{ queuedEmail.updated_at|format_datetime }}
                                     </td>
                                     <td>
                                         {# ClientFence core patch: an email waiting for a site that cannot serve now can be moved to the main site (Site::moveToPrimary()). #}
