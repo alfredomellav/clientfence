@@ -13791,6 +13791,10 @@ msgid "HostFact registrar #:id"
 msgstr ""
 
 #: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned :count of the :total :controller rows in one list call."
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned no :controller record for #:id."
 msgstr ""
 

@@ -40039,3 +40039,8 @@ msgstr "Du har ingen domæner endnu."
 #: src/themes/palisade/html/mod_servicedomain_index.html.twig
 msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
 msgstr "Dine domæner samlet ét sted. Vælg et domæne for at administrere dets navneservere, kontakter og fornyelse."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned :count of the :total :controller rows in one list call."
+msgstr "HostFact returnerede :count af i alt :total rækker for :controller i ét listekald."

@@ -36917,3 +36917,8 @@ msgstr "您還沒有網域。"
 #: src/themes/palisade/html/mod_servicedomain_index.html.twig
 msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
 msgstr "您的所有網域都在這裡。選取網域即可管理其名稱伺服器、聯絡人及續約。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned :count of the :total :controller rows in one list call."
+msgstr "HostFact 在一次清單請求中回傳了 :count 列 :controller 資料，共 :total 列。"

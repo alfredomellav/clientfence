@@ -36433,3 +36433,8 @@ msgstr "Bạn chưa có tên miền nào."
 #: src/themes/palisade/html/mod_servicedomain_index.html.twig
 msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
 msgstr "Tất cả tên miền của bạn ở cùng một nơi. Chọn một tên miền để quản lý máy chủ tên miền, liên hệ và việc gia hạn."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned :count of the :total :controller rows in one list call."
+msgstr "Trong một lần lấy danh sách, HostFact đã trả về :count trong tổng số :total dòng của :controller."

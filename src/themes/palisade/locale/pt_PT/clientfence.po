@@ -37119,3 +37119,8 @@ msgstr "Ainda não tem domínios."
 #: src/themes/palisade/html/mod_servicedomain_index.html.twig
 msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
 msgstr "Os seus nomes de domínio num só lugar. Selecione um domínio para gerir os servidores de nomes, os contactos e a renovação."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned :count of the :total :controller rows in one list call."
+msgstr "O HostFact devolveu :count de um total de :total linhas de :controller numa única consulta à lista."

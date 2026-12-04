@@ -34022,3 +34022,8 @@ msgstr "Henüz alan adınız yok."
 #: src/themes/palisade/html/mod_servicedomain_index.html.twig
 msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
 msgstr "Tüm alan adlarınız bir arada. Ad sunucularını, kişileri ve yenilemeyi yönetmek için bir alan adı seçin."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned :count of the :total :controller rows in one list call."
+msgstr "HostFact, tek bir liste isteğinde :controller için toplam :total satırdan :count satır döndürdü."

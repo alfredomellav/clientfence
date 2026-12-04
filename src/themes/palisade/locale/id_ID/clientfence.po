@@ -36525,3 +36525,8 @@ msgstr "Anda belum memiliki domain."
 #: src/themes/palisade/html/mod_servicedomain_index.html.twig
 msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
 msgstr "Semua nama domain Anda ada di sini. Pilih domain untuk mengelola nameserver, kontak, dan perpanjangannya."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned :count of the :total :controller rows in one list call."
+msgstr "HostFact mengembalikan :count dari total :total baris untuk :controller dalam satu permintaan daftar."

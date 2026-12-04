@@ -341,3 +341,26 @@ test('HostFact shows the first error message truncated and the connection hint',
     expect(fn () => (new Api($di, 'https://billing.example.test', 'test-key'))->page('debtor'))
         ->toThrow(InformationException::class, $error . ' Check the URL, the API key');
 });
+
+test('a HostFact list that refuses the Identifier sort is read whole in one call without it', function (): void {
+    $requests = [];
+    $rows = [['Identifier' => 3], ['Identifier' => 78], ['Identifier' => 2213]];
+    $di = new Pimple\Container();
+    $di['http_client'] = new MockHttpClient(function (string $method, string $url, array $options) use (&$requests, $rows): MockResponse {
+        parse_str($options['body'], $params);
+        $requests[] = array_diff_key($params, ['api_key' => 1, 'controller' => 1, 'action' => 1]);
+        if (isset($params['sort'])) {
+            return new MockResponse(json_encode(['status' => 'error', 'errors' => ["Invalid filter 'sort'. Please enter valid columns or remove filter"]], JSON_THROW_ON_ERROR));
+        }
+
+        // HostFact's default page holds fewer rows than the list has.
+        return new MockResponse(json_encode(['status' => 'success', 'totalresults' => 3, 'subscriptions' => array_slice($rows, 0, $params['limit'] === '1000' ? 2 : 3)], JSON_THROW_ON_ERROR));
+    });
+
+    expect((new Api($di, 'https://billing.example.test', 'test-key'))->page('subscription'))->toBe([$rows, 3])
+        ->and($requests)->toBe([
+            ['offset' => '0', 'limit' => '1000', 'sort' => 'Identifier', 'order' => 'ASC'],
+            ['offset' => '0', 'limit' => '1000'],
+            ['offset' => '0', 'limit' => '3'],
+        ]);
+});

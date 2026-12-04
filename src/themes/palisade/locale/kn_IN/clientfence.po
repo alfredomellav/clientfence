@@ -40039,3 +40039,8 @@ msgstr "ನಿಮ್ಮ ಬಳಿ ಇನ್ನೂ ಯಾವುದೇ ಡೊಮ�
 #: src/themes/palisade/html/mod_servicedomain_index.html.twig
 msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
 msgstr "ನಿಮ್ಮ ಎಲ್ಲಾ ಡೊಮೇನ್ ಹೆಸರುಗಳು ಇಲ್ಲಿವೆ. ನೇಮ್‌ಸರ್ವರ್‌ಗಳು, ಸಂಪರ್ಕಗಳು ಮತ್ತು ನವೀಕರಣವನ್ನು ನಿರ್ವಹಿಸಲು ಡೊಮೇನ್ ಆಯ್ಕೆಮಾಡಿ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned :count of the :total :controller rows in one list call."
+msgstr "ಪಟ್ಟಿಗಾಗಿ ಮಾಡಿದ ಒಂದೇ ವಿನಂತಿಯಲ್ಲಿ HostFact :controller ಪ್ರಕಾರದ ಒಟ್ಟು :total ಸಾಲುಗಳಲ್ಲಿ :count ಸಾಲುಗಳನ್ನು ಹಿಂತಿರುಗಿಸಿದೆ."

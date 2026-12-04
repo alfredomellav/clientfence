@@ -40039,3 +40039,8 @@ msgstr "ჯერ არ გაქვთ დომენები."
 #: src/themes/palisade/html/mod_servicedomain_index.html.twig
 msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
 msgstr "თქვენი დომენური სახელები ერთ ადგილას. აირჩიეთ დომენი მისი სახელების სერვერების, კონტაქტებისა და განახლების სამართავად."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned :count of the :total :controller rows in one list call."
+msgstr "სიის ერთი მოთხოვნით HostFact-მა :controller ტიპის სულ :total სტრიქონიდან :count სტრიქონი დააბრუნა."

@@ -36368,3 +36368,8 @@ msgstr "Még nincsenek domainjei."
 #: src/themes/palisade/html/mod_servicedomain_index.html.twig
 msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
 msgstr "Domainnevei egy helyen. Válasszon egy domaint a névszerverek, a kapcsolattartók és a megújítás kezeléséhez."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned :count of the :total :controller rows in one list call."
+msgstr "A HostFact egyetlen listalekérdezésben összesen :total darab :controller típusú sorból :count sort adott vissza."

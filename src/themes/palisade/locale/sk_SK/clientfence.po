@@ -40047,3 +40047,8 @@ msgstr "Zatiaľ nemáte žiadne domény."
 #: src/themes/palisade/html/mod_servicedomain_index.html.twig
 msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
 msgstr "Vaše domény na jednom mieste. Vyberte doménu, ak chcete spravovať jej menné servery, kontakty a obnovenie."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned :count of the :total :controller rows in one list call."
+msgstr "HostFact pri jednej požiadavke na výpis vrátil :count z celkového počtu :total riadkov pre :controller."
