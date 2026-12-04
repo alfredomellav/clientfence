@@ -35,6 +35,8 @@ class Pro
         'pro' => 'https://my.cpfence.app/cart.php?a=add&pid=99&billingcycle=monthly&promocode=cf_freetrial',
         'business' => 'https://my.cpfence.app/cart.php?a=add&pid=100&billingcycle=monthly&promocode=cf_freetrial',
     ];
+    /** The sales page; each feature has its own section (#cloud-vps, #multi-brand, ...). */
+    public const SALES_URL = 'https://clientfence.com/pro/';
     public const SERVER = 'https://my.cpfence.app';
     /** The base64 Ed25519 public key of the archive signing key pair; empty refuses every install. */
     public const PUBLIC_KEY = 'BQj1SrrvzrCoCfqidSmsL4v4vufX3SnHKjuDFaTG0os=';
@@ -270,6 +272,7 @@ class Pro
             'installed' => $installed !== [],
             'update' => array_filter($modules, static fn (array $m): bool => $m['available'] !== null) !== [],
             'buy_urls' => self::BUY_URLS,
+            'sales_url' => self::SALES_URL,
         ];
     }
 

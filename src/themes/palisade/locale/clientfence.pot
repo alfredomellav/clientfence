@@ -15898,7 +15898,7 @@ msgstr ""
 msgid "Learn how %company% collects, uses, and protects personal information."
 msgstr ""
 
-#: src/modules/Extension/templates/admin/mod_extension_index.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Extension/templates/admin/mod_extension_index.html.twig
 msgid "Learn more"
 msgstr ""
 

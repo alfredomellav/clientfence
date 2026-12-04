@@ -1358,6 +1358,8 @@ a.bf-file-name:hover .icon { color: inherit; }
 .cf-pro-note { margin: 6px 0 0; font-size: 13px; color: rgba(245, 243, 255, .85); }
 .cf-pro-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
 .cf-pro-chips > li { padding: 3px 10px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 999px; background: rgba(255, 255, 255, .12); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.cf-pro-chips a { color: inherit; text-decoration: none; }
+.cf-pro-chips a:hover, .cf-pro-chips a:focus-visible { text-decoration: underline; }
 /* The Pro plans table: an info button after each feature; its tooltip looks like the dashboard's .bf-tip-box. */
 .cf-pro-price { display: block; margin-top: 4px; color: var(--bf-ink); font-size: 20px; font-weight: 800; line-height: 1.2; text-transform: none; letter-spacing: 0; }
 .cf-pro-price small { color: var(--bf-muted); font-size: 12px; font-weight: 500; }
@@ -1404,6 +1406,8 @@ a.bf-file-name:hover .icon { color: inherit; }
 .bf-body .table.cf-pro-plans > thead > tr > th { color: var(--bf-ink); font-family: var(--bf-font-h); font-size: 15px; font-weight: 800; text-transform: none; letter-spacing: normal; white-space: normal; }
 /* The Buy row below keeps the line under the last plan row (the card table drops it on a last row). */
 .bf-body .table.cf-pro-plans > tbody > tr:last-child > td { border-bottom-width: 1px; border-bottom-style: solid; }
+.cf-pro-plans .cf-pro-feature { color: inherit; text-decoration: none; }
+.cf-pro-plans .cf-pro-feature:hover, .cf-pro-plans .cf-pro-feature:focus-visible { color: var(--bf-teal); text-decoration: underline; }
 .cf-pro-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .cf-pro-steps > li { display: flex; align-items: center; gap: 10px; color: var(--bf-muted); }
 .cf-pro-steps > li:is(.is-run, .is-done) { color: var(--bf-ink); }
