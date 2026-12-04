@@ -35634,3 +35634,156 @@ msgstr "Rappel : :title"
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
 msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
 msgstr "Liste de durées d'enregistrement exactes, en années, séparées par des virgules. Laissez ce champ vide pour autoriser la durée minimale et les durées supérieures d’un, deux, trois ou quatre ans, dans la limite de 10 ans par période."
+
+# To translate (tools/locales.py starter).
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid ":count day(s) left"
+msgstr ":count jour(s) avant expiration"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid ":count expiring within 30 days"
+msgstr "Expirent dans les 30 jours : :count"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains."
+msgstr "Affiche la page Domaines dans l’espace client et la carte Domaines sur le tableau de bord. Désactivez cette option si vous ne vendez pas de domaines."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "A domain ordered with hosting still gets the hosting server's nameservers."
+msgstr "Un domaine commandé avec un hébergement utilise toujours les serveurs de noms du serveur d’hébergement."
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid "Active domains"
+msgstr "Domaines actifs"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Add or edit contacts"
+msgstr "Ajouter ou modifier des contacts"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All TLDs"
+msgstr "Tous les TLD"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All statuses"
+msgstr "Tous les statuts"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact"
+msgstr "Contact WHOIS par défaut"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact saved."
+msgstr "Le contact WHOIS par défaut a été enregistré."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers"
+msgstr "Serveurs de noms par défaut"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers saved."
+msgstr "Les serveurs de noms par défaut ont été enregistrés."
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "Domains are listed on their own page."
+msgstr "Les domaines figurent sur une page dédiée."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expired :count day(s) ago"
+msgstr "Expiré il y a :count jour(s)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expires today"
+msgstr "Expire aujourd’hui"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Invalid nameserver hostname"
+msgstr "Nom d’hôte du serveur de noms non valide"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "My account profile"
+msgstr "Profil de mon compte"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Name (A-Z)"
+msgstr "Nom (A-Z)"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Nameserver 1 and nameserver 2 are required"
+msgstr "Le serveur de noms 1 et le serveur de noms 2 sont obligatoires"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New domain registrations use these nameservers. Leave them all empty to use ours."
+msgstr "Les nouveaux enregistrements de domaines utilisent ces serveurs de noms. Laissez tous les champs vides pour utiliser les nôtres."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New registrations and transfers use your default WHOIS contact, or your account profile when none is set."
+msgstr "Les nouveaux enregistrements et transferts utilisent votre contact WHOIS par défaut. Si aucun contact n’est défini, les informations du profil de votre compte sont utilisées."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "No domains match these filters."
+msgstr "Aucun domaine ne correspond à ces filtres."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (high to low)"
+msgstr "Prix (décroissant)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (low to high)"
+msgstr "Prix (croissant)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Recently registered"
+msgstr "Enregistrés récemment"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Register a domain"
+msgstr "Enregistrer un domaine"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Registered :date"
+msgstr "Enregistré le :date"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Search domains"
+msgstr "Rechercher des domaines"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Show all domains"
+msgstr "Afficher tous les domaines"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "Show the Domains page"
+msgstr "Afficher la page Domaines"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Showing :from to :to of :total domains"
+msgstr "Domaines :from à :to sur :total"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Sort by"
+msgstr "Trier par"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Time left in this period"
+msgstr "Temps restant pour cette période"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "View domains"
+msgstr "Voir les domaines"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "WHOIS profiles"
+msgstr "Profils WHOIS"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no contacts yet."
+msgstr "Vous n’avez pas encore de contacts."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no domains yet."
+msgstr "Vous n’avez pas encore de domaines."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
+msgstr "Tous vos noms de domaine au même endroit. Sélectionnez un domaine pour gérer ses serveurs de noms, ses contacts et son renouvellement."

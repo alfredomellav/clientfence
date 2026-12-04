@@ -39886,3 +39886,156 @@ msgstr "অনুস্মারক: :title"
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
 msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
 msgstr "নির্দিষ্ট নিবন্ধন মেয়াদের কমা দিয়ে আলাদা করা তালিকা, বছরে। সর্বনিম্ন মেয়াদ এবং তার চেয়ে এক থেকে চার বছর বেশি মেয়াদের (মোট সর্বোচ্চ ১০ বছর) অনুমতি দিতে খালি রাখুন।"
+
+# To translate (tools/locales.py starter).
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid ":count day(s) left"
+msgstr ":count দিন বাকি"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid ":count expiring within 30 days"
+msgstr "30 দিনের মধ্যে মেয়াদ শেষ হবে এমন ডোমেইনের সংখ্যা: :count"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains."
+msgstr "ক্লায়েন্ট এলাকায় ডোমেইন পৃষ্ঠা ও ড্যাশবোর্ডে ডোমেইন কার্ড দেখায়। ডোমেইন বিক্রি না করলে এই বিকল্পটি বন্ধ রাখুন।"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "A domain ordered with hosting still gets the hosting server's nameservers."
+msgstr "হোস্টিংয়ের সঙ্গে অর্ডার করা ডোমেইনে আগের মতোই হোস্টিং সার্ভারের নেমসার্ভার ব্যবহার করা হয়।"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid "Active domains"
+msgstr "সক্রিয় ডোমেইন"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Add or edit contacts"
+msgstr "যোগাযোগ যোগ বা সম্পাদনা করুন"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All TLDs"
+msgstr "সব TLD"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All statuses"
+msgstr "সব অবস্থা"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact"
+msgstr "ডিফল্ট WHOIS যোগাযোগ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact saved."
+msgstr "ডিফল্ট WHOIS যোগাযোগ সংরক্ষণ করা হয়েছে।"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers"
+msgstr "ডিফল্ট নেমসার্ভার"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers saved."
+msgstr "ডিফল্ট নেমসার্ভার সংরক্ষণ করা হয়েছে।"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "Domains are listed on their own page."
+msgstr "ডোমেইনগুলো আলাদা পৃষ্ঠায় দেখানো হয়।"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expired :count day(s) ago"
+msgstr ":count দিন আগে মেয়াদ শেষ হয়েছে"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expires today"
+msgstr "আজ মেয়াদ শেষ হবে"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Invalid nameserver hostname"
+msgstr "নেমসার্ভারের হোস্টনেম সঠিক নয়"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "My account profile"
+msgstr "আমার অ্যাকাউন্ট প্রোফাইল"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Name (A-Z)"
+msgstr "নাম (A-Z)"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Nameserver 1 and nameserver 2 are required"
+msgstr "নেমসার্ভার 1 ও নেমসার্ভার 2 দিতে হবে"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New domain registrations use these nameservers. Leave them all empty to use ours."
+msgstr "নতুন ডোমেইন নিবন্ধনে এই নেমসার্ভারগুলো ব্যবহার করা হবে। আমাদের নেমসার্ভার ব্যবহার করতে সব ঘর খালি রাখুন।"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New registrations and transfers use your default WHOIS contact, or your account profile when none is set."
+msgstr "নতুন নিবন্ধন ও স্থানান্তরে আপনার ডিফল্ট WHOIS যোগাযোগ ব্যবহার করা হয়। কোনো যোগাযোগ নির্ধারিত না থাকলে আপনার অ্যাকাউন্ট প্রোফাইল ব্যবহার করা হয়।"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "No domains match these filters."
+msgstr "এই ফিল্টার অনুযায়ী কোনো ডোমেইন পাওয়া যায়নি।"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (high to low)"
+msgstr "দাম (বেশি থেকে কম)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (low to high)"
+msgstr "দাম (কম থেকে বেশি)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Recently registered"
+msgstr "সম্প্রতি নিবন্ধিত"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Register a domain"
+msgstr "ডোমেইন নিবন্ধন করুন"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Registered :date"
+msgstr "নিবন্ধনের তারিখ: :date"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Search domains"
+msgstr "ডোমেইন খুঁজুন"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Show all domains"
+msgstr "সব ডোমেইন দেখান"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "Show the Domains page"
+msgstr "ডোমেইন পৃষ্ঠা দেখান"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Showing :from to :to of :total domains"
+msgstr "মোট :total ডোমেইনের মধ্যে :from থেকে :to দেখানো হচ্ছে"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Sort by"
+msgstr "সাজানোর ভিত্তি"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Time left in this period"
+msgstr "এই মেয়াদের অবশিষ্ট সময়"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "View domains"
+msgstr "ডোমেইন দেখুন"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "WHOIS profiles"
+msgstr "WHOIS প্রোফাইল"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no contacts yet."
+msgstr "আপনার এখনো কোনো যোগাযোগ নেই।"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no domains yet."
+msgstr "আপনার এখনো কোনো ডোমেইন নেই।"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
+msgstr "আপনার সব ডোমেইন এক জায়গায়। নেমসার্ভার, যোগাযোগ ও নবায়ন পরিচালনা করতে একটি ডোমেইন বেছে নিন।"

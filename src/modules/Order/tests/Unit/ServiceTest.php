@@ -1466,6 +1466,11 @@ dataset('searchQueryData', fn (): array => [
         'co.group_master = 1',
         [],
     ],
+    'hide_domains' => [
+        ['hide_domains' => true],
+        "(co.service_type IS NULL OR co.service_type <> 'domain')",
+        [],
+    ],
     'created_at' => [
         ['created_at' => '2012-12-11'],
         "DATE_FORMAT(co.created_at, '%Y-%m-%d') = :created_at",

@@ -39894,3 +39894,156 @@ msgstr "Pripomenutie: :title"
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
 msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
 msgstr "Zoznam presných období registrácie v rokoch, oddelený čiarkou. Ak pole necháte prázdne, povolíte minimálne obdobie aj obdobia dlhšie o jeden až štyri roky, najviac však na 10 rokov."
+
+# To translate (tools/locales.py starter).
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid ":count day(s) left"
+msgstr "Zostáva :count d."
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid ":count expiring within 30 days"
+msgstr "Do 30 dní vyprší platnosť domén: :count"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains."
+msgstr "Stránka Domény v klientskej zóne a karta Domény na nástenke. Ak domény nepredávate, túto možnosť vypnite."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "A domain ordered with hosting still gets the hosting server's nameservers."
+msgstr "Doména objednaná spolu s hostingom naďalej používa menné servery hostingového servera."
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid "Active domains"
+msgstr "Aktívne domény"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Add or edit contacts"
+msgstr "Pridať alebo upraviť kontakty"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All TLDs"
+msgstr "Všetky TLD"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All statuses"
+msgstr "Všetky stavy"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact"
+msgstr "Predvolený kontakt WHOIS"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact saved."
+msgstr "Predvolený kontakt WHOIS bol uložený."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers"
+msgstr "Predvolené menné servery"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers saved."
+msgstr "Predvolené menné servery boli uložené."
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "Domains are listed on their own page."
+msgstr "Zoznam domén nájdete na samostatnej stránke."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expired :count day(s) ago"
+msgstr "Platnosť vypršala pred :count d."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expires today"
+msgstr "Platnosť vyprší dnes"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Invalid nameserver hostname"
+msgstr "Neplatný názov hostiteľa menného servera"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "My account profile"
+msgstr "Profil môjho účtu"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Name (A-Z)"
+msgstr "Názov (A-Z)"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Nameserver 1 and nameserver 2 are required"
+msgstr "Zadajte menné servery 1 a 2"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New domain registrations use these nameservers. Leave them all empty to use ours."
+msgstr "Pri registrácii nových domén sa použijú tieto menné servery. Ak chcete použiť naše, nechajte všetky polia prázdne."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New registrations and transfers use your default WHOIS contact, or your account profile when none is set."
+msgstr "Pri nových registráciách a prevodoch sa použije váš predvolený kontakt WHOIS. Ak ho nenastavíte, použijú sa údaje z profilu vášho účtu."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "No domains match these filters."
+msgstr "Týmto filtrom nevyhovuje žiadna doména."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (high to low)"
+msgstr "Cena (od najvyššej)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (low to high)"
+msgstr "Cena (od najnižšej)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Recently registered"
+msgstr "Naposledy registrované"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Register a domain"
+msgstr "Registrovať doménu"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Registered :date"
+msgstr "Dátum registrácie: :date"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Search domains"
+msgstr "Hľadať domény"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Show all domains"
+msgstr "Zobraziť všetky domény"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "Show the Domains page"
+msgstr "Zobraziť stránku Domény"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Showing :from to :to of :total domains"
+msgstr "Zobrazené domény :from až :to z :total"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Sort by"
+msgstr "Zoradiť podľa"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Time left in this period"
+msgstr "Čas do konca obdobia"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "View domains"
+msgstr "Zobraziť domény"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "WHOIS profiles"
+msgstr "Profily WHOIS"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no contacts yet."
+msgstr "Zatiaľ nemáte žiadne kontakty."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no domains yet."
+msgstr "Zatiaľ nemáte žiadne domény."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
+msgstr "Vaše domény na jednom mieste. Vyberte doménu, ak chcete spravovať jej menné servery, kontakty a obnovenie."

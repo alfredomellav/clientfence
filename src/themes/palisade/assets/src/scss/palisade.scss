@@ -4800,6 +4800,53 @@ main .row > :nth-child(n+5) > :is(.card, .stat-card) { animation-delay: 200ms; }
 .cf-filter-label { flex: 1; min-width: 0; overflow: hidden; color: var(--bs-secondary-color); font-size: .8rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .cf-filter-count { color: var(--bs-emphasis-color); font-size: 1.125rem; font-weight: 700; }
 
+// The Domains page (mod_servicedomain_index): the status cards above, a filter bar that wraps on phones, then one
+// row per domain on the services row grid with the expiry, the days left (amber within 30 days, red once past)
+// and a thin bar of the time left in the current period.
+.cf-filter-all { --cf-dot: var(--pal-accent); }
+.cf-filter-expiring { --cf-dot: var(--bs-warning); }
+.cf-filter-attention { --cf-dot: var(--bs-danger); }
+.cf-dom-filters {
+  flex-direction: row; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .75rem .875rem;
+  .cf-dom-search { flex: 1 1 14rem; width: auto; min-width: 0; }
+  .form-select { flex: 0 1 11rem; width: auto; min-width: 0; }
+  @include media-breakpoint-down(sm) {
+    .form-select { flex: 1 1 calc(50% - .25rem); }
+    .btn { flex: 1 1 100%; }
+  }
+}
+@include media-breakpoint-up(xl) {
+  .cf-svc-row.cf-dom-row { grid-template-columns: auto minmax(0, 1fr) 11rem 9.5rem 7.5rem auto; }
+}
+.cf-dom-left {
+  color: var(--bs-secondary-color); font-size: .75rem;
+  &.is-soon { color: var(--bs-warning-text-emphasis); font-weight: 600; }
+  &.is-late { color: var(--bs-danger-text-emphasis); font-weight: 600; }
+}
+.cf-dom-bar {
+  --cf-bar: var(--pal-accent);
+  display: block; width: 100%; max-width: 9rem; height: 4px; margin-top: .375rem;
+  border: 0; border-radius: 2px; background: var(--bs-secondary-bg); color: var(--cf-bar); appearance: none; overflow: hidden;
+  &::-webkit-progress-bar { border-radius: 2px; background: var(--bs-secondary-bg); }
+  &::-webkit-progress-value { border-radius: 2px; background: var(--cf-bar); }
+  &::-moz-progress-bar { border-radius: 2px; background: var(--cf-bar); }
+  &.is-soon { --cf-bar: var(--bs-warning); }
+  &.is-late { --cf-bar: var(--bs-danger); }
+}
+.cf-dom-foot {
+  // The last row above keeps its bottom border (the footer is the last div), so no border here.
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .75rem 1.25rem;
+  color: var(--bs-secondary-color); font-size: .875rem;
+  > nav { margin-inline-start: auto; }
+}
+.cf-dom-size {
+  display: flex; align-items: center; gap: .5rem;
+  .form-select { width: auto; }
+}
+.cf-dom-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; padding: 1rem 1.25rem; }
+// The dashboard's Domains card: the expiring count under the number in the alert colour.
+.stat-card .stat-meta.is-warn { color: var(--bs-warning-text-emphasis); font-weight: 600; }
+
 // The service page (mod_order_manage): a summary card with a glow, the price as the key figure, the next renewal
 // as a pill (amber within 14 days), the service's own actions, then the facts. No overflow, filter or transform
 // here: the actions open confirm dialogs.

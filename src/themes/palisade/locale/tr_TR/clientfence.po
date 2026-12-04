@@ -33869,3 +33869,156 @@ msgstr "Hatırlatma: :title"
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
 msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
 msgstr "Yıl olarak, virgülle ayrılmış kesin kayıt dönemleri listesi. En kısa kayıt dönemine ve bundan bir, iki, üç veya dört yıl daha uzun dönemlere (toplamda en fazla 10 yıl) izin vermek için boş bırakın."
+
+# To translate (tools/locales.py starter).
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid ":count day(s) left"
+msgstr ":count gün kaldı"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid ":count expiring within 30 days"
+msgstr "30 gün içinde süresi dolacak alan adı sayısı: :count"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains."
+msgstr "Müşteri alanında Alan Adları sayfasını ve kontrol panelinde Alan Adları kartını gösterir. Alan adı satmıyorsanız bu seçeneği kapatın."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "A domain ordered with hosting still gets the hosting server's nameservers."
+msgstr "Barındırma hizmetiyle birlikte sipariş edilen alan adı, barındırma sunucusunun ad sunucularını kullanmaya devam eder."
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid "Active domains"
+msgstr "Etkin alan adları"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Add or edit contacts"
+msgstr "Kişi ekle veya düzenle"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All TLDs"
+msgstr "Tüm TLD'ler"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All statuses"
+msgstr "Tüm durumlar"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact"
+msgstr "Varsayılan WHOIS kişisi"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact saved."
+msgstr "Varsayılan WHOIS kişisi kaydedildi."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers"
+msgstr "Varsayılan ad sunucuları"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers saved."
+msgstr "Varsayılan ad sunucuları kaydedildi."
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "Domains are listed on their own page."
+msgstr "Alan adları ayrı bir sayfada listelenir."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expired :count day(s) ago"
+msgstr "Süresi :count gün önce doldu"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expires today"
+msgstr "Süresi bugün doluyor"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Invalid nameserver hostname"
+msgstr "Ad sunucusunun ana makine adı geçersiz"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "My account profile"
+msgstr "Hesap profilim"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Name (A-Z)"
+msgstr "Ad (A-Z)"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Nameserver 1 and nameserver 2 are required"
+msgstr "Ad sunucusu 1 ve ad sunucusu 2 zorunludur"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New domain registrations use these nameservers. Leave them all empty to use ours."
+msgstr "Yeni alan adı kayıtlarında bu ad sunucuları kullanılır. Bizim ad sunucularımızı kullanmak için tüm alanları boş bırakın."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New registrations and transfers use your default WHOIS contact, or your account profile when none is set."
+msgstr "Yeni kayıtlarda ve transferlerde varsayılan WHOIS kişiniz kullanılır. Bir kişi seçmediyseniz hesap profiliniz kullanılır."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "No domains match these filters."
+msgstr "Bu filtrelerle eşleşen alan adı yok."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (high to low)"
+msgstr "Fiyat (yüksekten düşüğe)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (low to high)"
+msgstr "Fiyat (düşükten yükseğe)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Recently registered"
+msgstr "En son kaydedilenler"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Register a domain"
+msgstr "Alan adı kaydet"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Registered :date"
+msgstr "Kayıt tarihi: :date"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Search domains"
+msgstr "Alan adı ara"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Show all domains"
+msgstr "Tüm alan adlarını göster"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "Show the Domains page"
+msgstr "Alan Adları sayfasını göster"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Showing :from to :to of :total domains"
+msgstr ":total alan adından :from ile :to arasındakiler gösteriliyor"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Sort by"
+msgstr "Sıralama ölçütü"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Time left in this period"
+msgstr "Bu dönemde kalan süre"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "View domains"
+msgstr "Alan adlarını görüntüle"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "WHOIS profiles"
+msgstr "WHOIS profilleri"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no contacts yet."
+msgstr "Henüz hiç kişiniz yok."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no domains yet."
+msgstr "Henüz alan adınız yok."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
+msgstr "Tüm alan adlarınız bir arada. Ad sunucularını, kişileri ve yenilemeyi yönetmek için bir alan adı seçin."

@@ -35713,3 +35713,156 @@ msgstr "یادآوری: :title"
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
 msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
 msgstr "فهرست دقیق دوره‌های ثبت به سال، با کاما جدا شود. برای پذیرش حداقل دوره و دوره‌های یک تا چهار سال طولانی‌تر از آن (تا سقف ۱۰ سال برای هر دوره)، این فیلد را خالی بگذارید."
+
+# To translate (tools/locales.py starter).
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid ":count day(s) left"
+msgstr ":count روز باقی مانده"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid ":count expiring within 30 days"
+msgstr "تا 30 روز آینده منقضی می‌شوند: :count"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains."
+msgstr "صفحهٔ «دامنه‌ها» را در ناحیهٔ کاربری و کارت «دامنه‌ها» را در داشبورد نشان می‌دهد. اگر دامنه نمی‌فروشید، این گزینه را غیرفعال کنید."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "A domain ordered with hosting still gets the hosting server's nameservers."
+msgstr "دامنه‌ای که همراه با میزبانی سفارش داده شود همچنان از نیم‌سرورهای سرور میزبانی استفاده می‌کند."
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid "Active domains"
+msgstr "دامنه‌های فعال"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Add or edit contacts"
+msgstr "افزودن یا ویرایش مخاطبان"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All TLDs"
+msgstr "همهٔ دامنه‌های سطح بالا (TLD)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All statuses"
+msgstr "همهٔ وضعیت‌ها"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact"
+msgstr "مخاطب پیش‌فرض WHOIS"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact saved."
+msgstr "مخاطب پیش‌فرض WHOIS ذخیره شد."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers"
+msgstr "نیم‌سرورهای پیش‌فرض"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers saved."
+msgstr "نیم‌سرورهای پیش‌فرض ذخیره شدند."
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "Domains are listed on their own page."
+msgstr "فهرست دامنه‌ها در صفحه‌ای جداگانه نمایش داده می‌شود."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expired :count day(s) ago"
+msgstr ":count روز پیش منقضی شد"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expires today"
+msgstr "امروز منقضی می‌شود"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Invalid nameserver hostname"
+msgstr "نام میزبان نیم‌سرور نامعتبر است"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "My account profile"
+msgstr "پروفایل حساب من"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Name (A-Z)"
+msgstr "نام (به‌ترتیب الفبا)"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Nameserver 1 and nameserver 2 are required"
+msgstr "وارد کردن نیم‌سرور 1 و نیم‌سرور 2 الزامی است"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New domain registrations use these nameservers. Leave them all empty to use ours."
+msgstr "برای ثبت دامنه‌های جدید از این نیم‌سرورها استفاده می‌شود. برای استفاده از نیم‌سرورهای ما، همهٔ فیلدها را خالی بگذارید."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New registrations and transfers use your default WHOIS contact, or your account profile when none is set."
+msgstr "برای ثبت و انتقال جدید دامنه‌ها از مخاطب پیش‌فرض WHOIS شما استفاده می‌شود. اگر مخاطبی تعیین نکرده باشید، از پروفایل حسابتان استفاده می‌شود."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "No domains match these filters."
+msgstr "هیچ دامنه‌ای با این فیلترها مطابقت ندارد."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (high to low)"
+msgstr "قیمت (از زیاد به کم)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (low to high)"
+msgstr "قیمت (از کم به زیاد)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Recently registered"
+msgstr "تازه ثبت‌شده‌ها"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Register a domain"
+msgstr "ثبت دامنه"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Registered :date"
+msgstr "تاریخ ثبت: :date"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Search domains"
+msgstr "جستجوی دامنه‌ها"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Show all domains"
+msgstr "نمایش همهٔ دامنه‌ها"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "Show the Domains page"
+msgstr "نمایش صفحهٔ دامنه‌ها"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Showing :from to :to of :total domains"
+msgstr "نمایش :from تا :to از :total دامنه"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Sort by"
+msgstr "مرتب‌سازی بر اساس"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Time left in this period"
+msgstr "زمان باقی‌مانده از این دوره"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "View domains"
+msgstr "مشاهدهٔ دامنه‌ها"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "WHOIS profiles"
+msgstr "پروفایل‌های WHOIS"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no contacts yet."
+msgstr "هنوز مخاطبی ندارید."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no domains yet."
+msgstr "هنوز دامنه‌ای ندارید."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
+msgstr "همهٔ دامنه‌های شما در یک جا. برای مدیریت نیم‌سرورها، مخاطبان و تمدید دامنه، آن را انتخاب کنید."

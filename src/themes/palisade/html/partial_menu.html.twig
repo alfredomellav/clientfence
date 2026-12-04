@@ -1,7 +1,7 @@
 {# Sidebar links. Theme settings "Side Menu Items" turn each of Dashboard, Store, Support, Services,
    Invoices, Emails, Wallet, News and Knowledge Base on or off; Hosting accounts, Users and Profile
-   always show. The Store link shows only while the ClientFence module opens the store to the viewer
-   (store gate: closed, testers or public, or a store preview), News and Knowledge Base only while
+   always show; "Show the Domains page" adds Domains after Services for signed-in clients. The Store
+   link shows only while the ClientFence module opens the store to the viewer (store gate: closed, testers or public, or a store preview), News and Knowledge Base only while
    those are on. A visitor who is not signed in gets the Store and News links, Support (the contact
    form) while guest tickets are on, Network Status while it is public and, while "Enable Dashboard
    for Guests" is on, Dashboard and Knowledge Base; an authorized user only the links the user's
@@ -14,6 +14,10 @@
     { key: 'invoices', url: 'invoice'|url, icon: 'file-invoice', label: 'Invoices'|trans, setting: 'side_menu_invoices' },
     { key: 'support', url: (guest_tickets ? 'support/contact-us' : 'support')|url, icon: 'headset', label: 'Support'|trans, setting: 'side_menu_support' },
 ] %}
+{# ClientFence: the Domains page after Services while the theme setting "Show the Domains page" is on (on unless '0'). #}
+{% if client and settings.domains_page|default('1') != '0' %}
+    {% set menu = menu|slice(0, 2)|merge([{ key: 'domains', url: 'domains'|url, icon: 'world-plus', label: 'Domains'|trans }])|merge(menu|slice(2)) %}
+{% endif %}
 {# ClientFence core patch: tickets off (Support settings): Support opens the outside help desk, or is not shown. #}
 {% if not guest.support_tickets_enabled %}
     {% set outside_support = guest.support_support_url %}
@@ -70,7 +74,7 @@
 {% elseif clientfence_user|default(null) %}
     {# An authorized user (ClientFence) sees only what the user's permissions open. #}
     {# Profile is the user's own (/profile); the account's details are in the top bar menu. #}
-    {% set needs = { services: 'products', invoices: 'invoices', support: 'tickets', hosting: 'products', order: 'orders', payments: 'invoices', emails: 'emails', affiliates: 'affiliates' } %}
+    {% set needs = { services: 'products', domains: 'domains', invoices: 'invoices', support: 'tickets', hosting: 'products', order: 'orders', payments: 'invoices', emails: 'emails', affiliates: 'affiliates' } %}
     {% set menu = menu|filter(item => needs[item.key] is not defined or needs[item.key] in clientfence_user.permissions)|map(item => item.key == 'profile' ? item|merge({ url: 'profile'|url, label: 'My profile'|trans }) : item) %}
 {% endif %}
 {% if guest.extension_is_on({ mod: 'custompages' }) %}

@@ -33937,3 +33937,156 @@ msgstr "เตือนความจำ: :title"
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
 msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
 msgstr "รายการระยะเวลาจดทะเบียนที่แน่นอน เป็นปี คั่นด้วยจุลภาค เว้นว่างเพื่ออนุญาตระยะเวลาขั้นต่ำและระยะเวลาที่ยาวกว่าขั้นต่ำ 1, 2, 3 หรือ 4 ปี โดยระยะเวลาจดทะเบียนรวมต้องไม่เกิน 10 ปี"
+
+# To translate (tools/locales.py starter).
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid ":count day(s) left"
+msgstr "เหลืออีก :count วัน"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid ":count expiring within 30 days"
+msgstr "จะหมดอายุภายใน 30 วัน จำนวน :count โดเมน"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains."
+msgstr "แสดงหน้าโดเมนในพื้นที่ลูกค้าและการ์ดโดเมนบนแดชบอร์ด ปิดตัวเลือกนี้หากคุณไม่ได้ขายโดเมน"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "A domain ordered with hosting still gets the hosting server's nameservers."
+msgstr "โดเมนที่สั่งซื้อพร้อมโฮสติ้งจะยังคงใช้เนมเซิร์ฟเวอร์ของเซิร์ฟเวอร์โฮสติ้ง"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid "Active domains"
+msgstr "โดเมนที่ใช้งานอยู่"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Add or edit contacts"
+msgstr "เพิ่มหรือแก้ไขผู้ติดต่อ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All TLDs"
+msgstr "โดเมนระดับบนสุด (TLD) ทั้งหมด"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All statuses"
+msgstr "ทุกสถานะ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact"
+msgstr "ผู้ติดต่อ WHOIS เริ่มต้น"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact saved."
+msgstr "บันทึกผู้ติดต่อ WHOIS เริ่มต้นแล้ว"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers"
+msgstr "เนมเซิร์ฟเวอร์เริ่มต้น"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers saved."
+msgstr "บันทึกเนมเซิร์ฟเวอร์เริ่มต้นแล้ว"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "Domains are listed on their own page."
+msgstr "ดูรายการโดเมนได้ในหน้าโดเมนโดยเฉพาะ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expired :count day(s) ago"
+msgstr "หมดอายุเมื่อ :count วันที่แล้ว"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expires today"
+msgstr "หมดอายุวันนี้"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Invalid nameserver hostname"
+msgstr "ชื่อโฮสต์ของเนมเซิร์ฟเวอร์ไม่ถูกต้อง"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "My account profile"
+msgstr "โปรไฟล์บัญชีของฉัน"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Name (A-Z)"
+msgstr "ชื่อ (A-Z)"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Nameserver 1 and nameserver 2 are required"
+msgstr "ต้องระบุเนมเซิร์ฟเวอร์ 1 และเนมเซิร์ฟเวอร์ 2"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New domain registrations use these nameservers. Leave them all empty to use ours."
+msgstr "การจดทะเบียนโดเมนใหม่จะใช้เนมเซิร์ฟเวอร์เหล่านี้ เว้นทุกช่องว่างไว้หากต้องการใช้เนมเซิร์ฟเวอร์ของเรา"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New registrations and transfers use your default WHOIS contact, or your account profile when none is set."
+msgstr "การจดทะเบียนใหม่และการโอนโดเมนจะใช้ผู้ติดต่อ WHOIS เริ่มต้นของคุณ หากยังไม่ได้ตั้งค่า ระบบจะใช้ข้อมูลจากโปรไฟล์บัญชีของคุณ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "No domains match these filters."
+msgstr "ไม่มีโดเมนที่ตรงกับตัวกรองเหล่านี้"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (high to low)"
+msgstr "ราคา (สูงไปต่ำ)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (low to high)"
+msgstr "ราคา (ต่ำไปสูง)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Recently registered"
+msgstr "จดทะเบียนล่าสุด"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Register a domain"
+msgstr "จดทะเบียนโดเมน"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Registered :date"
+msgstr "จดทะเบียนเมื่อ :date"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Search domains"
+msgstr "ค้นหาโดเมน"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Show all domains"
+msgstr "แสดงโดเมนทั้งหมด"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "Show the Domains page"
+msgstr "แสดงหน้าโดเมน"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Showing :from to :to of :total domains"
+msgstr "แสดงโดเมนที่ :from ถึง :to จากทั้งหมด :total โดเมน"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Sort by"
+msgstr "เรียงตาม"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Time left in this period"
+msgstr "เวลาที่เหลือในรอบนี้"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "View domains"
+msgstr "ดูโดเมน"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "WHOIS profiles"
+msgstr "โปรไฟล์ WHOIS"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no contacts yet."
+msgstr "คุณยังไม่มีผู้ติดต่อ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no domains yet."
+msgstr "คุณยังไม่มีโดเมน"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
+msgstr "โดเมนทั้งหมดของคุณอยู่ที่นี่ เลือกโดเมนเพื่อจัดการเนมเซิร์ฟเวอร์ ผู้ติดต่อ และการต่ออายุ"

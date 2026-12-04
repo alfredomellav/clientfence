@@ -123,6 +123,7 @@ final class Users
         'serviceapikey' => ['reset' => 'manageproducts', 'update_ips' => 'manageproducts', 'ip_add' => 'manageproducts', 'ip_remove' => 'manageproducts', 'ip_request_withdraw' => 'manageproducts'],
         'servicecustom' => ['call' => 'manageproducts'],
         'servicedomain' => [
+            'get_list' => 'domains', 'stats' => 'domains', 'nameservers_get' => 'domains', 'nameservers_set' => 'managedomains',
             'sync' => 'domains', 'update_nameservers' => 'managedomains', 'update_contacts' => 'managedomains',
             'enable_privacy_protection' => 'managedomains', 'disable_privacy_protection' => 'managedomains',
             'get_transfer_code' => 'managedomains', 'lock' => 'managedomains', 'unlock' => 'managedomains',
@@ -526,9 +527,15 @@ final class Users
         if (!self::allows($context, 'products')) {
             $result['orders'] = null;
             $result['recent_orders'] = [];
+            $result['recent_services'] = [];
         }
-        foreach ($result['recent_orders'] as $key => $order) {
-            $result['recent_orders'][$key]['client'] = self::trimProfile($context, $order['client']);
+        if (!self::allows($context, 'domains')) {
+            $result['domains'] = null;
+        }
+        foreach (['recent_orders', 'recent_services'] as $list) {
+            foreach ($result[$list] ?? [] as $key => $order) {
+                $result[$list][$key]['client'] = self::trimProfile($context, $order['client']);
+            }
         }
 
         return $result;

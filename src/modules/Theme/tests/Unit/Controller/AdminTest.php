@@ -366,3 +366,7 @@ test('the Custom CSS box of the Palisade settings keeps its name and hint for sc
     expect($html)->toMatch('/<textarea[^>]*aria-labelledby="custom_css_title"[^>]*aria-describedby="custom_css_hint"/')
         ->toContain('id="custom_css_title"')->toContain('id="custom_css_hint"');
 });
+
+test('Show the Domains page is ticked on a preset that never saved it, so saving other settings keeps the page on', function (): void {
+    expect(renderPalisadeSettingsHtml([]))->toContain('id="domains_page" checked');
+});

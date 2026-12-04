@@ -36316,3 +36316,156 @@ msgstr "Υπενθύμιση: :title"
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
 msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
 msgstr "Λίστα ακριβών περιόδων καταχώρησης σε έτη, χωρισμένη με κόμμα. Αφήστε το πεδίο κενό για να επιτρέπεται η ελάχιστη περίοδος και κάθε περίοδος μεγαλύτερη κατά ένα έως τέσσερα έτη, με ανώτατη συνολική διάρκεια τα 10 έτη."
+
+# To translate (tools/locales.py starter).
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid ":count day(s) left"
+msgstr "Απομένουν: :count ημέρα(ες)"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid ":count expiring within 30 days"
+msgstr "Λήγουν εντός 30 ημερών: :count"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains."
+msgstr "Εμφανίζει τη σελίδα «Ονόματα χώρου» στην περιοχή πελάτη και την κάρτα «Ονόματα χώρου» στον πίνακα ελέγχου. Απενεργοποιήστε αυτή την επιλογή αν δεν πουλάτε ονόματα χώρου."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "A domain ordered with hosting still gets the hosting server's nameservers."
+msgstr "Ένα όνομα χώρου που παραγγέλνεται μαζί με φιλοξενία εξακολουθεί να χρησιμοποιεί τους διακομιστές ονομάτων του διακομιστή φιλοξενίας."
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid "Active domains"
+msgstr "Ενεργά ονόματα χώρου"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Add or edit contacts"
+msgstr "Προσθήκη ή επεξεργασία επαφών"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All TLDs"
+msgstr "Όλα τα TLD"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All statuses"
+msgstr "Όλες οι καταστάσεις"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact"
+msgstr "Προεπιλεγμένη επαφή WHOIS"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact saved."
+msgstr "Η προεπιλεγμένη επαφή WHOIS αποθηκεύτηκε."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers"
+msgstr "Προεπιλεγμένοι διακομιστές ονομάτων"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers saved."
+msgstr "Οι προεπιλεγμένοι διακομιστές ονομάτων αποθηκεύτηκαν."
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "Domains are listed on their own page."
+msgstr "Τα ονόματα χώρου εμφανίζονται σε ξεχωριστή σελίδα."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expired :count day(s) ago"
+msgstr "Έληξε πριν από :count ημέρα(ες)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expires today"
+msgstr "Λήγει σήμερα"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Invalid nameserver hostname"
+msgstr "Μη έγκυρο όνομα υπολογιστή για τον διακομιστή ονομάτων"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "My account profile"
+msgstr "Το προφίλ του λογαριασμού μου"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Name (A-Z)"
+msgstr "Όνομα (Α–Ω)"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Nameserver 1 and nameserver 2 are required"
+msgstr "Απαιτούνται ο διακομιστής ονομάτων 1 και ο διακομιστής ονομάτων 2"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New domain registrations use these nameservers. Leave them all empty to use ours."
+msgstr "Για νέες καταχωρίσεις ονομάτων χώρου χρησιμοποιούνται αυτοί οι διακομιστές ονομάτων. Αφήστε όλα τα πεδία κενά για να χρησιμοποιήσετε τους δικούς μας."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New registrations and transfers use your default WHOIS contact, or your account profile when none is set."
+msgstr "Για νέες καταχωρίσεις και μεταφορές χρησιμοποιείται η προεπιλεγμένη επαφή WHOIS. Αν δεν έχετε ορίσει επαφή, χρησιμοποιείται το προφίλ του λογαριασμού σας."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "No domains match these filters."
+msgstr "Κανένα όνομα χώρου δεν ταιριάζει με αυτά τα φίλτρα."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (high to low)"
+msgstr "Τιμή (φθίνουσα)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (low to high)"
+msgstr "Τιμή (αύξουσα)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Recently registered"
+msgstr "Πρόσφατες καταχωρίσεις"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Register a domain"
+msgstr "Καταχώριση ονόματος χώρου"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Registered :date"
+msgstr "Ημερομηνία καταχώρισης: :date"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Search domains"
+msgstr "Αναζήτηση ονομάτων χώρου"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Show all domains"
+msgstr "Εμφάνιση όλων των ονομάτων χώρου"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "Show the Domains page"
+msgstr "Εμφάνιση της σελίδας «Ονόματα χώρου»"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Showing :from to :to of :total domains"
+msgstr "Εμφάνιση :from έως :to από :total ονόματα χώρου"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Sort by"
+msgstr "Ταξινόμηση κατά"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Time left in this period"
+msgstr "Χρόνος που απομένει στην τρέχουσα περίοδο"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "View domains"
+msgstr "Προβολή ονομάτων χώρου"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "WHOIS profiles"
+msgstr "Προφίλ WHOIS"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no contacts yet."
+msgstr "Δεν έχετε ακόμη επαφές."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no domains yet."
+msgstr "Δεν έχετε ακόμη ονόματα χώρου."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
+msgstr "Όλα τα ονόματα χώρου σας σε ένα μέρος. Επιλέξτε ένα για να διαχειριστείτε τους διακομιστές ονομάτων, τις επαφές και την ανανέωσή του."

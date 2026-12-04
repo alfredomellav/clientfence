@@ -607,6 +607,7 @@ test('a domain ordered with hosting uses the nameservers shared by its hosting s
     $systemServiceMock = Mockery::mock(SystemService::class);
     $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
     $nameservers = ['ns1' => 'ns1.server-a.test', 'ns2' => 'ns2.server-a.test', 'ns3' => null, 'ns4' => 'ns4.server-a.test', 'ns5' => 'ns5.server-a.test'];
+    $dbalMock->allows('fetchOne')->with(Mockery::pattern('/FROM extension_meta/'), [1])->andReturn(false);
     $dbalMock->shouldReceive('fetchAssociative')->once()
         ->with(Mockery::pattern('/FROM client_order o/'), ['c9_1', 1, 7])
         ->andReturn(['config' => $shared === null ? '{"server_id":"4"}' : '{"server_id":"4","server_group_id":3}', 'service_hosting_server_id' => null]);

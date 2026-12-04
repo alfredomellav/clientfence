@@ -39886,3 +39886,156 @@ msgstr "შეხსენება: :title"
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
 msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
 msgstr "ზუსტი სარეგისტრაციო პერიოდების სია წლებში, მძიმით გამოყოფილი. დატოვეთ ველი ცარიელი, რომ დაუშვათ მინიმალური პერიოდი და მასზე ერთი, ორი, სამი ან ოთხი წლით გრძელი პერიოდები, მაქსიმუმ 10 წლამდე."
+
+# To translate (tools/locales.py starter).
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid ":count day(s) left"
+msgstr "დარჩა :count დღე"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid ":count expiring within 30 days"
+msgstr "30 დღეში ვადა ეწურება: :count"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains."
+msgstr "კლიენტის სივრცეში აჩვენებს გვერდს „დომენები“, ხოლო მართვის პანელზე — ბარათს „დომენები“. გამორთეთ, თუ დომენებს არ ყიდით."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "A domain ordered with hosting still gets the hosting server's nameservers."
+msgstr "ჰოსტინგთან ერთად შეკვეთილი დომენი კვლავ ჰოსტინგის სერვერის სახელების სერვერებს იყენებს."
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid "Active domains"
+msgstr "აქტიური დომენები"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Add or edit contacts"
+msgstr "კონტაქტების დამატება ან რედაქტირება"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All TLDs"
+msgstr "ყველა TLD"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All statuses"
+msgstr "ყველა სტატუსი"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact"
+msgstr "ნაგულისხმევი WHOIS კონტაქტი"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact saved."
+msgstr "ნაგულისხმევი WHOIS კონტაქტი შენახულია."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers"
+msgstr "ნაგულისხმევი სახელების სერვერები"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers saved."
+msgstr "ნაგულისხმევი სახელების სერვერები შენახულია."
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "Domains are listed on their own page."
+msgstr "დომენების სია ცალკე გვერდზეა."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expired :count day(s) ago"
+msgstr "ვადა :count დღის წინ ამოიწურა"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expires today"
+msgstr "ვადა დღეს იწურება"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Invalid nameserver hostname"
+msgstr "სახელების სერვერის ჰოსტის სახელი არასწორია"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "My account profile"
+msgstr "ჩემი ანგარიშის პროფილი"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Name (A-Z)"
+msgstr "სახელი (ა-ჰ)"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Nameserver 1 and nameserver 2 are required"
+msgstr "სახელების სერვერი 1 და სახელების სერვერი 2 სავალდებულოა"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New domain registrations use these nameservers. Leave them all empty to use ours."
+msgstr "ახალი დომენების რეგისტრაციისას გამოიყენება ეს სახელების სერვერები. ჩვენი სერვერების გამოსაყენებლად ყველა ველი ცარიელი დატოვეთ."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New registrations and transfers use your default WHOIS contact, or your account profile when none is set."
+msgstr "ახალი რეგისტრაციისა და გადატანისას გამოიყენება თქვენი ნაგულისხმევი WHOIS კონტაქტი. თუ ის მითითებული არ არის, გამოიყენება თქვენი ანგარიშის პროფილი."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "No domains match these filters."
+msgstr "ამ ფილტრებს არცერთი დომენი არ შეესაბამება."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (high to low)"
+msgstr "ფასი (მაღლიდან დაბლისკენ)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (low to high)"
+msgstr "ფასი (დაბლიდან მაღლისკენ)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Recently registered"
+msgstr "ახლახან რეგისტრირებული"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Register a domain"
+msgstr "დომენის რეგისტრაცია"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Registered :date"
+msgstr "რეგისტრაციის თარიღი: :date"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Search domains"
+msgstr "დომენების ძიება"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Show all domains"
+msgstr "ყველა დომენის ჩვენება"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "Show the Domains page"
+msgstr "გვერდის „დომენები“ ჩვენება"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Showing :from to :to of :total domains"
+msgstr "ნაჩვენებია დომენები :from–:to, სულ :total"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Sort by"
+msgstr "დალაგების კრიტერიუმი"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Time left in this period"
+msgstr "ამ პერიოდში დარჩენილი დრო"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "View domains"
+msgstr "დომენების ნახვა"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "WHOIS profiles"
+msgstr "WHOIS პროფილები"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no contacts yet."
+msgstr "ჯერ არ გაქვთ კონტაქტები."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no domains yet."
+msgstr "ჯერ არ გაქვთ დომენები."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
+msgstr "თქვენი დომენური სახელები ერთ ადგილას. აირჩიეთ დომენი მისი სახელების სერვერების, კონტაქტებისა და განახლების სამართავად."

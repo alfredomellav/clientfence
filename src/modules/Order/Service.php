@@ -1057,6 +1057,10 @@ class Service implements InjectionAwareInterface
             $where[] = 'co.service_type = :service_type';
             $bindings['service_type'] = $type;
         }
+        // ClientFence core patch: domains have their own client page when the theme enables it.
+        if (!empty($data['hide_domains'])) {
+            $where[] = "(co.service_type IS NULL OR co.service_type <> 'domain')";
+        }
 
         if ($title) {
             $where[] = 'co.title LIKE :title';

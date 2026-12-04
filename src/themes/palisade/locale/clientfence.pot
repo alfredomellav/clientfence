@@ -496,6 +496,10 @@ msgid_plural ":count days"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day(s) left"
+msgstr ""
+
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid ":count days"
 msgstr ""
@@ -506,6 +510,10 @@ msgstr ""
 
 #: src/modules/System/Service.php
 msgid ":count email template(s) have syntax errors and cannot send emails. Please review and fix them."
+msgstr ""
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid ":count expiring within 30 days"
 msgstr ""
 
 #: src/modules/Clientfence/Health.php
@@ -1258,6 +1266,10 @@ msgstr ""
 msgid "A Direct Debit payment is still being collected. You can remove the Direct Debit once it has finished."
 msgstr ""
 
+#: src/themes/palisade/config/settings.html.twig
+msgid "A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains."
+msgstr ""
+
 #: src/library/Payment/Adapter/PayPalEmail.php
 msgid "A PayPal subscription is already set up for this invoice. Its payment can take a few days to reach us."
 msgstr ""
@@ -1368,6 +1380,10 @@ msgstr ""
 
 #: src/library/Registrar/Adapter/Resellerclub.php
 msgid "A document number is required while registering an ES domain name. Enable a custom client field with a title containing \"passport\" or \"document\" (e.g. \"Passport Number\") and ask the client to fill it in."
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "A domain ordered with hosting still gets the hosting server's nameservers."
 msgstr ""
 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_config.html.twig
@@ -2172,6 +2188,10 @@ msgstr ""
 
 #: src/modules/Invoice/Reports.php src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Active clients"
+msgstr ""
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid "Active domains"
 msgstr ""
 
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
@@ -3026,6 +3046,10 @@ msgstr ""
 msgid "All Statuses"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "All TLDs"
+msgstr ""
+
 #: src/modules/Email/templates/admin/mod_email_settings.html.twig
 msgid "All Templates"
 msgstr ""
@@ -3128,6 +3152,10 @@ msgstr ""
 
 #: src/modules/Notification/templates/admin/mod_notification_index.html.twig
 msgid "All staff"
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "All statuses"
 msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig
@@ -9238,6 +9266,14 @@ msgstr ""
 msgid "Default domain nameservers are not configured"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Default nameservers"
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Default nameservers saved."
+msgstr ""
+
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Default order"
 msgstr ""
@@ -10020,6 +10056,10 @@ msgstr ""
 
 #: src/modules/Client/Contacts.php src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig src/modules/Order/templates/admin/mod_order_new.html.twig …
 msgid "Domains"
+msgstr ""
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "Domains are listed on their own page."
 msgstr ""
 
 #: src/modules/Cart/Service.php
@@ -11842,6 +11882,10 @@ msgstr ""
 msgid "Expired"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day(s) ago"
+msgstr ""
+
 #: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/modules/Client/templates/client/mod_client_users_page.html.twig src/modules/Invoice/Reports.php …
 msgid "Expires"
 msgstr ""
@@ -11854,11 +11898,15 @@ msgstr ""
 msgid "Expires on"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expires today"
+msgstr ""
+
 #: src/modules/Index/templates/client/mod_index_dashboard.html.twig
 msgid "Expiring"
 msgstr ""
 
-#: src/themes/palisade/html/mod_index_dashboard.html.twig
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig src/themes/palisade/html/mod_index_dashboard.html.twig
 msgid "Expiring soon"
 msgstr ""
 
@@ -14878,6 +14926,10 @@ msgstr ""
 msgid "Invalid module name (:mod)."
 msgstr ""
 
+#: src/modules/Servicedomain/Service.php
+msgid "Invalid nameserver hostname"
+msgstr ""
+
 #: src/themes/admin_default/html_custom/partial_clientfence_toasts.html.twig src/themes/palisade/html/partials/i18n.html.twig
 msgid "Invalid or non-JSON response from server"
 msgstr ""
@@ -17874,6 +17926,10 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Name (A-Z)"
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Name and contact details"
 msgstr ""
@@ -17916,6 +17972,10 @@ msgstr ""
 
 #: src/modules/Servicedomain/DomainTickets.php src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig …
 msgid "Nameserver 1"
+msgstr ""
+
+#: src/modules/Servicedomain/Service.php
+msgid "Nameserver 1 and nameserver 2 are required"
 msgstr ""
 
 #: src/modules/Servicedomain/Service.php
@@ -17970,7 +18030,7 @@ msgstr ""
 msgid "Needed to add the server to a server group. Leave empty for no limit."
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_health_panel.html.twig src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_health_panel.html.twig src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Needs attention"
 msgstr ""
 
@@ -18270,6 +18330,10 @@ msgstr ""
 msgid "New domain"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "New domain registrations use these nameservers. Leave them all empty to use ours."
+msgstr ""
+
 #: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_config.html.twig src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
 msgid "New field"
 msgstr ""
@@ -18462,7 +18526,7 @@ msgstr ""
 msgid "Next date is counted from renewal (payment) date"
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
 msgid "Next due"
 msgstr ""
 
@@ -18720,6 +18784,10 @@ msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_new.html.twig
 msgid "No domains in this order."
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "No domains match these filters."
 msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Preflight.php
@@ -22078,7 +22146,7 @@ msgstr ""
 msgid "Pending Request"
 msgstr ""
 
-#: src/modules/Order/templates/admin/mod_order_index.html.twig src/modules/Order/templates/client/mod_order_list.html.twig src/themes/admin_default/html/macro_functions.html.twig …
+#: src/modules/Order/templates/admin/mod_order_index.html.twig src/modules/Order/templates/client/mod_order_list.html.twig src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig …
 msgid "Pending Setup"
 msgstr ""
 
@@ -22106,7 +22174,7 @@ msgstr ""
 msgid "People who sign in to this account with their own email, and what each of them can do."
 msgstr ""
 
-#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Per page"
 msgstr ""
 
@@ -22688,6 +22756,14 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig src/modules/Invoice/templates/admin/mod_invoice_new_form.html.twig …
 msgid "Price"
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Price (high to low)"
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Price (low to high)"
 msgstr ""
 
 #: src/themes/admin_default/html/partial_pricing.html.twig
@@ -23758,6 +23834,10 @@ msgstr ""
 msgid "Recent sign-ins"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Recently registered"
+msgstr ""
+
 #: src/modules/System/Service.php
 msgid "Recheck for Updates"
 msgstr ""
@@ -24058,8 +24138,16 @@ msgstr ""
 msgid "Register Domain"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Register a domain"
+msgstr ""
+
 #: src/modules/Servicedomain/templates/client/mod_servicedomain_order_form.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_order_form.html.twig src/themes/palisade/html/mod_order_index.html.twig
 msgid "Register a new domain"
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Registered :date"
 msgstr ""
 
 #: src/library/Registrar/Adapter/Synergywholesale.php
@@ -25702,6 +25790,10 @@ msgstr ""
 msgid "Search clients, invoices, settings, support PINs…"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Search domains"
+msgstr ""
+
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Search email accounts"
 msgstr ""
@@ -26774,7 +26866,7 @@ msgstr ""
 msgid "Shopping cart not found"
 msgstr ""
 
-#: src/modules/Serviceapikey/templates/client/mod_serviceapikey_manage.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig …
+#: src/modules/Serviceapikey/templates/client/mod_serviceapikey_manage.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig …
 msgid "Show"
 msgstr ""
 
@@ -26898,6 +26990,10 @@ msgstr ""
 msgid "Show all activity from this client"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Show all domains"
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_login_history.html.twig
 msgid "Show all login events for this client"
 msgstr ""
@@ -26950,6 +27046,10 @@ msgstr ""
 msgid "Show report"
 msgstr ""
 
+#: src/themes/palisade/config/settings.html.twig
+msgid "Show the Domains page"
+msgstr ""
+
 #: src/modules/Support/templates/admin/mod_support_settings_network.html.twig
 msgid "Show the Network Status page to visitors who are not signed in"
 msgstr ""
@@ -26988,6 +27088,10 @@ msgstr ""
 
 #: src/modules/Widgets/templates/admin/mod_widgets_index.html.twig
 msgid "Showing"
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Showing :from to :to of :total domains"
 msgstr ""
 
 #: src/themes/palisade/html/partials/pay_methods.html.twig
@@ -27312,6 +27416,10 @@ msgstr ""
 
 #: src/modules/Product/Service.php
 msgid "Sorry, but \":product\" is not allowed to be upgraded to \":upgrade\""
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Sort by"
 msgstr ""
 
 #: src/modules/Custompages/templates/admin/mod_custompages_page.html.twig
@@ -28186,7 +28294,7 @@ msgstr ""
 msgid "System name"
 msgstr ""
 
-#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig src/modules/Staff/templates/email/mod_staff_tld_price_changes.html.twig
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig …
 msgid "TLD"
 msgstr ""
 
@@ -32255,6 +32363,10 @@ msgstr ""
 msgid "Time Opened"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Time left in this period"
+msgstr ""
+
 #: src/modules/Cron/templates/admin/mod_cron_settings.html.twig
 msgid "Time on Server"
 msgstr ""
@@ -34319,6 +34431,10 @@ msgstr ""
 msgid "View custom pages"
 msgstr ""
 
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "View domains"
+msgstr ""
+
 #: src/modules/Support/templates/admin/mod_support_ticket.html.twig
 msgid "View edit history"
 msgstr ""
@@ -35539,6 +35655,10 @@ msgstr ""
 msgid "You have no card saved with eWAY."
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "You have no domains yet."
+msgstr ""
+
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_accounts.html.twig
 msgid "You have no hosting accounts yet."
 msgstr ""
@@ -36041,6 +36161,10 @@ msgstr ""
 
 #: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
 msgid "Your domain is active"
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
 msgstr ""
 
 #: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig

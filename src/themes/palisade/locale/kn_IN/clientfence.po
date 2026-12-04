@@ -39886,3 +39886,156 @@ msgstr "ಜ್ಞಾಪನೆ: :title"
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
 msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
 msgstr "ನಿಖರವಾದ ನೋಂದಣಿ ಅವಧಿಗಳ ಅಲ್ಪವಿರಾಮದಿಂದ ಬೇರ್ಪಡಿಸಿದ ಪಟ್ಟಿ, ವರ್ಷಗಳಲ್ಲಿ. ಕನಿಷ್ಠ ಅವಧಿ ಮತ್ತು ಅದಕ್ಕಿಂತ ಒಂದರಿಂದ ನಾಲ್ಕು ವರ್ಷಗಳವರೆಗೆ ಹೆಚ್ಚಿರುವ ಅವಧಿಗಳನ್ನು (ಪ್ರತಿ ಅವಧಿಗೆ ಗರಿಷ್ಠ 10 ವರ್ಷ) ಅನುಮತಿಸಲು ಈ ಕ್ಷೇತ್ರವನ್ನು ಖಾಲಿ ಬಿಡಿ."
+
+# To translate (tools/locales.py starter).
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid ":count day(s) left"
+msgstr "ಉಳಿದ ದಿನಗಳು: :count"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid ":count expiring within 30 days"
+msgstr "30 ದಿನಗಳಲ್ಲಿ ಅವಧಿ ಮುಗಿಯುವ ಡೊಮೇನ್‌ಗಳು: :count"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains."
+msgstr "ಕ್ಲೈಂಟ್ ವಿಭಾಗದಲ್ಲಿ ಡೊಮೇನ್‌ಗಳ ಪುಟ ಮತ್ತು ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಡೊಮೇನ್‌ಗಳ ಕಾರ್ಡ್ ತೋರಿಸುತ್ತದೆ. ನೀವು ಡೊಮೇನ್‌ಗಳನ್ನು ಮಾರಾಟ ಮಾಡದಿದ್ದರೆ ಇದನ್ನು ಆಫ್ ಮಾಡಿ."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "A domain ordered with hosting still gets the hosting server's nameservers."
+msgstr "ಹೋಸ್ಟಿಂಗ್ ಜೊತೆಗೆ ಆರ್ಡರ್ ಮಾಡಿದ ಡೊಮೇನ್‌ಗೆ ಹೋಸ್ಟಿಂಗ್ ಸರ್ವರ್‌ನ ನೇಮ್‌ಸರ್ವರ್‌ಗಳೇ ಅನ್ವಯಿಸುತ್ತವೆ."
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid "Active domains"
+msgstr "ಸಕ್ರಿಯ ಡೊಮೇನ್‌ಗಳು"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Add or edit contacts"
+msgstr "ಸಂಪರ್ಕಗಳನ್ನು ಸೇರಿಸಿ ಅಥವಾ ಸಂಪಾದಿಸಿ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All TLDs"
+msgstr "ಎಲ್ಲಾ TLDಗಳು"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All statuses"
+msgstr "ಎಲ್ಲಾ ಸ್ಥಿತಿಗಳು"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact"
+msgstr "ಡೀಫಾಲ್ಟ್ WHOIS ಸಂಪರ್ಕ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact saved."
+msgstr "ಡೀಫಾಲ್ಟ್ WHOIS ಸಂಪರ್ಕವನ್ನು ಉಳಿಸಲಾಗಿದೆ."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers"
+msgstr "ಡೀಫಾಲ್ಟ್ ನೇಮ್‌ಸರ್ವರ್‌ಗಳು"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers saved."
+msgstr "ಡೀಫಾಲ್ಟ್ ನೇಮ್‌ಸರ್ವರ್‌ಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ."
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "Domains are listed on their own page."
+msgstr "ಡೊಮೇನ್‌ಗಳ ಪಟ್ಟಿ ಪ್ರತ್ಯೇಕ ಪುಟದಲ್ಲಿದೆ."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expired :count day(s) ago"
+msgstr "ಅವಧಿ ಮುಗಿದು ಕಳೆದ ದಿನಗಳು: :count"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expires today"
+msgstr "ಇಂದು ಅವಧಿ ಮುಗಿಯುತ್ತದೆ"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Invalid nameserver hostname"
+msgstr "ನೇಮ್‌ಸರ್ವರ್‌ನ ಹೋಸ್ಟ್ ಹೆಸರು ಅಮಾನ್ಯವಾಗಿದೆ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "My account profile"
+msgstr "ನನ್ನ ಖಾತೆಯ ಪ್ರೊಫೈಲ್"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Name (A-Z)"
+msgstr "ಹೆಸರು (A-Z)"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Nameserver 1 and nameserver 2 are required"
+msgstr "ನೇಮ್‌ಸರ್ವರ್ 1 ಮತ್ತು ನೇಮ್‌ಸರ್ವರ್ 2 ಅಗತ್ಯವಿದೆ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New domain registrations use these nameservers. Leave them all empty to use ours."
+msgstr "ಹೊಸ ಡೊಮೇನ್ ನೋಂದಣಿಗಳಿಗೆ ಈ ನೇಮ್‌ಸರ್ವರ್‌ಗಳನ್ನು ಬಳಸಲಾಗುತ್ತದೆ. ನಮ್ಮ ನೇಮ್‌ಸರ್ವರ್‌ಗಳನ್ನು ಬಳಸಲು ಎಲ್ಲಾ ಕ್ಷೇತ್ರಗಳನ್ನು ಖಾಲಿ ಬಿಡಿ."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New registrations and transfers use your default WHOIS contact, or your account profile when none is set."
+msgstr "ಹೊಸ ನೋಂದಣಿಗಳು ಮತ್ತು ವರ್ಗಾವಣೆಗಳಿಗೆ ನಿಮ್ಮ ಡೀಫಾಲ್ಟ್ WHOIS ಸಂಪರ್ಕವನ್ನು ಬಳಸಲಾಗುತ್ತದೆ. ಅದನ್ನು ಹೊಂದಿಸದಿದ್ದರೆ ನಿಮ್ಮ ಖಾತೆಯ ಪ್ರೊಫೈಲ್ ಅನ್ನು ಬಳಸಲಾಗುತ್ತದೆ."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "No domains match these filters."
+msgstr "ಈ ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಹೊಂದುವ ಡೊಮೇನ್‌ಗಳಿಲ್ಲ."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (high to low)"
+msgstr "ಬೆಲೆ (ಹೆಚ್ಚಿನಿಂದ ಕಡಿಮೆಗೆ)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (low to high)"
+msgstr "ಬೆಲೆ (ಕಡಿಮೆಯಿಂದ ಹೆಚ್ಚಿಗೆ)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Recently registered"
+msgstr "ಇತ್ತೀಚೆಗೆ ನೋಂದಾಯಿಸಿದವು"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Register a domain"
+msgstr "ಡೊಮೇನ್ ನೋಂದಾಯಿಸಿ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Registered :date"
+msgstr "ನೋಂದಣಿ ದಿನಾಂಕ: :date"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Search domains"
+msgstr "ಡೊಮೇನ್‌ಗಳನ್ನು ಹುಡುಕಿ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Show all domains"
+msgstr "ಎಲ್ಲಾ ಡೊಮೇನ್‌ಗಳನ್ನು ತೋರಿಸಿ"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "Show the Domains page"
+msgstr "ಡೊಮೇನ್‌ಗಳ ಪುಟವನ್ನು ತೋರಿಸಿ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Showing :from to :to of :total domains"
+msgstr "ಒಟ್ಟು :total ಡೊಮೇನ್‌ಗಳಲ್ಲಿ :from ರಿಂದ :to ರವರೆಗೆ ತೋರಿಸಲಾಗುತ್ತಿದೆ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Sort by"
+msgstr "ವಿಂಗಡಿಸುವ ಆಧಾರ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Time left in this period"
+msgstr "ಈ ಅವಧಿಯಲ್ಲಿ ಉಳಿದ ಸಮಯ"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "View domains"
+msgstr "ಡೊಮೇನ್‌ಗಳನ್ನು ವೀಕ್ಷಿಸಿ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "WHOIS profiles"
+msgstr "WHOIS ಪ್ರೊಫೈಲ್‌ಗಳು"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no contacts yet."
+msgstr "ನಿಮ್ಮ ಬಳಿ ಇನ್ನೂ ಯಾವುದೇ ಸಂಪರ್ಕಗಳಿಲ್ಲ."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no domains yet."
+msgstr "ನಿಮ್ಮ ಬಳಿ ಇನ್ನೂ ಯಾವುದೇ ಡೊಮೇನ್‌ಗಳಿಲ್ಲ."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
+msgstr "ನಿಮ್ಮ ಎಲ್ಲಾ ಡೊಮೇನ್ ಹೆಸರುಗಳು ಇಲ್ಲಿವೆ. ನೇಮ್‌ಸರ್ವರ್‌ಗಳು, ಸಂಪರ್ಕಗಳು ಮತ್ತು ನವೀಕರಣವನ್ನು ನಿರ್ವಹಿಸಲು ಡೊಮೇನ್ ಆಯ್ಕೆಮಾಡಿ."

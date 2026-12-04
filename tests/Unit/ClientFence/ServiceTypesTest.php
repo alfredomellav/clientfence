@@ -28,7 +28,7 @@ test('a service module declares its product type in its manifest; DNS hosting us
         ->and(ServiceTypes::storeCall($di, 'servicedomain', 'client', 'tlds'))->toBeNull()
         ->and(ServiceTypes::storeCall($di, 'servicehosting', 'guest', 'free_tlds'))->toBe('list')
         ->and(ServiceTypes::storeCall($di, 'servicecustom', 'guest', 'call'))->toBeNull()
-        ->and(ServiceTypes::pages($di))->toBe(['hosting' => ['module' => 'servicehosting', 'permission' => 'products'], 'licence' => ['module' => 'servicelicense', 'permission' => null]])
+        ->and(ServiceTypes::pages($di))->toBe(['domains' => ['module' => 'servicedomain', 'permission' => 'domains'], 'hosting' => ['module' => 'servicehosting', 'permission' => 'products'], 'licence' => ['module' => 'servicelicense', 'permission' => null]])
         // A module that declares nothing, an unknown type, a type that is not a plain name: nothing declared.
         ->and(ServiceTypes::declared($di, 'custom'))->toBe([])
         ->and(ServiceTypes::typeOfEntity($di, new ServiceCustom()))->toBeNull()

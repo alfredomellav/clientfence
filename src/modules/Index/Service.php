@@ -55,7 +55,11 @@ class Service implements InjectionAwareInterface
             'tickets' => $tickets ? $this->getTicketsData($data) : null,
             'invoices' => $this->getInvoicesData($data),
             'orders' => $this->getOrdersData($data),
+            // ClientFence core patch: the dashboard and the Domains page use the same expiry window.
+            'domains' => array_intersect_key($this->di['mod_service']('servicedomain')->getClientDomainStats((int) $client->id), array_flip(['total', 'active', 'expiring'])),
             'recent_orders' => $this->getRecentOrders($data),
+            // ClientFence core patch: the same list without domains, for themes that list domains on their own page.
+            'recent_services' => $this->getRecentOrders($data, true),
             'recent_tickets' => $tickets ? $this->getRecentTickets($data) : [],
         ];
     }
@@ -194,12 +198,12 @@ class Service implements InjectionAwareInterface
         return $counts;
     }
 
-    private function getRecentOrders(array $data): array
+    private function getRecentOrders(array $data, bool $withoutDomains = false): array
     {
         $sql = 'SELECT co.id
                  FROM client_order co
                  WHERE co.client_id = :client_id
-                 AND co.group_master = 1' . $this->siteScope . '
+                 AND co.group_master = 1' . ($withoutDomains ? " AND (co.service_type IS NULL OR co.service_type <> 'domain')" : '') . $this->siteScope . '
                  ORDER BY co.updated_at DESC
                  LIMIT 5';
 

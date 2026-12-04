@@ -39886,3 +39886,156 @@ msgstr "रिमाइंडर: :title"
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
 msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
 msgstr "सटीक पंजीकरण अवधियों की अल्पविराम से अलग सूची, वर्षों में। न्यूनतम अवधि और उससे एक से चार वर्ष तक अधिक की अवधियों (कुल अवधि अधिकतम 10 वर्ष) की अनुमति देने के लिए इसे खाली छोड़ें।"
+
+# To translate (tools/locales.py starter).
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid ":count day(s) left"
+msgstr ":count दिन शेष"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid ":count expiring within 30 days"
+msgstr "30 दिनों में समाप्त होने वाले डोमेन: :count"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains."
+msgstr "ग्राहक क्षेत्र में डोमेन पेज और डैशबोर्ड पर डोमेन कार्ड दिखाएँ। यदि आप डोमेन नहीं बेचते हैं, तो इसे बंद करें।"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "A domain ordered with hosting still gets the hosting server's nameservers."
+msgstr "होस्टिंग के साथ ऑर्डर किए गए डोमेन के लिए होस्टिंग सर्वर के ही नेमसर्वर इस्तेमाल होते हैं।"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid "Active domains"
+msgstr "सक्रिय डोमेन"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Add or edit contacts"
+msgstr "संपर्क जोड़ें या संपादित करें"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All TLDs"
+msgstr "सभी TLD"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All statuses"
+msgstr "सभी स्थितियाँ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact"
+msgstr "डिफ़ॉल्ट WHOIS संपर्क"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact saved."
+msgstr "डिफ़ॉल्ट WHOIS संपर्क सहेजा गया।"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers"
+msgstr "डिफ़ॉल्ट नेमसर्वर"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers saved."
+msgstr "डिफ़ॉल्ट नेमसर्वर सहेजे गए।"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "Domains are listed on their own page."
+msgstr "डोमेन की सूची एक अलग पेज पर है।"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expired :count day(s) ago"
+msgstr ":count दिन पहले समाप्त हुआ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expires today"
+msgstr "आज समाप्त होगा"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Invalid nameserver hostname"
+msgstr "नेमसर्वर का होस्टनाम अमान्य है"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "My account profile"
+msgstr "मेरे खाते की प्रोफ़ाइल"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Name (A-Z)"
+msgstr "नाम (A-Z)"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Nameserver 1 and nameserver 2 are required"
+msgstr "नेमसर्वर 1 और नेमसर्वर 2 आवश्यक हैं"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New domain registrations use these nameservers. Leave them all empty to use ours."
+msgstr "नए डोमेन पंजीकरण के लिए इन नेमसर्वर का उपयोग होता है। हमारे नेमसर्वर का उपयोग करने के लिए सभी फ़ील्ड खाली छोड़ें।"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New registrations and transfers use your default WHOIS contact, or your account profile when none is set."
+msgstr "नए पंजीकरण और ट्रांसफ़र के लिए आपके डिफ़ॉल्ट WHOIS संपर्क का उपयोग होता है। यदि यह सेट नहीं है, तो आपके खाते की प्रोफ़ाइल का उपयोग होता है।"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "No domains match these filters."
+msgstr "इन फ़िल्टर से कोई डोमेन मेल नहीं खाता।"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (high to low)"
+msgstr "कीमत (अधिक से कम)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (low to high)"
+msgstr "कीमत (कम से अधिक)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Recently registered"
+msgstr "हाल ही में पंजीकृत"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Register a domain"
+msgstr "डोमेन पंजीकृत करें"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Registered :date"
+msgstr "पंजीकरण की तारीख: :date"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Search domains"
+msgstr "डोमेन खोजें"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Show all domains"
+msgstr "सभी डोमेन दिखाएँ"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "Show the Domains page"
+msgstr "डोमेन पेज दिखाएँ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Showing :from to :to of :total domains"
+msgstr "कुल :total डोमेन में से :from से :to तक दिखाए जा रहे हैं"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Sort by"
+msgstr "क्रम चुनें"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Time left in this period"
+msgstr "इस अवधि में शेष समय"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "View domains"
+msgstr "डोमेन देखें"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "WHOIS profiles"
+msgstr "WHOIS प्रोफ़ाइल"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no contacts yet."
+msgstr "आपका अभी कोई संपर्क नहीं है।"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no domains yet."
+msgstr "आपके पास अभी कोई डोमेन नहीं है।"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
+msgstr "आपके सभी डोमेन नाम यहाँ हैं। किसी डोमेन के नेमसर्वर, संपर्क और नवीनीकरण को प्रबंधित करने के लिए उसे चुनें।"

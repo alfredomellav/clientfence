@@ -390,6 +390,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if (domainSearch) {
     import('./domain-search.js').then((module) => module.default(domainSearch));
   }
+  // The Domains page's filters.
+  const domains = document.querySelector('[data-cf-domains]');
+  if (domains) {
+    import('./domains.js').then((module) => module.default(domains));
+  }
   const optionsChange = document.querySelector('[data-cf-options-change]');
   if (optionsChange) {
     import('./product-options.js').then((module) => module.initOptionsChange(optionsChange));
