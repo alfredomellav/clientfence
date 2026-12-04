@@ -40081,3 +40081,8 @@ msgstr "E-pošta ob odprtju zahtevka: pošlji e-pošto stranki ali gostu, ko odp
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact je z eno zahtevo za seznam vrnil :count od skupno :total vrstic za :controller."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Brezplačni preizkus"

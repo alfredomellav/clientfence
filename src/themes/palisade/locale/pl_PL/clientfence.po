@@ -36572,3 +36572,8 @@ msgstr "Potwierdzenie otwarcia zgłoszenia: wyślij e-mail do klienta lub gości
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact zwrócił :count z :total wierszy dla :controller w jednym zapytaniu o listę."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Bezpłatny okres próbny"

@@ -35646,3 +35646,8 @@ msgstr "Correo de apertura de ticket: enviar un correo al cliente o invitado cua
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact devolvió :count de las :total filas de :controller en una sola consulta a la lista."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Prueba gratuita"

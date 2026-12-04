@@ -1402,6 +1402,8 @@ a.bf-file-name:hover .icon { color: inherit; }
 .cf-pro-key-input { flex: 1 1 240px; width: auto; }
 /* The plan names keep their own spelling and lead their column, the price under them (the theme's thead is small upper case). */
 .bf-body .table.cf-pro-plans > thead > tr > th { color: var(--bf-ink); font-family: var(--bf-font-h); font-size: 15px; font-weight: 800; text-transform: none; letter-spacing: normal; white-space: normal; }
+/* The Buy row below keeps the line under the last plan row (the card table drops it on a last row). */
+.bf-body .table.cf-pro-plans > tbody > tr:last-child > td { border-bottom-width: 1px; border-bottom-style: solid; }
 .cf-pro-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .cf-pro-steps > li { display: flex; align-items: center; gap: 10px; color: var(--bf-muted); }
 .cf-pro-steps > li:is(.is-run, .is-done) { color: var(--bf-ink); }

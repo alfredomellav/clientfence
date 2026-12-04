@@ -40912,3 +40912,8 @@ msgstr "דוא״ל על פתיחת פנייה: לשלוח דוא״ל ללקוח 
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact החזיר :count מתוך :total שורות עבור :controller בבקשה אחת לקבלת הרשימה."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "ניסיון חינם"

@@ -40065,3 +40065,8 @@ msgstr "ಟಿಕೆಟ್ ತೆರೆದಾಗ ದೃಢೀಕರಣ ಇಮೇ
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "ಪಟ್ಟಿಗಾಗಿ ಮಾಡಿದ ಒಂದೇ ವಿನಂತಿಯಲ್ಲಿ HostFact :controller ಪ್ರಕಾರದ ಒಟ್ಟು :total ಸಾಲುಗಳಲ್ಲಿ :count ಸಾಲುಗಳನ್ನು ಹಿಂತಿರುಗಿಸಿದೆ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "ಉಚಿತ ಪ್ರಯೋಗಾವಧಿ"

@@ -35867,3 +35867,8 @@ msgstr "Bevestiging bij openen van ticket: stuur de klant of gast een e-mail bij
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact heeft bij één lijstaanvraag :count van de :total rijen voor :controller teruggegeven."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Gratis proefperiode"

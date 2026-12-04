@@ -1,6 +1,6 @@
 {# ClientFence: the Pro page (Controller/Admin.php get_pro, Pro.php; Super Administrators only), opened from the
-   Pro card on System > Settings. Without a key: the key field, Buy a licence (off while Pro::BUY_URL is null: no
-   address in the page) and the plans. With a key: the licence, its allowances and the paid modules; a licence
+   Pro card on System > Settings. Without a key: the key field and the plans, each with its Free trial link
+   (Pro::BUY_URLS). With a key: the licence, its allowances and the paid modules; a licence
    problem on top. Save and install and Update modules run clientfence/pro_install and show its steps live
    (clientfence/clientfence-pro.js); the other buttons are API links and forms. A Pro Tools menu teaser
    (Controller/Admin.php fetchNavigation) opens the page with that tool's box on top (pro_tool). #}
@@ -79,7 +79,10 @@
     <section class="cf-pro-band cf-pro-hero">
         <span class="bf-tile cf-pro-tile" aria-hidden="true"><svg class="icon"><use href="#key" /></svg></span>
         <div class="flex-fill min-w-0">
-            <h2 class="cf-pro-title">{{ pro.has_key and pro.plan ? pro.plan : 'ClientFence Pro' }}</h2>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <h2 class="cf-pro-title">{{ pro.has_key and pro.plan ? pro.plan : 'ClientFence Pro' }}</h2>
+                <span class="cf-pro-soon">{{ 'Beta'|trans }}</span>
+            </div>
             <p class="cf-pro-note">{{ 'Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing, AI reply drafts and email-only hosting.'|trans }}</p>
         </div>
         {% if not pro.has_key %}
@@ -129,14 +132,7 @@
                         <label class="form-label" for="cf-pro-key">{{ 'Licence key'|trans }}</label>
                         <input class="form-control" id="cf-pro-key" name="key" maxlength="255" autocomplete="off" spellcheck="false" required>
                         <div class="form-hint">{{ 'The key from your licence email. Saving it checks it with the licence server, then installs the paid modules: the site shows an "updating" page for a moment.'|trans }}</div>
-                    </div>
-                    <div class="card-footer d-flex flex-wrap gap-2">
-                        <button type="submit" class="btn btn-primary">{{ 'Save and install'|trans }}</button>
-                        {% if pro.buy_url %}
-                            <a class="btn btn-outline-secondary" href="{{ pro.buy_url }}" target="_blank" rel="noopener">{{ 'Buy a licence'|trans }}</a>
-                        {% else %}
-                            <button type="button" class="btn btn-outline-secondary" disabled>{{ 'Buy a licence'|trans }} <span class="cf-pro-soon">{{ 'Coming soon'|trans }}</span></button>
-                        {% endif %}
+                        <button type="submit" class="btn btn-primary mt-3">{{ 'Save and install'|trans }}</button>
                     </div>
                 </form>
             </div>
@@ -162,6 +158,9 @@
                                 <tr><th scope="row">{{ tools.bulkdomains.name }}{{ _self.tip(tools.bulkdomains.text) }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
                                 <tr><th scope="row">{{ 'No “Powered by” link'|trans }}{{ _self.tip('Free installs show “Powered by ClientFence” at the bottom of the client area, store and sign-in pages. With a paid plan it is gone, so your portal shows only your brand.'|trans) }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
                             </tbody>
+                            <tfoot>
+                                <tr><th></th>{% for plan in ['pro', 'business'] %}<td><a class="btn btn-outline-primary btn-sm" href="{{ pro.buy_urls[plan] }}" target="_blank" rel="noopener">{{ 'Free trial'|trans }}</a></td>{% endfor %}</tr>
+                            </tfoot>
                         </table>
                     </div>
                     <div class="card-footer text-secondary">{{ 'More features are coming to the paid plans soon.'|trans }}</div>

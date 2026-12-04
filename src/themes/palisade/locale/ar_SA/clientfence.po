@@ -35316,3 +35316,8 @@ msgstr "رسالة فتح التذكرة: أرسل إلى العميل أو ال
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "أرجع HostFact في طلب واحد للقائمة :count من أصل :total من صفوف :controller."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "تجربة مجانية"

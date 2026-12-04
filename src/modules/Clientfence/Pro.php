@@ -30,8 +30,11 @@ use Symfony\Component\Filesystem\Filesystem;
  */
 class Pro
 {
-    /** The licence purchase page; null while sales are not open (the page shows "Coming soon"). */
-    public const BUY_URL = null;
+    /** The licence purchase page of each plan (the cf_freetrial promo gives the first month free). */
+    public const BUY_URLS = [
+        'pro' => 'https://my.cpfence.app/cart.php?a=add&pid=99&billingcycle=monthly&promocode=cf_freetrial',
+        'business' => 'https://my.cpfence.app/cart.php?a=add&pid=100&billingcycle=monthly&promocode=cf_freetrial',
+    ];
     public const SERVER = 'https://my.cpfence.app';
     /** The base64 Ed25519 public key of the archive signing key pair; empty refuses every install. */
     public const PUBLIC_KEY = 'BQj1SrrvzrCoCfqidSmsL4v4vufX3SnHKjuDFaTG0os=';
@@ -266,7 +269,7 @@ class Pro
             'usage' => $usage,
             'installed' => $installed !== [],
             'update' => array_filter($modules, static fn (array $m): bool => $m['available'] !== null) !== [],
-            'buy_url' => self::BUY_URL,
+            'buy_urls' => self::BUY_URLS,
         ];
     }
 

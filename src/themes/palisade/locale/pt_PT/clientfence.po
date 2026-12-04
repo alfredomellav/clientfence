@@ -37145,3 +37145,8 @@ msgstr "Confirmação de abertura de bilhete: enviar um e-mail ao cliente ou vis
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "O HostFact devolveu :count de um total de :total linhas de :controller numa única consulta à lista."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Experimentar gratuitamente"

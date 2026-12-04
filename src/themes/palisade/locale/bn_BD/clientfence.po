@@ -40065,3 +40065,8 @@ msgstr "টিকিট খোলার ইমেইল: কোনো ক্ল�
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "তালিকার জন্য একটি অনুরোধে HostFact :controller-এর মোট :total সারির মধ্যে :count সারি ফেরত দিয়েছে।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "বিনামূল্যে ট্রায়াল"

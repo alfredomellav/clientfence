@@ -35813,3 +35813,8 @@ msgstr "E-mail à l’ouverture d’un ticket : envoyer un e-mail au client ou �
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact a renvoyé :count lignes sur :total pour :controller en une seule requête de liste."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Essai gratuit"

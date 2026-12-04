@@ -40073,3 +40073,8 @@ msgstr "E-mail o otvorení tiketu: poslať klientovi alebo hosťovi e-mail, keď
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact pri jednej požiadavke na výpis vrátil :count z celkového počtu :total riadkov pre :controller."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Bezplatná skúšobná verzia"

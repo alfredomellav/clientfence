@@ -35836,3 +35836,8 @@ msgstr "工单创建确认邮件：当客户或访客在此服务台创建工单
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact 在一次列表请求中返回了 :count 行 :controller 数据，共 :total 行。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "免费试用"

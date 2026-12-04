@@ -34048,3 +34048,8 @@ msgstr "Talep açılış e-postası: müşteri veya misafir bu yardım masasınd
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact, tek bir liste isteğinde :controller için toplam :total satırdan :count satır döndürdü."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Ücretsiz deneme"

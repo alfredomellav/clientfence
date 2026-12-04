@@ -40065,3 +40065,8 @@ msgstr "E-mail ved oprettelse af sag: send kunden eller gæsten en e-mail, når 
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact returnerede :count af i alt :total rækker for :controller i ét listekald."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Gratis prøveperiode"

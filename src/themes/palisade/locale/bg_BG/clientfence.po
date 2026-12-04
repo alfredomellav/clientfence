@@ -36903,3 +36903,8 @@ msgstr "Имейл при отваряне на билет: изпращане �
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "С една заявка за списъка HostFact върна :count от общо :total реда за :controller."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Безплатен пробен период"

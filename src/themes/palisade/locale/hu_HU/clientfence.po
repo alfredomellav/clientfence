@@ -36394,3 +36394,8 @@ msgstr "Jegynyitást visszaigazoló e-mail: az ügyfél vagy vendég kapjon e-ma
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "A HostFact egyetlen listalekérdezésben összesen :total darab :controller típusú sorból :count sort adott vissza."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Ingyenes próba"

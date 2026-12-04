@@ -36495,3 +36495,8 @@ msgstr "Email για άνοιγμα αιτήματος: να αποστέλλε�
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "Το HostFact επέστρεψε :count από τις :total γραμμές για :controller σε μία κλήση ανάκτησης της λίστας."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Δωρεάν δοκιμή"

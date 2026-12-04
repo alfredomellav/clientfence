@@ -40065,3 +40065,8 @@ msgstr "टिकट खुलने की पुष्टि: इस हेल
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "सूची के लिए एक अनुरोध में HostFact ने :controller की कुल :total पंक्तियों में से :count पंक्तियाँ लौटाईं।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "निःशुल्क ट्रायल"

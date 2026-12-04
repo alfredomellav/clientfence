@@ -34116,3 +34116,8 @@ msgstr "อีเมลยืนยันการเปิดคำขอสน
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact ส่งคืนข้อมูล :controller จำนวน :count แถวจากทั้งหมด :total แถวในการขอรายการครั้งเดียว"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "ทดลองใช้ฟรี"

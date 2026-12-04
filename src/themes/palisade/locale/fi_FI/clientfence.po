@@ -36838,3 +36838,8 @@ msgstr "Sähköposti tukipyynnön avaamisesta: lähetä asiakkaalle tai vieraall
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact palautti yhdellä luettelokyselyllä :count riviä kohteen :controller yhteensä :total rivistä."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Ilmainen kokeilu"

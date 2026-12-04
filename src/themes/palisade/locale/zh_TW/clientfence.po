@@ -36943,3 +36943,8 @@ msgstr "開立支援單確認信：客戶或訪客在此服務台開立支援單
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact 在一次清單請求中回傳了 :count 列 :controller 資料，共 :total 列。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "免費試用"

@@ -40065,3 +40065,8 @@ msgstr "თიკეტის გახსნის დადასტურე�
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "სიის ერთი მოთხოვნით HostFact-მა :controller ტიპის სულ :total სტრიქონიდან :count სტრიქონი დააბრუნა."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "უფასო საცდელი პერიოდი"

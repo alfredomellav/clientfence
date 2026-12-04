@@ -28,7 +28,7 @@
                     <div class="flex-fill min-w-0">
                         <div class="d-flex flex-wrap align-items-center gap-2">
                             <h4 class="cf-pro-title" id="cf-pro-card-title">ClientFence Pro</h4>
-                            <span class="cf-pro-soon">{{ 'Coming soon'|trans }}</span>
+                            <span class="cf-pro-soon">{{ 'Beta'|trans }}</span>
                         </div>
                         <ul class="cf-pro-chips">
                             <li>{{ 'Cloud VPS'|trans }}</li>
@@ -67,7 +67,7 @@
                                         <div class="card-body d-flex align-items-center gap-3">
                                             <span class="bf-tile cf-pro-hub-tile" aria-hidden="true"><svg class="icon"><use href="#key" /></svg></span>
                                             <div class="flex-fill min-w-0">
-                                                <div class="fw-semibold">{{ pro.plan ?: 'ClientFence Pro' }}</div>
+                                                <div class="fw-semibold d-flex align-items-center gap-2">{{ pro.plan ?: 'ClientFence Pro' }} <span class="cf-pro-soon">{{ 'Beta'|trans }}</span></div>
                                                 <div class="small {{ pro.problem ? 'text-danger' : 'text-secondary' }}">{{ pro.problem ? 'Licence problem'|trans : 'Licence, allowance and module updates'|trans }}</div>
                                             </div>
                                             <svg class="icon text-secondary flex-shrink-0 bf-flip" aria-hidden="true"><use href="#chevron-right" /></svg>

@@ -40057,3 +40057,8 @@ msgstr "티켓 접수 확인 이메일: 고객 또는 게스트가 이 헬프 �
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact가 한 번의 목록 요청에서 :controller 유형의 전체 :total행 중 :count행을 반환했습니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "무료 체험"

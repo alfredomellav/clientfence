@@ -36551,3 +36551,8 @@ msgstr "Email konfirmasi pembukaan tiket: kirimi klien atau tamu email saat mere
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact mengembalikan :count dari total :total baris untuk :controller dalam satu permintaan daftar."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Uji coba gratis"

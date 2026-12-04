@@ -40065,3 +40065,8 @@ msgstr "Müraciətin açılması barədə e-poçt: müştəri və ya qonaq bu d�
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact bir siyahı sorğusunda :controller üçün cəmi :total sətirdən :count sətir qaytardı."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Pulsuz sınaq"

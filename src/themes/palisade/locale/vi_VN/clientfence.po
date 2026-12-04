@@ -36459,3 +36459,8 @@ msgstr "Email xác nhận mở phiếu hỗ trợ: gửi email cho khách hàng 
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "Trong một lần lấy danh sách, HostFact đã trả về :count trong tổng số :total dòng của :controller."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Dùng thử miễn phí"
