@@ -35136,3 +35136,8 @@ msgstr "يظهر عدد مهامك المفتوحة في القائمة كي ل�
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "تذكير: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "قائمة مفصولة بفواصل بفترات التسجيل المحددة بالسنوات. اتركها فارغة للسماح بالحد الأدنى من السنوات أو بمدة تزيد عليه بسنة إلى أربع سنوات، على ألا تتجاوز مدة التسجيل ١٠ سنوات."

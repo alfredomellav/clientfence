@@ -35652,3 +35652,8 @@ msgstr "菜单会显示您名下尚未关闭的任务数量，以免遗漏。"
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "提醒：:title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "以逗号分隔的确切注册年限列表（单位：年）。留空即可选择最短注册年限，或比它长一、二、三或四年的年限，但注册年限最长为 10 年。"

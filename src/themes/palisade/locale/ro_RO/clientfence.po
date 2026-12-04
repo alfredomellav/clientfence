@@ -35711,3 +35711,8 @@ msgstr "Numărul sarcinilor dumneavoastră deschise apare în meniu, astfel înc
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "Memento: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Listă separată prin virgulă a perioadelor exacte de înregistrare, în ani. Lăsați câmpul gol pentru a permite perioada minimă și perioadele cu unu până la patru ani mai lungi, fără ca vreuna dintre perioade să depășească 10 ani."

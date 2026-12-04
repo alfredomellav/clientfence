@@ -35462,3 +35462,8 @@ msgstr "El menú muestra el número de sus tareas abiertas para que no olvide ni
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "Recordatorio: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Lista separada por comas de periodos de registro exactos, en años. Déjela en blanco para permitir el periodo mínimo y los periodos de uno a cuatro años más que el mínimo, hasta un máximo de 10 años en total."

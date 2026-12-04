@@ -36367,3 +36367,8 @@ msgstr "Jumlah tugas terbuka Anda ditampilkan di menu agar tidak ada yang terlup
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "Pengingat: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Daftar periode pendaftaran tepat, dalam tahun, dipisah koma. Kosongkan untuk mengizinkan periode minimum serta periode yang satu hingga empat tahun lebih panjang, hingga maksimum 10 tahun per periode."

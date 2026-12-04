@@ -39873,3 +39873,8 @@ msgstr "選單會顯示您名下尚未關閉的工作數目，以免遺漏。"
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "提醒：:title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "以逗號分隔的確切註冊年期列表（年）。留空即可選擇最短註冊年期，或比最短年期多一、二、三或四年的年期，但註冊年期最長為 10 年。"

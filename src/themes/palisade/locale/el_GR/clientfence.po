@@ -36311,3 +36311,8 @@ msgstr "Στο μενού εμφανίζεται ο αριθμός των ανο
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "Υπενθύμιση: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Λίστα ακριβών περιόδων καταχώρησης σε έτη, χωρισμένη με κόμμα. Αφήστε το πεδίο κενό για να επιτρέπεται η ελάχιστη περίοδος και κάθε περίοδος μεγαλύτερη κατά ένα έως τέσσερα έτη, με ανώτατη συνολική διάρκεια τα 10 έτη."

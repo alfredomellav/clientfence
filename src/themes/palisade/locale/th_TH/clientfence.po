@@ -33932,3 +33932,8 @@ msgstr "เมนูแสดงจำนวนงานที่ยังเป
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "เตือนความจำ: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "รายการระยะเวลาจดทะเบียนที่แน่นอน เป็นปี คั่นด้วยจุลภาค เว้นว่างเพื่ออนุญาตระยะเวลาขั้นต่ำและระยะเวลาที่ยาวกว่าขั้นต่ำ 1, 2, 3 หรือ 4 ปี โดยระยะเวลาจดทะเบียนรวมต้องไม่เกิน 10 ปี"

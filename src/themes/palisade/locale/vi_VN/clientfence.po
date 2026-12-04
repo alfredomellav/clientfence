@@ -36275,3 +36275,8 @@ msgstr "Số công việc còn mở của bạn xuất hiện trên menu để b
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "Lời nhắc: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Danh sách thời hạn đăng ký chính xác (tính bằng năm), cách nhau bằng dấu phẩy. Để trống để cho phép thời hạn tối thiểu và các thời hạn dài hơn mức đó 1, 2, 3 hoặc 4 năm, nhưng tổng thời hạn đăng ký không được vượt quá 10 năm."

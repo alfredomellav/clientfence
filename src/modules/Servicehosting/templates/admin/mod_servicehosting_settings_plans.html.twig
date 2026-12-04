@@ -116,6 +116,10 @@
 			selectAll.addEventListener('change', () => {
 				rows.querySelectorAll('input[type="checkbox"]').forEach((box) => { box.checked = selectAll.checked; });
 			});
+			// The header box stays ticked only while every row is ticked.
+			rows.addEventListener('change', () => {
+				selectAll.checked = !rows.querySelector('input[type="checkbox"]:not(:checked)');
+			});
 
 			submit.addEventListener('click', () => {
 				const ids = Array.from(rows.querySelectorAll('input[type="checkbox"]:checked')).map((box) => box.value);

@@ -39889,3 +39889,8 @@ msgstr "U izborniku se prikazuje broj vaših otvorenih zadataka kako nijedan ne 
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "Podsjetnik: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Popis točnih razdoblja registracije u godinama, odvojenih zarezom. Ostavite polje prazno da biste dopustili najkraće razdoblje i razdoblja dulja od njega za jednu do četiri godine, do najviše 10 godina po razdoblju."

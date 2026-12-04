@@ -39881,3 +39881,8 @@ msgstr "Heç birini unutmayasınız deyə açıq tapşırıqlarınızın sayı m
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "Xatırlatma: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Dəqiq qeydiyyat dövrlərinin illərlə vergüllə ayrılmış siyahısı. Minimum dövrə və ondan bir, iki, üç və ya dörd il uzun olan dövrlərə (ümumi müddət 10 ildən çox olmamaq şərtilə) icazə vermək üçün boş buraxın."

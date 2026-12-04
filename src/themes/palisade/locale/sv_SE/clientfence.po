@@ -39881,3 +39881,8 @@ msgstr "Menyn visar antalet öppna uppgifter du har så att du kommer ihåg dem 
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "Påminnelse: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Kommaseparerad lista med exakta registreringsperioder, i år. Lämna tomt för att tillåta den kortaste perioden och perioder som är ett, två, tre eller fyra år längre, dock högst 10 år totalt."

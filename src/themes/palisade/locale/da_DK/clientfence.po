@@ -39881,3 +39881,8 @@ msgstr "Menuen viser antallet af dine åbne opgaver, så du husker dem alle."
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "Påmindelse: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Kommasepareret liste over præcise registreringsperioder i år. Lad feltet være tomt for at tillade minimumsperioden og perioder, der er et til fire år længere, dog højst 10 år i alt."

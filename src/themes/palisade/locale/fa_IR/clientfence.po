@@ -35708,3 +35708,8 @@ msgstr "تعداد وظایف باز شما در منو نمایش داده می
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "یادآوری: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "فهرست دقیق دوره‌های ثبت به سال، با کاما جدا شود. برای پذیرش حداقل دوره و دوره‌های یک تا چهار سال طولانی‌تر از آن (تا سقف ۱۰ سال برای هر دوره)، این فیلد را خالی بگذارید."

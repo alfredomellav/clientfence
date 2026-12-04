@@ -35255,3 +35255,8 @@ msgstr "Il menu mostra il numero delle sue attività aperte per ricordarle tutte
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "Promemoria: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Elenco separato da virgole dei periodi di registrazione esatti, in anni. Lasci vuoto il campo per consentire il periodo minimo e quelli più lunghi di uno, due, tre o quattro anni, fino a un massimo di 10 anni per periodo."

@@ -39881,3 +39881,8 @@ msgstr "Menüüs kuvatakse teie avatud ülesannete arv, et ükski ei ununeks."
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "Meeldetuletus: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Komadega eraldatud täpsete registreerimisperioodide loend aastates. Jätke väli tühjaks, et lubada miinimumperioodi ja sellest ühe kuni nelja aasta võrra pikemaid perioode, kuid mitte üle 10 aasta kokku."

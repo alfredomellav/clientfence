@@ -36250,3 +36250,8 @@ msgstr "У меню відображається кількість ваших �
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "Нагадування: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Список точних строків реєстрації в роках через кому. Залиште поле порожнім, щоб дозволити мінімальний строк і строки, довші за нього на один, два, три або чотири роки, але загалом не більше ніж 10 років."

@@ -39881,3 +39881,8 @@ msgstr "ಯಾವ ಕಾರ್ಯವೂ ಮರೆತುಹೋಗದಂತೆ ನ
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "ಜ್ಞಾಪನೆ: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "ನಿಖರವಾದ ನೋಂದಣಿ ಅವಧಿಗಳ ಅಲ್ಪವಿರಾಮದಿಂದ ಬೇರ್ಪಡಿಸಿದ ಪಟ್ಟಿ, ವರ್ಷಗಳಲ್ಲಿ. ಕನಿಷ್ಠ ಅವಧಿ ಮತ್ತು ಅದಕ್ಕಿಂತ ಒಂದರಿಂದ ನಾಲ್ಕು ವರ್ಷಗಳವರೆಗೆ ಹೆಚ್ಚಿರುವ ಅವಧಿಗಳನ್ನು (ಪ್ರತಿ ಅವಧಿಗೆ ಗರಿಷ್ಠ 10 ವರ್ಷ) ಅನುಮತಿಸಲು ಈ ಕ್ಷೇತ್ರವನ್ನು ಖಾಲಿ ಬಿಡಿ."

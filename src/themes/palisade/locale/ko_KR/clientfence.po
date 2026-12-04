@@ -39873,3 +39873,8 @@ msgstr "메뉴에 내 미완료 업무 수가 표시되어 할 일을 잊지 않
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "리마인더: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "정확한 등록 기간(년)을 쉼표로 구분한 목록입니다. 비워 두면 최소 등록 기간과 그보다 1~4년 더 긴 기간을 최대 10년까지 허용합니다."

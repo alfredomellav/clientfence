@@ -33864,3 +33864,8 @@ msgstr "Hiçbir görevi unutmamanız için açık görevlerinizin sayısı menü
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "Hatırlatma: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Yıl olarak, virgülle ayrılmış kesin kayıt dönemleri listesi. En kısa kayıt dönemine ve bundan bir, iki, üç veya dört yıl daha uzun dönemlere (toplamda en fazla 10 yıl) izin vermek için boş bırakın."

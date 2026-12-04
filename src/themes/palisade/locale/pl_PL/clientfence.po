@@ -36388,3 +36388,8 @@ msgstr "Liczba Twoich otwartych zadań jest widoczna w menu, aby żadne nie umkn
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "Przypomnienie: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Lista dokładnych okresów rejestracji w latach, oddzielona przecinkami. Puste pole pozwala na okres minimalny oraz okresy dłuższe od niego o rok, dwa, trzy lub cztery lata, przy czym żaden okres nie może przekraczać 10 lat."

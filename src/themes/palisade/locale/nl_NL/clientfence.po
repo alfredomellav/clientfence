@@ -35683,3 +35683,8 @@ msgstr "In het menu ziet u hoeveel openstaande taken u hebt, zodat u er geen ver
 #: src/modules/Clientfence/Notifications.php
 msgid "Reminder: :title"
 msgstr "Herinnering: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Door komma's gescheiden lijst met exacte registratieperiodes, in jaren. Laat het veld leeg om de minimumperiode en periodes van één tot vier jaar langer toe te staan, tot een maximum van 10 jaar."

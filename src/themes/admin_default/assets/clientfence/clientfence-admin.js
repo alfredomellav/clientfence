@@ -1101,6 +1101,15 @@ const mergeAsk = (el, ids, params) => {
 };
 const mergeIds = (text) => (String(text).match(/\d+/g) || []).map(Number).filter((id) => id > 0);
 
+// ---- Every list with tick boxes: the header "select all" box stays ticked only while every row of
+// its own table is ticked. Delegated, because the counter cards replace the rows in place.
+document.addEventListener('change', (event) => {
+  if (!event.target.matches?.('input.batch-delete-checkbox')) return;
+  const table = event.target.closest('table');
+  const master = table?.querySelector('input.batch-delete-master-checkbox');
+  if (master) master.checked = !table.querySelector('input.batch-delete-checkbox:not(:checked)');
+});
+
 // ---- Ticket list "With Selected" bars (above and below the list, as WHMCS; Support/TicketBulk.php):
 // Pin, Unpin, Merge, Close, Delete, Block Sender & Delete act on the ticked tickets. Merge, Close
 // and the deletes ask first. Delegated, because the counter cards replace the rows in place.
