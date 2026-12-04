@@ -1,5 +1,56 @@
 # Changelog
 
+## 1.0.65 (2026-12-04)
+
+A Domains page for clients, ticket emails per help desk as in WHMCS, and product categories with their own link, texts and payment methods. Guide: [Client Domains page](https://clientfence.com/docs/hosting-and-domains/client-domains/).
+
+### New in ClientFence Pro (private beta)
+
+These ClientFence Pro features are added and in private beta for now; they will be available to everyone soon. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- **Client Security Center with cPFence:** clients see the WAF status, malware scans, quarantined files and the LogSpot traffic dashboard of their Enhance websites, and can restore a file or mark it as safe. Guide: [Client Security Center](https://clientfence.com/docs/pro/security-center/).
+- **Client App Manager on Enhance:** clients install WordPress or Joomla, manage its users and updates, and open their site's admin area. Guide: [Client App Manager](https://clientfence.com/docs/pro/app-manager/).
+- **Email-only hosting on Enhance:** sell mailbox packs with a set mailbox count and size; clients get Email, webmail and the mail DNS checks. Guide: [Email-only hosting](https://clientfence.com/docs/pro/email-hosting/).
+- **DigitalOcean and Linode VPS**, next to the other cloud providers and Proxmox. Guide: [VPS](https://clientfence.com/docs/pro/vps/).
+- **To-do tasks:** assign work to staff or a group, link a client and see what is open or overdue. Guide: [To-do tasks](https://clientfence.com/docs/pro/to-do-tasks/).
+- **Reminders:** one-time or repeating reminders for yourself or your team. Guide: [Reminders](https://clientfence.com/docs/pro/reminders/).
+- **Bulk domain editor:** change TLD prices and client domains in bulk, with a preview. Guide: [Bulk domain editor](https://clientfence.com/docs/pro/bulk-domain-editor/).
+
+The Pro tools are in a new Pro Tools admin menu.
+
+### Added in the free version
+
+- **Domains page:** clients get a Domains page with search, filters, the expiry date with days left and the renewal price, and can set up to five default nameservers for new domains. The dashboard's Expiring soon card becomes a Domains card, and domains leave the Services list. The theme setting "Show the Domains page" turns it off.
+- **Ticket emails per help desk, as WHMCS:** each help desk has Assigned staff who get its new ticket and client reply emails (all ticked by default), and each staff member has a Ticket emails switch on their profile. A client reply on an assigned ticket goes only to the assigned staff member. A help desk can stop the ticket opened email for tickets that clients and guests open.
+- **Product categories, as WHMCS product groups:** each category has its own link (/order/category/name), a Hidden switch, a headline, a tagline, a features list, and the payment methods its products may be paid with.
+- **Custom PDF layouts for quotes and statements**, as for invoices (custom-quote.twig and custom-statement.twig).
+- Extensions can add tabs to the client hosting account page and order fields to Orders > Add New Order.
+
+### Changed
+
+- The help desk Email no longer gets the staff ticket emails.
+- Staff email history, email details and the email queue show the time, and Date is the first column of Email history and the client's Emails tab.
+- The welcome email after sign-up is listed in the client's Emails history, as in WHMCS, and the Emails page says which emails are not listed ([#100](https://github.com/cPFence/clientfence/issues/100)).
+- A client made by staff gets the "Please confirm your email address" email when email confirmation is required, as in WHMCS.
+- The staff New client form opens on the default currency, and a client made by staff without a currency gets the default one.
+- A domain's renewal invoice line says renewal, not registration, and the domain renewed email names the domain.
+- **Nominet:** switches to the new .uk platform on 11 May 2027 (Nominet moved the date from 9 February).
+- **DNS hosting:** an unpaid order no longer holds the zone name, and a domain ending the store sells (such as co.uk) cannot be ordered as a zone.
+- **Openprovider:** TLDs and prices > Get it again asks for 75 TLDs per request instead of 25, so it finishes sooner ([#96](https://github.com/cPFence/clientfence/issues/96)).
+- The select all box of admin lists unticks when a row is unticked.
+- Button labels that meant something else in Italian, Russian, Arabic, Persian, Hungarian, Thai, Ukrainian and Traditional Chinese are corrected.
+
+### Fixed
+
+- HostFact import no longer stops at the subscriptions with "Invalid filter 'sort'" ([#86](https://github.com/cPFence/clientfence/issues/86)).
+- **Openprovider:** TLDs and prices > Get it again works again (it stopped at once in 1.0.64) ([#96](https://github.com/cPFence/clientfence/issues/96)).
+- The Account Balance card no longer shows "¤0.00" for a client without a currency, and their first wallet top-up works.
+- An update that stops with a PHP fatal error while its files are applied now rolls back, instead of leaving the site answering 503.
+- Staff downloads of client files, ID documents, ticket attachments and receipts check that the staff member may view that record.
+- Staff cannot delete an invoice while a bank payment of it is clearing.
+- ResellerClub and Namecheap write their full replies, with transfer codes and contacts, to the activity log only when debug logging is on.
+- Sign-in sessions: a session ID the site never issued is replaced.
+
 ## 1.0.64 (2026-12-01)
 
 Server groups as in WHMCS: one hosting product on several servers, an import from HostFact, and orders from new clients held for review. Guide: [Server groups](https://clientfence.com/docs/hosting-and-domains/server-groups/).
