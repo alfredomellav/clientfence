@@ -35868,6 +35868,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "همهٔ دامنه‌های شما در یک جا. برای مدیریت نیم‌سرورها، مخاطبان و تمدید دامنه، آن را انتخاب کنید."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "کارکنان تعیین‌شده"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "این کارکنان ایمیل‌های مربوط به تیکت‌های جدید و پاسخ‌های مشتریان در این میز پشتیبانی را دریافت می‌کنند. اگر تیکت به یکی از کارکنان واگذار شده باشد، فقط همان فرد ایمیل پاسخ را دریافت می‌کند. کارکنان به مجوز مشاهدهٔ تیکت‌ها هم نیاز دارند و می‌توانند ایمیل‌های تیکت را در پروفایل خود غیرفعال کنند."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "ایمیل‌های تیکت: دربارهٔ تیکت‌های جدید و پاسخ‌های مشتریان در میزهای پشتیبانی من برایم ایمیل بفرستید"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "ایمیل‌های تیکت: دربارهٔ تیکت‌های جدید و پاسخ‌های مشتریان در میزهای پشتیبانی این کارمند برای او ایمیل بفرستید"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "ایمیل باز شدن تیکت: وقتی مشتری یا مهمان در این میز پشتیبانی تیکتی باز می‌کند، برای او ایمیل بفرستید"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact در یک درخواست فهرست، :count ردیف از مجموع :total ردیف مربوط به :controller را برگرداند."

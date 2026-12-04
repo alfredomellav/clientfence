@@ -36471,6 +36471,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Όλα τα ονόματα χώρου σας σε ένα μέρος. Επιλέξτε ένα για να διαχειριστείτε τους διακομιστές ονομάτων, τις επαφές και την ανανέωσή του."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Μέλη προσωπικού που έχουν οριστεί"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Τα μέλη αυτά λαμβάνουν email για νέα αιτήματα και απαντήσεις πελατών σε αυτό το τμήμα υποστήριξης. Αν το αίτημα έχει ανατεθεί σε μέλος του προσωπικού, μόνο αυτό το μέλος λαμβάνει email για την απάντηση. Τα μέλη χρειάζονται επίσης δικαίωμα προβολής αιτημάτων και μπορούν να απενεργοποιήσουν τα email για αιτήματα από το προφίλ τους."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "Email για αιτήματα: να λαμβάνω email για νέα αιτήματα και απαντήσεις πελατών στα τμήματα υποστήριξής μου"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "Email για αιτήματα: να λαμβάνει αυτό το μέλος του προσωπικού email για νέα αιτήματα και απαντήσεις πελατών στα τμήματα υποστήριξής του"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "Email για άνοιγμα αιτήματος: να αποστέλλεται email στον πελάτη ή τον επισκέπτη όταν ανοίγει αίτημα σε αυτό το τμήμα υποστήριξης"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "Το HostFact επέστρεψε :count από τις :total γραμμές για :controller σε μία κλήση ανάκτησης της λίστας."

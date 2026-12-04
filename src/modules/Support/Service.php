@@ -217,6 +217,11 @@ class Service implements \ClientFence\InjectionAwareInterface
 
         try {
             $ticketObj = $supportService->getTicketById((int) $params['id']);
+            // ClientFence core patch: a help desk can suppress the client's or guest's ticket opened email.
+            $helpdeskId = $ticketObj->getSupportHelpdeskId();
+            if ($helpdeskId !== null && !TicketEmails::sendsOpenEmail($di, $helpdeskId)) {
+                return;
+            }
             $isGuestTicket = $ticketObj->isGuestTicket();
             // ClientFence core patch: the ticket's own client, not whoever is signed in (a ticket
             // opened by email, MailImport, has no signed-in client or a different one).
@@ -233,7 +238,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             $email['code'] = 'mod_support_ticket_open';
             $email['ticket'] = $ticketArr;
             // ClientFence core patch: replies go to the help desk's imported mailbox (MailImport::replyAddress()).
-            $email['reply_to'] = MailImport::replyAddress($di, (int) $ticketObj->getSupportHelpdeskId());
+            $email['reply_to'] = MailImport::replyAddress($di, (int) $helpdeskId);
             $emailService->sendTemplate($email);
         } catch (\Exception $exc) {
             $di['logger']->setChannel('email')->error('Failed to send ticket open email', ['exception' => $exc->getMessage()]);
@@ -1564,6 +1569,14 @@ class Service implements \ClientFence\InjectionAwareInterface
         // ClientFence core patch: the help desk's "Hidden from clients", as WHMCS (HiddenHelpdesks).
         if (array_key_exists('hidden', $data)) {
             HiddenHelpdesks::save($this->di, (int) $model->getId(), $data['hidden']);
+        }
+        // ClientFence core patch: an empty staff selection opts everyone currently active out of this desk.
+        if (array_key_exists('staff', $data)) {
+            TicketEmails::saveHelpdeskStaff($this->di, (int) $model->getId(), (array) $data['staff']);
+        }
+        // ClientFence core patch: each help desk controls its ticket opened email.
+        if (array_key_exists('sends_open_email', $data)) {
+            TicketEmails::saveSendsOpenEmail($this->di, (int) $model->getId(), (bool) $data['sends_open_email']);
         }
 
         $this->di['em']->flush();

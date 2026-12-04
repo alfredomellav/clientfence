@@ -40041,6 +40041,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "თქვენი დომენური სახელები ერთ ადგილას. აირჩიეთ დომენი მისი სახელების სერვერების, კონტაქტებისა და განახლების სამართავად."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "მიმაგრებული პერსონალი"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "ამ მხარდაჭერის განყოფილებაში ახალი თიკეტებისა და კლიენტების პასუხების შესახებ ელფოსტას ეს თანამშრომლები იღებენ. თუ თიკეტი კონკრეტულ თანამშრომელს აქვს მიბარებული, პასუხის შესახებ შეტყობინებას მხოლოდ ის იღებს. პერსონალის წევრებს თიკეტების ნახვის უფლებაც სჭირდებათ. მათ შეუძლიათ თიკეტების შესახებ ელფოსტის მიღება საკუთარ პროფილში გამორთონ."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "ელფოსტა თიკეტების შესახებ: გამომიგზავნეთ ელფოსტა ჩემს მხარდაჭერის განყოფილებებში ახალი თიკეტებისა და კლიენტების პასუხების შესახებ"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "ელფოსტა თიკეტების შესახებ: გაუგზავნეთ პერსონალის ამ წევრს ელფოსტა მის მხარდაჭერის განყოფილებებში ახალი თიკეტებისა და კლიენტების პასუხების შესახებ"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "თიკეტის გახსნის დადასტურება: გაუგზავნეთ ელფოსტა კლიენტს ან სტუმარს, როცა ის ამ მხარდაჭერის განყოფილებაში თიკეტს გახსნის"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "სიის ერთი მოთხოვნით HostFact-მა :controller ტიპის სულ :total სტრიქონიდან :count სტრიქონი დააბრუნა."

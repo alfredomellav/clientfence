@@ -42,7 +42,8 @@
 
             <tr>
                 <td class="text-end">{{ 'Sent'|trans }}:</td>
-                <td>{{ email.created_at|format_date }}</td>
+                {# ClientFence core patch: the time too, as the email history. #}
+                <td>{{ email.created_at|format_datetime }}</td>
             </tr>
          </tbody>
     </table>

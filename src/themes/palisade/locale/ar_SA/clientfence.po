@@ -35292,6 +35292,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "نطاقاتك في مكان واحد. اختر نطاقًا لإدارة خوادم أسمائه وجهات اتصاله وتجديده."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "الموظفون المعيّنون"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "يتلقى هؤلاء الموظفون رسائل البريد الإلكتروني عن التذاكر الجديدة وردود العملاء في مكتب المساعدة هذا. إذا كانت التذكرة مسندة إلى موظف، فيتلقى هو وحده إشعار الرد. يحتاج الموظفون أيضًا إلى صلاحية عرض التذاكر، ويمكنهم إيقاف رسائل التذاكر من ملفاتهم الشخصية."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "رسائل التذاكر: أرسل إليّ بريدًا إلكترونيًا عن التذاكر الجديدة وردود العملاء في مكاتب المساعدة التي أعمل بها"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "رسائل التذاكر: أرسل إلى هذا الموظف بريدًا إلكترونيًا عن التذاكر الجديدة وردود العملاء في مكاتب المساعدة التي يعمل بها"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "رسالة فتح التذكرة: أرسل إلى العميل أو الزائر بريدًا إلكترونيًا عند فتحه تذكرة في مكتب المساعدة هذا"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "أرجع HostFact في طلب واحد للقائمة :count من أصل :total من صفوف :controller."

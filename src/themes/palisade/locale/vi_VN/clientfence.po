@@ -36435,6 +36435,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Tất cả tên miền của bạn ở cùng một nơi. Chọn một tên miền để quản lý máy chủ tên miền, liên hệ và việc gia hạn."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Nhân viên được phân công"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Những nhân viên này nhận email về phiếu hỗ trợ mới và phản hồi của khách hàng tại bộ phận hỗ trợ này. Nếu phiếu đã được giao cho một nhân viên, chỉ người đó nhận được email khi có phản hồi. Nhân viên cũng cần có quyền xem phiếu hỗ trợ và có thể tắt email về phiếu hỗ trợ trong hồ sơ của mình."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "Email về phiếu hỗ trợ: gửi email cho tôi khi có phiếu hỗ trợ mới hoặc phản hồi của khách hàng tại các bộ phận hỗ trợ của tôi"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "Email về phiếu hỗ trợ: gửi email cho nhân viên này khi có phiếu hỗ trợ mới hoặc phản hồi của khách hàng tại các bộ phận hỗ trợ của họ"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "Email xác nhận mở phiếu hỗ trợ: gửi email cho khách hàng hoặc khách vãng lai khi họ mở phiếu tại bộ phận hỗ trợ này"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "Trong một lần lấy danh sách, HostFact đã trả về :count trong tổng số :total dòng của :controller."

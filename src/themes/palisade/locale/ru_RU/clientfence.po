@@ -34228,6 +34228,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Здесь собраны все ваши домены. Выберите домен, чтобы управлять его серверами имён, контактами и продлением."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Назначенные сотрудники"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Эти сотрудники получают письма о новых заявках и ответах клиентов в этой службе поддержки. Если у заявки есть ответственный сотрудник, письмо об ответе получает только он. Сотрудникам также нужно право на просмотр заявок. Письма о заявках можно отключить в своём профиле."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "Письма о заявках: сообщать мне по почте о новых заявках и ответах клиентов в моих службах поддержки"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "Письма о заявках: сообщать этому сотруднику по почте о новых заявках и ответах клиентов в его службах поддержки"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "Письмо об открытии заявки: отправлять клиенту или гостю письмо при открытии заявки в этой службе поддержки"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "За один запрос списка HostFact вернул :count из :total строк для :controller."

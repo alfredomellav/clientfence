@@ -35812,6 +35812,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "您的所有域名都在这里。选择一个域名即可管理其名称服务器、联系人和续费。"
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "指派的员工"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "这些员工会收到有关本服务台新工单和客户答复的邮件。如果工单已指派给某位员工，则只有该员工会收到答复通知邮件。员工还需有查看工单的权限，也可以在个人资料中关闭工单邮件。"
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "工单邮件：当我的服务台有新工单或客户答复时，给我发送邮件"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "工单邮件：当这位员工所在的服务台有新工单或客户答复时，给该员工发送邮件"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "工单创建确认邮件：当客户或访客在此服务台创建工单时，向其发送邮件"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact 在一次列表请求中返回了 :count 行 :controller 数据，共 :total 行。"

@@ -35415,6 +35415,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Tutti i nomi di dominio in un unico posto. Selezionare un dominio per gestirne i nameserver, i contatti e il rinnovo."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Personale assegnato"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Il personale selezionato riceve email sui nuovi ticket e sulle risposte dei clienti in questo help desk. Se un ticket è già assegnato, solo chi lo gestisce riceve la notifica di una risposta. I membri del personale devono anche avere il permesso di visualizzare i ticket e possono disattivare le email sui ticket dal proprio profilo."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "Email sui ticket: inviami email sui nuovi ticket e sulle risposte dei clienti nei miei help desk"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "Email sui ticket: invia a questo membro del personale email sui nuovi ticket e sulle risposte dei clienti nei suoi help desk"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "Email di conferma apertura ticket: invia un’email al cliente o all’ospite quando apre un ticket in questo help desk"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "Con una sola richiesta di elenco, HostFact ha restituito :count righe su :total per :controller."

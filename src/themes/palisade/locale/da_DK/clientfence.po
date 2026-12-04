@@ -40041,6 +40041,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Dine domæner samlet ét sted. Vælg et domæne for at administrere dets navneservere, kontakter og fornyelse."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Tilknyttede medarbejdere"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Disse medarbejdere får e-mails om nye sager og kundesvar i denne helpdesk. Hvis sagen er tildelt en medarbejder, får kun den medarbejder en e-mail om svaret. Medarbejderne skal også have tilladelse til at se sager. De kan slå e-mails om sager fra på deres profil."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "E-mails om sager: send mig e-mails om nye sager og kundesvar i mine helpdeske"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "E-mails om sager: send denne medarbejder e-mails om nye sager og kundesvar i de helpdeske, medarbejderen er tilknyttet"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "E-mail ved oprettelse af sag: send kunden eller gæsten en e-mail, når vedkommende opretter en sag i denne helpdesk"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact returnerede :count af i alt :total rækker for :controller i ét listekald."

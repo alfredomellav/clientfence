@@ -1146,9 +1146,10 @@
                         <table class="table card-table table-vcenter table-striped text-nowrap">
                             <thead>
                                 <tr>
+                                    {# ClientFence core patch: Date first, as the email history and the email import log. #}
+                                    <th>{{ 'Date'|trans }}</th>
                                     <th>{{ 'Email Subject'|trans }}</th>
                                     <th>{{ 'To'|trans }}</th>
-                                    <th>{{ 'Date'|trans }}</th>
                                     <th class="w-1"></th>
                                 </tr>
                             </thead>
@@ -1156,9 +1157,9 @@
                             <tbody>
                                 {% for i, email in emails.list %}
                                 <tr>
+                                    <td>{{ email.created_at|format_datetime }}</td>
                                     <td><bdi>{{ email.subject }}</bdi></td>
                                     <td>{{ email.recipients }}</td>
-                                    <td>{{ email.created_at|format_datetime }}</td>
                                     <td>
                                         <button class="btn btn-icon email-preview-btn"
                                             data-email-subject="{{ email.subject }}"

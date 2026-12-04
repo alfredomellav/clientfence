@@ -16,7 +16,10 @@ use function Tests\Helpers\container;
 use function Tests\Helpers\createEntity;
 
 test('gets admin profile', function (): void {
+    $di = container();
+    $di['em']->allows('getConnection')->andReturn(Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
     $service = new Service();
+    $service->setDi($di);
 
     $model = createEntity(ClientFence\Mod\Staff\Entity\Admin::class, [
         'id' => 1,
@@ -41,6 +44,7 @@ test('gets admin profile', function (): void {
         'status' => $model->getStatus(),
         'api_token' => $model->getApiToken(),
         'timezone' => $model->getTimezone(),
+        'ticket_emails' => true,
         'created_at' => $model->getCreatedAt()?->format('Y-m-d'),
         'updated_at' => $model->getUpdatedAt()?->format('Y-m-d'),
     ];

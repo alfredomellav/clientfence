@@ -4374,6 +4374,10 @@ msgstr ""
 msgid "Assigned by staff"
 msgstr ""
 
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr ""
+
 #: src/library/Registrar/Adapter/Realtimeregister.php
 msgid "Association"
 msgstr ""
@@ -13530,10 +13534,6 @@ msgstr ""
 msgid "Help desk: %name%"
 msgstr ""
 
-#: src/modules/Clientfence/Health.php
-msgid "Help desk: :name"
-msgstr ""
-
 #: src/modules/Support/templates/admin/mod_support_settings_escalation.html.twig
 msgid "Help desks"
 msgstr ""
@@ -15452,10 +15452,6 @@ msgstr ""
 
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
 msgid "Its MX records point to another mail service, so the mailboxes here do not receive its mail."
-msgstr ""
-
-#: src/modules/Clientfence/Health.php
-msgid "Its email address is still :email, so new ticket notices go there instead of to your staff. Set your own address in Support > Help desks."
 msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Csv.php
@@ -31171,6 +31167,10 @@ msgstr ""
 msgid "These values will change when real email is sent. You can pass them to admin or guest API calls to fetch additional information."
 msgstr ""
 
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr ""
+
 #: src/modules/Clientfence/Pro.php
 msgid "This ClientFence has no key to check the archive with, so nothing was changed."
 msgstr ""
@@ -32255,6 +32255,14 @@ msgstr ""
 msgid "Ticket content required"
 msgstr ""
 
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr ""
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr ""
+
 #: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_ticket_escalated.html.twig
 msgid "Ticket escalated"
 msgstr ""
@@ -32293,6 +32301,10 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_ticket.html.twig
 msgid "Ticket numbers to merge with this one"
+msgstr ""
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig

@@ -36370,6 +36370,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Domainnevei egy helyen. Válasszon egy domaint a névszerverek, a kapcsolattartók és a megújítás kezeléséhez."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Hozzárendelt munkatársak"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Ők kapnak e-mailt a help desk új jegyeiről és az ügyfelek válaszairól. Ha a jegyet már hozzárendelték egy munkatárshoz, a válaszról csak ő kap értesítést. A munkatársaknak a jegyek megtekintéséhez is jogosultság kell. A jegyekkel kapcsolatos e-maileket a profiljukban kapcsolhatják ki."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "E-mailek a jegyekről: kérek e-mailt a help deskjeimben nyitott új jegyekről és az ügyfelek válaszairól"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "E-mailek a jegyekről: a munkatárs kapjon e-mailt a hozzá tartozó help deskek új jegyeiről és az ügyfelek válaszairól"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "Jegynyitást visszaigazoló e-mail: az ügyfél vagy vendég kapjon e-mailt, amikor jegyet nyit ebben a help deskben"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "A HostFact egyetlen listalekérdezésben összesen :total darab :controller típusú sorból :count sort adott vissza."

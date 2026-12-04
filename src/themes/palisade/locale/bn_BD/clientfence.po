@@ -40041,6 +40041,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "আপনার সব ডোমেইন এক জায়গায়। নেমসার্ভার, যোগাযোগ ও নবায়ন পরিচালনা করতে একটি ডোমেইন বেছে নিন।"
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "দায়িত্বপ্রাপ্ত স্টাফ"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "এই স্টাফ সদস্যরা এই হেল্প ডেস্কের নতুন টিকিট ও ক্লায়েন্টের উত্তর সম্পর্কে ইমেইল পান। কোনো টিকিটের দায়িত্ব একজন স্টাফ সদস্যকে দেওয়া থাকলে শুধু তিনিই উত্তরের ইমেইল পান। স্টাফ সদস্যদের টিকিট দেখার অনুমতিও থাকতে হবে। তাঁরা নিজেদের প্রোফাইল থেকে টিকিটের ইমেইল বন্ধ করতে পারেন।"
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "টিকিটের ইমেইল: আমার হেল্প ডেস্কগুলোর নতুন টিকিট ও ক্লায়েন্টের উত্তর সম্পর্কে আমাকে ইমেইল পাঠান"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "টিকিটের ইমেইল: এই স্টাফ সদস্যের হেল্প ডেস্কগুলোর নতুন টিকিট ও ক্লায়েন্টের উত্তর সম্পর্কে তাঁকে ইমেইল পাঠান"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "টিকিট খোলার ইমেইল: কোনো ক্লায়েন্ট বা অতিথি এই হেল্প ডেস্কে টিকিট খুললে তাঁকে ইমেইল পাঠান"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "তালিকার জন্য একটি অনুরোধে HostFact :controller-এর মোট :total সারির মধ্যে :count সারি ফেরত দিয়েছে।"

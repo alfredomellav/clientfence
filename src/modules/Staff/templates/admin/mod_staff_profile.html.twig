@@ -91,6 +91,16 @@
                                     </select>
                                     <small class="form-hint text-muted">{{ 'Used to display dates and times in your local time across tickets, invoices, and the admin dashboard.'|trans }}</small>
                                 </div>
+                                {# ClientFence core patch: the staff member's ticket emails, as WHMCS's "Enable Ticket Notifications" (Support/TicketEmails.php). #}
+                                {% if profile.ticket_emails is defined %}
+                                <div class="col-12">
+                                    <label class="form-check form-switch form-switch-2 mb-0">
+                                        <input name="ticket_emails" type="hidden" value="0">
+                                        <input class="form-check-input" name="ticket_emails" type="checkbox" value="1"{% if profile.ticket_emails %} checked{% endif %}>
+                                        <span class="form-check-label">{{ 'Ticket emails: email me about new tickets and client replies in my help desks'|trans }}</span>
+                                    </label>
+                                </div>
+                                {% endif %}
                             </div>
                         {% endblock %}
 

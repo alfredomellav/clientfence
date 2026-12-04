@@ -35843,6 +35843,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Al uw domeinnamen op één plek. Selecteer een domein om de naamservers, contactpersonen en verlenging te beheren."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Toegewezen medewerkers"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Deze medewerkers ontvangen e-mails over nieuwe tickets en reacties van klanten bij deze helpdesk. Als een ticket aan een medewerker is toegewezen, ontvangt alleen die medewerker een e-mail bij een reactie. Medewerkers hebben ook toestemming nodig om tickets te bekijken. Ze kunnen e-mails over tickets in hun profiel uitschakelen."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "E-mails over tickets: stuur mij e-mails over nieuwe tickets en reacties van klanten bij mijn helpdesks"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "E-mails over tickets: stuur deze medewerker e-mails over nieuwe tickets en reacties van klanten bij de helpdesks van deze medewerker"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "Bevestiging bij openen van ticket: stuur de klant of gast een e-mail bij het openen van een ticket bij deze helpdesk"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact heeft bij één lijstaanvraag :count van de :total rijen voor :controller teruggegeven."

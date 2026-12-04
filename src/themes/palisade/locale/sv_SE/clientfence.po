@@ -40041,6 +40041,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Dina domäner på ett ställe. Välj en domän för att hantera namnservrar, kontakter och förnyelse."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Tilldelad personal"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "De får e-post om nya ärenden och kundsvar i den här helpdesken. Om ett ärende har tilldelats någon får bara den personen e-post om svar på ärendet. Personalen behöver också behörighet att visa ärenden och kan stänga av e-post om ärenden i sin profil."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "E-post om ärenden: skicka e-post till mig om nya ärenden och kundsvar i mina helpdeskar"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "E-post om ärenden: skicka e-post till den här personalmedlemmen om nya ärenden och kundsvar i de helpdeskar som personen tillhör"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "E-post när ett ärende öppnas: skicka e-post till kunden eller gästen när de öppnar ett ärende i den här helpdesken"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact returnerade :count av totalt :total rader för :controller i ett enda listanrop."

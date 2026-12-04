@@ -40041,6 +40041,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "ನಿಮ್ಮ ಎಲ್ಲಾ ಡೊಮೇನ್ ಹೆಸರುಗಳು ಇಲ್ಲಿವೆ. ನೇಮ್‌ಸರ್ವರ್‌ಗಳು, ಸಂಪರ್ಕಗಳು ಮತ್ತು ನವೀಕರಣವನ್ನು ನಿರ್ವಹಿಸಲು ಡೊಮೇನ್ ಆಯ್ಕೆಮಾಡಿ."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "ನಿಯೋಜಿತ ಸಿಬ್ಬಂದಿ"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "ಈ ಹೆಲ್ಪ್ ಡೆಸ್ಕ್‌ನ ಹೊಸ ಟಿಕೆಟ್‌ಗಳು ಮತ್ತು ಕ್ಲೈಂಟ್‌ಗಳ ಪ್ರತ್ಯುತ್ತರಗಳ ಬಗ್ಗೆ ಈ ಸಿಬ್ಬಂದಿಗೆ ಇಮೇಲ್ ಬರುತ್ತದೆ. ಟಿಕೆಟ್ ಅನ್ನು ಒಬ್ಬ ಸಿಬ್ಬಂದಿ ಸದಸ್ಯರಿಗೆ ನಿಯೋಜಿಸಿದ್ದರೆ, ಪ್ರತ್ಯುತ್ತರದ ಇಮೇಲ್ ಅವರಿಗೆ ಮಾತ್ರ ಬರುತ್ತದೆ. ಸಿಬ್ಬಂದಿಗೆ ಟಿಕೆಟ್‌ಗಳನ್ನು ವೀಕ್ಷಿಸಲು ಅನುಮತಿಯೂ ಬೇಕು. ಅವರು ತಮ್ಮ ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಟಿಕೆಟ್ ಇಮೇಲ್‌ಗಳನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಬಹುದು."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "ಟಿಕೆಟ್ ಇಮೇಲ್‌ಗಳು: ನನ್ನ ಹೆಲ್ಪ್ ಡೆಸ್ಕ್‌ಗಳಲ್ಲಿನ ಹೊಸ ಟಿಕೆಟ್‌ಗಳು ಮತ್ತು ಕ್ಲೈಂಟ್‌ಗಳ ಪ್ರತ್ಯುತ್ತರಗಳ ಬಗ್ಗೆ ನನಗೆ ಇಮೇಲ್ ಕಳುಹಿಸಿ"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "ಟಿಕೆಟ್ ಇಮೇಲ್‌ಗಳು: ಈ ಸಿಬ್ಬಂದಿ ಸದಸ್ಯರ ಹೆಲ್ಪ್ ಡೆಸ್ಕ್‌ಗಳಲ್ಲಿನ ಹೊಸ ಟಿಕೆಟ್‌ಗಳು ಮತ್ತು ಕ್ಲೈಂಟ್‌ಗಳ ಪ್ರತ್ಯುತ್ತರಗಳ ಬಗ್ಗೆ ಅವರಿಗೆ ಇಮೇಲ್ ಕಳುಹಿಸಿ"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "ಟಿಕೆಟ್ ತೆರೆದಾಗ ದೃಢೀಕರಣ ಇಮೇಲ್: ಕ್ಲೈಂಟ್ ಅಥವಾ ಅತಿಥಿ ಈ ಹೆಲ್ಪ್ ಡೆಸ್ಕ್‌ನಲ್ಲಿ ಟಿಕೆಟ್ ತೆರೆದಾಗ ಅವರಿಗೆ ಇಮೇಲ್ ಕಳುಹಿಸಿ"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "ಪಟ್ಟಿಗಾಗಿ ಮಾಡಿದ ಒಂದೇ ವಿನಂತಿಯಲ್ಲಿ HostFact :controller ಪ್ರಕಾರದ ಒಟ್ಟು :total ಸಾಲುಗಳಲ್ಲಿ :count ಸಾಲುಗಳನ್ನು ಹಿಂತಿರುಗಿಸಿದೆ."

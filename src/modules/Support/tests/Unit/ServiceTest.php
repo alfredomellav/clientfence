@@ -240,6 +240,28 @@ test('handles after client open ticket event', function (): void {
     expect($result)->toBeNull();
 });
 
+test('a help desk can suppress the ticket opened email', function (?int $clientId): void {
+    $di = container();
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE support_helpdesk_no_open_email (helpdesk_id INTEGER PRIMARY KEY)');
+    $db->insert('support_helpdesk_no_open_email', ['helpdesk_id' => 3]);
+    $di['em']->allows('getConnection')->andReturn($db);
+    $helpdesk = new Helpdesk();
+    setEntityId($helpdesk, 3);
+    $ticket = (new SupportTicket())->setSupportHelpdesk($helpdesk)->setClientId($clientId)->setAccessHash('ticket-link');
+    $support = Mockery::mock(Service::class);
+    $support->expects('getTicketById')->with(7)->andReturn($ticket);
+    $support->allows('toApiArray')->andReturn([]);
+    $email = Mockery::mock(EmailService::class);
+    $email->shouldNotReceive('sendTemplate');
+    $di['mod_service'] = $di->protect(Tests\Helpers\moduleService(['support' => $support, 'email' => $email]));
+    $event = new ClientFence\Event(null, 'onAfterClientOpenTicket', ['id' => 7]);
+    $event->setDi($di);
+
+    Service::onAfterClientOpenTicket($event);
+    expect($di['logger']->calls)->toBe([]);
+})->with(['client' => [8], 'guest' => [null]]);
+
 test('handles after admin open ticket event', function (): void {
     $service = new Service();
     $toApiArrayReturn = [

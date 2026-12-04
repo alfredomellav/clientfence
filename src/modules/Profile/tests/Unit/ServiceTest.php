@@ -22,12 +22,20 @@ test('gets dependency injection container', function (): void {
     expect($getDi)->toBe($di);
 });
 
-test('gets admin identity array', function (): void {
-    $model = createEntity(ClientFence\Mod\Staff\Entity\Admin::class);
+test('the profile saves and reads the staff ticket email switch', function (): void {
+    $model = createEntity(ClientFence\Mod\Staff\Entity\Admin::class, ['id' => 7]);
+    $di = container();
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $di['em']->allows('getConnection')->andReturn($db);
 
     $service = new Service();
-    $result = $service->getAdminIdentityArray($model);
-    expect($result)->toBeArray();
+    $service->setDi($di);
+    expect($service->getAdminIdentityArray($model)['ticket_emails'])->toBeTrue();
+    $db->executeStatement('CREATE TABLE support_staff_ticket_email_off (admin_id INTEGER PRIMARY KEY)');
+    $service->updateAdmin($model, ['ticket_emails' => '0']);
+    expect($service->getAdminIdentityArray($model)['ticket_emails'])->toBeFalse();
+    $service->updateAdmin($model, ['ticket_emails' => '1']);
+    expect($service->getAdminIdentityArray($model)['ticket_emails'])->toBeTrue();
 });
 
 test('updates admin', function (): void {

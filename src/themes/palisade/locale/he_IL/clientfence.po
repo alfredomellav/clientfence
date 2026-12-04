@@ -40888,6 +40888,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "כל הדומיינים שלכם במקום אחד. בחרו דומיין כדי לנהל את שרתי השמות שלו, את אנשי הקשר שלו ואת החידוש שלו."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "אנשי צוות משויכים"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "אנשי צוות אלה מקבלים הודעות דוא״ל על פניות חדשות ועל תשובות של לקוחות במרכז תמיכה זה. אם פנייה משויכת לאיש צוות, רק הוא מקבל הודעת דוא״ל על התשובה. אנשי הצוות זקוקים גם להרשאה לצפייה בפניות ויכולים לכבות את הודעות הדוא״ל על פניות בפרופיל שלהם."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "הודעות דוא״ל על פניות: לשלוח לי דוא״ל על פניות חדשות ועל תשובות של לקוחות במרכזי התמיכה שלי"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "הודעות דוא״ל על פניות: לשלוח לאיש צוות זה דוא״ל על פניות חדשות ועל תשובות של לקוחות במרכזי התמיכה שלו"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "דוא״ל על פתיחת פנייה: לשלוח דוא״ל ללקוח או לאורח בעת פתיחת פנייה במרכז תמיכה זה"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact החזיר :count מתוך :total שורות עבור :controller בבקשה אחת לקבלת הרשימה."

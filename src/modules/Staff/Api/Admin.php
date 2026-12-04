@@ -115,6 +115,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     /**
      * Update staff member.
      *
+     * @optional bool $ticket_emails - ClientFence core patch: send new ticket and client reply emails to this staff member (1/0)
      * @optional string $email - new email
      * @optional string $name - new name
      * @optional string $status - new status

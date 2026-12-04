@@ -36410,6 +36410,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Усі ваші домени в одному місці. Виберіть домен, щоб керувати його серверами імен, контактами та продовженням реєстрації."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Призначені співробітники"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Ці співробітники отримують листи про нові звернення та відповіді клієнтів у цій службі підтримки. Якщо звернення призначено співробітнику, лист про відповідь отримує лише він. Співробітникам також потрібен дозвіл на перегляд звернень. Листи про звернення можна вимкнути у своєму профілі."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "Листи про звернення: надсилати мені листи про нові звернення та відповіді клієнтів у моїх службах підтримки"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "Листи про звернення: надсилати цьому співробітнику листи про нові звернення та відповіді клієнтів у його службах підтримки"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "Лист про відкриття звернення: надсилати клієнту або гостю лист, коли він відкриває звернення в цій службі підтримки"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "За один запит списку HostFact повернув :count із :total рядків для :controller."

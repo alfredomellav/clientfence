@@ -36919,6 +36919,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "您的所有網域都在這裡。選取網域即可管理其名稱伺服器、聯絡人及續約。"
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "指派的員工"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "這些員工會收到此服務台的新支援單和客戶回覆的通知信。如果支援單已指派給某位員工，只有該員工會收到回覆通知信。員工也需要有檢視支援單的權限，並可在個人資料中關閉支援單通知信。"
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "支援單通知信：我的服務台有新支援單或客戶回覆時，寄送電子郵件給我"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "支援單通知信：這位員工所屬的服務台有新支援單或客戶回覆時，寄送電子郵件給該員工"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "開立支援單確認信：客戶或訪客在此服務台開立支援單時，寄送電子郵件給對方\"\"\""
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact 在一次清單請求中回傳了 :count 列 :controller 資料，共 :total 列。"

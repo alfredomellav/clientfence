@@ -34397,6 +34397,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Barcha domenlaringiz bir joyda. Nom serverlari, kontaktlar va muddatni uzaytirishni boshqarish uchun domenni tanlang."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Biriktirilgan xodimlar"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Bu xodimlar ushbu yordam xizmatidagi yangi chiptalar va mijozlarning javoblari haqida elektron xat oladi. Chipta biror xodimga biriktirilgan bo‘lsa, javob haqidagi xat faqat o‘sha xodimga yuboriladi. Xodimlarga chiptalarni ko‘rish ruxsati ham kerak. Ular o‘z profilida chiptalar haqidagi xatlarni o‘chirib qo‘yishi mumkin."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "Chiptalar haqidagi xatlar: yordam xizmatlarimdagi yangi chiptalar va mijozlarning javoblari haqida menga elektron xat yuborish"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "Chiptalar haqidagi xatlar: bu xodimga u ishlaydigan yordam xizmatlaridagi yangi chiptalar va mijozlarning javoblari haqida elektron xat yuborish"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "Chipta ochilgani haqidagi xat: mijoz yoki mehmon ushbu yordam xizmatida chipta ochganda unga elektron xat yuborish"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact bitta ro‘yxat so‘rovida :controller uchun jami :total qatordan :count tasini qaytardi."

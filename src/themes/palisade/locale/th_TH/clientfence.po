@@ -34092,6 +34092,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "โดเมนทั้งหมดของคุณอยู่ที่นี่ เลือกโดเมนเพื่อจัดการเนมเซิร์ฟเวอร์ ผู้ติดต่อ และการต่ออายุ"
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "พนักงานที่ได้รับมอบหมาย"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "พนักงานเหล่านี้จะได้รับอีเมลเกี่ยวกับคำขอสนับสนุนใหม่และการตอบกลับของลูกค้าในฝ่ายช่วยเหลือนี้ หากมอบหมายคำขอสนับสนุนให้พนักงานแล้ว เฉพาะพนักงานคนนั้นจะได้รับอีเมลเมื่อมีการตอบกลับ พนักงานต้องมีสิทธิ์ดูคำขอสนับสนุนด้วย และสามารถปิดอีเมลเกี่ยวกับคำขอสนับสนุนได้ในโปรไฟล์ของตน"
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "อีเมลเกี่ยวกับคำขอสนับสนุน: ส่งอีเมลถึงฉันเมื่อมีคำขอสนับสนุนใหม่หรือการตอบกลับจากลูกค้าในฝ่ายช่วยเหลือของฉัน"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "อีเมลเกี่ยวกับคำขอสนับสนุน: ส่งอีเมลถึงพนักงานคนนี้เมื่อมีคำขอสนับสนุนใหม่หรือการตอบกลับจากลูกค้าในฝ่ายช่วยเหลือที่พนักงานคนนี้ดูแล"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "อีเมลยืนยันการเปิดคำขอสนับสนุน: ส่งอีเมลถึงลูกค้าหรือผู้เยี่ยมชมเมื่อเปิดคำขอสนับสนุนในฝ่ายช่วยเหลือนี้"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact ส่งคืนข้อมูล :controller จำนวน :count แถวจากทั้งหมด :total แถวในการขอรายการครั้งเดียว"

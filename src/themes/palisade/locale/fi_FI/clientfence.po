@@ -36814,6 +36814,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Kaikki verkkotunnuksesi yhdessä paikassa. Valitse verkkotunnus, jonka nimipalvelimia, yhteyshenkilöitä ja uusimista haluat hallita."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Nimetyt henkilökunnan jäsenet"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Nämä henkilökunnan jäsenet saavat sähköpostia tämän tukipalvelun uusista tukipyynnöistä ja asiakkaiden vastauksista. Jos tukipyyntö on osoitettu tietylle henkilölle, vain hän saa vastauksesta sähköpostia. Henkilökunnan jäsenet tarvitsevat myös oikeuden tarkastella tukipyyntöjä. He voivat poistaa tukipyyntöjä koskevat sähköpostit käytöstä profiilissaan."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "Tukipyyntöjä koskevat sähköpostit: lähetä minulle sähköpostia tukipalvelujeni uusista tukipyynnöistä ja asiakkaiden vastauksista"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "Tukipyyntöjä koskevat sähköpostit: lähetä tälle henkilökunnan jäsenelle sähköpostia hänen tukipalvelujensa uusista tukipyynnöistä ja asiakkaiden vastauksista"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "Sähköposti tukipyynnön avaamisesta: lähetä asiakkaalle tai vieraalle sähköpostia, kun hän avaa tukipyynnön tässä tukipalvelussa"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact palautti yhdellä luettelokyselyllä :count riviä kohteen :controller yhteensä :total rivistä."

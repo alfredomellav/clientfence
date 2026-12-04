@@ -543,30 +543,32 @@ test('helpdesk get pairs', function (): void {
     expect($result)->toBeArray();
 });
 
-test('helpdesk get', function (): void {
-    $api = apiEndpoint(new ClientFence\Mod\Support\Api\Admin());
-    $repoMock = Mockery::mock(HelpdeskRepository::class);
-    $repoMock->shouldReceive('find')
-        ->atLeast()->once()
-        ->andReturn(adminHelpdeskFixture());
-
-    $serviceMock = Mockery::mock(ClientFence\Mod\Support\Service::class)->makePartial();
-    $serviceMock->shouldReceive('getHelpdeskRepository')->atLeast()->once()
-        ->andReturn($repoMock);
-
+test('helpdesk update stores only unticked active staff, keeps an inactive member\'s choice and returns its ticket email settings', function (array $ticked, array $off): void {
     $di = container();
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $di['em']->allows('getConnection')->andReturn($db);
+    $db->executeStatement('CREATE TABLE admin (id INTEGER PRIMARY KEY, name TEXT, status TEXT, system_name TEXT)');
+    $db->executeStatement("INSERT INTO admin VALUES (1, 'A', 'active', NULL), (2, 'B', 'active', NULL), (3, 'C', 'inactive', NULL), (4, 'Cron', 'active', 'cron')");
+    $service = new ClientFence\Mod\Support\Service();
+    $service->setDi($di);
+    $service->getHelpdeskRepository()->allows('find')->with(1)->andReturn(adminHelpdeskFixture());
+    $api = apiEndpoint(new ClientFence\Mod\Support\Api\Admin());
     $api->setDi($di);
-
-    $api->setService($serviceMock);
+    $api->setService($service);
     $api->setIdentity(new Model_Admin());
 
-    $data = [
-        'id' => 1,
-    ];
-    $result = $api->helpdesk_get($data);
-
-    expect($result)->toBeArray();
-});
+    expect($api->helpdesk_get(['id' => 1]))->toMatchArray(['staff_off' => [], 'sends_open_email' => true]);
+    $db->executeStatement('CREATE TABLE support_helpdesk_staff_off (helpdesk_id INTEGER, admin_id INTEGER, PRIMARY KEY (helpdesk_id, admin_id))');
+    $db->executeStatement('CREATE TABLE support_helpdesk_no_open_email (helpdesk_id INTEGER PRIMARY KEY)');
+    $db->insert('support_helpdesk_staff_off', ['helpdesk_id' => 1, 'admin_id' => 1]);
+    $db->insert('support_helpdesk_staff_off', ['helpdesk_id' => 1, 'admin_id' => 3]);
+    $api->helpdesk_update(['id' => 1, 'staff' => $ticked, 'sends_open_email' => '0']);
+    expect($api->helpdesk_get(['id' => 1]))->toMatchArray(['staff_off' => $off, 'sends_open_email' => false]);
+})->with([
+    'one ticked staff member and an unknown ID' => [['1', '999'], [2, 3]],
+    'nobody ticked' => [[], [1, 2, 3]],
+]);
 
 test('helpdesk update', function (): void {
     $api = apiEndpoint(new ClientFence\Mod\Support\Api\Admin());

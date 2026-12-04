@@ -35622,6 +35622,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Todos sus dominios en un solo lugar. Seleccione uno para gestionar sus servidores de nombres, sus contactos y su renovación."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Personal asignado"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Estas personas reciben correos sobre los tickets nuevos y las respuestas de los clientes en este centro de ayuda. Si el ticket está asignado a alguien, solo esa persona recibe el correo sobre la respuesta. El personal también necesita permiso para ver los tickets y puede desactivar los correos sobre tickets desde su perfil."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "Correos sobre tickets: enviarme un correo sobre los tickets nuevos y las respuestas de los clientes en mis centros de ayuda"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "Correos sobre tickets: enviar a este miembro del personal un correo sobre los tickets nuevos y las respuestas de los clientes en sus centros de ayuda"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "Correo de apertura de ticket: enviar un correo al cliente o invitado cuando abra un ticket en este centro de ayuda"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact devolvió :count de las :total filas de :controller en una sola consulta a la lista."

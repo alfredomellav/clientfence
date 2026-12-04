@@ -40057,6 +40057,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Vse vaše domene na enem mestu. Izberite domeno, da uredite njene imenske strežnike, kontakte in podaljšanje."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Dodeljeni člani osebja"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Ti člani osebja prejemajo e-pošto o novih zahtevkih in odgovorih strank v tem oddelku za podporo. Če je zahtevek komu dodeljen, e-pošto o odgovoru prejme le ta član osebja. Člani osebja potrebujejo tudi dovoljenje za ogled zahtevkov. E-pošto o zahtevkih lahko izklopijo v svojem profilu."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "E-pošta o zahtevkih: po e-pošti me obveščaj o novih zahtevkih in odgovorih strank v mojih oddelkih za podporo"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "E-pošta o zahtevkih: tega člana osebja po e-pošti obveščaj o novih zahtevkih in odgovorih strank v njegovih oddelkih za podporo"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "E-pošta ob odprtju zahtevka: pošlji e-pošto stranki ali gostu, ko odpre zahtevek v tem oddelku za podporo"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact je z eno zahtevo za seznam vrnil :count od skupno :total vrstic za :controller."

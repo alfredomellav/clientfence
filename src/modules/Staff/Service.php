@@ -17,7 +17,6 @@ use ClientFence\Mod\Staff\Entity\AdminGroupMember;
 use ClientFence\Mod\Staff\Entity\AdminPasswordReset;
 use ClientFence\Mod\Staff\Repository\AdminGroupMemberRepository;
 use ClientFence\Mod\Staff\Repository\AdminGroupRepository;
-use ClientFence\Mod\Support\Entity\Helpdesk;
 use ClientFence\Mod\Support\Entity\SupportTicket;
 use ClientFence\i18n;
 use ClientFence\InjectionAwareInterface;
@@ -320,20 +319,7 @@ class Service implements InjectionAwareInterface
             $ticketModel = $supportTicketService->getTicketById((int) $params['id']);
             $ticket = self::getTicketEmailVars($di, $ticketModel);
 
-            $helpdeskId = $ticketModel->getSupportHelpdeskId();
-            $helpdeskModel = $helpdeskId !== null ? $di['em']->getRepository(Helpdesk::class)->find($helpdeskId) : null;
             $emailService = $di['mod_service']('email');
-            // ClientFence core patch: not to a help desk email that is an imported mailbox, where our
-            // own notices are deleted unread (Support\MailImport); staff get it as with no email.
-            if ($helpdeskModel instanceof Helpdesk && !empty($helpdeskModel->getEmail()) && !\ClientFence\Mod\Support\MailImport::isImportedAddress($di, (string) $helpdeskModel->getEmail())) {
-                $email = [];
-                $email['to'] = $helpdeskModel->getEmail();
-                $email['code'] = 'mod_support_helpdesk_ticket_open';
-                $email['ticket'] = $ticket;
-                $emailService->sendTemplate($email);
-
-                return;
-            }
 
             $email = [];
             $email['to_staff'] = true;
@@ -341,6 +327,8 @@ class Service implements InjectionAwareInterface
             $email['to_staff_permission'] = ['support', 'view'];
             // ClientFence core patch: a new ticket's email goes only to the staff who may view its site.
             $email['to_staff_record'] = ['ticket', (int) $params['id']];
+            // ClientFence core patch: a new ticket goes to the help desk's subscribed staff.
+            $email['to_staff_helpdesk'] = [$ticketModel->getSupportHelpdeskId(), null];
             $email['code'] = 'mod_staff_ticket_open';
             $email['ticket'] = $ticket;
             $emailService->sendTemplate($email);
@@ -365,6 +353,9 @@ class Service implements InjectionAwareInterface
             $email['to_staff_permission'] = ['support', 'view'];
             // ClientFence core patch: a ticket reply's email goes only to the staff who may view its site.
             $email['to_staff_record'] = ['ticket', (int) $params['id']];
+            // ClientFence core patch: a reply to an assigned ticket goes only to its assignee (their own switch, not the help desk's list, as WHMCS).
+            $assignee = \ClientFence\Mod\Support\TicketAssign::assignee($di, (int) $params['id']);
+            $email['to_staff_helpdesk'] = $assignee === null ? [$ticketModel->getSupportHelpdeskId(), null] : [null, [$assignee]];
             $email['code'] = 'mod_staff_ticket_reply';
             $email['ticket'] = $ticket;
 
@@ -540,6 +531,8 @@ class Service implements InjectionAwareInterface
             'status' => $model->status,
             'signature' => $model->signature,
             'timezone' => $model->timezone,
+            // ClientFence core patch: the staff edit page shares the profile's ticket email preference.
+            'ticket_emails' => \ClientFence\Mod\Support\TicketEmails::emailsOn($this->di, (int) $model->id),
             'created_at' => $model->created_at,
             'updated_at' => $model->updated_at,
             // ClientFence core patch: whether the staff member signs in with the authenticator app (Client/TwoFactor.php).
@@ -601,6 +594,11 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: staff email edits revoke reset links sent to the old address.
         if ($model->email !== $oldEmail) {
             $this->di['em']->getRepository(AdminPasswordReset::class)->deleteResetsForAdmin((int) $model->id);
+        }
+
+        // ClientFence core patch: staff edits can switch ticket notifications on or off.
+        if (array_key_exists('ticket_emails', $data)) {
+            \ClientFence\Mod\Support\TicketEmails::saveEmailsOn($this->di, (int) $model->id, (bool) $data['ticket_emails']);
         }
 
         if ($model->status !== \Model_Admin::STATUS_ACTIVE && $previousStatus === \Model_Admin::STATUS_ACTIVE) {

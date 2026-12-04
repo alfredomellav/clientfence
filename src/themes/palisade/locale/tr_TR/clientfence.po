@@ -34024,6 +34024,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Tüm alan adlarınız bir arada. Ad sunucularını, kişileri ve yenilemeyi yönetmek için bir alan adı seçin."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Atanan personel"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Bu personel, bu yardım masasındaki yeni talepler ve müşteri yanıtları hakkında e-posta alır. Bir talep birine atanmışsa yanıtla ilgili e-postayı yalnızca o kişi alır. Personelin ayrıca talepleri görüntüleme izni olmalıdır. Personel, profilinden talep e-postalarını kapatabilir."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "Talep e-postaları: yardım masalarımdaki yeni talepler ve müşteri yanıtları hakkında bana e-posta gönder"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "Talep e-postaları: bu personele, görevli olduğu yardım masalarındaki yeni talepler ve müşteri yanıtları hakkında e-posta gönder"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "Talep açılış e-postası: müşteri veya misafir bu yardım masasında bir talep açtığında kendisine e-posta gönder"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact, tek bir liste isteğinde :controller için toplam :total satırdan :count satır döndürdü."

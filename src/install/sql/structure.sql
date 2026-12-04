@@ -1812,6 +1812,27 @@ CREATE TABLE `support_helpdesk_feedback` (`helpdesk_id` bigint(20) NOT NULL, `fe
 CREATE TABLE `support_helpdesk_hidden` (`helpdesk_id` bigint(20) NOT NULL, `hidden_at` datetime NOT NULL, PRIMARY KEY (`helpdesk_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
+-- Table structure for table `support_helpdesk_staff_off`
+-- ClientFence core patch: staff excluded from a help desk's ticket emails.
+--
+
+CREATE TABLE `support_helpdesk_staff_off` (`helpdesk_id` bigint(20) NOT NULL, `admin_id` bigint(20) NOT NULL, PRIMARY KEY (`helpdesk_id`, `admin_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Table structure for table `support_staff_ticket_email_off`
+-- ClientFence core patch: staff who have turned off ticket emails.
+--
+
+CREATE TABLE `support_staff_ticket_email_off` (`admin_id` bigint(20) NOT NULL, PRIMARY KEY (`admin_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Table structure for table `support_helpdesk_no_open_email`
+-- ClientFence core patch: help desks that suppress ticket opened emails.
+--
+
+CREATE TABLE `support_helpdesk_no_open_email` (`helpdesk_id` bigint(20) NOT NULL, PRIMARY KEY (`helpdesk_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
 -- Table structure for table `support_kb_category_hidden` (ClientFence)
 --
 

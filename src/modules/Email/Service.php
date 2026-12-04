@@ -388,7 +388,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         unset($vars['reply_to']);
         // ClientFence core patch: `to_lang`, the language of a plain `to` address, is not a template variable.
         unset($vars['to_lang']);
-        unset($vars['to'], $vars['to_client'], $vars['to_staff'], $vars['to_staff_permission'], $vars['to_staff_record'], $vars['to_name'], $vars['from'], $vars['from_name'], $vars['to_admin'], $vars['client_billing_email']);
+        // ClientFence core patch: keep the help desk recipient filter out of template data.
+        unset($vars['to'], $vars['to_client'], $vars['to_staff'], $vars['to_staff_permission'], $vars['to_staff_record'], $vars['to_staff_helpdesk'], $vars['to_name'], $vars['from'], $vars['from_name'], $vars['to_admin'], $vars['client_billing_email']);
         unset($vars['default_description'], $vars['default_subject'], $vars['default_template'], $vars['code'], $vars['send_now'], $vars['throw_exceptions'], $vars['attachment']);
 
         // ClientFence core patch: API callers send 1/0 for these flags; sendMail() takes bool (a 1 threw a TypeError).
@@ -414,6 +415,16 @@ class Service implements \ClientFence\InjectionAwareInterface
             if (isset($data['to_staff_record'])) {
                 [$recordType, $recordId] = $data['to_staff_record'];
                 $staffList = array_values(array_filter($staffList, fn (array $member): bool => \ClientFence\Site::staffMayOpen($this->di, (string) $recordType, (int) $recordId, 'view', (int) $member['id'])));
+            }
+            // ClientFence core patch: ticket emails respect help desk membership and staff email preferences.
+            if (isset($data['to_staff_helpdesk'])) {
+                [$helpdeskId, $onlyAdminIds] = $data['to_staff_helpdesk'];
+                $staffList = array_values(array_filter($staffList, function (array $member) use ($helpdeskId, $onlyAdminIds): bool {
+                    $adminId = (int) $member['id'];
+
+                    return ($onlyAdminIds === null || in_array($adminId, $onlyAdminIds, true))
+                        && \ClientFence\Mod\Support\TicketEmails::receives($this->di, $adminId, $helpdeskId);
+                }));
             }
             $staff = ['list' => $staffList];
             if ($staffList !== []) {

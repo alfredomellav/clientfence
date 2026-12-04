@@ -40041,6 +40041,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "आपके सभी डोमेन नाम यहाँ हैं। किसी डोमेन के नेमसर्वर, संपर्क और नवीनीकरण को प्रबंधित करने के लिए उसे चुनें।"
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "नियुक्त स्टाफ़"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "इस हेल्प डेस्क में नए टिकटों और क्लाइंट के जवाबों की सूचना इन्हें ईमेल से मिलती है। अगर टिकट किसी स्टाफ़ सदस्य को सौंपा गया है, तो जवाब की सूचना सिर्फ़ उसी सदस्य को मिलती है। स्टाफ़ को टिकट देखने की अनुमति भी चाहिए। वे अपनी प्रोफ़ाइल में टिकट संबंधी ईमेल बंद कर सकते हैं।"
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "टिकट संबंधी ईमेल: मेरी हेल्प डेस्क में नए टिकटों और क्लाइंट के जवाबों की सूचना मुझे ईमेल से दें"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "टिकट संबंधी ईमेल: इस स्टाफ़ सदस्य की हेल्प डेस्क में नए टिकटों और क्लाइंट के जवाबों की सूचना इन्हें ईमेल से दें"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "टिकट खुलने की पुष्टि: इस हेल्प डेस्क में टिकट खोलने पर क्लाइंट या अतिथि को ईमेल भेजें"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "सूची के लिए एक अनुरोध में HostFact ने :controller की कुल :total पंक्तियों में से :count पंक्तियाँ लौटाईं।"

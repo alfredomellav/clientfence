@@ -40033,6 +40033,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "모든 도메인 이름을 한곳에서 확인하세요. 도메인을 선택하면 네임서버, 연락처 및 갱신을 관리할 수 있습니다."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "담당 직원"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "이 직원들은 이 헬프 데스크의 새 티켓과 고객 답변을 이메일로 안내받습니다. 담당자가 지정된 티켓의 답변 알림은 해당 직원만 받습니다. 직원에게는 티켓 조회 권한도 필요하며, 각자 프로필에서 티켓 이메일을 끌 수 있습니다."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "티켓 이메일: 내가 담당하는 헬프 데스크의 새 티켓과 고객 답변을 이메일로 받기"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "티켓 이메일: 이 직원이 담당하는 헬프 데스크의 새 티켓과 고객 답변을 해당 직원에게 이메일로 알림"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "티켓 접수 확인 이메일: 고객 또는 게스트가 이 헬프 데스크에 티켓을 등록하면 확인 이메일 보내기"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact가 한 번의 목록 요청에서 :controller 유형의 전체 :total행 중 :count행을 반환했습니다."

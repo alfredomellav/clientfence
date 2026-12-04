@@ -40049,6 +40049,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Vaše domény na jednom mieste. Vyberte doménu, ak chcete spravovať jej menné servery, kontakty a obnovenie."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Priradení členovia personálu"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Títo členovia personálu dostávajú e-maily o nových tiketoch a odpovediach klientov v tomto oddelení podpory. Ak je tiket niekomu priradený, e-mail o odpovedi dostane iba daný člen personálu. Členovia personálu potrebujú aj oprávnenie na zobrazenie tiketov. E-maily o tiketoch si môžu vypnúť vo svojom profile."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "E-maily o tiketoch: posielať mi e-maily o nových tiketoch a odpovediach klientov v mojich oddeleniach podpory"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "E-maily o tiketoch: posielať tomuto členovi personálu e-maily o nových tiketoch a odpovediach klientov v jeho oddeleniach podpory"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "E-mail o otvorení tiketu: poslať klientovi alebo hosťovi e-mail, keď otvorí tiket v tomto oddelení podpory"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact pri jednej požiadavke na výpis vrátil :count z celkového počtu :total riadkov pre :controller."

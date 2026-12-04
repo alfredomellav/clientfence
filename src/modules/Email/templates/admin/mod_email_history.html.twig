@@ -123,10 +123,11 @@
                     <input class="form-check-input m-0 align-middle batch-delete-master-checkbox" type="checkbox">
                 </th>
                 {% endif %}
+                {# ClientFence core patch: Date first and with the time, as the email import log (forum). #}
+                <th>{{ 'Date'|trans }}</th>
                 <th>{{ 'To'|trans }}</th>
                 <th>{{ 'From'|trans }}</th>
                 <th>{{ 'Subject'|trans }}</th>
-                <th>{{ 'Date'|trans }}</th>
                 <th class="w-1"></th>
             </tr>
         </thead>
@@ -139,12 +140,12 @@
                 <input class="form-check-input m-0 align-middle batch-delete-checkbox" type="checkbox" data-item-id="{{ email.id }}">
             </td>
             {% endif %}
+            <td>{{ email.created_at|format_datetime }}</td>
             <td>{{ email.recipients }}</td>
             <td>{{ email.sender }}</td>
             <td>
                 <a href='{{ "email/#{email.id}"|url }}'><bdi>{{ email.subject|truncate(40) }}</bdi></a>
             </td>
-            <td>{{ email.created_at|format_date }}</td>
             <td>
                 <button class="btn btn-icon email-preview-btn"
                     data-email-subject="{{ email.subject }}"

@@ -35789,6 +35789,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Tous vos noms de domaine au même endroit. Sélectionnez un domaine pour gérer ses serveurs de noms, ses contacts et son renouvellement."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Personnel affecté"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Ces membres du personnel reçoivent les e-mails concernant les nouveaux tickets et les réponses des clients dans ce centre d’assistance. Si le ticket est attribué à une personne, elle seule reçoit l’e-mail concernant la réponse. Les membres du personnel doivent aussi avoir le droit de consulter les tickets. Chacun peut désactiver les e-mails concernant les tickets dans son profil."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "E-mails concernant les tickets : m’envoyer un e-mail pour les nouveaux tickets et les réponses des clients dans mes centres d’assistance"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "E-mails concernant les tickets : envoyer à ce membre du personnel un e-mail pour les nouveaux tickets et les réponses des clients dans ses centres d’assistance"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "E-mail à l’ouverture d’un ticket : envoyer un e-mail au client ou à l’invité lorsqu’il ouvre un ticket dans ce centre d’assistance"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact a renvoyé :count lignes sur :total pour :controller en une seule requête de liste."

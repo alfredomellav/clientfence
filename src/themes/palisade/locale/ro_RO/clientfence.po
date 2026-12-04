@@ -35871,6 +35871,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Toate numele de domeniu într-un singur loc. Selectați un domeniu pentru a-i gestiona nameserverele, contactele și reînnoirea."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Personal alocat"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Acești membri ai personalului primesc e-mailuri despre tichetele noi și răspunsurile clienților din acest helpdesk. Dacă tichetul este deja alocat cuiva, doar persoana respectivă primește e-mailul despre răspuns. Membrii personalului au nevoie și de permisiunea de a vedea tichetele și pot dezactiva e-mailurile despre tichete din propriul profil."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "E-mailuri despre tichete: trimite-mi e-mailuri despre tichetele noi și răspunsurile clienților din helpdesk-urile mele"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "E-mailuri despre tichete: trimite acestui membru al personalului e-mailuri despre tichetele noi și răspunsurile clienților din helpdesk-urile de care se ocupă"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "Confirmare de deschidere a tichetului: trimite un e-mail clientului sau vizitatorului când deschide un tichet în acest helpdesk"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact a returnat :count din cele :total de rânduri pentru :controller într-o singură cerere de listare."

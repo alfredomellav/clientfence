@@ -36527,6 +36527,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Semua nama domain Anda ada di sini. Pilih domain untuk mengelola nameserver, kontak, dan perpanjangannya."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Staf yang ditugaskan"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Staf ini menerima email tentang tiket baru dan balasan klien di pusat bantuan ini. Jika tiket sudah ditugaskan kepada seorang staf, hanya staf tersebut yang menerima email tentang balasannya. Staf juga memerlukan izin untuk melihat tiket dan dapat menonaktifkan email tiket di profil masing-masing."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "Email tiket: kirimi saya email tentang tiket baru dan balasan klien di pusat bantuan saya"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "Email tiket: kirimi staf ini email tentang tiket baru dan balasan klien di pusat bantuan yang ditanganinya"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "Email konfirmasi pembukaan tiket: kirimi klien atau tamu email saat mereka membuka tiket di pusat bantuan ini"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact mengembalikan :count dari total :total baris untuk :controller dalam satu permintaan daftar."

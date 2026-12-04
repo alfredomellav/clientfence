@@ -889,7 +889,7 @@
     },
     {
         "file": "modules/Staff/Service.php",
-        "done": "\\ClientFence\\Mod\\Support\\MailImport::isImportedAddress($di, (string) $helpdeskModel->getEmail())"
+        "done": "ClientFence core patch: a new ticket goes to the help desk's subscribed staff."
     },
     {
         "file": "modules/Support/Controller/Admin.php",
@@ -12198,5 +12198,113 @@
     {
         "file": "modules/Index/Service.php",
         "done": "ClientFence core patch: the same list without domains, for themes that list domains on their own page."
+    },
+    {
+        "file": "install/sql/structure.sql",
+        "done": "ClientFence core patch: staff excluded from a help desk's ticket emails."
+    },
+    {
+        "file": "install/sql/structure.sql",
+        "done": "ClientFence core patch: staff who have turned off ticket emails."
+    },
+    {
+        "file": "install/sql/structure.sql",
+        "done": "ClientFence core patch: help desks that suppress ticket opened emails."
+    },
+    {
+        "file": "modules/Clientfence/Service.php",
+        "done": "ClientFence core patch: ticket email opt-outs belong to Support."
+    },
+    {
+        "file": "modules/Clientfence/schema.json",
+        "done": "ClientFence core patch: help desk and staff ticket email opt-outs."
+    },
+    {
+        "file": "modules/Email/Service.php",
+        "done": "ClientFence core patch: keep the help desk recipient filter out of template data."
+    },
+    {
+        "file": "modules/Email/Service.php",
+        "done": "ClientFence core patch: ticket emails respect help desk membership and staff email preferences."
+    },
+    {
+        "file": "modules/Profile/Api/Admin.php",
+        "done": "ClientFence core patch: receive new ticket and client reply emails (1/0)"
+    },
+    {
+        "file": "modules/Profile/Service.php",
+        "done": "ClientFence core patch: staff can switch their own ticket notifications on or off."
+    },
+    {
+        "file": "modules/Profile/Service.php",
+        "done": "ClientFence core patch: show the ticket email preference on the staff profile."
+    },
+    {
+        "file": "modules/Staff/Api/Admin.php",
+        "done": "ClientFence core patch: send new ticket and client reply emails to this staff member (1/0)"
+    },
+    {
+        "file": "modules/Staff/Service.php",
+        "done": "ClientFence core patch: a reply to an assigned ticket goes only to its assignee (their own switch, not the help desk's list, as WHMCS)."
+    },
+    {
+        "file": "modules/Staff/Service.php",
+        "done": "ClientFence core patch: the staff edit page shares the profile's ticket email preference."
+    },
+    {
+        "file": "modules/Staff/Service.php",
+        "done": "ClientFence core patch: staff edits can switch ticket notifications on or off."
+    },
+    {
+        "file": "modules/Support/Api/Admin.php",
+        "done": "ClientFence core patch: the help desk form shows its staff exclusions and ticket opened email setting."
+    },
+    {
+        "file": "modules/Support/Api/Admin.php",
+        "done": "ClientFence core patch: IDs of active staff selected for this help desk's ticket emails"
+    },
+    {
+        "file": "modules/Support/Api/Admin.php",
+        "done": "ClientFence core patch: send the client or guest the ticket opened email (1/0)"
+    },
+    {
+        "file": "modules/Support/Service.php",
+        "done": "ClientFence core patch: a help desk can suppress the client's or guest's ticket opened email."
+    },
+    {
+        "file": "modules/Support/Service.php",
+        "done": "ClientFence core patch: an empty staff selection opts everyone currently active out of this desk."
+    },
+    {
+        "file": "modules/Support/Service.php",
+        "done": "ClientFence core patch: each help desk controls its ticket opened email."
+    },
+    {
+        "file": "modules/Email/templates/admin/mod_email_history.html.twig",
+        "done": "ClientFence core patch: Date first and with the time, as the email import log (forum)."
+    },
+    {
+        "file": "modules/Email/templates/admin/mod_email_details.html.twig",
+        "done": "ClientFence core patch: the time too, as the email history."
+    },
+    {
+        "file": "modules/Email/templates/admin/mod_email_settings.html.twig",
+        "done": "ClientFence core patch: the time too, as the email history."
+    },
+    {
+        "file": "modules/Client/templates/admin/mod_client_manage.html.twig",
+        "done": "ClientFence core patch: Date first, as the email history and the email import log."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_helpdesk.html.twig",
+        "done": "ClientFence core patch: the help desk's ticket emails, as WHMCS's \"No Autoresponder\" and \"Assigned Admin Users\" (Support/TicketEmails.php)."
+    },
+    {
+        "file": "modules/Staff/templates/admin/mod_staff_profile.html.twig",
+        "done": "ClientFence core patch: the staff member's ticket emails, as WHMCS's \"Enable Ticket Notifications\" (Support/TicketEmails.php)."
+    },
+    {
+        "file": "modules/Staff/templates/admin/mod_staff_manage.html.twig",
+        "done": "ClientFence core patch: the staff member's ticket emails, as WHMCS's \"Enable Ticket Notifications\" (Support/TicketEmails.php)."
     }
 ]

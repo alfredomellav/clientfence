@@ -444,6 +444,9 @@ class Admin extends \ClientFence\Api\AbstractApi
         $helpdesk['feedback_request'] = \ClientFence\Mod\Support\TicketFeedback::helpdeskOn($this->getDi(), (int) $model->getId());
         // ClientFence core patch: whether clients see the help desk (HiddenHelpdesks).
         $helpdesk['hidden'] = \ClientFence\Mod\Support\HiddenHelpdesks::isHidden($this->getDi(), (int) $model->getId());
+        // ClientFence core patch: the help desk form shows its staff exclusions and ticket opened email setting.
+        $helpdesk['staff_off'] = \ClientFence\Mod\Support\TicketEmails::staffOff($this->getDi(), (int) $model->getId());
+        $helpdesk['sends_open_email'] = \ClientFence\Mod\Support\TicketEmails::sendsOpenEmail($this->getDi(), (int) $model->getId());
 
         return \ClientFence\Mod\Clientfence\Service::withHelpdeskGreeting($this->getDi(), $helpdesk, $this->getIdentity());
     }
@@ -451,6 +454,8 @@ class Admin extends \ClientFence\Api\AbstractApi
     /**
      * Update helpdesk parameters.
      *
+     * @optional array $staff - ClientFence core patch: IDs of active staff selected for this help desk's ticket emails
+     * @optional bool $sends_open_email - ClientFence core patch: send the client or guest the ticket opened email (1/0)
      * @optional string $name - helpdesk name
      * @optional string $email - helpdesk email
      * @optional string $can_reopen - flag to enable/disable ability to reopen closed tickets

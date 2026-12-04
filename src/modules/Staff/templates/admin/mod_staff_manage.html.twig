@@ -110,6 +110,16 @@
 										<label class="form-label" for="textareaSignature">{{ 'Signature'|trans }}</label>
 										<textarea class="form-control" id="textareaSignature" name="signature" rows="2">{{ staff.signature }}</textarea>
 									</div>
+									{# ClientFence core patch: the staff member's ticket emails, as WHMCS's "Enable Ticket Notifications" (Support/TicketEmails.php). #}
+									{% if staff.ticket_emails is defined %}
+									<div class="col-12">
+										<label class="form-check form-switch form-switch-2 mb-0">
+											<input name="ticket_emails" type="hidden" value="0">
+											<input class="form-check-input" name="ticket_emails" type="checkbox" value="1"{% if staff.ticket_emails %} checked{% endif %}>
+											<span class="form-check-label">{{ 'Ticket emails: email this staff member about new tickets and client replies in their help desks'|trans }}</span>
+										</label>
+									</div>
+									{% endif %}
 								</div>
 								<input type="hidden" name="id" value="{{ staff.id }}">
 							{% endblock %}

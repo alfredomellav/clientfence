@@ -401,7 +401,8 @@
                                         {{ queuedEmail.tries }} / {{ params.cancel_after|default(5) }}
                                     </td>
                                     <td>
-                                        {{ queuedEmail.created_at|format_date }}
+                                        {# ClientFence core patch: the time too, as the email history. #}
+                                        {{ queuedEmail.created_at|format_datetime }}
                                     </td>
                                     <td>
                                         {{ queuedEmail.updated_at|format_date }}

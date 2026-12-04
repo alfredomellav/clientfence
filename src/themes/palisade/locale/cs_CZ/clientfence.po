@@ -36146,6 +36146,27 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr "Vaše domény na jednom místě. Vyberte doménu, u které chcete spravovat jmenné servery, kontakty a prodloužení."
 
 # To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Přiřazení zaměstnanci"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Tito zaměstnanci dostávají e-maily o nových tiketech a odpovědích klientů v tomto helpdesku. Pokud je tiket někomu přiřazen, e-mail o odpovědi dostane jen daný zaměstnanec. Zaměstnanci také potřebují oprávnění k zobrazení tiketů. E-maily o tiketech mohou vypnout ve svém profilu."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "E-maily o tiketech: zasílat mi e-maily o nových tiketech a odpovědích klientů v mých helpdescích"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "E-maily o tiketech: zasílat tomuto zaměstnanci e-maily o nových tiketech a odpovědích klientů v jeho helpdescích"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "E-mail o otevření tiketu: zaslat klientovi nebo hostovi e-mail, když v tomto helpdesku otevře tiket"
+
+# To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr "HostFact vrátil při jednom požadavku na výpis :count z celkového počtu :total řádků pro :controller."
