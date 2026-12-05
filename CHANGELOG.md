@@ -45,6 +45,7 @@ The Pro tools are in a new Pro Tools admin menu.
 - HostFact import no longer stops at the subscriptions with "Invalid filter 'sort'" ([#86](https://github.com/cPFence/clientfence/issues/86)).
 - **Openprovider:** TLDs and prices > Get it again works again (it stopped at once in 1.0.64) ([#96](https://github.com/cPFence/clientfence/issues/96)).
 - The Account Balance card no longer shows "¤0.00" for a client without a currency, and their first wallet top-up works.
+- Welcome emails for an order paid from account credit now include the service details, such as the hosting login and the licence or API key, and renewal emails show the new due date.
 - An update that stops with a PHP fatal error while its files are applied now rolls back, instead of leaving the site answering 503.
 - Staff downloads of client files, ID documents, ticket attachments and receipts check that the staff member may view that record.
 - Staff cannot delete an invoice while a bank payment of it is clearing.
