@@ -595,6 +595,7 @@ class UpdatePatcher implements InjectionAwareInterface
             135 => 'patch135',
             136 => 'patch136',
             137 => 'patch137',
+            138 => 'patch138',
         ];
         ksort($patches, SORT_NATURAL);
 
@@ -2796,6 +2797,12 @@ class UpdatePatcher implements InjectionAwareInterface
     // 134: no longer used.
     private function patch134(): void
     {
+    }
+
+    private function patch138(): void
+    {
+        // ClientFence core patch: waiting cancellation requests of orders deleted earlier are closed (Orders > Cancellation requests listed missing orders).
+        $this->executeSql("UPDATE `client_order_cancel_request` SET `status` = 'stopped', `updated_at` = NOW() WHERE `status` = 'pending' AND `client_order_id` NOT IN (SELECT `id` FROM `client_order`)");
     }
 
     private function patch137(): void

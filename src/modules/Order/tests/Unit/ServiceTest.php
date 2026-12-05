@@ -3183,7 +3183,7 @@ test('a cancellation scheduled at the period end covers the active addons, and t
         ->and($master->status)->toBe(Order::STATUS_CANCELED);
 });
 
-// ClientFence: deleting an order cancels its open renewal and waiting upgrade invoices.
+// ClientFence: deleting an order cancels its open renewal and waiting upgrade invoices and closes its cancellation request.
 test('deleteFromOrder cancels subscriptions before deletion and cancels open invoices', function (): void {
     $order = orderServiceCreateLegacyOrderModel(10);
     $order->status = Order::STATUS_ACTIVE;
@@ -3192,6 +3192,8 @@ test('deleteFromOrder cancels subscriptions before deletion and cancels open inv
     $dbal->shouldReceive('update')->once()->with('invoice', Mockery::on(fn (array $v): bool => $v['status'] === Model_Invoice::STATUS_CANCELED), ['id' => 40, 'status' => Model_Invoice::STATUS_UNPAID]);
     $dbal->shouldReceive('update')->once()->with('client_order_upgrade', Mockery::on(fn (array $v): bool => $v['error'] === 'The order was deleted.'), Mockery::any());
     $dbal->shouldReceive('executeStatement')->once()->with(Mockery::pattern('/^UPDATE invoice i SET i.status = :canceled/'), Mockery::on(fn (array $p): bool => $p['order_id'] === '10'));
+    // Its waiting cancellation request is closed (Orders > Cancellation requests listed a missing order).
+    $dbal->shouldReceive('update')->once()->with('client_order_cancel_request', Mockery::on(fn (array $v): bool => $v['status'] === 'stopped'), ['client_order_id' => 10, 'status' => 'pending']);
     $subscriptionService = Mockery::mock(ClientFence\Mod\Invoice\ServiceSubscription::class);
     $subscriptionService->shouldReceive('cancelForOrder')->once()->with($order)->globally()->ordered()->andReturn(1);
     $di = container();
@@ -4740,6 +4742,7 @@ test('staff deleting a pending order cancel its own unpaid first invoice and tak
     $dbal->shouldReceive('fetchAllAssociative')->andReturn([]);
     $dbal->shouldReceive('fetchFirstColumn')->andReturnUsing(fn (string $sql, array $params = [], array $types = []): array => $db->fetchFirstColumn($sql, $params, $types));
     $dbal->shouldReceive('executeStatement')->andReturnUsing(fn (string $sql, array $params = []): int => $db->executeStatement(str_replace(['UPDATE invoice i SET i.status', 'i.updated_at ='], ['UPDATE invoice AS i SET status', 'updated_at ='], $sql), $params));
+    $dbal->shouldReceive('update')->with('client_order_cancel_request', Mockery::any(), ['client_order_id' => 7, 'status' => 'pending'])->andReturn(0);
     $subscriptions = Mockery::mock(ClientFence\Mod\Invoice\ServiceSubscription::class);
     $subscriptions->shouldReceive('cancelForOrder')->andReturn(0);
     $di = container();

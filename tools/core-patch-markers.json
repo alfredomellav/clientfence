@@ -12318,5 +12318,13 @@
     {
         "file": "modules/Email/templates/admin/mod_email_settings.html.twig",
         "done": "ClientFence core patch: the time of the last change too."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch: a waiting cancellation request of a deleted order is closed, not listed for a missing order."
+    },
+    {
+        "file": "library/ClientFence/UpdatePatcher.php",
+        "done": "ClientFence core patch: waiting cancellation requests of orders deleted earlier are closed (Orders > Cancellation requests listed missing orders)."
     }
 ]

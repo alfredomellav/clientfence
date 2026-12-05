@@ -2551,6 +2551,8 @@ class Service implements InjectionAwareInterface
 
         $productService = $this->di['mod_service']('Product');
         $productService->releaseReservedPromoRedemptionsForOrder($order, 'order_deleted');
+        // ClientFence core patch: a waiting cancellation request of a deleted order is closed, not listed for a missing order.
+        $this->di['dbal']->update(CancelRequests::TABLE, ['status' => CancelRequests::STATUS_STOPPED, 'updated_at' => date('Y-m-d H:i:s')], ['client_order_id' => $orderId, 'status' => CancelRequests::STATUS_PENDING]);
         $this->rmClientOrderStatusByOrder($order);
         $this->rmOrder($order);
 

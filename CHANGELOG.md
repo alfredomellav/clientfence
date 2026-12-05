@@ -49,6 +49,7 @@ The Pro tools are in a new Pro Tools admin menu.
 - An update that stops with a PHP fatal error while its files are applied now rolls back, instead of leaving the site answering 503.
 - Staff downloads of client files, ID documents, ticket attachments and receipts check that the staff member may view that record.
 - Staff cannot delete an invoice while a bank payment of it is clearing.
+- Deleting an order now also closes its waiting cancellation request, so Orders > Cancellation requests no longer lists an order that is gone.
 - ResellerClub and Namecheap write their full replies, with transfer codes and contacts, to the activity log only when debug logging is on.
 - Sign-in sessions: a session ID the site never issued is replaced.
 - Staff whose role allows Products but not Orders can open product pages (they got "You do not have access to the order module").
