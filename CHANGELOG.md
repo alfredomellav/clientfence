@@ -39,6 +39,9 @@ The Pro tools are in a new Pro Tools admin menu.
 - **Openprovider:** TLDs and prices > Get it again asks for 75 TLDs per request instead of 25, so it finishes sooner ([#96](https://github.com/cPFence/clientfence/issues/96)).
 - The select all box of admin lists unticks when a row is unticked.
 - Button labels that meant something else in Italian, Russian, Arabic, Persian, Hungarian, Thai, Ukrainian and Traditional Chinese are corrected.
+- System > Settings > ClientFence Pro: installed modules link to their page, their settings or their guide, and the licence key can be changed while the licence is active.
+- For accounts without a control panel sign-in, the hosting activation email leaves out the control panel part, says "account" instead of "hosting account" and points to the client area.
+- Staff pages say "Main site" instead of "Primary site".
 
 ### Fixed
 
@@ -54,6 +57,8 @@ The Pro tools are in a new Pro Tools admin menu.
 - Sign-in sessions: a session ID the site never issued is replaced.
 - Staff whose role allows Products but not Orders can open product pages (they got "You do not have access to the order module").
 - In Arabic and other right-to-left languages, long mailbox names on the client Email tab and long domain names on the hosting cards are cut at the end on phones, so the start of the name stays visible.
+- When a domain's registrar record no longer exists, the domain actions that need it show "This domain has no registrar. Choose one in the Registrar field of the domain first." instead of a PHP error, and its order can be deleted.
+- Search pickers on staff forms (client, staff and affiliate) no longer show their placeholder next to the chosen value.
 
 ## 1.0.64 (2026-12-01)
 
