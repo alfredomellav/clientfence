@@ -36399,3 +36399,20 @@ msgstr "A HostFact egyetlen listalekérdezésben összesen :total darab :control
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Free trial"
 msgstr "Ingyenes próba"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr "Útmutató"
+
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr "Elsődleges webhely"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
+msgstr "Jelszót soha nem küldünk e-mailben. Fiókja kezeléséhez jelentkezzen be az ügyfélfelületre."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
+msgstr "A fiók korlátjáig"

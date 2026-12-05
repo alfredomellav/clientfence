@@ -34,7 +34,9 @@
 			</td></tr>
 		</table>
 		{% endif %}
-		{% if service.server.cpanel_url|default('') or service.username|default('') %}
+		{# ClientFence core patch: an account without the control panel sign-in (service.panel_login false) gets no Control panel section. #}
+		{% set panel_login = service.panel_login ?? true %}
+		{% if panel_login and (service.server.cpanel_url|default('') or service.username|default('')) %}
 		<h2 style="margin:8px 0 10px; font-size:16px; line-height:24px; color:#0c2738;">{{ 'Control panel'|trans }}</h2>
 		<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px; background-color:#f8fafc; border:1px solid #e4eaee; border-radius:12px;">
 			<tr><td height="4" style="height:4px; font-size:0; line-height:0; background-color:#14a39a; background-image:linear-gradient(90deg, #14a39a 0%, {{ guest.system_company.brand_color|default('#2563eb') }} 100%); border-radius:12px 12px 0 0;"></td></tr>
@@ -46,7 +48,7 @@
 			</td></tr>
 		</table>
 		{% endif %}
-		<p style="margin:0 0 16px;">{{ 'For your security, passwords are never sent by email. Sign in to the client area to open your control panel directly or to set a new hosting password.'|trans }}</p>
+		<p style="margin:0 0 16px;">{{ panel_login ? 'For your security, passwords are never sent by email. Sign in to the client area to open your control panel directly or to set a new hosting password.'|trans : 'Passwords are never sent by email. Sign in to the client area to manage your account.'|trans }}</p>
 		{% if service.server.name|default('') or service.server.ip|default('') or service.server.ns1|default('') or service.server.ns2|default('') or service.server.ns3|default('') or service.server.ns4|default('') or service.server.ns5|default('') %}
 		<h2 style="margin:8px 0 10px; font-size:16px; line-height:24px; color:#0c2738;">{{ 'Server and nameservers'|trans }}</h2>
 		<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px; background-color:#f8fafc; border:1px solid #e4eaee; border-radius:12px;">

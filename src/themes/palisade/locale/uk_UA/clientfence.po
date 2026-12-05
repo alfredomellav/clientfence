@@ -36439,3 +36439,20 @@ msgstr "За один запит списку HostFact повернув :count �
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Free trial"
 msgstr "Спробувати безкоштовно"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr "Посібник"
+
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr "Основний сайт"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
+msgstr "Ми ніколи не надсилаємо паролі електронною поштою. Увійдіть у клієнтську область, щоб керувати своїм обліковим записом."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
+msgstr "У межах ліміту облікового запису"

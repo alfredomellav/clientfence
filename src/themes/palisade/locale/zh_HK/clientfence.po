@@ -40062,3 +40062,20 @@ msgstr "HostFact 在一次清單請求中回傳了 :count 列 :controller 資料
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Free trial"
 msgstr "免費試用"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr "指南"
+
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr "主要網站"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
+msgstr "我們絕不會透過電郵傳送密碼。請登入客戶區管理您的帳戶。"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
+msgstr "最多可用至帳戶上限"

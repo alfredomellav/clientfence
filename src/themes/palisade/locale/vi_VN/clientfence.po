@@ -36464,3 +36464,20 @@ msgstr "Trong một lần lấy danh sách, HostFact đã trả về :count tron
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Free trial"
 msgstr "Dùng thử miễn phí"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr "Hướng dẫn"
+
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr "Trang web chính"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
+msgstr "Chúng tôi không bao giờ gửi mật khẩu qua email. Quý khách vui lòng đăng nhập vào khu vực khách hàng để quản lý tài khoản."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
+msgstr "Tối đa bằng giới hạn của tài khoản"

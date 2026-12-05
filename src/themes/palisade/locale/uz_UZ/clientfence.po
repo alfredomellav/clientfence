@@ -34426,3 +34426,20 @@ msgstr "HostFact bitta ro‘yxat so‘rovida :controller uchun jami :total qator
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Free trial"
 msgstr "Bepul sinov"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr "Qo‘llanma"
+
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr "Asosiy sayt"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
+msgstr "Parollar hech qachon elektron pochta orqali yuborilmaydi. Hisobingizni boshqarish uchun mijozlar bo‘limiga kiring."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
+msgstr "Hisob limitigacha"

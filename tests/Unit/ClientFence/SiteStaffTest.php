@@ -168,7 +168,7 @@ test('a site module names its sites for staff: the stored key, the primary site 
     $api->setDi($world->di);
 
     expect(Site::names($world->di))->toBe(['shop/b' => 'Shop B'])
-        ->and($api->sites())->toBe([Site::PRIMARY => 'Primary site', 'shop/b' => 'Shop B']);
+        ->and($api->sites())->toBe([Site::PRIMARY => 'Main site', 'shop/b' => 'Shop B']);
 });
 
 test('the staff site filter: every site, the primary site, a named site; any other value is refused', function (): void {
@@ -232,7 +232,7 @@ test('staff list rows get their site and its name; a key no module names now is 
         ['id' => 1, 'site' => 'shop/b', 'site_name' => 'Shop B'],
         ['id' => 2, 'site' => 'shop/b', 'site_name' => 'Shop B'],
         ['id' => 3, 'site' => 'gone/x', 'site_name' => 'gone/x'],
-    ])->and(Site::named($world->di, 'client', [['id' => 6]]))->toBe([['id' => 6, 'site' => null, 'site_name' => 'Primary site']]);
+    ])->and(Site::named($world->di, 'client', [['id' => 6]]))->toBe([['id' => 6, 'site' => null, 'site_name' => 'Main site']]);
 });
 
 test('while the primary site keeps its records apart, staff filters and labels count a row without its own site as the primary site\'s', function (): void {
@@ -255,7 +255,7 @@ test('while the primary site keeps its records apart, staff filters and labels c
         ->and(Site::filtered($world->di, ['key' => 'shop/b'], 'ticket', $tickets))->toBe([])
         ->and(Site::filtered($world->di, ['key' => null], 'ticket', $tickets))->toBe([1, 2])
         ->and(Site::named($world->di, 'order', [['id' => 1], ['id' => 2]]))->toBe([
-            ['id' => 1, 'site' => null, 'site_name' => 'Primary site'],
+            ['id' => 1, 'site' => null, 'site_name' => 'Main site'],
             ['id' => 2, 'site' => 'shop/b', 'site_name' => 'Shop B'],
         ]);
 });
@@ -333,7 +333,7 @@ test('Add New Order and its summary run on the chosen site; New Client Ticket to
         ->and(fn () => $orders->create_many(['client_id' => 5, 'items' => [], 'site' => 'shop/c']))->toThrow(InformationException::class, 'The client cannot use this site.');
 });
 
-test('staff on a site host still save what the forms say: "Primary site" is the primary site, "The client\'s site" the client\'s own', function (): void {
+test('staff on a site host still save what the forms say: "Main site" is the primary site, "The client\'s site" the client\'s own', function (): void {
     $world = staffSites();
     $world->db->insert('client', ['id' => 7, 'site' => null]);
     $world->db->insert('client', ['id' => 8, 'site' => null]);

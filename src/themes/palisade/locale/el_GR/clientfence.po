@@ -36500,3 +36500,20 @@ msgstr "Το HostFact επέστρεψε :count από τις :total γραμμ�
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Free trial"
 msgstr "Δωρεάν δοκιμή"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr "Οδηγός"
+
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr "Κύριος ιστότοπος"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
+msgstr "Δεν στέλνουμε ποτέ κωδικούς πρόσβασης μέσω email. Συνδεθείτε στον χώρο πελατών για να διαχειριστείτε τον λογαριασμό σας."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
+msgstr "Έως το όριο του λογαριασμού"

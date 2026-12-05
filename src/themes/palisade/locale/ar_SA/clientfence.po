@@ -35321,3 +35321,20 @@ msgstr "أرجع HostFact في طلب واحد للقائمة :count من أصل
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Free trial"
 msgstr "تجربة مجانية"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr "الدليل"
+
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr "الموقع الرئيسي"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
+msgstr "لا نرسل كلمات المرور أبدًا عبر البريد الإلكتروني. سجّل الدخول إلى منطقة العملاء لإدارة حسابك."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
+msgstr "حتى الحد المسموح به للحساب"

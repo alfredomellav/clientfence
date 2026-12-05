@@ -40070,3 +40070,20 @@ msgstr "তালিকার জন্য একটি অনুরোধে Ho
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Free trial"
 msgstr "বিনামূল্যে ট্রায়াল"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr "গাইড"
+
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr "প্রধান সাইট"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
+msgstr "আমরা কখনও ইমেইলে পাসওয়ার্ড পাঠাই না। আপনার অ্যাকাউন্ট পরিচালনা করতে ক্লায়েন্ট এরিয়ায় সাইন ইন করুন।"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
+msgstr "অ্যাকাউন্টের সীমা পর্যন্ত"

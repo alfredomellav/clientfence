@@ -12326,5 +12326,17 @@
     {
         "file": "library/ClientFence/UpdatePatcher.php",
         "done": "ClientFence core patch: waiting cancellation requests of orders deleted earlier are closed (Orders > Cancellation requests listed missing orders)."
+    },
+    {
+        "file": "modules/Servicehosting/Service.php",
+        "done": "ClientFence core patch: whether a hosting order offers the control panel sign-in"
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch: an account without the control panel sign-in gets no Control panel section in the email."
+    },
+    {
+        "file": "modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig",
+        "done": "ClientFence core patch: an account without the control panel sign-in (service.panel_login false) gets no Control panel section."
     }
 ]

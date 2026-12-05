@@ -78,6 +78,13 @@ test('a listener narrows the features of a hosting order and cannot add one', fu
         ->and(fn () => $api->change_password(['order_id' => 7, 'password' => 'Aa1!aaaaaaaa']))->toThrow(InformationException::class, 'This hosting account does not offer this feature.');
 });
 
+test('the activation email asks the same order features as the Control panel button', function (bool $narrowed): void {
+    $service = new ClientFence\Mod\Servicehosting\Service();
+    $service->setDi(hostingHooksDi(fn (string $event, array $params): ?array => $narrowed ? array_diff($params['features'], ['login']) : null));
+
+    expect($service->offersPanelLogin(7, 3))->toBe(!$narrowed);
+})->with(['a listener takes the sign-in off' => [true], 'no listener answers' => [false]]);
+
 test('a listener sets or refuses the size of a new mailbox', function (): void {
     $mailboxes = Mockery::mock(Mailboxes::class);
     $mailboxes->shouldReceive('allowance')->andReturn(['limit' => null, 'used' => 0]);

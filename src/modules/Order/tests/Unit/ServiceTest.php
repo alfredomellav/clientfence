@@ -318,6 +318,7 @@ test('the hosting activation email gives the website IP from the panel, else the
     });
     $hostingServiceMock = Mockery::mock();
     $hostingServiceMock->shouldReceive('websiteIp')->once()->with(5)->andReturn($websiteIp);
+    $hostingServiceMock->shouldReceive('offersPanelLogin')->once()->with(1, 5)->andReturn(false);
 
     $serviceMock = Mockery::mock(Service::class)->makePartial();
     $serviceMock->shouldReceive('getOrderServiceData')->andReturn(['server' => ['ip' => '198.51.100.1', 'name' => 'Panel']]);
@@ -334,7 +335,9 @@ test('the hosting activation email gives the website IP from the panel, else the
 
     Service::onAfterAdminOrderActivate($eventMock);
 
-    expect($sent['service']['server']['ip'])->toBe($shown);
+    expect($sent['service']['server']['ip'])->toBe($shown)
+        // A mailbox-only account (no control panel sign-in): the email leaves out its Control panel section.
+        ->and($sent['service']['panel_login'])->toBeFalse();
 })->with([
     'panel answers' => ['203.0.113.7', '203.0.113.7'],
     'no panel or it failed' => [null, '198.51.100.1'],

@@ -40070,3 +40070,20 @@ msgstr "सूची के लिए एक अनुरोध में HostFa
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Free trial"
 msgstr "निःशुल्क ट्रायल"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr "गाइड"
+
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr "मुख्य साइट"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
+msgstr "हम कभी भी ईमेल से पासवर्ड नहीं भेजते। अपना खाता प्रबंधित करने के लिए क्लाइंट क्षेत्र में साइन इन करें।"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
+msgstr "खाते की सीमा तक"

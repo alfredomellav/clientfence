@@ -211,3 +211,16 @@ test('the failed staff sign-in email shows what failed, the address typed, the I
     'a wrong code' => [['failed' => 'code', 'hostname' => 'h', 'login' => ['name' => 'Second Admin', 'email' => 'second@example.test']], ['The password of Second Admin (second@example.test) was right, but the authenticator code was wrong.']],
     'a wrong PIN' => [['failed' => 'pin', 'hostname' => 'h', 'login' => ['name' => 'Second Admin', 'email' => 'second@example.test']], ['The password of Second Admin (second@example.test) was right, but the email PIN was wrong.']],
 ]);
+
+test('the hosting activation email has the control panel section only when the account offers the sign-in', function (?bool $login, bool $shown): void {
+    $file = dirname(__DIR__, 4) . '/src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig';
+    $service = ['username' => 'mailuser', 'server' => ['cpanel_url' => 'https://panel.example.test']] + ($login === null ? [] : ['panel_login' => $login]);
+    $html = emailSandboxEnvironment()->createTemplate((string) file_get_contents($file), basename($file))->render(['service' => $service]);
+
+    expect(str_contains($html, 'https://panel.example.test'))->toBe($shown)
+        ->and(str_contains($html, 'set a new hosting password'))->toBe($shown);
+})->with([
+    'offers the sign-in' => [true, true],
+    'no sign-in (a mailbox-only account)' => [false, false],
+    'not said (an older caller)' => [null, true],
+]);

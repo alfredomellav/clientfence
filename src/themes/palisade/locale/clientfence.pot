@@ -13414,6 +13414,10 @@ msgstr ""
 msgid "Guests"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr ""
+
 #: src/modules/Clientfence/Health.php
 msgid "HSTS, CSP and X-Content-Type-Options are sent."
 msgstr ""
@@ -16702,6 +16706,10 @@ msgstr ""
 msgid "Main menu"
 msgstr ""
 
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr ""
+
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
 msgid "Maintain the registrar transfer code and renewal period stored for this service."
 msgstr ""
@@ -18902,7 +18910,7 @@ msgstr ""
 msgid "No licence"
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "No limit"
 msgstr ""
 
@@ -20198,7 +20206,7 @@ msgstr ""
 msgid "Oops... You just found an error page"
 msgstr ""
 
-#: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_health_panel.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig …
+#: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_health_panel.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig …
 msgid "Open"
 msgstr ""
 
@@ -21376,6 +21384,10 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "Passwords ClientExec kept in a form PHP cannot check: those clients set a new one with \"Forgot password\", and the warnings name them."
+msgstr ""
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
 msgstr ""
 
 #: src/modules/Profile/Api/Admin.php
@@ -22872,10 +22884,6 @@ msgstr ""
 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
 msgid "Primary IP address used to connect to the server. i.e. 127.0.0.1"
-msgstr ""
-
-#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
-msgid "Primary site"
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig src/modules/Invoice/templates/admin/mod_invoice_report.html.twig src/modules/Invoice/templates/client/mod_invoice_invoice.html.twig …
@@ -33513,6 +33521,10 @@ msgstr ""
 
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Up to date"
+msgstr ""
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
 msgstr ""
 
 #: src/modules/Activity/templates/admin/mod_activity_settings.html.twig src/modules/Antispam/templates/admin/mod_antispam_settings.html.twig src/modules/Client/templates/admin/mod_client_group.html.twig …

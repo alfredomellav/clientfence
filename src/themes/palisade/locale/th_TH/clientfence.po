@@ -34121,3 +34121,20 @@ msgstr "HostFact ส่งคืนข้อมูล :controller จำนว�
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Free trial"
 msgstr "ทดลองใช้ฟรี"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr "คู่มือ"
+
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr "ไซต์หลัก"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
+msgstr "เราจะไม่ส่งรหัสผ่านทางอีเมลเด็ดขาด โปรดลงชื่อเข้าใช้พื้นที่ลูกค้าเพื่อจัดการบัญชีของคุณ"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
+msgstr "ไม่เกินขีดจำกัดของบัญชี"

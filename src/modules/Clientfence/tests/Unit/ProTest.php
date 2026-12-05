@@ -108,6 +108,13 @@ final class ProTestWorld
             }
         };
         $extension = new class {
+            public array $off = [];
+
+            public function isExtensionActive(string $type, string $mod): bool
+            {
+                return !in_array($mod, $this->off, true);
+            }
+
             public function isCoreModule(string $mod): bool
             {
                 return in_array(strtolower($mod), ['clientfence', 'system', 'extension'], true);
@@ -301,6 +308,33 @@ test('an install writes only the modules pro.json names and switches each on', f
         ->and(glob($world->root . '/backups/update-*-to-pro-1.0.3-*/database.sql.gz'))->toHaveCount(1)
         ->and(array_column($world->pro->view()['modules'], 'version', 'name'))->toBe(['Foo' => '1.0.3', 'Bar' => '1.0.3']);
 });
+
+test('each installed module links to the staff page its manifest names, else to its settings page, else to its guide', function (string $manifest, bool $settings, ?string $page, bool $open, ?string $guide = null, bool $off = false): void {
+    $world = $this->world;
+    $world->di['mod_service']('extension')->off = $off ? ['foo'] : [];
+    $world->pro->saveKey('KEY-123');
+    $world->pro->install();
+    file_put_contents($world->root . '/site/modules/Foo/manifest.json', $manifest);
+    if ($settings) {
+        mkdir($world->root . '/site/modules/Foo/templates/admin', 0o755, true);
+        touch($world->root . '/site/modules/Foo/templates/admin/mod_foo_settings.html.twig');
+    }
+
+    expect($world->pro->view()['modules'][0])->toMatchArray(['name' => 'Foo', 'page' => $page, 'open' => $open, 'guide' => $guide])
+        ->and($world->pro->view()['modules'][1])->toMatchArray(['name' => 'Bar', 'page' => null]);
+})->with([
+    'named page, Open' => ['{"name": "Foo", "version": "1.0.3", "admin_page": "foo/list_2", "admin_page_label": "open"}', true, 'foo/list_2', true],
+    'named page, module switched off' => ['{"name": "Foo", "version": "1.0.3", "admin_page": "foo/list_2"}', true, 'extension/settings/foo', false, null, true],
+    'no field, settings page' => ['{"name": "Foo", "version": "1.0.3"}', true, 'extension/settings/foo', false],
+    'no field, no settings page' => ['{"name": "Foo", "version": "1.0.3"}', false, null, false],
+    'leading slash' => ['{"name": "Foo", "version": "1.0.3", "admin_page": "/foo"}', false, null, false],
+    'parent folder' => ['{"name": "Foo", "version": "1.0.3", "admin_page": "foo/../system"}', true, 'extension/settings/foo', false],
+    'other site' => ['{"name": "Foo", "version": "1.0.3", "admin_page": "https://example.com"}', false, null, false],
+    'not a string' => ['{"name": "Foo", "version": "1.0.3", "admin_page": ["foo"]}', false, null, false],
+    'no page, its guide' => ['{"name": "Foo", "version": "1.0.3", "project_url": "https://example.com/docs/foo/"}', false, null, false, 'https://example.com/docs/foo/'],
+    'a page wins over the guide' => ['{"name": "Foo", "version": "1.0.3", "project_url": "https://example.com/docs/foo/"}', true, 'extension/settings/foo', false],
+    'guide not https' => ['{"name": "Foo", "version": "1.0.3", "project_url": "javascript:alert(1)"}', false, null, false],
+]);
 
 test('an update that ships fewer modules keeps the others listed, so Remove still finds them', function (): void {
     $world = $this->world;

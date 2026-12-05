@@ -188,13 +188,7 @@
                     <a class="btn btn-primary" href="{{ 'clientfence/pro_check'|api_url }}" {{ fb_api_link({ message: 'Licence checked.'|trans, reload: true }) }}>{{ 'Check now'|trans }}</a>
                     <button type="button" class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#cf-pro-change" aria-expanded="false" aria-controls="cf-pro-change">{{ 'Change key'|trans }}</button>
                 </div>
-                <form class="collapse card-body border-top" id="cf-pro-change" method="post" action="{{ 'clientfence/pro_key_save'|api_url }}" {{ fb_api_form({ message: 'Licence key saved.'|trans, reload: true }) }}>
-                    <label class="form-label" for="cf-pro-new-key">{{ 'New licence key'|trans }}</label>
-                    <div class="d-flex flex-wrap gap-2">
-                        <input class="form-control cf-pro-key-input" id="cf-pro-new-key" name="key" maxlength="255" autocomplete="off" spellcheck="false" required>
-                        <button type="submit" class="btn btn-primary">{{ 'Save key'|trans }}</button>
-                    </div>
-                </form>
+                {{ _self.change_key_form() }}
             </div>
         {% endif %}
 
@@ -217,10 +211,13 @@
                     <div class="card-footer d-flex flex-wrap gap-2">
                         {% if not pro.problem %}
                             <a class="btn btn-outline-primary" href="{{ 'clientfence/pro_check'|api_url }}" {{ fb_api_link({ message: 'Licence checked.'|trans, reload: true }) }}>{{ 'Check now'|trans }}</a>
+                            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#cf-pro-change" aria-expanded="false" aria-controls="cf-pro-change">{{ 'Change key'|trans }}</button>
                         {% endif %}
                         <a class="btn btn-outline-danger ms-auto" href="{{ 'clientfence/pro_remove'|api_url }}"
                            {{ fb_api_link({ modal: { type: 'confirm', title: 'Remove the key and ClientFence Pro?'|trans, content: 'The paid modules are switched off and their files removed. Their data stays, so installing them again brings it back.'|trans }, message: 'The key and the paid modules were removed.'|trans, reload: true }) }}>{{ 'Remove key and Pro'|trans }}</a>
                     </div>
+                    {# A healthy licence changes its key here; a licence problem in the card above. #}
+                    {% if not pro.problem %}{{ _self.change_key_form() }}{% endif %}
                 </div>
             </div>
             <div class="col-lg-6">
@@ -263,7 +260,13 @@
                                         <tr>
                                             <td class="fw-semibold">{{ m.name|trans }}</td>
                                             <td>{{ m.version ?: 'Not installed'|trans }}</td>
-                                            <td class="text-end">{% if m.available %}<span class="bf-chip bf-tone-warn">{{ 'Update %version% available'|trans({ '%version%': m.available }) }}</span>{% endif %}</td>
+                                            <td class="text-end">
+                                                <div class="d-inline-flex flex-wrap justify-content-end align-items-center gap-2">
+                                                    {% if m.available %}<span class="bf-chip bf-tone-warn">{{ 'Update %version% available'|trans({ '%version%': m.available }) }}</span>{% endif %}
+                                                    {# The module's own staff page (Pro::view(): its manifest admin_page, else its settings page, else its guide). #}
+                                                    {% if m.page %}<a class="btn btn-sm btn-outline-primary text-nowrap" href="{{ m.page|url }}"><svg class="icon" aria-hidden="true"><use href="{{ m.open ? '#arrow-right' : '#settings' }}" /></svg>{{ m.open ? 'Open'|trans : 'Settings'|trans }}</a>{% elseif m.guide %}<a class="btn btn-sm btn-outline-primary text-nowrap" href="{{ m.guide }}" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#help" /></svg>{{ 'Guide'|trans }}</a>{% endif %}
+                                                </div>
+                                            </td>
                                         </tr>
                                     {% endfor %}
                                 </tbody>
@@ -277,5 +280,15 @@
 </div>
 {% endblock %}
 
+{# Change key: saves a new key once the licence server answers Active for it (clientfence/pro_key_save). #}
+{% macro change_key_form() %}
+<form class="collapse card-body border-top" id="cf-pro-change" method="post" action="{{ 'clientfence/pro_key_save'|api_url }}" {{ fb_api_form({ message: 'Licence key saved.'|trans, reload: true }) }}>
+    <label class="form-label" for="cf-pro-new-key">{{ 'New licence key'|trans }}</label>
+    <div class="d-flex flex-wrap gap-2">
+        <input class="form-control cf-pro-key-input" id="cf-pro-new-key" name="key" maxlength="255" autocomplete="off" spellcheck="false" required>
+        <button type="submit" class="btn btn-primary">{{ 'Save key'|trans }}</button>
+    </div>
+</form>
+{% endmacro %}
 {# An info button after a plan feature: its tooltip (customClass cf-tip) takes the dashboard's dark tooltip look. #}
 {% macro tip(text) %}<button type="button" class="cf-pro-tip" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-custom-class="cf-tip" data-bs-title="{{ text }}" aria-label="{{ text }}"><svg class="icon" aria-hidden="true"><use href="#info-circle"/></svg></button>{% endmacro %}

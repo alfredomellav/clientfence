@@ -372,6 +372,8 @@ class Service implements InjectionAwareInterface
             // ClientFence core patch: on a panel cluster the website runs on an app server, not at the hosting server's IP.
             if ($orderArr['service_type'] === 'hosting' && isset($s['server'])) {
                 $s['server']['ip'] = $di['mod_service']('servicehosting')->websiteIp((int) $order->getServiceId()) ?? $s['server']['ip'];
+                // ClientFence core patch: an account without the control panel sign-in gets no Control panel section in the email.
+                $s['panel_login'] = $di['mod_service']('servicehosting')->offersPanelLogin((int) $order->getId(), (int) $order->getServiceId());
             }
 
             $email = $params;

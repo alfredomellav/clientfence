@@ -557,7 +557,7 @@ final readonly class Site
                 $key = $keys[(int) $row['id']] ?? null;
                 $rows[$i]['site'] = is_string($key) ? $key : null;
                 // A key no module names now (switched off) is shown as it is stored.
-                $rows[$i]['site_name'] = is_string($key) ? ($names[$key] ?? $key) : __trans('Primary site');
+                $rows[$i]['site_name'] = is_string($key) ? ($names[$key] ?? $key) : __trans('Main site');
             }
         }
 

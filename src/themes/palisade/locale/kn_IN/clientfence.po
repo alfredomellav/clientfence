@@ -40070,3 +40070,20 @@ msgstr "ಪಟ್ಟಿಗಾಗಿ ಮಾಡಿದ ಒಂದೇ ವಿನಂತ
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Free trial"
 msgstr "ಉಚಿತ ಪ್ರಯೋಗಾವಧಿ"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr "ಮಾರ್ಗದರ್ಶಿ"
+
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr "ಮುಖ್ಯ ಸೈಟ್"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
+msgstr "ನಾವು ಪಾಸ್‌ವರ್ಡ್‌ಗಳನ್ನು ಎಂದಿಗೂ ಇಮೇಲ್ ಮೂಲಕ ಕಳುಹಿಸುವುದಿಲ್ಲ. ನಿಮ್ಮ ಖಾತೆಯನ್ನು ನಿರ್ವಹಿಸಲು ಕ್ಲೈಂಟ್ ಪ್ರದೇಶಕ್ಕೆ ಸೈನ್ ಇನ್ ಮಾಡಿ."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
+msgstr "ಖಾತೆಯ ಮಿತಿಯವರೆಗೆ"
