@@ -31387,6 +31387,10 @@ msgstr ""
 msgid "This device already has a passkey for your sign-in."
 msgstr ""
 
+#: src/modules/Servicedomain/Service.php
+msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
+msgstr ""
+
 #: src/modules/Servicedomain/DomainTickets.php
 msgid "This domain has no requests waiting."
 msgstr ""

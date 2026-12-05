@@ -40104,3 +40104,8 @@ msgstr "თქვენი ანგარიში მზადაა"
 #: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
 msgid "Your account is set up and ready to use."
 msgstr "თქვენი ანგარიში დაყენებულია და გამოსაყენებლად მზადაა."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
+msgstr "ამ დომენისთვის რეგისტრატორი არ არის მითითებული. ჯერ აირჩიეთ რეგისტრატორი დომენის ველში „რეგისტრატორი“."

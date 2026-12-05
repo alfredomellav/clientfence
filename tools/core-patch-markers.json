@@ -10512,6 +10512,10 @@
         "done": "ClientFence core patch: CKEditor adds its classes at run time, so the editor height rule was purged."
     },
     {
+        "file": "themes/admin_default/esbuild.mts",
+        "done": "ClientFence core patch: Tom Select adds input-hidden at run time, so the rule that hides a picker's placeholder after a choice was purged."
+    },
+    {
         "file": "modules/Staff/Service.php",
         "done": "ClientFence core patch: the email carries the message, so only staff who may read tickets get it."
     },
@@ -12338,5 +12342,13 @@
     {
         "file": "modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig",
         "done": "ClientFence core patch: an account without the control panel sign-in (service.panel_login false) gets no Control panel section and no hosting wording."
+    },
+    {
+        "file": "modules/Servicedomain/Service.php",
+        "done": "ClientFence core patch: a domain without a registrar record stopped every domain action with a type error."
+    },
+    {
+        "file": "modules/Servicedomain/Service.php",
+        "done": "ClientFence core patch: a domain without a registrar record has nothing to cancel at a registrar"
     }
 ]

@@ -35906,3 +35906,8 @@ msgstr "Uw account staat klaar"
 #: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
 msgid "Your account is set up and ready to use."
 msgstr "Uw account is ingesteld en klaar voor gebruik."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
+msgstr "Voor dit domein is geen registrator ingesteld. Selecteer er eerst een in het veld ‘Registrator’ op de domeinpagina."

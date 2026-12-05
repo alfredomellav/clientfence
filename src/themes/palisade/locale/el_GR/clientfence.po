@@ -36534,3 +36534,8 @@ msgstr "Ο λογαριασμός σας είναι έτοιμος"
 #: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
 msgid "Your account is set up and ready to use."
 msgstr "Ο λογαριασμός σας έχει ρυθμιστεί και είναι έτοιμος για χρήση."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
+msgstr "Δεν έχει οριστεί καταχωρητής για αυτό το όνομα τομέα. Επιλέξτε πρώτα έναν στο πεδίο «Καταχωρητής» στη σελίδα του τομέα."

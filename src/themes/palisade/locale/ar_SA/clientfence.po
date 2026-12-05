@@ -35355,3 +35355,8 @@ msgstr "الحساب الخاص بك جاهز"
 #: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
 msgid "Your account is set up and ready to use."
 msgstr "تم إعداد الحساب الخاص بك وهو جاهز للاستخدام."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
+msgstr "لم يُحدَّد مسجّل لهذا النطاق. يُرجى اختيار مسجّل أولًا في حقل «المسجل» في صفحة النطاق."

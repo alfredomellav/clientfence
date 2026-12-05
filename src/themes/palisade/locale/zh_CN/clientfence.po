@@ -35875,3 +35875,8 @@ msgstr "您的账户已就绪"
 #: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
 msgid "Your account is set up and ready to use."
 msgstr "您的账户已设置完成，可以使用。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
+msgstr "此域名尚未设置注册商。请先在域名的“注册商”字段中选择一家注册商。"

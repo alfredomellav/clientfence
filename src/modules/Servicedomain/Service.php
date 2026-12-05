@@ -708,8 +708,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         $service = $orderService->getOrderService($order);
 
         if ($service instanceof \Model_ServiceDomain) {
-            // cancel if not canceled
-            if ($order->status != \Model_ClientOrder::STATUS_CANCELED) {
+            // cancel if not canceled; ClientFence core patch: a domain without a registrar record has nothing to cancel at a registrar
+            if ($order->status != \Model_ClientOrder::STATUS_CANCELED && $this->di['db']->load('TldRegistrar', $service->tld_registrar_id) instanceof \Model_TldRegistrar) {
                 $this->action_cancel($order);
             }
             $this->di['db']->trash($service);
@@ -1207,6 +1207,10 @@ class Service implements \ClientFence\InjectionAwareInterface
         $order = $orderService->getServiceOrder($model);
 
         $tldRegistrar = $this->di['db']->load('TldRegistrar', $model->tld_registrar_id);
+        // ClientFence core patch: a domain without a registrar record stopped every domain action with a type error.
+        if (!$tldRegistrar instanceof \Model_TldRegistrar) {
+            throw new \ClientFence\InformationException('This domain has no registrar. Choose one in the Registrar field of the domain first.');
+        }
 
         if ($order instanceof \Model_ClientOrder) {
             $adapter = $this->registrarGetRegistrarAdapter($tldRegistrar, $order);

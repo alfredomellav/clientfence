@@ -40104,3 +40104,8 @@ msgstr "Ditt konto är klart"
 #: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
 msgid "Your account is set up and ready to use."
 msgstr "Ditt konto är konfigurerat och klart att användas."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
+msgstr "Ingen registrar har valts för den här domänen. Välj först en i fältet ”Registrar” på domänens sida."

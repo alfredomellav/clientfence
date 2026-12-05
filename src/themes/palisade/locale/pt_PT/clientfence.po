@@ -37184,3 +37184,8 @@ msgstr "A sua conta está pronta"
 #: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
 msgid "Your account is set up and ready to use."
 msgstr "A sua conta está configurada e pronta a utilizar."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
+msgstr "Este domínio não tem um registrar definido. Selecione primeiro um no campo «Registrar» do domínio."

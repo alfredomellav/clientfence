@@ -40104,3 +40104,8 @@ msgstr "Teie konto on valmis"
 #: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
 msgid "Your account is set up and ready to use."
 msgstr "Teie konto on seadistatud ja kasutamiseks valmis."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
+msgstr "Sellel domeenil pole registripidajat. Valige esmalt domeeni väljal „Registripidaja“ registripidaja."

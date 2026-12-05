@@ -60,7 +60,8 @@ async function build() {
         themePath: __dirname,
         purge: {
           area: 'admin',
-          additionalStandardSafelist: [/^flag-country-/, /^clr-/],
+          // ClientFence core patch: Tom Select adds input-hidden at run time, so the rule that hides a picker's placeholder after a choice was purged.
+          additionalStandardSafelist: [/^flag-country-/, /^clr-/, /^input-hidden$/],
         },
       });
     }

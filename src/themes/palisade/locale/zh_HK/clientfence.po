@@ -40096,3 +40096,8 @@ msgstr "您的帳戶已準備就緒"
 #: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
 msgid "Your account is set up and ready to use."
 msgstr "您的帳戶已設定完成，可以使用。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
+msgstr "此網域尚未設定註冊商。請先在網域的「註冊商」欄位選擇一家註冊商。"
