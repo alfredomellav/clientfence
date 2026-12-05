@@ -218,7 +218,7 @@ test('batch client serialization excludes admin-only fields on the real path', f
     }
 });
 
-test('onAfterAdminOrderActivate fires template', function (): void {
+test('onAfterAdminOrderActivate reads the refreshed service id for the activation email', function (): void {
     $params = ['id' => 1];
 
     $eventMock = Mockery::mock(\ClientFence\Event::class);
@@ -235,13 +235,18 @@ test('onAfterAdminOrderActivate fires template', function (): void {
 
     $serviceMock = Mockery::mock(Service::class)->makePartial();
     $serviceMock->shouldAllowMockingProtectedMethods();
-    $serviceMock->shouldReceive('getOrderServiceData')->atLeast()->once()->andReturn([]);
+    $serviceMock->shouldReceive('getOrderServiceData')->once()
+        ->with(Mockery::on(fn (Order $order): bool => $order->getServiceId() === 42))->andReturn([]);
     $serviceMock->shouldReceive('toApiArray')->atLeast()->once()->andReturn($orderArr);
 
     $admin = createEntity(ClientFence\Mod\Staff\Entity\Admin::class);
 
     $di = container();
-    $di['em']->getRepository(Order::class)->shouldReceive('find')->byDefault()->andReturn(createEntity(Order::class, ['id' => 1]));
+    $order = createEntity(Order::class, ['id' => 1, 'service_id' => null]);
+    $di['em']->getRepository(Order::class)->shouldReceive('find')->with(1)->andReturn($order);
+    $di['em']->shouldReceive('refresh')->with($order)->andReturnUsing(static function (Order $order): void {
+        $order->setServiceId(42);
+    });
     $di['loggedin_admin'] = $admin;
     $di['mod_service'] = $di->protect(function ($serviceName) use ($emailServiceMock, $serviceMock) {
         if ($serviceName == 'email') {

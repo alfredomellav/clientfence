@@ -346,6 +346,18 @@ class Service implements InjectionAwareInterface
         ];
     }
 
+    private static function getOrderForEmail(\Pimple\Container $di, mixed $orderId): Order
+    {
+        $order = $di['em']->getRepository(Order::class)->find($orderId);
+        if (!$order instanceof Order) {
+            throw new \ClientFence\Exception('Order not found');
+        }
+        // ClientFence core patch: RedBean may have updated the order after Doctrine cached it.
+        $di['em']->refresh($order);
+
+        return $order;
+    }
+
     public static function onAfterAdminOrderActivate(\ClientFence\Event $event): void
     {
         $params = $event->getParameters();
@@ -354,10 +366,7 @@ class Service implements InjectionAwareInterface
         $service = $di['mod_service']('order');
 
         try {
-            $order = $di['em']->getRepository(Order::class)->find($order_id);
-            if (!$order instanceof Order) {
-                throw new \ClientFence\Exception('Order not found');
-            }
+            $order = self::getOrderForEmail($di, $order_id);
             $s = $service->getOrderServiceData($order);
             $orderArr = $service->toApiArray($order, true);
             // ClientFence core patch: on a panel cluster the website runs on an app server, not at the hosting server's IP.
@@ -386,10 +395,7 @@ class Service implements InjectionAwareInterface
         $orderService = $di['mod_service']('order');
 
         try {
-            $order = $di['em']->getRepository(Order::class)->find($order_id);
-            if (!$order instanceof Order) {
-                throw new \ClientFence\Exception('Order not found');
-            }
+            $order = self::getOrderForEmail($di, $order_id);
             $identity = $di['loggedin_admin'] ?? null;
             $service = $orderService->getOrderServiceData($order, $identity);
             $orderArr = $orderService->toApiArray($order, true, $identity);
@@ -415,10 +421,7 @@ class Service implements InjectionAwareInterface
         $service = $di['mod_service']('order');
 
         try {
-            $order = $di['em']->getRepository(Order::class)->find($order_id);
-            if (!$order instanceof Order) {
-                throw new \ClientFence\Exception('Order not found');
-            }
+            $order = self::getOrderForEmail($di, $order_id);
             $identity = $di['loggedin_admin'] ?? null;
             $s = $service->getOrderServiceData($order, $identity);
             $orderArr = $service->toApiArray($order, true, $identity);
@@ -449,10 +452,7 @@ class Service implements InjectionAwareInterface
         $service = $di['mod_service']('order');
 
         try {
-            $order = $di['em']->getRepository(Order::class)->find($order_id);
-            if (!$order instanceof Order) {
-                throw new \ClientFence\Exception('Order not found');
-            }
+            $order = self::getOrderForEmail($di, $order_id);
             $identity = $di['loggedin_admin'] ?? null;
             $s = $service->getOrderServiceData($order, $identity);
             $orderArr = $service->toApiArray($order, true, $identity);
@@ -478,10 +478,7 @@ class Service implements InjectionAwareInterface
         $service = $di['mod_service']('order');
 
         try {
-            $order = $di['em']->getRepository(Order::class)->find($order_id);
-            if (!$order instanceof Order) {
-                throw new \ClientFence\Exception('Order not found');
-            }
+            $order = self::getOrderForEmail($di, $order_id);
             $identity = $di['loggedin_admin'] ?? null;
             $orderArr = $service->toApiArray($order, true, $identity);
 
@@ -509,10 +506,7 @@ class Service implements InjectionAwareInterface
         $service = $di['mod_service']('order');
 
         try {
-            $order = $di['em']->getRepository(Order::class)->find($order_id);
-            if (!$order instanceof Order) {
-                throw new \ClientFence\Exception('Order not found');
-            }
+            $order = self::getOrderForEmail($di, $order_id);
             $identity = $di['loggedin_admin'] ?? null;
             $s = $service->getOrderServiceData($order, $identity);
             $orderArr = $service->toApiArray($order, true, $identity);

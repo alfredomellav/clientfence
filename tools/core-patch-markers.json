@@ -3761,6 +3761,10 @@
     },
     {
         "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch: RedBean may have updated the order after Doctrine cached it."
+    },
+    {
+        "file": "modules/Order/Service.php",
         "done": "ClientFence core patch: a renewal invoice paid now would be lost when the service ends at the period end."
     },
     {
