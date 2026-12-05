@@ -40079,3 +40079,20 @@ msgstr "我們絕不會透過電郵傳送密碼。請登入客戶區管理您的
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "最多可用至帳戶上限"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "管理帳戶"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "感謝您選擇 %company%。您的帳戶 %title% 已設定完成。此電郵載有您開始使用所需的一切：請妥為保存以作記錄。"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "您的帳戶已準備就緒"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "您的帳戶已設定完成，可以使用。"

@@ -36925,3 +36925,20 @@ msgstr "Никога не изпращаме пароли по имейл. Вл�
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "До лимита на акаунта"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Управление на акаунта"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "Благодарим Ви, че избрахте %company%. Вашият акаунт %title% е настроен. Този имейл съдържа всичко необходимо, за да започнете да го използвате: моля, запазете го за свои справки."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Акаунтът Ви е готов"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Акаунтът Ви е настроен и готов за използване."

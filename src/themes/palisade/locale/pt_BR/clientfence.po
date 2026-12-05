@@ -29015,3 +29015,20 @@ msgstr "Nunca enviamos senhas por e-mail. Entre na área do cliente para gerenci
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "Até o limite da conta"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Gerenciar conta"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "Obrigado por escolher a %company%. Sua conta %title% foi configurada. Este e-mail traz tudo o que você precisa para começar a usá-la: guarde-o para seus registros."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Sua conta está pronta"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Sua conta está configurada e pronta para uso."

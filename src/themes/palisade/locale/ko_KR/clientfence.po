@@ -40079,3 +40079,20 @@ msgstr "비밀번호는 이메일로 보내지 않습니다. 계정을 관리하
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "계정에서 허용하는 한도까지"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "계정 관리"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "%company%을(를) 선택해 주셔서 감사합니다. 계정 %title%이(가) 설정되었습니다. 이 이메일에는 사용을 시작하는 데 필요한 모든 정보가 있으니 보관해 주세요."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "계정이 준비되었습니다"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "계정이 설정되어 바로 사용할 수 있습니다."

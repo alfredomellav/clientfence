@@ -36573,3 +36573,20 @@ msgstr "Kami tidak pernah mengirim kata sandi melalui email. Masuk ke area klien
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "Hingga batas akun"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Kelola akun"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "Terima kasih telah memilih %company%. Akun Anda %title% telah disiapkan. Email ini berisi semua yang Anda perlukan untuk mulai menggunakannya: harap simpan untuk arsip Anda."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Akun Anda siap"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Akun Anda telah disiapkan dan siap digunakan."

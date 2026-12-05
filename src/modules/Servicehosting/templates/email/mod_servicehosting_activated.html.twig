@@ -1,11 +1,13 @@
 {# ClientFence core patch: the message only; the email layout (Email Settings > Email Layout) adds the page, header and footer (CF-234). #}
 {% block subject %}[{{ guest.system_company.name }}] {{ '%title% is ready'|trans({'%title%': order.title|default('')}) }}{% endblock %}
 {% block content %}
-{% set email_title %}{{ 'Your hosting account is ready'|trans }}{% endset %}
-{% set email_preheader %}{{ 'Your hosting account is set up and ready to use.'|trans }}{% endset %}
-		<h1 style="margin:0 0 16px; font-size:24px; line-height:32px; font-weight:bold; color:#0c2738;">{{ 'Your hosting account is ready'|trans }}</h1>
+{# ClientFence core patch: an account without the control panel sign-in (service.panel_login false) gets no Control panel section and no hosting wording. #}
+{% set panel_login = service.panel_login ?? true %}
+{% set email_title %}{{ panel_login ? 'Your hosting account is ready'|trans : 'Your account is ready'|trans }}{% endset %}
+{% set email_preheader %}{{ panel_login ? 'Your hosting account is set up and ready to use.'|trans : 'Your account is set up and ready to use.'|trans }}{% endset %}
+		<h1 style="margin:0 0 16px; font-size:24px; line-height:32px; font-weight:bold; color:#0c2738;">{{ email_title }}</h1>
 		<p style="margin:0 0 16px;">{{ 'Dear %first_name% %last_name%,'|trans({'%first_name%': c.first_name|default(''), '%last_name%': c.last_name|default('')}) }}</p>
-		<p style="margin:0 0 16px;">{{ 'Thank you for choosing %company%. Your hosting account %title% has been set up. This email holds everything you need to start using it: please keep it for your records.'|trans_html({'%company%': guest.system_company.name}, {'%title%': '<strong>' ~ (order.title|default(''))|e ~ '</strong>'}) }}</p>
+		<p style="margin:0 0 16px;">{{ panel_login ? 'Thank you for choosing %company%. Your hosting account %title% has been set up. This email holds everything you need to start using it: please keep it for your records.'|trans_html({'%company%': guest.system_company.name}, {'%title%': '<strong>' ~ (order.title|default(''))|e ~ '</strong>'}) : 'Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records.'|trans_html({'%company%': guest.system_company.name}, {'%title%': '<strong>' ~ (order.title|default(''))|e ~ '</strong>'}) }}</p>
 		{% if order.config.domain.action|default('') in ['register', 'transfer'] %}
 		<p style="margin:0 0 16px; padding:12px 16px; background-color:#fdf1d8; border:1px solid #f3d9a4; border-radius:10px; font-size:14px; line-height:22px; color:#7a4a05;">{{ 'If you ordered a domain with this account, it can take up to 48 hours to be visible everywhere on the internet while DNS changes propagate.'|trans }}</p>
 		{% endif %}
@@ -34,8 +36,6 @@
 			</td></tr>
 		</table>
 		{% endif %}
-		{# ClientFence core patch: an account without the control panel sign-in (service.panel_login false) gets no Control panel section. #}
-		{% set panel_login = service.panel_login ?? true %}
 		{% if panel_login and (service.server.cpanel_url|default('') or service.username|default('')) %}
 		<h2 style="margin:8px 0 10px; font-size:16px; line-height:24px; color:#0c2738;">{{ 'Control panel'|trans }}</h2>
 		<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px; background-color:#f8fafc; border:1px solid #e4eaee; border-radius:12px;">
@@ -68,7 +68,7 @@
 		{% endif %}
 		<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
 			<tr><td bgcolor="{{ guest.system_company.brand_color|default('#2563eb') }}" style="border-radius:999px; background-color:{{ guest.system_company.brand_color|default('#2563eb') }}; mso-padding-alt:13px 30px;">
-				<a href="{{ "order/service/manage/#{order.id|default('')}"|url(area: 'client') }}" target="_blank" style="display:inline-block; padding:13px 30px; border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:15px; font-weight:bold; color:{{ guest.system_company.brand_text|default('#ffffff') }}; text-decoration:none;">{{ 'Manage hosting'|trans }}</a>
+				<a href="{{ "order/service/manage/#{order.id|default('')}"|url(area: 'client') }}" target="_blank" style="display:inline-block; padding:13px 30px; border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:15px; font-weight:bold; color:{{ guest.system_company.brand_text|default('#ffffff') }}; text-decoration:none;">{{ panel_login ? 'Manage hosting'|trans : 'Manage account'|trans }}</a>
 			</td></tr>
 		</table>
 		<p style="margin:0 0 0;">{{ guest.system_email.signature }}</p>

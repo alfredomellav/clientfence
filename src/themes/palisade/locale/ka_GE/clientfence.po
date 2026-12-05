@@ -40087,3 +40087,20 @@ msgstr "პაროლებს ელფოსტით არასოდე�
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "ანგარიშის ლიმიტამდე"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "ანგარიშის მართვა"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "გმადლობთ, რომ %company% აირჩიეთ. თქვენი ანგარიში %title% მომზადდა. ეს ელფოსტა შეიცავს ყველაფერს, რაც მის გამოსაყენებლად გჭირდებათ: გთხოვთ, შეინახოთ ის."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "თქვენი ანგარიში მზადაა"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "თქვენი ანგარიში დაყენებულია და გამოსაყენებლად მზადაა."

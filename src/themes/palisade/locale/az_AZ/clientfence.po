@@ -40087,3 +40087,20 @@ msgstr "Parollar heç vaxt e-poçtla göndərilmir. Hesabınızı idarə etmək 
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "Hesab limitinədək"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Hesabı idarə et"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "%company% şirkətini seçdiyiniz üçün təşəkkür edirik. %title% hesabınız quruldu. Bu e-poçtda ondan istifadəyə başlamaq üçün lazım olan hər şey var: zəhmət olmasa, onu qeydləriniz üçün saxlayın."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Hesabınız hazırdır"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Hesabınız quruldu və istifadəyə hazırdır."

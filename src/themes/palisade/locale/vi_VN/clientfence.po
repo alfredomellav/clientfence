@@ -36481,3 +36481,20 @@ msgstr "Chúng tôi không bao giờ gửi mật khẩu qua email. Quý khách v
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "Tối đa bằng giới hạn của tài khoản"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Quản lý tài khoản"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "Cảm ơn quý khách đã chọn %company%. Tài khoản %title% của quý khách đã được thiết lập. Email này có mọi thông tin quý khách cần để bắt đầu sử dụng: vui lòng lưu lại để tham khảo."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Tài khoản của quý khách đã sẵn sàng"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Tài khoản của quý khách đã được thiết lập và sẵn sàng sử dụng."

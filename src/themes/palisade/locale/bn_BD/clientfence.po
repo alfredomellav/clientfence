@@ -40087,3 +40087,20 @@ msgstr "আমরা কখনও ইমেইলে পাসওয়ার্
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "অ্যাকাউন্টের সীমা পর্যন্ত"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "অ্যাকাউন্ট পরিচালনা করুন"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "%company% বেছে নেওয়ার জন্য ধন্যবাদ। আপনার অ্যাকাউন্ট %title% সেট আপ করা হয়েছে। এটি ব্যবহার শুরু করতে যা কিছু দরকার সব এই ইমেইলে আছে: অনুগ্রহ করে এটি আপনার রেকর্ডের জন্য রেখে দিন।"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "আপনার অ্যাকাউন্ট প্রস্তুত"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "আপনার অ্যাকাউন্ট সেট আপ করা হয়েছে এবং ব্যবহারের জন্য প্রস্তুত।"

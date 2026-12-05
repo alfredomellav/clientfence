@@ -36594,3 +36594,20 @@ msgstr "Nigdy nie wysyłamy haseł e-mailem. Aby zarządzać kontem, prosimy zal
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "Do limitu konta"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Zarządzaj kontem"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "Dziękujemy za wybór %company%. Twoje konto %title% zostało skonfigurowane. Ta wiadomość zawiera wszystko, czego potrzebujesz, aby zacząć z niego korzystać: zachowaj ją na przyszłość."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Twoje konto jest gotowe"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Twoje konto jest skonfigurowane i gotowe do użycia."

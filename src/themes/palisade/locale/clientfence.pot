@@ -16878,6 +16878,10 @@ msgstr ""
 msgid "Manage Translations"
 msgstr ""
 
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr ""
+
 #: src/modules/Notification/Service.php
 msgid "Manage announcements"
 msgstr ""
@@ -28735,6 +28739,10 @@ msgid "Thank You"
 msgstr ""
 
 #: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr ""
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
 msgid "Thank you for choosing %company%. Your hosting account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
 msgstr ""
 
@@ -36019,6 +36027,10 @@ msgstr ""
 msgid "Your account is created with your Google email. By continuing, you agree to our"
 msgstr ""
 
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr ""
+
 #: src/modules/Client/templates/email/mod_client_signup.html.twig
 msgid "Your account is ready."
 msgstr ""
@@ -36029,6 +36041,10 @@ msgstr ""
 
 #: src/themes/palisade/html/mod_order_product.html.twig
 msgid "Your account is ready. Sign in to place your order; you come back here."
+msgstr ""
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
 msgstr ""
 
 #: src/modules/Client/TwoFactor.php

@@ -40087,3 +40087,20 @@ msgstr "Vi sender aldrig adgangskoder via e-mail. Log ind på kundeområdet for 
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "Op til kontoens grænse"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Administrer konto"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "Tak, fordi du valgte %company%. Din konto %title% er oprettet. Denne e-mail indeholder alt, hvad du skal bruge for at komme i gang: gem den til dine optegnelser."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Din konto er klar"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Din konto er opsat og klar til brug."

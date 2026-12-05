@@ -35889,3 +35889,20 @@ msgstr "Wachtwoorden worden nooit per e-mail verstuurd. Meld u aan in het klantg
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "Tot aan de limiet van uw account"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Account beheren"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "Bedankt dat u voor %company% hebt gekozen. Uw account %title% is ingesteld. Deze e-mail bevat alles wat u nodig hebt om het te gebruiken: bewaar hem voor uw administratie."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Uw account staat klaar"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Uw account is ingesteld en klaar voor gebruik."

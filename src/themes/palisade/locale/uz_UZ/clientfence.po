@@ -34443,3 +34443,20 @@ msgstr "Parollar hech qachon elektron pochta orqali yuborilmaydi. Hisobingizni b
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "Hisob limitigacha"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Hisobni boshqarish"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "%company% ni tanlaganingiz uchun rahmat. %title% hisobingiz sozlandi. Ushbu xatda undan foydalanishni boshlash uchun kerak bo'lgan hamma narsa bor: iltimos, uni yozuvlaringiz uchun saqlab qo'ying."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Hisobingiz tayyor"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Hisobingiz sozlandi va foydalanishga tayyor."

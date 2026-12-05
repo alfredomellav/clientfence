@@ -40095,3 +40095,20 @@ msgstr "Лозинке никада не шаљемо имејлом. Прија
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "До ограничења налога"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Управљај налогом"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "Хвала што сте изабрали %company%. Ваш налог %title% је подешен. Овај имејл садржи све што вам је потребно да почнете да га користите: сачувајте га за своју евиденцију."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Ваш налог је спреман"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Ваш налог је подешен и спреман за коришћење."

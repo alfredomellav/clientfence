@@ -40087,3 +40087,20 @@ msgstr "ನಾವು ಪಾಸ್‌ವರ್ಡ್‌ಗಳನ್ನು ಎಂ�
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "ಖಾತೆಯ ಮಿತಿಯವರೆಗೆ"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "ಖಾತೆಯನ್ನು ನಿರ್ವಹಿಸಿ"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "%company% ಅನ್ನು ಆಯ್ಕೆಮಾಡಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು. ನಿಮ್ಮ ಖಾತೆ %title% ಅನ್ನು ಹೊಂದಿಸಲಾಗಿದೆ. ಅದನ್ನು ಬಳಸಲು ಆರಂಭಿಸಲು ನಿಮಗೆ ಬೇಕಾದ ಎಲ್ಲವೂ ಈ ಇಮೇಲ್‌ನಲ್ಲಿದೆ: ದಯವಿಟ್ಟು ಇದನ್ನು ನಿಮ್ಮ ದಾಖಲೆಗಳಿಗಾಗಿ ಇಟ್ಟುಕೊಳ್ಳಿ."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "ನಿಮ್ಮ ಖಾತೆ ಸಿದ್ಧವಾಗಿದೆ"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಹೊಂದಿಸಲಾಗಿದೆ ಮತ್ತು ಬಳಸಲು ಸಿದ್ಧವಾಗಿದೆ."

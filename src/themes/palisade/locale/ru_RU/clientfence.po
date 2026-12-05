@@ -34274,3 +34274,20 @@ msgstr "Мы никогда не отправляем пароли по элек
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "В пределах лимита учётной записи"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Управление аккаунтом"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "Благодарим Вас за выбор %company%. Ваш аккаунт %title% настроен. В этом письме есть все необходимое для начала работы: пожалуйста, сохраните его для своих записей."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Ваш аккаунт готов"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Ваш аккаунт настроен и готов к использованию."

@@ -40934,3 +40934,20 @@ msgstr "לעולם איננו שולחים סיסמאות בדוא״ל. כדי �
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "עד למגבלת החשבון"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "ניהול החשבון"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "תודה שבחרתם ב-%company%. החשבון %title% שלכם הוגדר. הודעה זו כוללת כל מה שצריך כדי להתחיל להשתמש בו: אנא שמרו אותה לתיעוד שלכם."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "החשבון שלכם מוכן"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "החשבון שלכם הוגדר ומוכן לשימוש."

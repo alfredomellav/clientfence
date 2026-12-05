@@ -36397,3 +36397,20 @@ msgstr "Lozinke nikada ne šaljemo e-poštom. Prijavite se u klijentsku oblast d
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "Do ograničenja naloga"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Upravljaj nalogom"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "Hvala što ste izabrali %company%. Vaš nalog %title% je podešen. Ova e-poruka sadrži sve što Vam je potrebno za početak: molimo Vas da je sačuvate za svoju evidenciju."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Vaš nalog je spreman"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Vaš nalog je podešen i spreman za korišćenje."

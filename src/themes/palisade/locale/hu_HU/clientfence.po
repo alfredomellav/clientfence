@@ -36416,3 +36416,20 @@ msgstr "Jelszót soha nem küldünk e-mailben. Fiókja kezeléséhez jelentkezze
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "A fiók korlátjáig"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Fiók kezelése"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "Köszönjük, hogy a(z) %company% szolgáltatását választotta. A(z) %title% fiókját beállítottuk. Ez az e-mail mindent tartalmaz, amire a használatához szüksége van: kérjük, őrizze meg nyilvántartásához."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Fiókja elkészült"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Fiókja be van állítva, és használatra kész."

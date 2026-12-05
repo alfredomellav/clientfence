@@ -35338,3 +35338,20 @@ msgstr "لا نرسل كلمات المرور أبدًا عبر البريد ا�
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "حتى الحد المسموح به للحساب"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "إدارة الحساب"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "شكرًا لاختيارك %company%. تم إعداد الحساب %title% الخاص بك. تحتوي هذه الرسالة على كل ما تحتاجه لبدء استخدامه: يُرجى الاحتفاظ بها لسجلاتك."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "الحساب الخاص بك جاهز"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "تم إعداد الحساب الخاص بك وهو جاهز للاستخدام."

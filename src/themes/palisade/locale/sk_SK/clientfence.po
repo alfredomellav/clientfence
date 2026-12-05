@@ -40095,3 +40095,20 @@ msgstr "Heslá nikdy neposielame e-mailom. Ak chcete spravovať svoj účet, pri
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Up to the account's limit"
 msgstr "Až do limitu účtu"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Spravovať účet"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "Ďakujeme, že ste si vybrali %company%. Váš účet %title% bol zriadený. Tento e-mail obsahuje všetko, čo potrebujete na začiatok: uschovajte si ho."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Váš účet je pripravený"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Váš účet je nastavený a pripravený na použitie."

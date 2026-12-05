@@ -2261,7 +2261,7 @@
     },
     {
         "file": "modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig",
-        "done": ">{{ 'Manage hosting'|trans }}</a>"
+        "done": ">{{ panel_login ? 'Manage hosting'|trans : 'Manage account'|trans }}</a>"
     },
     {
         "file": "modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig",
@@ -12337,6 +12337,6 @@
     },
     {
         "file": "modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig",
-        "done": "ClientFence core patch: an account without the control panel sign-in (service.panel_login false) gets no Control panel section."
+        "done": "ClientFence core patch: an account without the control panel sign-in (service.panel_login false) gets no Control panel section and no hosting wording."
     }
 ]
