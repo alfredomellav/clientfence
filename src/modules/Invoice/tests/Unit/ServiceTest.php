@@ -5594,10 +5594,11 @@ test('counts invoices', function (): void {
     expect($result)->toBeArray();
 });
 
-test('a first top-up gives a client without a currency the default one, saved only with the invoice', function (?string $default, string $error): void {
+test('a first top-up gives a client without a currency the default one, saved only with the invoice', function (?string $default, string $error, bool $siteModule = false, ?string $clientSite = null, bool $onBrand = false): void {
     $service = new Service();
     $clientModel = new Model_Client();
     $clientModel->loadBean(new Tests\Helpers\DummyBean());
+    $clientModel->id = 7;
 
     $repo = Mockery::mock(ClientFence\Mod\Currency\Repository\CurrencyRepository::class);
     $repo->shouldReceive('findDefault')->andReturn($default === null ? null : Tests\Helpers\createEntity(ClientFence\Mod\Currency\Entity\Currency::class, ['code' => $default]));
@@ -5611,14 +5612,22 @@ test('a first top-up gives a client without a currency the default one, saved on
     $di = container();
     $di['db'] = $dbMock;
     $di['mod_service'] = $di->protect(fn (string $name): Mockery\MockInterface => $name === 'currency' ? $currencyService : $systemService);
+    // ClientFence: the client's stored site (null: the primary site) while a site module is switched on.
+    $di['request_cache'] = new ArrayObject(['site.providers' => $siteModule ? ['shop'] : []]);
+    $di['dbal']->allows('fetchOne')->with('SELECT site FROM client WHERE id = ?', [7])->andReturn($clientSite);
     $service->setDi($di);
 
     // Top-ups off stops it after the currency step, before anything is saved.
-    expect(fn () => $service->generateFundsInvoice($clientModel, 10))->toThrow(ClientFence\Exception::class, $error)
-        ->and($clientModel->currency)->toBe($default);
+    $run = fn () => $service->generateFundsInvoice($clientModel, 10);
+    $call = $onBrand ? fn () => ClientFence\Site::within($di, new ClientFence\Site('https://shop.example.test/', 'shop.example.test', 'shop/brand'), $run) : $run;
+    expect($call)->toThrow(ClientFence\Exception::class, $error)
+        ->and($clientModel->currency)->toBe($clientSite === null && !$onBrand ? $default : null);
 })->with([
     'default found' => ['EUR', 'Adding funds to the account balance is currently disabled'],
     'no default currency' => [null, 'You must have at least one active order before you can add funds so you cannot proceed at the current time!'],
+    'site module, a primary-site client' => ['EUR', 'Adding funds to the account balance is currently disabled', true],
+    'site module, a brand client' => ['EUR', 'You must have at least one active order before you can add funds so you cannot proceed at the current time!', true, 'shop/brand'],
+    'site module, a primary-site client on a brand' => ['EUR', 'You must have at least one active order before you can add funds so you cannot proceed at the current time!', true, null, true],
 ]);
 
 test('throws exception when generating funds invoice while the feature is disabled', function (): void {

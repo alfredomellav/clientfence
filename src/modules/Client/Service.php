@@ -941,9 +941,9 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
         $this->di['events_manager']->fire(['event' => 'onBeforeAdminCreateClient', 'params' => $eventParams]);
         // ClientFence core patch: a client can be in several groups (group_ids, Client/Groups.php); group_id alone is one.
         $groupIds = Groups::valid($this->di, (array) ($data['group_ids'] ?? [$data['group_id'] ?? null]));
-        // ClientFence core patch: a client made by staff gets the default currency (forum #201). With a site module the
-        // staff area sees no brand's currency list, so the first order or invoice picks it on the client's site.
-        if (empty($data['currency']) && !\ClientFence\Site::active($this->di)) {
+        // ClientFence core patch: a client made by staff on the primary site gets the default currency (forum #201); one
+        // made on another site (onKey()) gets none, so its first order or invoice picks it on that site.
+        if (empty($data['currency']) && \ClientFence\Site::current($this->di)->key === null) {
             $data['currency'] = $this->di['mod_service']('currency')->getCurrencyRepository()->findDefault()?->getCode();
         }
         $client = $this->createClient($data);

@@ -12173,11 +12173,11 @@
     },
     {
         "file": "modules/Client/Service.php",
-        "done": "ClientFence core patch: a client made by staff gets the default currency (forum #201). With a site module the"
+        "done": "ClientFence core patch: a client made by staff on the primary site gets the default currency (forum #201); one"
     },
     {
         "file": "modules/Invoice/Service.php",
-        "done": "ClientFence core patch: a first top-up gives the client the default currency, as a first invoice does (forum #201);"
+        "done": "ClientFence core patch: a first top-up gives a primary-site client the default currency, as a first invoice does"
     },
     {
         "file": "modules/Servicedomain/Service.php",

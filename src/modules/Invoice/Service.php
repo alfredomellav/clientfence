@@ -3853,9 +3853,10 @@ class Service implements InjectionAwareInterface
     {
         $newCurrency = !$client->currency;
         if ($newCurrency) {
-            // ClientFence core patch: a first top-up gives the client the default currency, as a first invoice does (forum #201);
-            // with a site module the staff area sees no brand's currencies, so the first order picks it on the client's site.
-            $default = \ClientFence\Site::active($this->di) ? null : $this->di['mod_service']('currency')->getCurrencyRepository()->findDefault();
+            // ClientFence core patch: a first top-up gives a primary-site client the default currency, as a first invoice does
+            // (forum #201), on the primary site only; elsewhere it is refused, so the first order picks it on that site.
+            $primary = \ClientFence\Site::current($this->di)->key === null && \ClientFence\Site::storedKey($this->di, 'client', (int) $client->id) === null;
+            $default = $primary ? $this->di['mod_service']('currency')->getCurrencyRepository()->findDefault() : null;
             if (!$default instanceof Currency) {
                 throw new InformationException('You must have at least one active order before you can add funds so you cannot proceed at the current time!');
             }
