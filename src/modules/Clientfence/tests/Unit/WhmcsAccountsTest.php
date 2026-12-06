@@ -22,6 +22,8 @@ const WHMCS_TEST_SECRET = 'JBSWY3DPEHPK3PXP';
 // WHMCS 9's own encryption (User::aesEncryptValue) of {"secret":"JBSWY3DPEHPK3PXP","backupcode":"x"}
 // with WHMCS_TEST_KEY as cc_encryption_hash: its two-factor settings after the 2FA storage migration.
 const WHMCS_9_TOTP = '5e3e8a69ae177788e09c6b4181e20d82907982260c03b394dc2093b4adf24b7d6f458c9bcfea6bcf569f324f750a6d9d';
+// The same setting in WHMCS 9.1's form, "<hex IV>.<hex data>" (seen on a WHMCS 9.1.2 database).
+const WHMCS_91_TOTP = '00112233445566778899aabbccddeeff.ce8d462f3b477fc3727b6ffb109589dd3b31895d9635361a69cd342b6e7e042ca2f80a9880a1c8648bb6d69d93a96e5bcf73f32a5a12cb439b37ce2b8c39b7e4';
 
 function whmcsAccountsSource(): Connection
 {
@@ -136,6 +138,12 @@ test('WHMCS\'s cipher opens what it encrypted, and refuses another key', functio
         ->and(Accounts::totpSecret($cipher->decryptModel(WHMCS_9_TOTP)))->toBe(WHMCS_TEST_SECRET)
         ->and(Cipher::withKey('another key')->decryptModel(WHMCS_9_TOTP))->toBeNull()
         ->and($cipher->decryptModel($cipher->encrypt($long, 'some-iv')))->toBeNull()
+        // WHMCS 9.1's form, also through decrypt() (help desk, server and custom field passwords).
+        ->and(Accounts::totpSecret($cipher->decryptModel(WHMCS_91_TOTP)))->toBe(WHMCS_TEST_SECRET)
+        ->and(Accounts::totpSecret($cipher->decrypt(WHMCS_91_TOTP)))->toBe(WHMCS_TEST_SECRET)
+        ->and(Cipher::withKey('another key')->decryptModel(WHMCS_91_TOTP))->toBeNull()
+        // An old cipher value that is also valid hex stays the old cipher's.
+        ->and($cipher->decrypt('fDBd33e174e3776f81509640a44b56Fa'))->toBe('BXX:')
         // Older WHMCS's cipher still opens.
         ->and(Accounts::totpSecret($cipher->decrypt($cipher->encrypt('{"secret":"' . WHMCS_TEST_SECRET . '"}', 'some-iv'))))->toBe(WHMCS_TEST_SECRET)
         ->and(Accounts::totpSecret('{"secret":"jbsw y3dp ehpk 3pxp"}'))->toBe(WHMCS_TEST_SECRET)

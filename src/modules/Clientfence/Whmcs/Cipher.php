@@ -40,6 +40,10 @@ final class Cipher
     /** The plain text of a WHMCS-encrypted value, or null when it does not decrypt to text. */
     public function decrypt(string $value): ?string
     {
+        // WHMCS 9.1 also keeps gateway, staff and other settings as "<hex IV>.<hex data>"; a dot is never base64.
+        if (str_contains($value, '.')) {
+            return $this->decryptModel($value);
+        }
         $raw = base64_decode(trim($value), true);
         $hashKey = self::hash(md5(md5($this->key)) . md5($this->key));
         $length = strlen($hashKey);
@@ -66,16 +70,17 @@ final class Cipher
 
     /**
      * The plain text of a value WHMCS 9 encrypted in a model (two-factor settings, since its "2FA
-     * storage migration"), or null: hex of AES-256-CBC with a zero IV, keyed by the first 32
-     * characters of sha256(cc_encryption_hash), as WHMCS's own code produces it.
+     * storage migration"), or null: hex of AES-256-CBC keyed by the first 32 characters of
+     * sha256(cc_encryption_hash), as WHMCS's own code produces it; with a zero IV, or (WHMCS 9.1)
+     * "<hex IV>.<hex data>".
      */
     public function decryptModel(string $value): ?string
     {
-        $value = trim($value);
-        if ($value === '' || strlen($value) % 32 !== 0 || !ctype_xdigit($value)) {
+        [$iv, $data] = str_contains($value = trim($value), '.') ? explode('.', $value, 2) : [str_repeat('0', 32), $value];
+        if (strlen($iv) !== 32 || !ctype_xdigit($iv) || $data === '' || strlen($data) % 32 !== 0 || !ctype_xdigit($data)) {
             return null;
         }
-        $out = openssl_decrypt((string) hex2bin($value), 'aes-256-cbc', substr(hash('sha256', $this->key), 0, 32), OPENSSL_RAW_DATA, str_repeat("\0", 16));
+        $out = openssl_decrypt((string) hex2bin($data), 'aes-256-cbc', substr(hash('sha256', $this->key), 0, 32), OPENSSL_RAW_DATA, (string) hex2bin($iv));
 
         return $out === false ? null : self::text($out);
     }
