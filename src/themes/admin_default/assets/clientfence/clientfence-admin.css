@@ -895,7 +895,8 @@ a.bf-file-name:hover .icon { color: inherit; }
 }
 .bf-top:hover, .bf-top:focus-visible { background: var(--bf-brand); color: #fff; transform: translateY(-2px); }
 .bf-top:focus-visible { outline: 2px solid var(--bf-brand); outline-offset: 3px; }
-.bf-top > .icon { position: relative; width: 1.25rem; height: 1.25rem; }
+/* A 2px arrow on whole pixels and a ring that ends at the button edge keep it sharp at 1x. */
+.bf-top > .icon { position: relative; width: 1.25rem; height: 1.25rem; stroke-width: 2; }
 .bf-top-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
 .bf-top-ring circle { fill: none; stroke-width: 2.5; }
 .bf-top-track { stroke: var(--bf-line); }

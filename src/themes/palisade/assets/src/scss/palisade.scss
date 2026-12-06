@@ -1193,10 +1193,13 @@ dd {
     outline-offset: 3px;
   }
 
+  // A 2px arrow on whole pixels and a ring that ends at the button edge keep it sharp at 1x.
   > .icon {
     position: relative;
     width: 1.25rem;
     height: 1.25rem;
+    stroke-width: 2;
+    fill: none;
   }
 }
 

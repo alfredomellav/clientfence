@@ -218,11 +218,11 @@
     {# ClientFence: a round button with a ring for how far down the page is (ui/backToTop.ts). #}
     <button type="button" aria-label="{{ 'Back to Top'|trans }}" title="{{ 'Back to Top'|trans }}" class="bf-top" id="back-to-top">
         <svg class="bf-top-ring" viewBox="0 0 48 48" aria-hidden="true">
-            <circle class="bf-top-track" cx="24" cy="24" r="22" pathLength="100" />
-            <circle class="bf-top-progress" cx="24" cy="24" r="22" pathLength="100" />
+            <circle class="bf-top-track" cx="24" cy="24" r="22.75" pathLength="100" />
+            <circle class="bf-top-progress" cx="24" cy="24" r="22.75" pathLength="100" />
         </svg>
-        <svg class="icon" aria-hidden="true">
-            <use href="#arrow-up" />
+        <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 16V4M5 9l5-5 5 5" />
         </svg>
     </button>
 
