@@ -40109,3 +40109,8 @@ msgstr "आपका खाता सेट अप हो गया है औ�
 #: src/modules/Servicedomain/Service.php
 msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
 msgstr "इस डोमेन के लिए कोई रजिस्ट्रार नहीं चुना गया है। पहले डोमेन के “रजिस्ट्रार” फ़ील्ड में एक रजिस्ट्रार चुनें।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "फ़ोल्डर :dir वेबसाइट के फ़ोल्डर :root के अंदर है, जहाँ से इसे डाउनलोड किया जा सकता है; CLIENTFENCE_BACKUP_DIR को वेब रूट के बाहर के किसी फ़ोल्डर पर सेट करें।"

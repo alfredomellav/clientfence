@@ -40109,3 +40109,8 @@ msgstr "Ditt konto är konfigurerat och klart att användas."
 #: src/modules/Servicedomain/Service.php
 msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
 msgstr "Ingen registrar har valts för den här domänen. Välj först en i fältet ”Registrar” på domänens sida."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "Mappen :dir ligger inuti webbplatsens mapp :root, där den skulle kunna laddas ned; ange CLIENTFENCE_BACKUP_DIR till en mapp utanför webbroten."

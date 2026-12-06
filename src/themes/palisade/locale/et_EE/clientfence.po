@@ -40109,3 +40109,8 @@ msgstr "Teie konto on seadistatud ja kasutamiseks valmis."
 #: src/modules/Servicedomain/Service.php
 msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
 msgstr "Sellel domeenil pole registripidajat. Valige esmalt domeeni väljal „Registripidaja“ registripidaja."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "Kaust :dir on veebisaidi kausta :root sees, kust selle saaks alla laadida; määrake CLIENTFENCE_BACKUP_DIR kaustaks väljaspool veebijuurt."

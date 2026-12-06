@@ -40109,3 +40109,8 @@ msgstr "Hesabınız quruldu və istifadəyə hazırdır."
 #: src/modules/Servicedomain/Service.php
 msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
 msgstr "Bu domen üçün registrator seçilməyib. Əvvəlcə domenin “Registrator” sahəsində registrator seçin."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr ":dir qovluğu veb-saytın :root qovluğunun içindədir və oradan yüklənə bilər; CLIENTFENCE_BACKUP_DIR dəyərini veb kökündən kənar qovluğa təyin edin."

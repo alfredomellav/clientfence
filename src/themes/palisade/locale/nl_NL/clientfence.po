@@ -35911,3 +35911,8 @@ msgstr "Uw account is ingesteld en klaar voor gebruik."
 #: src/modules/Servicedomain/Service.php
 msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
 msgstr "Voor dit domein is geen registrator ingesteld. Selecteer er eerst een in het veld ‘Registrator’ op de domeinpagina."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "De map :dir staat binnen de websitemap :root, waar ze kan worden gedownload; stel CLIENTFENCE_BACKUP_DIR in op een map buiten de webroot."

@@ -36419,3 +36419,8 @@ msgstr "Vaš nalog je podešen i spreman za korišćenje."
 #: src/modules/Servicedomain/Service.php
 msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
 msgstr "Za ovaj domen nije izabran registrar. Prvo ga izaberite u polju „Registrar“ na stranici domena."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "Direktorijum :dir je unutar direktorijuma :root veb-sajta, odakle bi mogao da se preuzme; postavite CLIENTFENCE_BACKUP_DIR na direktorijum van korena veba."

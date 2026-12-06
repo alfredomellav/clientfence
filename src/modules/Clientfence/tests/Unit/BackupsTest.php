@@ -232,6 +232,25 @@ test('update backups refuse a folder inside the site root', function (): void {
     }
 });
 
+test('a DOCUMENT_ROOT of / in a cron run does not refuse a folder outside the site', function (): void {
+    $dir = sys_get_temp_dir() . '/bf-root-' . bin2hex(random_bytes(4));
+    $previous = $_SERVER['DOCUMENT_ROOT'] ?? null;
+    $previousDir = getenv('CLIENTFENCE_BACKUP_DIR');
+    putenv('CLIENTFENCE_BACKUP_DIR=' . $dir);
+    $_SERVER['DOCUMENT_ROOT'] = '/';
+    try {
+        expect(Backups::localFolder())->toBe($dir);
+    } finally {
+        if ($previous === null) {
+            unset($_SERVER['DOCUMENT_ROOT']);
+        } else {
+            $_SERVER['DOCUMENT_ROOT'] = $previous;
+        }
+        (new Filesystem())->remove($dir);
+        putenv($previousDir === false ? 'CLIENTFENCE_BACKUP_DIR' : 'CLIENTFENCE_BACKUP_DIR=' . $previousDir);
+    }
+});
+
 test('the default backups folder belongs to this install', function (): void {
     $previous = getenv('CLIENTFENCE_BACKUP_DIR');
     putenv('CLIENTFENCE_BACKUP_DIR');

@@ -35880,3 +35880,8 @@ msgstr "您的账户已设置完成，可以使用。"
 #: src/modules/Servicedomain/Service.php
 msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
 msgstr "此域名尚未设置注册商。请先在域名的“注册商”字段中选择一家注册商。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "文件夹 :dir 位于网站文件夹 :root 之内，可能被下载；请将 CLIENTFENCE_BACKUP_DIR 设置为 Web 根目录之外的文件夹。"

@@ -36478,3 +36478,8 @@ msgstr "Ваш акаунт налаштовано, і він готовий д�
 #: src/modules/Servicedomain/Service.php
 msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
 msgstr "Для цього домену не вказано реєстратора. Спочатку виберіть його в полі «Реєстратор» на сторінці домену."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "Папка :dir розташована всередині папки :root сайту, звідки її можна завантажити; задайте CLIENTFENCE_BACKUP_DIR як папку поза коренем сайту."

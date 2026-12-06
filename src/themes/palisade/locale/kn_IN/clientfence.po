@@ -40109,3 +40109,8 @@ msgstr "ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಹೊಂದಿಸಲಾಗ�
 #: src/modules/Servicedomain/Service.php
 msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
 msgstr "ಈ ಡೊಮೇನ್‌ಗೆ ರಿಜಿಸ್ಟ್ರಾರ್ ಆಯ್ಕೆ ಮಾಡಿಲ್ಲ. ಮೊದಲು ಡೊಮೇನ್‌ನ “ರಿಜಿಸ್ಟ್ರಾರ್” ಕ್ಷೇತ್ರದಲ್ಲಿ ರಿಜಿಸ್ಟ್ರಾರ್ ಆಯ್ಕೆಮಾಡಿ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "ಫೋಲ್ಡರ್ :dir ವೆಬ್‌ಸೈಟ್‌ನ :root ಫೋಲ್ಡರ್‌ನ ಒಳಗಿದೆ, ಅಲ್ಲಿಂದ ಅದನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದು; CLIENTFENCE_BACKUP_DIR ಅನ್ನು ವೆಬ್ root ನ ಹೊರಗಿನ ಫೋಲ್ಡರ್‌ಗೆ ಹೊಂದಿಸಿ."

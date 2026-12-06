@@ -34465,3 +34465,8 @@ msgstr "Hisobingiz sozlandi va foydalanishga tayyor."
 #: src/modules/Servicedomain/Service.php
 msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
 msgstr "Bu domen uchun registrator tanlanmagan. Avval domenning “Registrator” maydonida registratorni tanlang."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr ":dir papkasi veb-saytning :root papkasi ichida, u yerdan yuklab olinishi mumkin; CLIENTFENCE_BACKUP_DIR ni veb-ildizdan tashqaridagi papkaga o'rnating."

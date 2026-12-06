@@ -34092,3 +34092,8 @@ msgstr "Hesabınız kuruldu ve kullanıma hazır."
 #: src/modules/Servicedomain/Service.php
 msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
 msgstr "Bu alan adı için bir kayıt operatörü seçilmemiş. Önce alan adının “Kayıt Operatörü” alanından bir kayıt operatörü seçin."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr ":dir klasörü web sitesinin :root klasörünün içinde ve indirilebilir; CLIENTFENCE_BACKUP_DIR değerini web kökünün dışındaki bir klasöre ayarlayın."

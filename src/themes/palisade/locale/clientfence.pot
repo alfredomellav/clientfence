@@ -29863,7 +29863,7 @@ msgid "The folder :dir could not be made."
 msgstr ""
 
 #: src/modules/Clientfence/Backups.php
-msgid "The folder :dir is inside the website, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr ""
 
 #: src/modules/Clientfence/Health.php

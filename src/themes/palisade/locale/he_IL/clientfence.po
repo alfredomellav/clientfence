@@ -40956,3 +40956,8 @@ msgstr "החשבון שלכם הוגדר ומוכן לשימוש."
 #: src/modules/Servicedomain/Service.php
 msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
 msgstr "לא נבחר רשם לדומיין הזה. תחילה יש לבחור רשם בשדה „רשם” בעמוד הדומיין."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "התיקייה :dir נמצאת בתוך תיקיית האתר :root, ולכן אפשר להוריד ממנה קבצים; הגדירו את CLIENTFENCE_BACKUP_DIR לתיקייה שמחוץ לשורש האתר."

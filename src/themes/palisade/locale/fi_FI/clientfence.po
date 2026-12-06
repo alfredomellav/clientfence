@@ -36882,3 +36882,8 @@ msgstr "Tilisi on otettu käyttöön ja valmis käytettäväksi."
 #: src/modules/Servicedomain/Service.php
 msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
 msgstr "Tälle verkkotunnukselle ei ole valittu rekisterinpitäjää. Valitkaa ensin rekisterinpitäjä verkkotunnuksen ”Rekisterinpitäjä”-kentässä."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "Kansio :dir on sivuston kansion :root sisällä, mistä se voitaisiin ladata; aseta CLIENTFENCE_BACKUP_DIR kansioon verkkojuuren ulkopuolella."

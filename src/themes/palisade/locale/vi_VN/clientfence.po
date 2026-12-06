@@ -36503,3 +36503,8 @@ msgstr "Tài khoản của quý khách đã được thiết lập và sẵn sà
 #: src/modules/Servicedomain/Service.php
 msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
 msgstr "Tên miền này chưa có nhà đăng ký. Vui lòng chọn một nhà đăng ký trong trường “Nhà đăng ký” của tên miền trước."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "Thư mục :dir nằm bên trong thư mục :root của website, nơi nó có thể bị tải xuống; hãy đặt CLIENTFENCE_BACKUP_DIR thành thư mục nằm ngoài web root."

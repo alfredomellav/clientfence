@@ -40117,3 +40117,8 @@ msgstr "Váš účet je nastavený a pripravený na použitie."
 #: src/modules/Servicedomain/Service.php
 msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
 msgstr "Táto doména nemá registrátora. Najprv vyberte registrátora v poli „Registrátor“ na stránke domény."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "Priečinok :dir je vo vnútri priečinka :root webu, kde by sa dal stiahnuť; nastavte CLIENTFENCE_BACKUP_DIR na priečinok mimo koreňového priečinka webu."

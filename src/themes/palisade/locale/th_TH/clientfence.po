@@ -34160,3 +34160,8 @@ msgstr "บัญชีของคุณตั้งค่าเรียบร
 #: src/modules/Servicedomain/Service.php
 msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
 msgstr "ยังไม่ได้กำหนดผู้รับจดทะเบียนสำหรับโดเมนนี้ กรุณาเลือกผู้รับจดทะเบียนในช่อง “ผู้รับจดทะเบียน” ของโดเมนก่อน"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "โฟลเดอร์ :dir อยู่ภายในโฟลเดอร์ :root ของเว็บไซต์ ซึ่งอาจถูกดาวน์โหลดได้ โปรดตั้ง CLIENTFENCE_BACKUP_DIR เป็นโฟลเดอร์นอก web root"
