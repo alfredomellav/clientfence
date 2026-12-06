@@ -2,7 +2,7 @@
 
 ## 1.0.65 (2026-12-04)
 
-A Domains page for clients, ticket emails per help desk as in WHMCS, and product categories with their own link, texts and payment methods. Guide: [Client Domains page](https://clientfence.com/docs/hosting-and-domains/client-domains/).
+A Domains page for clients, ticket emails per help desk and ticket CC recipients as in WHMCS, and product categories with their own link, texts and payment methods. Guide: [Client Domains page](https://clientfence.com/docs/hosting-and-domains/client-domains/).
 
 ### New in ClientFence Pro (private beta)
 
@@ -22,6 +22,7 @@ The Pro tools are in a new Pro Tools admin menu.
 
 - **Domains page:** clients get a Domains page with search, filters, the expiry date with days left and the renewal price, and can set up to five default nameservers for new domains. The dashboard's Expiring soon card becomes a Domains card, and domains leave the Services list. The theme setting "Show the Domains page" turns it off.
 - **Ticket emails per help desk, as WHMCS:** each help desk has Assigned staff who get its new ticket and client reply emails (all ticked by default), and each staff member has a Ticket emails switch on their profile. A client reply on an assigned ticket goes only to the assigned staff member. A help desk can stop the ticket opened email for tickets that clients and guests open.
+- **Ticket CC recipients, as WHMCS:** staff and clients add CC addresses to a client ticket, also on the open ticket forms. CC recipients get the ticket opened email and staff replies, and their email replies are added to the ticket. The WHMCS import brings over the CC lists of client tickets (guest tickets have no CC recipients). Guide: [Tickets](https://clientfence.com/docs/support/tickets/#cc-recipients).
 - **Product categories, as WHMCS product groups:** each category has its own link (/order/category/name), a Hidden switch, a headline, a tagline, a features list, and the payment methods its products may be paid with.
 - **Custom PDF layouts for quotes and statements**, as for invoices (custom-quote.twig and custom-statement.twig).
 - Extensions can add tabs to the client hosting account page and order fields to Orders > Add New Order.
@@ -59,6 +60,9 @@ The Pro tools are in a new Pro Tools admin menu.
 - In Arabic and other right-to-left languages, long mailbox names on the client Email tab and long domain names on the hosting cards are cut at the end on phones, so the start of the name stays visible.
 - When a domain's registrar record no longer exists, the domain actions that need it show "This domain has no registrar. Choose one in the Registrar field of the domain first." instead of a PHP error, and its order can be deleted.
 - Search pickers on staff forms (client, staff and affiliate) no longer show their placeholder next to the chosen value.
+- **WHMCS import:** authenticator app two-factor sign-in of clients and their users from WHMCS 9.1 is imported when the WHMCS encryption key is entered (it was dropped for every client).
+- A nightly backup from cron is no longer refused with "The folder ... is inside the website" when the backups folder is outside the site.
+- When a failed update or ClientFence Pro install puts the database back, staff and clients stay signed in, so the Pro page shows why the install failed instead of the sign-in page.
 
 ## 1.0.64 (2026-12-01)
 
