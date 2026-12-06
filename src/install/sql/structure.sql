@@ -1668,6 +1668,13 @@ CREATE TABLE `client_user_invite` (`id` bigint(20) unsigned NOT NULL AUTO_INCREM
 CREATE TABLE `support_ticket_author` (`message_id` bigint(20) NOT NULL, `ticket_id` bigint(20) NOT NULL, `client_id` bigint(20) NOT NULL, `user_id` bigint(20) unsigned NOT NULL, `name` varchar(201) NOT NULL DEFAULT '', `created_at` datetime NOT NULL, PRIMARY KEY (`message_id`), KEY `ticket_id` (`ticket_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
+-- Table structure for table `support_ticket_cc`
+-- ClientFence core patch: extra recipients of a ticket's emails.
+--
+
+CREATE TABLE `support_ticket_cc` (`ticket_id` bigint(20) NOT NULL, `email` varchar(255) NOT NULL, `created_at` datetime NOT NULL, PRIMARY KEY (`ticket_id`, `email`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
 -- Table structure for table `client_user_invite_log` (ClientFence)
 --
 

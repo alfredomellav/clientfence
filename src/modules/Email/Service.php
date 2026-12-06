@@ -548,7 +548,22 @@ class Service implements \ClientFence\InjectionAwareInterface
             $sent = $this->sendMail($to, $from, $subject, $content, $to_name, $from_name, $historyClientId, null, $send_now, $throw_exceptions, $attachment, $replyTo, sensitive: $signInLink, after_response: $after_response);
             // ClientFence core patch: contact copies: the account's contacts who get this kind of email
             // (Client/Contacts.php); a failed copy never fails the email itself.
-            foreach (\ClientFence\Mod\Client\Contacts::copies($this->di, (int) $customer['id'], (string) $data['code'], (string) $to) as $contact) {
+            $copies = \ClientFence\Mod\Client\Contacts::copies($this->di, (int) $customer['id'], (string) $data['code'], (string) $to);
+            // ClientFence core patch: guest ticket emails carry a private access link.
+            if (isset($data['ticket']['id']) && in_array($data['code'], ['mod_support_ticket_open', 'mod_support_ticket_staff_open', 'mod_support_ticket_staff_reply'], true)) {
+                $recipients = array_map(strtolower(...), array_column($copies, 'email'));
+                $recipients[] = strtolower(trim($to));
+                try {
+                    $cc = \ClientFence\Mod\Support\TicketCc::list($this->di, (int) $data['ticket']['id']);
+                    // Our own addresses (help desk, staff, company, this email's sender) never get copies, however they reached the list.
+                    foreach (array_diff($cc, $recipients, [strtolower(trim((string) $from))], \ClientFence\Mod\Support\MailImport::ownAddresses($this->di)) as $address) {
+                        $copies[] = ['email' => $address, 'name' => null];
+                    }
+                } catch (\Doctrine\DBAL\Exception $e) {
+                    $this->di['logger']->setChannel('email')->warning('Ticket CC copies not sent: ' . $e->getMessage());
+                }
+            }
+            foreach ($copies as $contact) {
                 try {
                     $this->sendMail($contact['email'], $from, $subject, $content, $contact['name'], $from_name, $historyClientId, null, $send_now, false, $attachment, $replyTo, sensitive: $signInLink, after_response: $after_response);
                 } catch (\Throwable $e) {

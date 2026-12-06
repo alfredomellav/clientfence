@@ -37194,3 +37194,48 @@ msgstr "Este domínio não tem um registrar definido. Selecione primeiro um no c
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "A pasta :dir está dentro da pasta :root do site, onde poderia ser transferida; defina CLIENTFENCE_BACKUP_DIR para uma pasta fora da raiz web."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Um bilhete pode ter, no máximo, 20 destinatários em cópia."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "CC"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Destinatários em cópia"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Faltam os destinatários em cópia."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Só é possível adicionar destinatários em cópia a bilhetes de clientes."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "Separe os endereços de correio eletrónico por vírgulas. Os destinatários nestes endereços recebem a mensagem de abertura do bilhete e as nossas respostas e podem responder por correio eletrónico."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "Separe os endereços de correio eletrónico por vírgulas. Os destinatários nestes endereços recebem a mensagem de abertura do bilhete e as respostas da equipa e podem responder por correio eletrónico."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Introduza um endereço de correio eletrónico válido para o destinatário em cópia."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "O titular do bilhete já recebe estas mensagens."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Os destinatários nestes endereços recebem a mensagem de abertura do bilhete e as nossas respostas e podem responder por correio eletrónico."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Este endereço pertence ao helpdesk ou a um membro da equipa e não pode ser adicionado como destinatário em cópia."

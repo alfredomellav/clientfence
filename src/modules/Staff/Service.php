@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace ClientFence\Mod\Staff;
 
+use ClientFence\Mod\Client\Users;
 use ClientFence\Mod\Staff\Entity\Admin;
 use ClientFence\Mod\Staff\Entity\AdminGroup;
 use ClientFence\Mod\Staff\Entity\AdminGroupMember;
@@ -18,6 +19,7 @@ use ClientFence\Mod\Staff\Entity\AdminPasswordReset;
 use ClientFence\Mod\Staff\Repository\AdminGroupMemberRepository;
 use ClientFence\Mod\Staff\Repository\AdminGroupRepository;
 use ClientFence\Mod\Support\Entity\SupportTicket;
+use ClientFence\Mod\Support\MailImport;
 use ClientFence\i18n;
 use ClientFence\InjectionAwareInterface;
 use ClientFence\PaginationOptions;
@@ -358,6 +360,11 @@ class Service implements InjectionAwareInterface
             $email['to_staff_helpdesk'] = $assignee === null ? [$ticketModel->getSupportHelpdeskId(), null] : [null, [$assignee]];
             $email['code'] = 'mod_staff_ticket_reply';
             $email['ticket'] = $ticket;
+            // ClientFence core patch: the ticket owner and the author of a reply can differ.
+            $replyAuthor = MailImport::replyAuthor() ?? Users::replyAuthor($di);
+            if ($replyAuthor !== null) {
+                $email['reply_author'] = $replyAuthor;
+            }
 
             $emailService = $di['mod_service']('email');
             $emailService->sendTemplate($email);

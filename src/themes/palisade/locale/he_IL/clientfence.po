@@ -40961,3 +40961,48 @@ msgstr "לא נבחר רשם לדומיין הזה. תחילה יש לבחור �
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "התיקייה :dir נמצאת בתוך תיקיית האתר :root, ולכן אפשר להוריד ממנה קבצים; הגדירו את CLIENTFENCE_BACKUP_DIR לתיקייה שמחוץ לשורש האתר."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "ניתן להוסיף לפנייה עד 20 נמעני עותק."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "עותק"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "נמעני עותק"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "לא צוינו נמעני עותק."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "ניתן להוסיף נמעני עותק רק לפניות של לקוחות."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "יש להפריד בין כתובות הדוא״ל בפסיקים. הנמענים בכתובות אלה מקבלים את הודעת הדוא״ל על פתיחת הפנייה ואת התשובות שלנו, ויכולים להשיב בדוא״ל."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "יש להפריד בין כתובות הדוא״ל בפסיקים. הנמענים בכתובות אלה מקבלים את הודעת הדוא״ל על פתיחת הפנייה ואת תשובות הצוות, ויכולים להשיב בדוא״ל."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "יש להזין כתובת דוא״ל תקינה עבור נמען העותק."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "בעל הפנייה כבר מקבל את הודעות הדוא״ל האלה."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "הנמענים בכתובות אלה מקבלים את הודעת הדוא״ל על פתיחת הפנייה ואת התשובות שלנו, ויכולים להשיב בדוא״ל."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "כתובת זו שייכת למרכז התמיכה או לאיש צוות ולכן אי אפשר להוסיף אותה לרשימת נמעני העותק."

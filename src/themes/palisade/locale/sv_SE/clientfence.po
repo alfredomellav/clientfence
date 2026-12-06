@@ -40114,3 +40114,48 @@ msgstr "Ingen registrar har valts för den här domänen. Välj först en i fäl
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "Mappen :dir ligger inuti webbplatsens mapp :root, där den skulle kunna laddas ned; ange CLIENTFENCE_BACKUP_DIR till en mapp utanför webbroten."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Ett ärende kan ha högst 20 kopiemottagare."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "Kopia"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Kopiemottagare"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Kopiemottagare saknas."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Kopiemottagare kan bara läggas till i kundärenden."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "Separera e-postadresserna med kommatecken. Mottagarna på dessa adresser får ett e-postmeddelande när ärendet öppnas och får även våra svar. De kan svara via e-post."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "Separera e-postadresserna med kommatecken. Mottagarna på dessa adresser får ett e-postmeddelande när ärendet öppnas och får även personalens svar. De kan svara via e-post."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Ange en giltig e-postadress för kopiemottagaren."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Ärendets ägare får redan dessa e-postmeddelanden."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Mottagarna på dessa adresser får ett e-postmeddelande när ärendet öppnas och får även våra svar. De kan svara via e-post."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Adressen tillhör helpdesken eller en medarbetare och kan inte läggas till som kopiemottagare."

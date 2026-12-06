@@ -35695,3 +35695,48 @@ msgstr "Este dominio no tiene registrador. Seleccione primero uno en el campo «
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "La carpeta :dir está dentro de la carpeta :root del sitio web, donde podría descargarse; defina CLIENTFENCE_BACKUP_DIR con una carpeta fuera de la raíz web."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Un ticket puede tener un máximo de 20 destinatarios en copia."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "CC"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Destinatarios en copia"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Faltan los destinatarios en copia."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Solo se pueden añadir destinatarios en copia a los tickets de clientes."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "Separe las direcciones de correo electrónico con comas. Los destinatarios de estas direcciones reciben el correo de apertura del ticket y nuestras respuestas, y pueden responder por correo electrónico."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "Separe las direcciones de correo electrónico con comas. Los destinatarios de estas direcciones reciben el correo de apertura del ticket y las respuestas del personal, y pueden responder por correo electrónico."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Introduzca una dirección de correo electrónico válida para el destinatario en copia."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "El titular del ticket ya recibe estos correos."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Los destinatarios de estas direcciones reciben el correo de apertura del ticket y nuestras respuestas, y pueden responder por correo electrónico."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Esta dirección pertenece al centro de ayuda o a un miembro del personal y no se puede añadir como destinatario en copia."

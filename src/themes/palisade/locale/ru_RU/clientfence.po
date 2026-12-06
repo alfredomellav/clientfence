@@ -34301,3 +34301,48 @@ msgstr "Для этого домена не указан регистратор.
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "Папка :dir находится внутри папки :root сайта, откуда её можно скачать; задайте CLIENTFENCE_BACKUP_DIR как папку вне корня сайта."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "У заявки может быть не более 20 получателей копии."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "Копия"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Получатели копии"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Не указаны получатели копии."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Получателей копии можно добавлять только в заявки клиентов."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "Укажите адреса электронной почты через запятую. Получатели по этим адресам получат письмо об открытии заявки и наши ответы и смогут ответить по электронной почте."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "Укажите адреса электронной почты через запятую. Получатели по этим адресам получат письмо об открытии заявки и ответы сотрудников и смогут ответить по электронной почте."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Введите действительный адрес электронной почты получателя копии."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Владелец заявки уже получает эти письма."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Получатели по этим адресам получат письмо об открытии заявки и наши ответы и смогут ответить по электронной почте."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Этот адрес принадлежит службе поддержки или сотруднику. Его нельзя добавить в список получателей копии."

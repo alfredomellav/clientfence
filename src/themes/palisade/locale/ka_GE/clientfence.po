@@ -40114,3 +40114,48 @@ msgstr "ამ დომენისთვის რეგისტრატო�
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "საქაღალდე :dir ვებსაიტის საქაღალდის (:root) შიგნითაა, საიდანაც მისი ჩამოტვირთვა შეიძლება; CLIENTFENCE_BACKUP_DIR-ს მიეცით საქაღალდე ვებ-ძირის გარეთ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "ერთ თიკეტს შეიძლება ჰყავდეს მაქსიმუმ 20 ასლის მიმღები."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "ასლი"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "ასლის მიმღებები"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "ასლის მიმღებები მითითებული არ არის."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "ასლის მიმღებების დამატება მხოლოდ კლიენტების თიკეტებში შეიძლება."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "ელფოსტის მისამართები ერთმანეთისგან მძიმეებით გამოყავით. ამ მისამართების მფლობელები იღებენ თიკეტის გახსნის შეტყობინებას და ჩვენს პასუხებს. მათ პასუხის გაცემა ელფოსტით შეუძლიათ."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "ელფოსტის მისამართები ერთმანეთისგან მძიმეებით გამოყავით. ამ მისამართების მფლობელები იღებენ თიკეტის გახსნის შეტყობინებას და პერსონალის პასუხებს. მათ პასუხის გაცემა ელფოსტით შეუძლიათ."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "მიუთითეთ ასლის მიმღების ელფოსტის სწორი მისამართი."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "თიკეტის მფლობელი უკვე იღებს ამ წერილებს."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "ამ მისამართების მფლობელები იღებენ თიკეტის გახსნის შეტყობინებას და ჩვენს პასუხებს. მათ პასუხის გაცემა ელფოსტით შეუძლიათ."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "ეს მისამართი მხარდაჭერის განყოფილებას ან პერსონალის წევრს ეკუთვნის და ასლის მიმღებთა სიაში ვერ დაემატება."

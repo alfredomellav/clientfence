@@ -40106,3 +40106,48 @@ msgstr "이 도메인에는 등록 대행업체가 지정되어 있지 않습니
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr ":dir 폴더가 웹사이트 폴더 :root 안에 있어 다운로드될 수 있습니다. CLIENTFENCE_BACKUP_DIR을 웹 루트 밖의 폴더로 설정하세요."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "티켓 하나에 참조 수신자를 최대 20명까지 추가할 수 있습니다."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "참조"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "참조 수신자"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "참조 수신자가 지정되지 않았습니다."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "고객 티켓에만 참조 수신자를 추가할 수 있습니다."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "이메일 주소는 쉼표로 구분하세요. 이 주소의 수신자는 티켓 생성 알림과 저희 답변을 이메일로 받으며 이메일로 답장할 수 있습니다."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "이메일 주소는 쉼표로 구분하세요. 이 주소의 수신자는 티켓 생성 알림과 직원 답변을 이메일로 받으며 이메일로 답장할 수 있습니다."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "참조 수신자의 유효한 이메일 주소를 입력하세요."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "티켓 소유자는 이미 이 이메일을 받고 있습니다."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "이 주소의 수신자는 티켓 생성 알림과 저희 답변을 이메일로 받으며 이메일로 답장할 수 있습니다."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "헬프 데스크 또는 직원의 이메일 주소는 참조 수신자로 추가할 수 없습니다."

@@ -35907,3 +35907,48 @@ msgstr "Für diese Domain ist kein Registrar festgelegt. Wählen Sie zuerst im F
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "Der Ordner :dir liegt innerhalb des Website-Ordners :root und könnte heruntergeladen werden; setzen Sie CLIENTFENCE_BACKUP_DIR auf einen Ordner außerhalb des Web-Roots."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Ein Ticket kann höchstens 20 CC-Empfänger haben."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "CC"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "CC-Empfänger"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Die CC-Empfänger fehlen."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "CC-Empfänger können nur zu Kundentickets hinzugefügt werden."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "Trennen Sie die E-Mail-Adressen durch Kommas. Die Empfänger unter diesen Adressen erhalten die E-Mail zur Eröffnung des Tickets sowie unsere Antworten und können per E-Mail antworten."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "Trennen Sie die E-Mail-Adressen durch Kommas. Die Empfänger unter diesen Adressen erhalten die E-Mail zur Eröffnung des Tickets sowie die Antworten der Mitarbeiter und können per E-Mail antworten."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Geben Sie eine gültige E-Mail-Adresse für den CC-Empfänger ein."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Der Ticketinhaber erhält diese E-Mails bereits."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Die Empfänger unter diesen Adressen erhalten die E-Mail zur Eröffnung des Tickets sowie unsere Antworten und können per E-Mail antworten."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Diese Adresse gehört zum Helpdesk oder zu einem Mitarbeiter und kann nicht als CC-Empfänger hinzugefügt werden."

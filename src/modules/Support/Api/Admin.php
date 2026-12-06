@@ -103,6 +103,19 @@ class Admin extends \ClientFence\Api\AbstractApi
         return $updated;
     }
 
+    /** ClientFence core patch: staff can manage CC recipients on client tickets. */
+    #[RequiredParams(['id' => 'Ticket ID is missing'])]
+    public function ticket_cc_set(array $data): array
+    {
+        $this->checkPermissions('support', 'manage_tickets');
+        $id = (int) $data['id'];
+        if (!\ClientFence\Site::staffMayOpen($this->getDi(), 'ticket', $id, 'act')) {
+            throw new \ClientFence\InformationException('You cannot work on this site.', [], 403);
+        }
+
+        return \ClientFence\Mod\Support\TicketCc::save($this->getDi(), $id, $data['cc'] ?? throw new \ClientFence\InformationException('CC recipients are missing.'));
+    }
+
     /**
      * ClientFence: staff members a ticket can be assigned to (TicketAssign), id => name.
      *

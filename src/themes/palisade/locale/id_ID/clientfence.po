@@ -36600,3 +36600,48 @@ msgstr "Belum ada registrar untuk domain ini. Pilih registrar terlebih dahulu di
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "Folder :dir berada di dalam folder :root situs web, tempat folder itu dapat diunduh; atur CLIENTFENCE_BACKUP_DIR ke folder di luar web root."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Satu tiket dapat memiliki maksimal 20 penerima tembusan."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "CC"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Penerima tembusan"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Penerima tembusan belum diisi."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Penerima tembusan hanya dapat ditambahkan ke tiket klien."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "Pisahkan alamat e-mail dengan koma. Pemilik alamat ini menerima e-mail pemberitahuan pembukaan tiket serta balasan kami dan dapat membalas melalui e-mail."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "Pisahkan alamat e-mail dengan koma. Pemilik alamat ini menerima e-mail pemberitahuan pembukaan tiket serta balasan staf dan dapat membalas melalui e-mail."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Masukkan alamat e-mail yang valid untuk penerima tembusan."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Pemilik tiket sudah menerima e-mail ini."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Pemilik alamat ini menerima e-mail pemberitahuan pembukaan tiket serta balasan kami dan dapat membalas melalui e-mail."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Alamat ini milik pusat bantuan atau anggota staf dan tidak dapat ditambahkan sebagai penerima tembusan."

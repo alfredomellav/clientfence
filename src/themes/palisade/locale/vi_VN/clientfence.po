@@ -36508,3 +36508,48 @@ msgstr "Tên miền này chưa có nhà đăng ký. Vui lòng chọn một nhà 
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "Thư mục :dir nằm bên trong thư mục :root của website, nơi nó có thể bị tải xuống; hãy đặt CLIENTFENCE_BACKUP_DIR thành thư mục nằm ngoài web root."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Mỗi phiếu yêu cầu có thể có tối đa 20 người nhận bản sao."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "CC"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Người nhận bản sao"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Chưa có người nhận bản sao."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Chỉ có thể thêm người nhận bản sao vào phiếu yêu cầu của khách hàng."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "Phân tách các địa chỉ email bằng dấu phẩy. Người nhận tại các địa chỉ này sẽ nhận được email thông báo mở phiếu yêu cầu và các phản hồi của chúng tôi. Họ có thể trả lời qua email."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "Phân tách các địa chỉ email bằng dấu phẩy. Người nhận tại các địa chỉ này sẽ nhận được email thông báo mở phiếu yêu cầu và các phản hồi của nhân viên. Họ có thể trả lời qua email."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Vui lòng nhập địa chỉ email hợp lệ cho người nhận bản sao."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Chủ phiếu yêu cầu đã nhận được các email này."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Người nhận tại các địa chỉ này sẽ nhận được email thông báo mở phiếu yêu cầu và các phản hồi của chúng tôi. Họ có thể trả lời qua email."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Địa chỉ này thuộc về bộ phận hỗ trợ hoặc một nhân viên nên không thể thêm vào danh sách người nhận bản sao."

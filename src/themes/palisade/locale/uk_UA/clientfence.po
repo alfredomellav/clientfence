@@ -36483,3 +36483,48 @@ msgstr "Для цього домену не вказано реєстратор�
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "Папка :dir розташована всередині папки :root сайту, звідки її можна завантажити; задайте CLIENTFENCE_BACKUP_DIR як папку поза коренем сайту."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Звернення може мати щонайбільше 20 одержувачів копії."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "Копія"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Одержувачі копії"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Не вказано одержувачів копії."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Одержувачів копії можна додавати лише до звернень клієнтів."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "Відокремте адреси електронної пошти комами. Одержувачі за цими адресами отримують лист про відкриття звернення та наші відповіді і можуть відповідати електронною поштою."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "Відокремте адреси електронної пошти комами. Одержувачі за цими адресами отримують лист про відкриття звернення та відповіді співробітників і можуть відповідати електронною поштою."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Введіть дійсну адресу електронної пошти одержувача копії."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Власник звернення вже отримує ці листи."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Одержувачі за цими адресами отримують лист про відкриття звернення та наші відповіді і можуть відповідати електронною поштою."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Ця адреса належить службі підтримки або співробітнику, тому її не можна додати до списку одержувачів копії."

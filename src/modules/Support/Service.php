@@ -509,7 +509,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         foreach (['support_ticket_message_rating', 'support_ticket_message_unverified', 'support_ticket_author'] as $table) {
             $statements[] = ['DELETE FROM ' . $table . ' ' . $byMessage, [$ticketId, $ticketId]];
         }
-        foreach (['support_ticket_feedback', 'support_ticket_feedback_request', 'support_ticket_assignment', 'support_ticket_pin'] as $table) {
+        foreach (['support_ticket_feedback', 'support_ticket_feedback_request', 'support_ticket_assignment', 'support_ticket_pin', 'support_ticket_cc'] as $table) {
             $statements[] = ['DELETE FROM ' . $table . ' WHERE ticket_id = ?', [$ticketId]];
         }
         $statements[] = ['DELETE FROM support_ticket_merge WHERE merged_into = ?', [$ticketId]];
@@ -559,6 +559,10 @@ class Service implements \ClientFence\InjectionAwareInterface
         $helpdesk = $helpdeskId !== null ? $this->getHelpdeskRepository()->find($helpdeskId) : null;
 
         $data = $model->toApiArray($identity);
+        // ClientFence core patch: only staff and the signed-in client see the ticket's CC recipients.
+        if ($identity !== null) {
+            $data['cc'] = TicketCc::list($this->di, (int) $model->getId());
+        }
         // ClientFence core patch: the priority as WHMCS's Low, Medium or High, for staff and clients (TicketPriority).
         $data['priority_level'] = TicketPriority::level($model->getPriority());
         $data['replies'] = $known['replies'] ?? $this->messageGetRepliesCount($model);
@@ -1240,6 +1244,12 @@ class Service implements \ClientFence\InjectionAwareInterface
 
         SupportTicketValidator::validateContent($data['content'] ?? null);
         $this->di['events_manager']->fire(['event' => 'onBeforeAdminOpenTicket', 'params' => $data]);
+        // ClientFence core patch: invalid CCs on the staff open form must not close the entity manager.
+        $input = $data['cc'] ?? '';
+        $input = is_array($input) ? $input : trim((string) $input);
+        $cc = $input !== [] && $input !== ''
+            ? TicketCc::addresses($this->di, $input, (string) $this->di['dbal']->fetchOne('SELECT email FROM client WHERE id = ?', [$clientId]))
+            : [];
 
         $em = $this->di['em'];
         $ticket = new SupportTicket();
@@ -1248,9 +1258,12 @@ class Service implements \ClientFence\InjectionAwareInterface
         $ticket->setSubject($data['subject']);
         $ticket->setSupportHelpdesk($helpdesk);
         // ClientFence core patch: the ticket and its first message are saved together, so a failed message leaves no empty ticket.
-        $em->wrapInTransaction(function () use ($em, $ticket, $identity, $data): void {
+        $em->wrapInTransaction(function () use ($em, $ticket, $identity, $data, $cc): void {
             $em->persist($ticket);
             $em->flush();
+            if ($cc !== []) {
+                TicketCc::save($this->di, $ticket, $cc);
+            }
 
             $msg = new SupportTicketMessage();
             $msg->setAdminId((int) $identity->id);
@@ -1443,6 +1456,10 @@ class Service implements \ClientFence\InjectionAwareInterface
         $event_params['author_role'] = 'client';
         $event_params['client_id'] = $client->id;
         $this->di['events_manager']->fire(['event' => 'onBeforeClientOpenTicket', 'params' => $event_params]);
+        // ClientFence core patch: invalid CCs on the client open form must not close the entity manager.
+        $input = $data['cc'] ?? '';
+        $input = is_array($input) ? $input : trim((string) $input);
+        $cc = $input !== [] && $input !== '' ? TicketCc::addresses($this->di, $input, (string) $client->email) : [];
 
         $ticket = new SupportTicket();
         $ticket->setClientId((int) $client->id);
@@ -1459,9 +1476,12 @@ class Service implements \ClientFence\InjectionAwareInterface
         $ticket->setRelStatus($rel_status);
 
         // ClientFence core patch: the ticket and its first message are saved together, so a failed message leaves no empty ticket.
-        $this->di['em']->wrapInTransaction(function () use ($ticket, $client, $data): void {
+        $this->di['em']->wrapInTransaction(function () use ($ticket, $client, $data, $cc): void {
             $this->di['em']->persist($ticket);
             $this->di['em']->flush();
+            if ($cc !== []) {
+                TicketCc::save($this->di, $ticket, $cc);
+            }
 
             $this->messageCreateForTicket($ticket, $client, $data['content']);
         });

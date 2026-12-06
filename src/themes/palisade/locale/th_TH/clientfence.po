@@ -34165,3 +34165,48 @@ msgstr "ยังไม่ได้กำหนดผู้รับจดทะ
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "โฟลเดอร์ :dir อยู่ภายในโฟลเดอร์ :root ของเว็บไซต์ ซึ่งอาจถูกดาวน์โหลดได้ โปรดตั้ง CLIENTFENCE_BACKUP_DIR เป็นโฟลเดอร์นอก web root"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "คำขอสนับสนุนแต่ละรายการมีผู้รับสำเนาได้ไม่เกิน 20 ราย"
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "สำเนา"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "ผู้รับสำเนา"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "ยังไม่ได้ระบุผู้รับสำเนา"
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "เพิ่มผู้รับสำเนาได้เฉพาะในคำขอสนับสนุนของลูกค้าเท่านั้น"
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "คั่นที่อยู่อีเมลแต่ละรายการด้วยเครื่องหมายจุลภาค ผู้รับตามที่อยู่เหล่านี้จะได้รับอีเมลแจ้งการเปิดคำขอสนับสนุนและข้อความตอบกลับจากเรา และสามารถตอบกลับทางอีเมลได้"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "คั่นที่อยู่อีเมลแต่ละรายการด้วยเครื่องหมายจุลภาค ผู้รับตามที่อยู่เหล่านี้จะได้รับอีเมลแจ้งการเปิดคำขอสนับสนุนและข้อความตอบกลับจากพนักงาน และสามารถตอบกลับทางอีเมลได้"
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "โปรดป้อนที่อยู่อีเมลที่ถูกต้องของผู้รับสำเนา"
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "เจ้าของคำขอสนับสนุนได้รับอีเมลเหล่านี้อยู่แล้ว"
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "ผู้รับตามที่อยู่เหล่านี้จะได้รับอีเมลแจ้งการเปิดคำขอสนับสนุนและข้อความตอบกลับจากเรา และสามารถตอบกลับทางอีเมลได้"
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "ที่อยู่นี้เป็นของศูนย์ช่วยเหลือหรือพนักงาน จึงเพิ่มเป็นผู้รับสำเนาไม่ได้"

@@ -36544,3 +36544,48 @@ msgstr "Δεν έχει οριστεί καταχωρητής για αυτό τ
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "Ο φάκελος :dir βρίσκεται μέσα στον φάκελο :root του ιστότοπου, όπου θα μπορούσε να ληφθεί· ορίστε το CLIENTFENCE_BACKUP_DIR σε φάκελο εκτός της ρίζας του ιστού."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Κάθε αίτημα μπορεί να έχει έως 20 παραλήπτες κοινοποίησης."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "Κοιν."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Παραλήπτες κοινοποίησης"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Δεν έχουν οριστεί παραλήπτες κοινοποίησης."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Παραλήπτες κοινοποίησης μπορούν να προστεθούν μόνο σε αιτήματα πελατών."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "Χωρίστε τις διευθύνσεις e-mail με κόμματα. Οι παραλήπτες σε αυτές τις διευθύνσεις λαμβάνουν το e-mail για το άνοιγμα του αιτήματος και τις απαντήσεις μας και μπορούν να απαντήσουν μέσω e-mail."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "Χωρίστε τις διευθύνσεις e-mail με κόμματα. Οι παραλήπτες σε αυτές τις διευθύνσεις λαμβάνουν το e-mail για το άνοιγμα του αιτήματος και τις απαντήσεις του προσωπικού και μπορούν να απαντήσουν μέσω e-mail."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Εισαγάγετε μια έγκυρη διεύθυνση e-mail για τον παραλήπτη κοινοποίησης."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Ο κάτοχος του αιτήματος λαμβάνει ήδη αυτά τα e-mail."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Οι παραλήπτες σε αυτές τις διευθύνσεις λαμβάνουν το e-mail για το άνοιγμα του αιτήματος και τις απαντήσεις μας και μπορούν να απαντήσουν μέσω e-mail."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Αυτή η διεύθυνση ανήκει στο τμήμα υποστήριξης ή σε μέλος του προσωπικού και δεν μπορεί να προστεθεί στους παραλήπτες κοινοποίησης."

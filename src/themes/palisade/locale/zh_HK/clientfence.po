@@ -40106,3 +40106,48 @@ msgstr "此網域尚未設定註冊商。請先在網域的「註冊商」欄位
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "資料夾 :dir 位於網站資料夾 :root 內，可能會被下載；請將 CLIENTFENCE_BACKUP_DIR 設為網站根目錄以外的資料夾。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "每張工單最多可加入 20 位副本收件人。"
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "副本"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "副本收件人"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "尚未填寫副本收件人。"
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "只有客戶的工單可以加入副本收件人。"
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "請用逗號分隔各個電郵地址。這些地址的收件人會收到開立工單的電郵通知及我們的回覆，並可透過電郵回覆。"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "請用逗號分隔各個電郵地址。這些地址的收件人會收到開立工單的電郵通知及職員的回覆，並可透過電郵回覆。"
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "請輸入有效的副本收件人電郵地址。"
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "工單持有人已在接收這些電郵。"
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "這些地址的收件人會收到開立工單的電郵通知及我們的回覆，並可透過電郵回覆。"
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "此地址屬於服務台或職員，無法加入為副本收件人。"

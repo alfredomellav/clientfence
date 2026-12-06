@@ -122,6 +122,7 @@ $paths = [
     'modules/Support/TicketFeedback.php',
     'modules/Support/HiddenHelpdesks.php',
     'modules/Support/TicketEmails.php',
+    'modules/Support/TicketCc.php',
     'modules/Support/HiddenKbCategories.php',
     'modules/Support/TicketLimit.php',
     'modules/Servicelicense/CheckLog.php',

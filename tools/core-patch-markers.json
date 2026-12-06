@@ -1728,6 +1728,42 @@
         "done": "ClientFence core patch: contact copies: the account's contacts who get this kind of email"
     },
     {
+        "file": "modules/Email/Service.php",
+        "done": "ClientFence core patch: guest ticket emails carry a private access link."
+    },
+    {
+        "file": "install/sql/structure.sql",
+        "done": "ClientFence core patch: extra recipients of a ticket's emails."
+    },
+    {
+        "file": "modules/Clientfence/Service.php",
+        "done": "'support_helpdesk_feedback', 'support_helpdesk_hidden', 'support_ticket_cc'"
+    },
+    {
+        "file": "modules/Clientfence/schema.json",
+        "done": "CREATE TABLE IF NOT EXISTS `support_ticket_cc`"
+    },
+    {
+        "file": "modules/Support/Service.php",
+        "done": "ClientFence core patch: only staff and the signed-in client see the ticket's CC recipients."
+    },
+    {
+        "file": "modules/Support/Api/Admin.php",
+        "done": "ClientFence core patch: staff can manage CC recipients on client tickets."
+    },
+    {
+        "file": "modules/Support/Api/Client.php",
+        "done": "ClientFence core patch: clients can manage CC recipients on their own tickets."
+    },
+    {
+        "file": "modules/Support/Service.php",
+        "done": "ClientFence core patch: invalid CCs on the staff open form must not close the entity manager."
+    },
+    {
+        "file": "modules/Support/Service.php",
+        "done": "ClientFence core patch: invalid CCs on the client open form must not close the entity manager."
+    },
+    {
         "file": "modules/Client/Api/Client.php",
         "done": "ClientFence: the Contacts page (Contacts.php; the owner, owner links and users with the"
     },
@@ -11897,7 +11933,7 @@
     },
     {
         "file": "install/sql/content.sql",
-        "done": "(33,'clientfence_patch','32'"
+        "done": "(33,'clientfence_patch','33'"
     },
     {
         "file": "install/sql/structure.sql",
@@ -12265,6 +12301,10 @@
     },
     {
         "file": "modules/Staff/Service.php",
+        "done": "ClientFence core patch: the ticket owner and the author of a reply can differ."
+    },
+    {
+        "file": "modules/Staff/Service.php",
         "done": "ClientFence core patch: the staff edit page shares the profile's ticket email preference."
     },
     {
@@ -12354,5 +12394,9 @@
     {
         "file": "modules/Servicedomain/Service.php",
         "done": "ClientFence core patch: a domain without a registrar record has nothing to cancel at a registrar"
+    },
+    {
+        "file": "modules/Staff/templates/email/mod_staff_ticket_reply.html.twig",
+        "done": "ClientFence core patch: the reply's real sender (`reply_author`: an authorized user or a ticket CC recipient)"
     }
 ]

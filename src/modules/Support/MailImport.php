@@ -32,7 +32,7 @@ use ClientFence\InformationException;
  *     (WHMCS's "Ticket Reply Email Limit");
  *  5. a subject with [Ticket #123] (or WHMCS's [Ticket ID: 123]) of an existing ticket (or of one
  *     merged into it, TicketMerge) is a reply:
- *     only from the ticket's client, an authorized user of it with ticket access, or the guest who
+ *     only from a CC recipient, the ticket's client, an authorized user with ticket access, or the guest who
  *     opened it, unless "Allow insecure imports" is on; a closed ticket is reopened unless "Prevent
  *     email reopening" is on or its help desk does not let clients reopen tickets (the sender is
  *     told by email);
@@ -47,6 +47,7 @@ use ClientFence\InformationException;
 final class MailImport
 {
     private static bool $creatingGuestTicket = false;
+    private static ?string $replyAuthor = null;
 
     public const MAILBOX_TABLE = 'support_helpdesk_mail';
     public const LOG_TABLE = 'support_mail_import';
@@ -245,20 +246,22 @@ final class MailImport
             ? self::clientByEmail($db, $sender, 'id = ?', (int) $ticket['client_id'])
             : self::clientByEmail($db, $sender, 'email_scope = ?', $scope = \ClientFence\Site::emailScope($di));
         if ($ticket !== false) {
-            $base = ['status' => self::REPLIED, 'ticket_id' => (int) $ticket['id'], 'helpdesk_id' => (int) $ticket['support_helpdesk_id'], 'unverified' => $unverified];
-            $ticketClient = $ticket['client_id'] !== null ? (int) $ticket['client_id'] : 0;
-            if ($ticketClient > 0) {
-                $base['client_id'] = $ticketClient;
+            $ticketClient = (int) $ticket['client_id'];
+            $base = ['status' => self::REPLIED, 'ticket_id' => (int) $ticket['id'], 'helpdesk_id' => (int) $ticket['support_helpdesk_id'], 'client_id' => $ticketClient, 'unverified' => $unverified];
+            if ($ticketClient === 0) {
+                $allowed = strtolower((string) $ticket['author_email']) === $sender;
+            } elseif (in_array($sender, TicketCc::list($di, (int) $ticket['id']), true)) {
+                $allowed = true;
+                $base['cc_sender'] = $sender;
+            } else {
                 $user = $users[$ticketClient] ?? null;
                 $allowed = ($client !== null && (int) $client['id'] === $ticketClient) || $user !== null;
                 if ($user !== null && ($client === null || (int) $client['id'] !== $ticketClient)) {
                     $base['user'] = $user;
                 }
-            } else {
-                $allowed = strtolower((string) $ticket['author_email']) === $sender;
             }
             if (!$allowed && !$anyway && $settings['mail_insecure_imports'] !== '1') {
-                return ['status' => self::BLOCKED_SENDER, 'note' => 'The sender is not the client, an authorized user or the guest of ticket #' . $ticket['id'] . '.'];
+                return ['status' => self::BLOCKED_SENDER, 'note' => 'The sender is not a participant on ticket #' . $ticket['id'] . '.'];
             }
             if (!$allowed) {
                 $base['stranger'] = true;
@@ -312,6 +315,10 @@ final class MailImport
             $content = sprintf("[Sent by %s, who is not on this ticket.]\n\n", $message->from['email']) . $content;
         }
         $clientId = (int) ($decision['client_id'] ?? 0);
+        if (isset($decision['cc_sender']) && strlen($decision['cc_sender']) > 201) {
+            // The ticket author name holds only 201 characters.
+            $content = sprintf("[Sent by %s]\n\n", $decision['cc_sender']) . $content;
+        }
 
         try {
             [$ticketId, $messageId] = self::create($di, $support, $message, $decision, $content, $clientId);
@@ -336,6 +343,11 @@ final class MailImport
         return self::$creatingGuestTicket;
     }
 
+    public static function replyAuthor(): ?string
+    {
+        return self::$replyAuthor;
+    }
+
     /**
      * Adds the reply or opens the ticket.
      *
@@ -348,7 +360,17 @@ final class MailImport
         if ($decision['status'] === self::REPLIED) {
             $ticket = $support->getTicketById((int) $decision['ticket_id']);
             $identity = $clientId > 0 ? $di['db']->getExistingModelById('Client', $clientId, 'Client not found') : new \ClientFence\Identity\Guest();
-            $messageId = $support->ticketReply($ticket, $identity, $content);
+            $user = $decision['user'] ?? null;
+            self::$replyAuthor = match (true) {
+                isset($decision['cc_sender']) => $decision['cc_sender'] . ' (' . __trans('CC') . ')',
+                $user !== null => (trim($user['first_name'] . ' ' . $user['last_name']) ?: $user['email']) . ' (' . __trans('authorized user') . ')',
+                default => null,
+            };
+            try {
+                $messageId = $support->ticketReply($ticket, $identity, $content);
+            } finally {
+                self::$replyAuthor = null;
+            }
             $ticketId = (int) $ticket->getId();
         } else {
             $subject = mb_substr(trim($message->subject) !== '' ? trim($message->subject) : 'No subject', 0, 255);
@@ -387,11 +409,12 @@ final class MailImport
      */
     private static function finish(\Pimple\Container $di, MimeMessage $message, array $decision, int $clientId, int $ticketId, int $messageId): void
     {
-        if (isset($decision['user']) && $clientId > 0) {
-            $user = $decision['user'];
+        if ($clientId > 0 && (isset($decision['user']) || isset($decision['cc_sender']))) {
+            $user = $decision['user'] ?? null;
+            $name = $user === null ? $decision['cc_sender'] : (trim($user['first_name'] . ' ' . $user['last_name']) ?: $user['email']);
             self::db($di)->executeStatement(
                 'INSERT INTO support_ticket_author (message_id, ticket_id, client_id, user_id, name, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-                [$messageId, $ticketId, $clientId, (int) $user['user_id'], mb_substr(trim($user['first_name'] . ' ' . $user['last_name']) ?: (string) $user['email'], 0, 201), date('Y-m-d H:i:s')]
+                [$messageId, $ticketId, $clientId, (int) ($user['user_id'] ?? 0), mb_substr($name, 0, 201), date('Y-m-d H:i:s')]
             );
         }
         $skipped = TicketFiles::attachFromMail($di, $clientId, $ticketId, $messageId, $message->attachments);
@@ -1181,7 +1204,7 @@ final class MailImport
      *
      * @return string[]
      */
-    private static function ownAddresses(\Pimple\Container $di): array
+    public static function ownAddresses(\Pimple\Container $di): array
     {
         $db = self::db($di);
         $addresses = array_merge(

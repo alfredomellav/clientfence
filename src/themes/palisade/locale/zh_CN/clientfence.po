@@ -35885,3 +35885,48 @@ msgstr "此域名尚未设置注册商。请先在域名的“注册商”字段
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "文件夹 :dir 位于网站文件夹 :root 之内，可能被下载；请将 CLIENTFENCE_BACKUP_DIR 设置为 Web 根目录之外的文件夹。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "每个工单最多可添加 20 位抄送收件人。"
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "抄送"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "抄送收件人"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "未填写抄送收件人。"
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "只能为客户工单添加抄送收件人。"
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "请用逗号分隔多个电子邮件地址。这些地址的收件人会收到工单创建通知邮件和我们的回复，并可通过电子邮件回复。"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "请用逗号分隔多个电子邮件地址。这些地址的收件人会收到工单创建通知邮件和工作人员的回复，并可通过电子邮件回复。"
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "请输入有效的抄送收件人电子邮件地址。"
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "工单所有者已在接收这些邮件。"
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "这些地址的收件人会收到工单创建通知邮件和我们的回复，并可通过电子邮件回复。"
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "此地址属于客服中心或工作人员，无法添加为抄送收件人。"

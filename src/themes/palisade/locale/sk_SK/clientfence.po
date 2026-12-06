@@ -40122,3 +40122,48 @@ msgstr "Táto doména nemá registrátora. Najprv vyberte registrátora v poli �
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "Priečinok :dir je vo vnútri priečinka :root webu, kde by sa dal stiahnuť; nastavte CLIENTFENCE_BACKUP_DIR na priečinok mimo koreňového priečinka webu."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Tiket môže mať najviac 20 príjemcov kópie."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "Kópia"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Príjemcovia kópie"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Nie sú uvedení príjemcovia kópie."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Príjemcov kópie možno pridať len do tiketov klientov."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "E-mailové adresy oddeľte čiarkami. Príjemcovia na týchto adresách dostanú e-mail o otvorení tiketu aj naše odpovede a môžu odpovedať e-mailom."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "E-mailové adresy oddeľte čiarkami. Príjemcovia na týchto adresách dostanú e-mail o otvorení tiketu aj odpovede personálu a môžu odpovedať e-mailom."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Zadajte platnú e-mailovú adresu príjemcu kópie."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Vlastník tiketu už tieto e-maily dostáva."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Príjemcovia na týchto adresách dostanú e-mail o otvorení tiketu aj naše odpovede a môžu odpovedať e-mailom."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Táto adresa patrí oddeleniu podpory alebo členovi personálu a nemožno ju pridať medzi príjemcov kópie."

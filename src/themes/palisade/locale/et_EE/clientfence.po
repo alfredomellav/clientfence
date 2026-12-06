@@ -40114,3 +40114,48 @@ msgstr "Sellel domeenil pole registripidajat. Valige esmalt domeeni väljal „R
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "Kaust :dir on veebisaidi kausta :root sees, kust selle saaks alla laadida; määrake CLIENTFENCE_BACKUP_DIR kaustaks väljaspool veebijuurt."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Piletil võib olla kuni 20 koopia saajat."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "Koopia"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Koopia saajad"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Koopia saajad puuduvad."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Koopia saajaid saab lisada ainult klientide piletitele."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "Eraldage e-posti aadressid komadega. Nendele aadressidele saadetakse e-kiri pileti avamise kohta ja meie vastused. Saajad saavad vastata e-posti teel."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "Eraldage e-posti aadressid komadega. Nendele aadressidele saadetakse e-kiri pileti avamise kohta ja töötajate vastused. Saajad saavad vastata e-posti teel."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Sisestage koopia saaja kehtiv e-posti aadress."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Pileti omanik saab neid e-kirju juba praegu."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Nendele aadressidele saadetakse e-kiri pileti avamise kohta ja meie vastused. Saajad saavad vastata e-posti teel."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "See aadress kuulub kasutajatoele või töötajale ja seda ei saa koopia saajate hulka lisada."

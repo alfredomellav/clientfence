@@ -35941,3 +35941,48 @@ msgstr "برای این دامنه ثبت‌کننده‌ای تعیین نشد�
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "پوشه :dir درون پوشهٔ :root وب‌سایت است و قابل دانلود است؛ CLIENTFENCE_BACKUP_DIR را روی پوشه‌ای خارج از ریشه وب تنظیم کنید."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "هر تیکت می‌تواند حداکثر 20 گیرندهٔ رونوشت داشته باشد."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "رونوشت"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "گیرندگان رونوشت"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "گیرندگان رونوشت مشخص نشده‌اند."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "فقط به تیکت‌های مشتریان می‌توان گیرندهٔ رونوشت اضافه کرد."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "آدرس‌های ایمیل را با ویرگول جدا کنید. صاحبان این آدرس‌ها ایمیل باز شدن تیکت و پاسخ‌های ما را دریافت می‌کنند و می‌توانند با ایمیل پاسخ دهند."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "آدرس‌های ایمیل را با ویرگول جدا کنید. صاحبان این آدرس‌ها ایمیل باز شدن تیکت و پاسخ‌های کارکنان را دریافت می‌کنند و می‌توانند با ایمیل پاسخ دهند."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "یک آدرس ایمیل معتبر برای گیرندهٔ رونوشت وارد کنید."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "صاحب تیکت از قبل این ایمیل‌ها را دریافت می‌کند."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "صاحبان این آدرس‌ها ایمیل باز شدن تیکت و پاسخ‌های ما را دریافت می‌کنند و می‌توانند با ایمیل پاسخ دهند."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "این آدرس متعلق به میز پشتیبانی یا یکی از کارکنان است و نمی‌توان آن را به گیرندگان رونوشت اضافه کرد."

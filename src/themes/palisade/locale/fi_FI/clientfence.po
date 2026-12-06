@@ -36887,3 +36887,48 @@ msgstr "Tälle verkkotunnukselle ei ole valittu rekisterinpitäjää. Valitkaa e
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "Kansio :dir on sivuston kansion :root sisällä, mistä se voitaisiin ladata; aseta CLIENTFENCE_BACKUP_DIR kansioon verkkojuuren ulkopuolella."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Tukipyynnöllä voi olla enintään 20 kopion saajaa."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "Kopio"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Kopion saajat"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Kopion saajat puuttuvat."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Kopion saajia voi lisätä vain asiakkaiden tukipyyntöihin."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "Erota sähköpostiosoitteet pilkuilla. Näiden osoitteiden haltijat saavat sähköpostitse ilmoituksen tukipyynnön avaamisesta sekä vastauksemme. He voivat vastata sähköpostitse."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "Erota sähköpostiosoitteet pilkuilla. Näiden osoitteiden haltijat saavat sähköpostitse ilmoituksen tukipyynnön avaamisesta sekä henkilöstön vastaukset. He voivat vastata sähköpostitse."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Anna kopion saajan kelvollinen sähköpostiosoite."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Tukipyynnön omistaja saa jo nämä sähköpostit."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Näiden osoitteiden haltijat saavat sähköpostitse ilmoituksen tukipyynnön avaamisesta sekä vastauksemme. He voivat vastata sähköpostitse."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Tämä osoite kuuluu tukipalvelulle tai henkilöstön jäsenelle, eikä sitä voi lisätä kopion saajaksi."

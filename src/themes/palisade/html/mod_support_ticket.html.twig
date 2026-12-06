@@ -76,6 +76,11 @@
                                 <span class="badge text-bg-primary">
                                         {{ 'Operator'|trans }}
                                     </span>
+                            {% elseif message.author.cc|default(false) %}
+                                {# An email reply from a CC recipient (ClientFence core patch: ticket CCs). #}
+                                <span class="badge text-bg-info" data-clientfence-ticket-cc>
+                                        {{ 'CC'|trans }}
+                                    </span>
                             {% elseif message.author.clientfence_user|default(false) %}
                                 {# Written by an authorized user (ClientFence). #}
                                 <span class="badge text-bg-info" data-clientfence-ticket-user>
@@ -159,6 +164,20 @@
             </div>
         </div>
     {% endif %}
+    {# ClientFence core patch: CC recipients of a signed-in client's ticket (Support/TicketCc); the list is drawn by the script below. #}
+    {% if not is_guest_ticket %}
+        <div class="card mt-3" id="ticket-cc" data-ticket-id="{{ ticket.id }}" data-cc="{{ ticket.cc|default([])|json_encode }}">
+            <div class="card-body">
+                <h2 class="h6 mb-1">{{ 'CC Recipients'|trans }}</h2>
+                <p class="text-secondary small mb-3">{{ 'These addresses get the ticket opened email and our replies, and can reply by email.'|trans }}</p>
+                <ul class="list-group mb-3" id="ticket-cc-list" hidden></ul>
+                <form id="ticket-cc-add" class="input-group input-group-sm">
+                    <input type="email" class="form-control" name="email" dir="ltr" autocomplete="email" required aria-label="{{ 'Email address'|trans }}" placeholder="{{ 'Email address'|trans }}">
+                    <button type="submit" class="btn btn-primary">{{ 'Add'|trans }}</button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
     {# ClientFence: server access and other secrets (Support/TicketSecrets.php); signed-in clients only. #}
     {% if not is_guest_ticket %}
         {{ include('partials/ticket_secrets.html.twig') }}
@@ -234,6 +253,41 @@
                 });
                 box.addEventListener('mouseleave', () => paint(0));
             });
+
+            // CC recipients (Support/TicketCc): each add or remove saves the whole list, then redraws from the saved one.
+            const ccBox = document.getElementById('ticket-cc');
+            if (ccBox) {
+                const ccList = document.getElementById('ticket-cc-list');
+                const ccForm = document.getElementById('ticket-cc-add');
+                let cc = JSON.parse(ccBox.dataset.cc || '[]');
+                const drawCc = () => {
+                    ccList.replaceChildren(...cc.map((address) => {
+                        const item = document.createElement('li');
+                        item.className = 'list-group-item d-flex justify-content-between align-items-center gap-2';
+                        const text = document.createElement('bdi');
+                        text.className = 'text-break';
+                        text.textContent = address;
+                        const remove = document.createElement('button');
+                        remove.type = 'button';
+                        remove.className = 'btn btn-sm btn-outline-danger flex-shrink-0';
+                        remove.textContent = {{ 'Remove'|trans|json_encode|raw }};
+                        remove.addEventListener('click', () => saveCc(cc.filter((other) => other !== address)));
+                        item.append(text, remove);
+                        return item;
+                    }));
+                    ccList.hidden = cc.length === 0;
+                };
+                const saveCc = (next, done) => {
+                    supportApi.post('support/ticket_cc_set', { id: ccBox.dataset.ticketId, cc: next.join(',') },
+                        (saved) => { cc = saved || []; drawCc(); done?.(); },
+                        (res) => ClientFence.message(res.message, 'error'));
+                };
+                ccForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    saveCc([...cc, ccForm.elements.email.value.trim()], () => ccForm.reset());
+                });
+                drawCc();
+            }
 
             replyToMessageBtn.forEach((reply) => {
                 reply.addEventListener('click', (e) => {

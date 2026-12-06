@@ -36443,3 +36443,48 @@ msgstr "Ehhez a domainhez nincs beállítva regisztrátor. Először válasszon 
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "A(z) :dir mappa a webhely :root mappáján belül van, ahonnan letölthető; állítsa a CLIENTFENCE_BACKUP_DIR értékét a webgyökéren kívüli mappára."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Egy jegynél legfeljebb 20 címzett kaphat másolatot."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "Másolat"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Másolatot kapók"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Nincsenek megadva a másolat címzettjei."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Másolatot kapó címzetteket csak ügyfelek jegyeihez lehet hozzáadni."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "Az e-mail-címeket vesszővel válassza el. Az itt megadott címzettek megkapják a jegy megnyitásáról szóló e-mailt és a válaszainkat, és e-mailben válaszolhatnak."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "Az e-mail-címeket vesszővel válassza el. Az itt megadott címzettek megkapják a jegy megnyitásáról szóló e-mailt és a munkatársak válaszait, és e-mailben válaszolhatnak."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Adjon meg érvényes e-mail-címet a másolat címzettjéhez."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "A jegy tulajdonosa már megkapja ezeket az e-maileket."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Az itt megadott címzettek megkapják a jegy megnyitásáról szóló e-mailt és a válaszainkat, és e-mailben válaszolhatnak."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Ez a cím a help deskhez vagy egy munkatárshoz tartozik, ezért nem adható hozzá a másolat címzettjeihez."

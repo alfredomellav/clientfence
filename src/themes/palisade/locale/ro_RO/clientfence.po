@@ -35944,3 +35944,48 @@ msgstr "Acest domeniu nu are un registrator. Selectați mai întâi unul în câ
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "Dosarul :dir se află în interiorul dosarului :root al site-ului, unde ar putea fi descărcat; setați CLIENTFENCE_BACKUP_DIR la un dosar din afara rădăcinii web."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Un tichet poate avea cel mult 20 de destinatari în copie."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "CC"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Destinatari în copie"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Nu au fost specificați destinatarii în copie."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Destinatarii în copie pot fi adăugați doar la tichetele clienților."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "Separați adresele de e-mail prin virgule. Destinatarii de la aceste adrese primesc e-mailul de deschidere a tichetului și răspunsurile noastre și pot răspunde prin e-mail."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "Separați adresele de e-mail prin virgule. Destinatarii de la aceste adrese primesc e-mailul de deschidere a tichetului și răspunsurile personalului și pot răspunde prin e-mail."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Introduceți o adresă de e-mail validă pentru destinatarul în copie."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Titularul tichetului primește deja aceste e-mailuri."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Destinatarii de la aceste adrese primesc e-mailul de deschidere a tichetului și răspunsurile noastre și pot răspunde prin e-mail."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Această adresă aparține helpdeskului sau unui membru al personalului și nu poate fi adăugată ca destinatar în copie."

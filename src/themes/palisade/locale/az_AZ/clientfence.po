@@ -40114,3 +40114,48 @@ msgstr "Bu domen üçün registrator seçilməyib. Əvvəlcə domenin “Registr
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr ":dir qovluğu veb-saytın :root qovluğunun içindədir və oradan yüklənə bilər; CLIENTFENCE_BACKUP_DIR dəyərini veb kökündən kənar qovluğa təyin edin."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Bir müraciət üzrə ən çox 20 nəfər surət ala bilər."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "CC"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Surət alanlar"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Surət alanlar göstərilməyib."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Surət alanlar yalnız müştəri müraciətlərinə əlavə edilə bilər."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "E-poçt ünvanlarını vergüllə ayırın. Bu ünvanların sahibləri müraciətin açılması barədə e-poçt bildirişini və cavablarımızı alır, e-poçtla cavab verə bilirlər."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "E-poçt ünvanlarını vergüllə ayırın. Bu ünvanların sahibləri müraciətin açılması barədə e-poçt bildirişini və əməkdaşların cavablarını alır, e-poçtla cavab verə bilirlər."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Surət alan üçün düzgün e-poçt ünvanı daxil edin."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Müraciətin sahibi bu e-poçtları artıq alır."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Bu ünvanların sahibləri müraciətin açılması barədə e-poçt bildirişini və cavablarımızı alır, e-poçtla cavab verə bilirlər."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Bu ünvan dəstək şöbəsinə və ya əməkdaşa məxsusdur və surət alanlara əlavə edilə bilməz."

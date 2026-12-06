@@ -40122,3 +40122,48 @@ msgstr "За овај домен није изабран регистрар. П�
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "Фасцикла :dir је унутар фасцикле :root сајта, где би могла да се преузме; поставите CLIENTFENCE_BACKUP_DIR на фасциклу ван корена сајта."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Тикет може имати највише 20 прималаца копије."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "Копија"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Примаоци копије"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Нису наведени примаоци копије."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Примаоци копије могу се додати само у тикете клијената."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "Имејл адресе одвојите зарезима. Примаоци на овим адресама добијају обавештење о отварању тикета и наше одговоре и могу да одговоре имејлом."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "Имејл адресе одвојите зарезима. Примаоци на овим адресама добијају обавештење о отварању тикета и одговоре особља и могу да одговоре имејлом."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Унесите исправну имејл адресу примаоца копије."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Власник тикета већ прима ове поруке."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Примаоци на овим адресама добијају обавештење о отварању тикета и наше одговоре и могу да одговоре имејлом."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Ова адреса припада служби подршке или члану особља и не може се додати међу примаоце копије."

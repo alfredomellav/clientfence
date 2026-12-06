@@ -35365,3 +35365,48 @@ msgstr "لم يُحدَّد مسجّل لهذا النطاق. يُرجى اخت�
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "المجلد :dir داخل مجلد الموقع :root حيث يمكن تنزيله؛ عيّن CLIENTFENCE_BACKUP_DIR إلى مجلد خارج جذر الويب."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "يمكن أن تضم التذكرة 20 مستلمًا للنسخة كحد أقصى."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "نسخة"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "مستلمو النسخة"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "لم يُحدَّد مستلمو النسخة."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "يمكن إضافة مستلمي النسخة إلى تذاكر العملاء فقط."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "افصل بين عناوين البريد الإلكتروني بفواصل. يتلقى أصحاب هذه العناوين رسالة فتح التذكرة وردودنا، ويمكنهم الرد عبر البريد الإلكتروني."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "افصل بين عناوين البريد الإلكتروني بفواصل. يتلقى أصحاب هذه العناوين رسالة فتح التذكرة وردود الموظفين، ويمكنهم الرد عبر البريد الإلكتروني."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "أدخل عنوان بريد إلكتروني صالحًا لمستلم النسخة."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "يتلقى صاحب التذكرة هذه الرسائل بالفعل."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "يتلقى أصحاب هذه العناوين رسالة فتح التذكرة وردودنا، ويمكنهم الرد عبر البريد الإلكتروني."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "هذا العنوان يخص مكتب المساعدة أو أحد الموظفين ولا يمكن إضافته إلى مستلمي النسخة."

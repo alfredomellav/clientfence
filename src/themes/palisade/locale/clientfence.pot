@@ -1666,6 +1666,10 @@ msgstr ""
 msgid "A three-letter currency code, such as EUR or EGP. Empty: EUR."
 msgstr ""
 
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr ""
+
 #: src/modules/Clientfence/Whmcs/Support.php
 msgid "A ticket file could not be written."
 msgstr ""
@@ -5170,6 +5174,22 @@ msgstr ""
 msgid "CAPTCHA verification failed. Please try again."
 msgstr ""
 
+#: src/modules/Client/Users.php src/modules/Support/MailImport.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr ""
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr ""
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr ""
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr ""
+
 #: src/library/Payment/Adapter/CCAvenue.php
 msgid "CCAvenue M.A.R.S: Settings, API Keys."
 msgstr ""
@@ -7368,6 +7388,14 @@ msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings.html.twig
 msgid "Comma-separated day intervals. Leave empty to disable automatic reminders before the invoice due date."
+msgstr ""
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr ""
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
 msgstr ""
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
@@ -11132,6 +11160,10 @@ msgstr ""
 
 #: src/modules/Servicednshosting/Service.php
 msgid "Enter a valid :type value of up to :max bytes."
+msgstr ""
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
 msgstr ""
 
 #: src/modules/Servicednshosting/Service.php
@@ -30899,6 +30931,10 @@ msgstr ""
 msgid "The ticket files folder cannot be written."
 msgstr ""
 
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "The title, description and options in other languages. Leave blank to use the default text; give the options in the same order."
 msgstr ""
@@ -31143,6 +31179,10 @@ msgstr ""
 msgid "There was an error while applying database patches. Please check the error log for information on the error, correct it, and then perform the backup patching method to complete the update."
 msgstr ""
 
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr ""
+
 #: src/modules/Antispam/templates/admin/mod_antispam_settings.html.twig
 msgid "These cannot sign up, order, or be set by a client on their profile. Staff can still use them for a client. The client is not told which detail matched. Empty lists check nothing."
 msgstr ""
@@ -31265,6 +31305,10 @@ msgstr ""
 
 #: src/modules/Cart/Service.php src/modules/Order/AddonOrders.php
 msgid "This add-on cannot be ordered for this service."
+msgstr ""
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr ""
 
 #: src/modules/Servicehosting/Panel/Enhance/Mail.php
@@ -35547,7 +35591,7 @@ msgstr ""
 msgid "You cannot pay this invoice with a saved card."
 msgstr ""
 
-#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php src/modules/Support/Api/Admin.php
 msgid "You cannot work on this site."
 msgstr ""
 
@@ -36551,7 +36595,7 @@ msgstr ""
 msgid "attempts"
 msgstr ""
 
-#: src/modules/Client/Users.php
+#: src/modules/Client/Users.php src/modules/Support/MailImport.php
 msgid "authorized user"
 msgstr ""
 

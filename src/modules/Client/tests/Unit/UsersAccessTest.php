@@ -27,6 +27,10 @@ beforeEach(function (): void {
 
 afterEach(fn () => Users::forget());
 
+test('a ticket reply names the signed-in authorized user', function (): void {
+    expect(Users::replyAuthor($this->di))->toBe('Test User (' . __trans('authorized user') . ')');
+});
+
 test('authorized users can call product actions with their assigned permission', function (string $module, string $method, string $permission): void {
     $this->db->shouldReceive('fetchAssociative')->with(Mockery::type('string'), [5, ...Model_Client::OPEN, 7])->andReturn([
         'email' => 'user@example.com', 'first_name' => 'Test', 'last_name' => 'User',

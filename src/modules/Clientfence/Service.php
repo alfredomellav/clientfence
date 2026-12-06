@@ -271,7 +271,7 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
         'client_order_action_failure', 'support_helpdesk_mail', 'support_mail_import',
         'email_queue_reply_to', 'support_ticket_merge', 'client_order_upgrade', 'client_order_upgrade_rule', 'support_ticket_pin',
         'support_ticket_assignment', 'support_ticket_message_rating', 'support_ticket_message_unverified', 'client_marketing_optout', 'email_queue_unsubscribe', 'support_ticket_feedback', 'support_ticket_feedback_request',
-        'support_helpdesk_feedback', 'support_helpdesk_hidden',
+        'support_helpdesk_feedback', 'support_helpdesk_hidden', 'support_ticket_cc',
         // ClientFence core patch: ticket email opt-outs belong to Support.
         'support_helpdesk_staff_off', 'support_staff_ticket_email_off', 'support_helpdesk_no_open_email',
         'support_kb_category_hidden', 'support_escalation_rule', 'support_escalation_applied',

@@ -40114,3 +40114,48 @@ msgstr "इस डोमेन के लिए कोई रजिस्ट्�
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr "फ़ोल्डर :dir वेबसाइट के फ़ोल्डर :root के अंदर है, जहाँ से इसे डाउनलोड किया जा सकता है; CLIENTFENCE_BACKUP_DIR को वेब रूट के बाहर के किसी फ़ोल्डर पर सेट करें।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "एक टिकट में अधिकतम 20 सीसी प्राप्तकर्ता हो सकते हैं।"
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "सीसी"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "सीसी प्राप्तकर्ता"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "सीसी प्राप्तकर्ता दर्ज नहीं किए गए हैं।"
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "केवल क्लाइंट के टिकट में सीसी प्राप्तकर्ता जोड़े जा सकते हैं।"
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "ईमेल पते कॉमा से अलग करें। इन पतों पर टिकट खुलने का ईमेल और हमारे जवाब मिलते हैं। प्राप्तकर्ता ईमेल से जवाब दे सकते हैं।"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "ईमेल पते कॉमा से अलग करें। इन पतों पर टिकट खुलने का ईमेल और स्टाफ़ के जवाब मिलते हैं। प्राप्तकर्ता ईमेल से जवाब दे सकते हैं।"
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "सीसी प्राप्तकर्ता के लिए मान्य ईमेल पता दर्ज करें।"
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "टिकट के स्वामी को ये ईमेल पहले से ही मिलते हैं।"
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "इन पतों पर टिकट खुलने का ईमेल और हमारे जवाब मिलते हैं। प्राप्तकर्ता ईमेल से जवाब दे सकते हैं।"
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "यह पता हेल्प डेस्क या किसी स्टाफ़ सदस्य का है और इसे सीसी प्राप्तकर्ता के रूप में नहीं जोड़ा जा सकता।"

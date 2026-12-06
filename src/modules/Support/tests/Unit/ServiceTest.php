@@ -2211,6 +2211,75 @@ test('ticket create for admin', function (): void {
     expect($result)->toEqual($randId);
 });
 
+test('open forms save a CC list in the ticket transaction', function (bool $staff): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE support_ticket_cc (ticket_id INTEGER, email TEXT, created_at TEXT NOT NULL, PRIMARY KEY (ticket_id, email))');
+    $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT)');
+    $db->insert('client', ['id' => 1, 'email' => 'client@example.com']);
+    $db->executeStatement('CREATE TABLE support_ticket (id INTEGER PRIMARY KEY, client_id INTEGER, author_email TEXT)');
+    $db->insert('support_ticket', ['id' => 1, 'client_id' => 1]);
+    $db->executeStatement('CREATE TABLE support_helpdesk_mail (helpdesk_id INTEGER PRIMARY KEY, host TEXT, username TEXT, enabled INTEGER)');
+    $db->executeStatement('CREATE TABLE support_helpdesk (id INTEGER PRIMARY KEY, email TEXT)');
+    $db->executeStatement('CREATE TABLE admin (email TEXT)');
+
+    $emMock = Mockery::mock(EntityManagerInterface::class);
+    $emMock->shouldReceive('wrapInTransaction')->once()->andReturnUsing(function (callable $callback) use ($db): void {
+        $callback();
+        expect($db->fetchFirstColumn('SELECT email FROM support_ticket_cc WHERE ticket_id = 1'))->toBe(['boss@example.test']);
+    });
+    supportWireKbRepositories($emMock);
+    $emMock->shouldReceive('getConnection')->andReturn($db);
+    $emMock->shouldReceive('persist')->andReturnUsing(function ($entity): void {
+        if ($entity->getId() === null) {
+            \Tests\Helpers\setEntityId($entity, 1);
+        }
+    });
+    $emMock->shouldReceive('flush');
+    $eventMock = Mockery::mock('ClientFence\EventManager');
+    $eventMock->shouldReceive('fire');
+    $requestMock = Mockery::mock(ClientFence\Request::class);
+    $requestMock->shouldReceive('getClientIp')->andReturn('127.0.0.1');
+
+    $di = container();
+    $di['em'] = $emMock;
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['request'] = $requestMock;
+    $di['events_manager'] = $eventMock;
+    $di['dbal'] = $db;
+    $service = new Service();
+    $service->setDi($di);
+    $data = ['subject' => 'Subject', 'content' => 'Content', 'cc' => ['Boss@example.test']];
+    if ($staff) {
+        $admin = new Model_Admin();
+        $admin->loadBean(new Tests\Helpers\DummyBean());
+        $admin->id = 1;
+        $service->ticketCreateForAdmin(1, helpdeskFixture(), $data, $admin);
+    } else {
+        $service->ticketCreateForClient(supportClientFixture(), helpdeskFixture(), $data);
+    }
+})->with(['staff' => true, 'client' => false]);
+
+test('ticket create for admin refuses a bad open-form CC before saving anything', function (): void {
+    $emMock = Mockery::mock(EntityManagerInterface::class);
+    $emMock->shouldNotReceive('wrapInTransaction');
+    supportWireKbRepositories($emMock);
+    $eventMock = Mockery::mock('ClientFence\\EventManager');
+    $eventMock->shouldReceive('fire');
+    $dbal = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $dbal->shouldReceive('fetchOne')->andReturn('owner@example.test');
+    $di = container();
+    $di['em'] = $emMock;
+    $di['dbal'] = $dbal;
+    $di['events_manager'] = $eventMock;
+    $service = new Service();
+    $service->setDi($di);
+    $admin = new Model_Admin();
+    $admin->loadBean(new Tests\Helpers\DummyBean());
+
+    expect(fn () => $service->ticketCreateForAdmin(1, helpdeskFixture(), ['subject' => 'Subject', 'content' => 'Content', 'cc' => 'owner@example.test'], $admin))
+        ->toThrow(ClientFence\InformationException::class, 'The ticket owner already receives these emails.');
+});
+
 test('ticket create for client', function (): void {
     $service = new Service();
     $ticket = new SupportTicket();

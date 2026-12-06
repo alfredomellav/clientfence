@@ -122,6 +122,7 @@ function whmcsSupportTarget(): Connection
         'CREATE TABLE support_ticket_note (id INTEGER PRIMARY KEY AUTOINCREMENT, support_ticket_id INTEGER, admin_id INTEGER, note TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE support_ticket_file (id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE, ticket_id INTEGER, message_id INTEGER, client_id INTEGER NOT NULL, uploader_kind TEXT, uploader_id INTEGER, session_hash TEXT, name TEXT, mime TEXT, size INTEGER, created_at TEXT, attached_at TEXT, removed_at TEXT, removed_by INTEGER, removed_reason TEXT)',
         'CREATE TABLE support_ticket_author (message_id INTEGER PRIMARY KEY, ticket_id INTEGER, client_id INTEGER, user_id INTEGER, name TEXT, created_at TEXT)',
+        'CREATE TABLE support_ticket_cc (ticket_id INTEGER, email TEXT, created_at TEXT NOT NULL, PRIMARY KEY (ticket_id, email))',
         'CREATE TABLE support_ticket_assignment (ticket_id INTEGER PRIMARY KEY, admin_id INTEGER, assigned_by INTEGER, assigned_at TEXT)',
         'CREATE TABLE support_ticket_merge (ticket_id INTEGER PRIMARY KEY, merged_into INTEGER, access_hash TEXT, subject TEXT, merged_by INTEGER, merged_at TEXT)',
         'CREATE TABLE support_ticket_message_rating (message_id INTEGER PRIMARY KEY, ticket_id INTEGER, admin_id INTEGER, rating INTEGER, rated_by_kind TEXT, rated_by_id INTEGER, ip TEXT, rated_at TEXT)',
@@ -292,16 +293,21 @@ test('department names in other languages become the help desks\' names in those
 
 test('tickets keep their ids, authors, relations and statuses; merged ones point to their ticket', function (): void {
     $target = whmcsSupportTarget();
-    $support = whmcsSupportAll(whmcsSupportSource(), $target, '', whmcsSupportFolder('files'));
+    $source = whmcsSupportSource();
+    $addresses = array_map(fn (int $i): string => sprintf('cc%02d@client.test', $i), range(1, 21));
+    $source->update('tbltickets', ['cc' => 'CC01@client.test,invalid, ' . implode(',', $addresses)], ['id' => 5]);
+    $support = whmcsSupportAll($source, $target, '', whmcsSupportFolder('files'));
     $map = new Map($target);
     $sam = $map->get('staff', 2);
 
     expect($target->fetchAssociative('SELECT support_helpdesk_id, client_id, access_hash, author_name, author_email, priority, subject, status, rel_type, rel_id, rel_status, created_at, updated_at FROM support_ticket WHERE id = 5'))
         ->toBe(['support_helpdesk_id' => 1, 'client_id' => 1, 'access_hash' => null, 'author_name' => 'Avery Stone', 'author_email' => 'avery@client.test', 'priority' => 150, 'subject' => 'Site down', 'status' => 'on_hold', 'rel_type' => 'order', 'rel_id' => 70, 'rel_status' => 'complete', 'created_at' => '2026-01-10 09:00:00', 'updated_at' => '2026-01-11 10:00:00'])
-        ->and((int) $target->fetchOne('SELECT admin_id FROM support_ticket_assignment WHERE ticket_id = 5'))->toBe($sam);
+        ->and((int) $target->fetchOne('SELECT admin_id FROM support_ticket_assignment WHERE ticket_id = 5'))->toBe($sam)
+        ->and($target->fetchFirstColumn('SELECT email FROM support_ticket_cc WHERE ticket_id = 5 ORDER BY email'))->toBe(array_slice($addresses, 0, 20));
     $guest = $target->fetchAssociative('SELECT * FROM support_ticket WHERE id = 6');
     expect($guest)->toMatchArray(['client_id' => null, 'author_name' => 'Gina Guest', 'author_email' => 'gina@guest.test', 'priority' => 50, 'status' => 'on_hold', 'support_helpdesk_id' => 2])
-        ->and(strlen((string) $guest['access_hash']))->toBe(48);
+        ->and(strlen((string) $guest['access_hash']))->toBe(48)
+        ->and($target->fetchFirstColumn('SELECT email FROM support_ticket_cc WHERE ticket_id = 6'))->toBe([]);
     // Opened by staff for client 2: the first message is Sam's; a custom status WHMCS does not count as active is closed.
     expect($target->fetchAssociative('SELECT client_id, admin_id FROM support_ticket_message WHERE support_ticket_id = 7'))->toBe(['client_id' => null, 'admin_id' => $sam])
         ->and($target->fetchOne('SELECT status FROM support_ticket WHERE id = 7'))->toBe('closed');
@@ -319,8 +325,21 @@ test('tickets keep their ids, authors, relations and statuses; merged ones point
     $warnings = implode("\n", $support->warnings());
     expect($warnings)->toContain('Ticket #9 was not imported: its client was not imported.')
         ->toContain('Ticket #12 was merged into ticket #9, which was not imported')
-        ->toContain('Ticket #6 was numbered ABC-123456 in WHMCS; it is #6 now.')
-        ->toContain('Ticket #6 had CC recipients');
+        ->toContain('Ticket #6 was numbered ABC-123456 in WHMCS; it is #6 now.');
+    expect(substr_count($warnings, 'Ticket #6 is a guest ticket; its CC recipients were not imported.'))->toBe(1)
+        ->and(substr_count($warnings, 'Ticket #5: some CC recipients'))->toBe(1);
+});
+
+test('the ticket owner and staff addresses do not count toward the imported CC limit', function (): void {
+    $source = whmcsSupportSource();
+    $target = whmcsSupportTarget();
+    $target->insert('admin', ['email' => 'staff@host.test', 'name' => 'Staff']);
+    $addresses = array_map(fn (int $i): string => sprintf('cc%02d@client.test', $i), range(1, 20));
+    $source->update('tbltickets', ['cc' => ' AVERY@Client.Test , Staff@Host.Test, ' . implode(',', $addresses)], ['id' => 5]);
+    $support = whmcsSupportAll($source, $target, '', whmcsSupportFolder('files'));
+
+    expect($target->fetchFirstColumn('SELECT email FROM support_ticket_cc WHERE ticket_id = 5 ORDER BY email'))->toBe($addresses)
+        ->and(substr_count(implode("\n", $support->warnings()), 'Ticket #5: some CC recipients'))->toBe(1);
 });
 
 test('replies keep their author, rating and line breaks; notes and feedback come over', function (): void {

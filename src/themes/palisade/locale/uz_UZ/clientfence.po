@@ -34470,3 +34470,48 @@ msgstr "Bu domen uchun registrator tanlanmagan. Avval domenning “Registrator�
 #: src/modules/Clientfence/Backups.php
 msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr ":dir papkasi veb-saytning :root papkasi ichida, u yerdan yuklab olinishi mumkin; CLIENTFENCE_BACKUP_DIR ni veb-ildizdan tashqaridagi papkaga o'rnating."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Bitta chiptaga ko‘pi bilan 20 ta nusxa oluvchini qo‘shish mumkin."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "Nusxa"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Nusxa oluvchilar"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Nusxa oluvchilar ko‘rsatilmagan."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Nusxa oluvchilarni faqat mijozlarning chiptalariga qo‘shish mumkin."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "E-pochta manzillarini vergul bilan ajrating. Bu manzillar egalari chipta ochilgani haqidagi xatni va javoblarimizni oladi. Ular e-pochta orqali javob berishi mumkin."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "E-pochta manzillarini vergul bilan ajrating. Bu manzillar egalari chipta ochilgani haqidagi xatni va xodimlarning javoblarini oladi. Ular e-pochta orqali javob berishi mumkin."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Nusxa oluvchining e-pochta manzilini to‘g‘ri kiriting."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Chipta egasi bu xatlarni allaqachon oladi."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Bu manzillar egalari chipta ochilgani haqidagi xatni va javoblarimizni oladi. Ular e-pochta orqali javob berishi mumkin."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Bu manzil yordam stoliga yoki xodimga tegishli. Uni nusxa oluvchilar ro‘yxatiga qo‘shib bo‘lmaydi."
