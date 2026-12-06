@@ -5836,6 +5836,10 @@
         "done": "ClientFence core patch: WHMCS affiliate links (/aff.php?aff=CODE) keep their code (Client/Affiliates/Link.php)."
     },
     {
+        "file": ".htaccess",
+        "done": "ClientFence core patch: two old addresses an extension may answer (404 without one): WHMCS order links and the Pro licence server."
+    },
+    {
         "file": "modules/Client/Api/Guest.php",
         "done": "ClientFence core patch: whether the affiliate program is on (the client area menu; Client/Affiliates)."
     },
