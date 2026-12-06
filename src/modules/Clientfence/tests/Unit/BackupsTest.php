@@ -369,6 +369,29 @@ test('a dump is loaded back statement by statement and tables made since are dro
     unlink($file);
 });
 
+test('a restore keeps the live sign-ins of an existing session table', function (array $tables, int $run): void {
+    $file = tempnam(sys_get_temp_dir(), 'dump');
+    file_put_contents($file, gzencode("-- Table session\nDROP TABLE IF EXISTS `session`;\nCREATE TABLE `session` (\n  `id` varchar(32) NOT NULL\n) ENGINE=InnoDB;\n\n-- Table client\nDROP TABLE IF EXISTS `client`;\n\n-- Dump completed 2026-12-06 00:00:00 UTC\n"));
+    $sql = [];
+    $db = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $db->shouldReceive('fetchNumeric')->andReturn(['STRICT_TRANS_TABLES', 'SYSTEM']);
+    $db->shouldReceive('fetchAllNumeric')->with('SHOW FULL TABLES')->andReturn($tables);
+    $db->shouldReceive('executeStatement')->andReturnUsing(function (string $statement) use (&$sql): int {
+        $sql[] = $statement;
+
+        return 0;
+    });
+
+    DatabaseDump::restore($db, $file);
+    unlink($file);
+
+    expect(array_values(array_filter($sql, fn (string $s): bool => str_contains($s, '`session`'))))->toHaveCount($run)
+        ->and($sql)->toContain('DROP TABLE IF EXISTS `client`');
+})->with([
+    'the table exists: its rows stay' => [[['session', 'BASE TABLE'], ['client', 'BASE TABLE']], 0],
+    'a database without it: it is made' => [[['client', 'BASE TABLE']], 2],
+]);
+
 test('the backup email goes out in the staff email layout', function (): void {
     [$di] = backupsContainer();
     $di['mod'] = $di->protect(fn (): object => new class {
