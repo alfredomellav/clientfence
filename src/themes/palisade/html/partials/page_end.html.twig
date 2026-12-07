@@ -1,8 +1,14 @@
 {# End of every client area page: the cookie notice (Cookie Consent extension) and the theme setting
    "Add JavaScript to Client Area Footer", output as entered (only staff with theme access set it). #}
-{% if guest.extension_is_on({ mod: 'cookieconsent' }) %}
-    {{ include('mod_cookieconsent_index.html.twig', ignore_missing: true) }}
-{% endif %}
+{% set cookie_consent_on = guest.extension_is_on({ mod: 'cookieconsent' }) %}
 {% if settings.inject_javascript|default('')|trim %}
-    {{ settings.inject_javascript|with_csp_nonce }}
+    {% if cookie_consent_on %}
+        {# ClientFence core patch: with Cookie Consent on, the footer JavaScript waits here until the visitor accepts (mod_cookieconsent_index.html.twig runs it). #}
+        <template id="cookie-consent-scripts">{{ settings.inject_javascript|with_csp_nonce }}</template>
+    {% else %}
+        {{ settings.inject_javascript|with_csp_nonce }}
+    {% endif %}
+{% endif %}
+{% if cookie_consent_on %}
+    {{ include('mod_cookieconsent_index.html.twig', ignore_missing: true) }}
 {% endif %}

@@ -36671,3 +36671,40 @@ msgstr "Pembaruan ClientFence siap diinstal"
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "Satu-satunya panggilan ClientFence ke clientfence.com: membaca daftar rilis dan tidak mengirim apa pun tentang situs ini. Saat ClientFence menemukan rilis, staf yang boleh memperbarui menerima notifikasi pada ikon lonceng dan satu email, serta melihat banner di dasbor."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Pemberitahuan cookie untuk pengunjung area klien. Setelah pengunjung menerima atau menolak cookie, pemberitahuan tidak muncul lagi di peramban tersebut. Tautan “Pengaturan cookie” di bagian bawah halaman membukanya kembali."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "Teks tombol “Terima”"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Pengaturan cookie"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Tolak"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "Teks tombol “Tolak”"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Menampilkan pemberitahuan cookie dengan tombol “Terima” dan “Tolak” kepada pengunjung area klien."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "Teks tombol “Tolak” maksimal 40 karakter."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Kami menggunakan cookie yang diperlukan agar situs ini berfungsi. Dengan persetujuan Anda, kami juga menggunakan cookie lain, misalnya untuk analisis atau obrolan."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Saat ekstensi ini aktif, JavaScript pada footer tema hanya berjalan setelah pengunjung menerima cookie."

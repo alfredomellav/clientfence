@@ -3001,7 +3001,7 @@
     },
     {
         "file": "modules/Cookieconsent/templates/client/mod_cookieconsent_index.html.twig",
-        "done": "ClientFence core patch (ext cookieconsent): hidden until the script finds it not yet accepted"
+        "done": "ClientFence core patch (ext cookieconsent): hidden until the script finds no choice stored"
     },
     {
         "file": "modules/Cookieconsent/templates/client/mod_cookieconsent_index.html.twig",
@@ -5285,7 +5285,7 @@
     },
     {
         "file": "modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig",
-        "done": "ClientFence core patch (ext cookieconsent): the message and button per language (blank: the built-in text)."
+        "done": "ClientFence core patch (ext cookieconsent): the message and buttons per language (blank: the built-in text)."
     },
     {
         "file": "modules/Support/Service.php",
@@ -12414,5 +12414,9 @@
     {
         "file": "themes/admin_default/html_custom/mod_index_dashboard.html.twig",
         "done": "ClientFence core patch: the banners about updates ready to install"
+    },
+    {
+        "file": "themes/palisade/html/partials/page_end.html.twig",
+        "done": "ClientFence core patch: with Cookie Consent on, the footer JavaScript waits here until the visitor accepts"
     }
 ]

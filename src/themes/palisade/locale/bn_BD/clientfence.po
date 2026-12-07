@@ -40185,3 +40185,40 @@ msgstr "ClientFence হালনাগাদ ইনস্টল করার জ
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "ClientFence clientfence.com-এ শুধু এই একটি কল করে: এটি রিলিজের তালিকা পড়ে এবং এই সাইট সম্পর্কে কিছুই পাঠায় না। একটি রিলিজ পেলে যে স্টাফরা হালনাগাদ করতে পারেন, তাঁরা ঘণ্টা আইকনে একটি বিজ্ঞপ্তি ও একটি ইমেইল পান এবং ড্যাশবোর্ডে একটি ব্যানার দেখেন।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "ক্লায়েন্ট এরিয়ার দর্শকদের জন্য কুকি নোটিশ। দর্শক কুকি গ্রহণ বা প্রত্যাখ্যান করলে সেই ব্রাউজারে নোটিশটি আর দেখানো হয় না। পৃষ্ঠার নিচে “কুকি সেটিংস” লিঙ্ক থেকে এটি আবার খোলা যায়।"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "“গ্রহণ করুন” বোতামের লেখা"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "কুকি সেটিংস"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "প্রত্যাখ্যান করুন"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "“প্রত্যাখ্যান করুন” বোতামের লেখা"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "ক্লায়েন্ট এরিয়ার দর্শকদের “গ্রহণ করুন” ও “প্রত্যাখ্যান করুন” বোতামসহ একটি কুকি নোটিশ দেখায়।"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "“প্রত্যাখ্যান করুন” বোতামের লেখা সর্বোচ্চ 40 অক্ষরের হতে পারে।"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "এই ওয়েবসাইটটি চালাতে আমরা প্রয়োজনীয় কুকি ব্যবহার করি। আপনার সম্মতি পেলে আমরা অন্যান্য কুকিও ব্যবহার করি, যেমন ব্যবহার বিশ্লেষণ বা চ্যাটের জন্য।"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "এই এক্সটেনশন চালু থাকলে দর্শক কুকি গ্রহণ করার পরেই থিমের ফুটারের JavaScript চলে।"

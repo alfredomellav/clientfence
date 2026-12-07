@@ -40185,3 +40185,40 @@ msgstr "Uppdatering för ClientFence redo att installeras"
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "Det enda anrop ClientFence gör till clientfence.com: det läser versionslistan och skickar inget om den här webbplatsen. När en version hittas får den personal som får uppdatera en avisering vid klockikonen och ett mejl och ser en banner på översikten."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Ett cookiemeddelande för besökare i kundområdet. När en besökare har accepterat eller avvisat cookies visas meddelandet inte igen i den webbläsaren. Länken ”Cookieinställningar” längst ned på sidan öppnar meddelandet igen."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "Text på knappen ”Acceptera”"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Cookieinställningar"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Avvisa"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "Text på knappen ”Avvisa”"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Visar ett cookiemeddelande med knapparna ”Acceptera” och ”Avvisa” för besökare i kundområdet."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "Texten på knappen ”Avvisa” får vara högst 40 tecken lång."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Vi använder nödvändiga cookies för att webbplatsen ska fungera. Med ditt samtycke använder vi även andra cookies, till exempel för statistik eller chatt."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "När tillägget är aktiverat körs JavaScript i temats sidfot först när besökaren har accepterat cookies."

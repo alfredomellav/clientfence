@@ -35559,3 +35559,40 @@ msgstr "Aggiornamento di ClientFence pronto per l’installazione"
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "L'unica chiamata che ClientFence fa a clientfence.com: legge l'elenco delle versioni e non invia nulla su questo sito. Quando trova una versione, lo staff autorizzato ad aggiornare riceve una notifica sulla campanella e un'email e vede un banner nella dashboard."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Avviso sui cookie per i visitatori dell’area clienti. Dopo che un visitatore accetta o rifiuta i cookie, l’avviso non compare più in quel browser. Il link «Impostazioni dei cookie» in fondo alla pagina consente di riaprirlo."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "Testo del pulsante «Accetta»"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Impostazioni dei cookie"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Rifiuta"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "Testo del pulsante «Rifiuta»"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Mostra ai visitatori dell’area clienti un avviso sui cookie con i pulsanti «Accetta» e «Rifiuta»."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "Il testo del pulsante «Rifiuta» può contenere al massimo 40 caratteri."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Usiamo i cookie necessari per far funzionare questo sito. Con il suo consenso usiamo anche altri cookie, ad esempio per le statistiche o la chat."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Quando questa estensione è attiva, il codice JavaScript nel piè di pagina del tema viene eseguito solo dopo che il visitatore ha accettato i cookie."

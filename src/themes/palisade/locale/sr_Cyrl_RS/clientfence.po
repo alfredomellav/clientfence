@@ -40193,3 +40193,40 @@ msgstr "Ажурирање за ClientFence спремно за инсталац
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "Једини позив који ClientFence упућује ка clientfence.com: чита листу издања и не шаље ништа о овом сајту. Када пронађе издање, особље које сме да ажурира добија обавештење на икони звона и један имејл, а на контролној табли види банер."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Обавештење о колачићима за посетиоце клијентске зоне. Када посетилац прихвати или одбије колачиће, обавештење се више не приказује у том прегледачу. Може се поново отворити путем везе „Подешавања колачића“ на дну странице."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "Текст дугмета „Прихвати“"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Подешавања колачића"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Одбиј"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "Текст дугмета „Одбиј“"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Посетиоцима клијентске зоне приказује обавештење о колачићима са дугмадима „Прихвати“ и „Одбиј“."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "Текст дугмета „Одбиј“ може да има највише 40 знакова."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Користимо неопходне колачиће за рад овог сајта. Уз вашу сагласност користимо и друге колачиће, на пример за анализу посета или ћаскање."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Док је ово проширење укључено, JavaScript у подножју теме покреће се тек када посетилац прихвати колачиће."

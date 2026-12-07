@@ -40185,3 +40185,40 @@ msgstr "ClientFence uuendus on paigaldamiseks valmis"
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "Ainus päring, mille ClientFence teeb aadressile clientfence.com: see loeb väljalasete loendit ega saada selle saidi kohta midagi. Kui see leiab väljalaske, saavad töötajad, kes võivad uuendada, kellaikooni juures teavituse ja ühe e-kirja ning näevad töölaual bännerit."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Küpsiseteade kliendiala külastajatele. Kui külastaja nõustub küpsistega või keeldub neist, siis selles brauseris teadet enam ei kuvata. Lehe allosas olev link „Küpsiste seaded“ avab teate uuesti."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "Nupu „Nõustu“ tekst"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Küpsiste seaded"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Keeldu"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "Nupu „Keeldu“ tekst"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Kuvab kliendiala külastajatele küpsiseteate nuppudega „Nõustu“ ja „Keeldu“."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "Nupu „Keeldu“ tekst võib olla kuni 40 märki pikk."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Kasutame veebisaidi toimimiseks vajalikke küpsiseid. Teie nõusolekul kasutame ka muid küpsiseid, näiteks külastusstatistika või vestluse jaoks."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Kui see laiendus on sisse lülitatud, käivitub teema jaluses olev JavaScript alles pärast seda, kui külastaja on küpsistega nõustunud."

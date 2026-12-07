@@ -36514,3 +36514,40 @@ msgstr "Telepítésre kész ClientFence-frissítés"
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "Az egyetlen hívás, amelyet a ClientFence a clientfence.com felé intéz: beolvassa a kiadási listát, és semmit nem küld erről a webhelyről. Ha kiadást talál, a frissíteni jogosult személyzet értesítést kap a harang ikonnál és egy e-mailt is kap, az irányítópulton pedig egy szalagot lát."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Értesítés a sütikről az ügyfélfelület látogatóinak. Miután a látogató elfogadta vagy elutasította a sütiket, az értesítés nem jelenik meg újra ugyanabban a böngészőben. Az oldal alján található „Sütibeállítások” hivatkozással újra megnyitható."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "Az „Elfogadom” gomb felirata"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Sütibeállítások"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Elutasítom"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "Az „Elutasítom” gomb felirata"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Az ügyfélfelület látogatóinak értesítést jelenít meg a sütikről az „Elfogadom” és az „Elutasítom” gombbal."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "Az „Elutasítom” gomb felirata legfeljebb 40 karakter lehet."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "A webhely működéséhez elengedhetetlen sütiket használunk. Az Ön hozzájárulásával más sütiket is használunk, például látogatottsági elemzésekhez vagy a csevegéshez."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Ha ez a bővítmény be van kapcsolva, a téma láblécében lévő JavaScript kód csak akkor fut le, ha a látogató már elfogadta a sütiket."

@@ -40185,3 +40185,40 @@ msgstr "ClientFence üçün yeniləmə quraşdırılmağa hazırdır"
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "ClientFence-in clientfence.com-a etdiyi yeganə çağırış: o, buraxılışlar siyahısını oxuyur və bu sayt haqqında heç nə göndərmir. Buraxılış tapdıqda yeniləməyə icazəsi olan heyət zəng işarəsində bildiriş və bir e-poçt alır, idarə panelində isə banner görür."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Müştəri panelinin ziyarətçiləri üçün kukilər haqqında bildiriş. Ziyarətçi kukiləri qəbul və ya rədd etdikdən sonra bildiriş həmin brauzerdə bir daha göstərilmir. Səhifənin aşağısındakı «Kuki ayarları» keçidi bildirişi yenidən açır."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "«Qəbul et» düyməsinin mətni"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Kuki ayarları"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Rədd et"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "«Rədd et» düyməsinin mətni"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Müştəri panelinin ziyarətçilərinə «Qəbul et» və «Rədd et» düymələri olan kuki bildirişi göstərir."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "«Rədd et» düyməsinin mətni ən çox 40 simvoldan ibarət ola bilər."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Bu saytın işləməsi üçün zəruri kukilərdən istifadə edirik. Razılığınızla təhlil və ya çat üçün də digər kukilərdən istifadə edirik."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Bu genişlənmə aktiv olduqda, mövzunun altbilgisindəki JavaScript kodu yalnız ziyarətçi kukiləri qəbul etdikdən sonra işləyir."

@@ -40193,3 +40193,40 @@ msgstr "Aktualizácia ClientFence pripravená na inštaláciu"
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "Jediné volanie, ktoré ClientFence robí na clientfence.com: číta zoznam vydaní a neposiela nič o tejto stránke. Keď nájde vydanie, personál, ktorý smie aktualizovať, dostane upozornenie pri ikone zvončeka a jeden e-mail a na nástenke uvidí lištu."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Oznámenie o súboroch cookie pre návštevníkov klientskej zóny. Keď návštevník prijme alebo odmietne súbory cookie, oznámenie sa už v danom prehliadači nezobrazí. Odkaz „Nastavenia súborov cookie“ v dolnej časti stránky ho znova otvorí."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "Text tlačidla „Prijať“"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Nastavenia súborov cookie"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Odmietnuť"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "Text tlačidla „Odmietnuť“"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Návštevníkom klientskej zóny zobrazí oznámenie o súboroch cookie s tlačidlami „Prijať“ a „Odmietnuť“."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "Text tlačidla „Odmietnuť“ môže mať najviac 40 znakov."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Na fungovanie tejto webovej stránky používame nevyhnutné súbory cookie. S vaším súhlasom používame aj ďalšie súbory cookie, napríklad na analýzu návštevnosti alebo na čet."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Keď je toto rozšírenie zapnuté, kód JavaScript v päte témy sa spustí až po tom, čo návštevník prijme súbory cookie."

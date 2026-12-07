@@ -36012,3 +36012,40 @@ msgstr "به‌روزرسانی ClientFence آمادهٔ نصب است"
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "تنها فراخوانی که ClientFence به clientfence.com انجام می‌دهد: فهرست انتشارها را می‌خواند و چیزی درباره این سایت نمی‌فرستد. وقتی نسخه‌ای پیدا کند، کارکنانی که اجازه به‌روزرسانی دارند اعلانی در زنگ اعلان و یک ایمیل دریافت می‌کنند و بنری در داشبورد می‌بینند."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "اطلاعیه کوکی برای بازدیدکنندگان بخش مشتری. پس از اینکه بازدیدکننده کوکی‌ها را پذیرفت یا رد کرد، اطلاعیه دیگر در همان مرورگر نمایش داده نمی‌شود. با پیوند «تنظیمات کوکی» در پایین صفحه می‌توان آن را دوباره باز کرد."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "متن دکمه «پذیرفتن»"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "تنظیمات کوکی"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "رد کردن"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "متن دکمه «رد کردن»"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "اطلاعیه کوکی را با دکمه‌های «پذیرفتن» و «رد کردن» به بازدیدکنندگان بخش مشتری نشان می‌دهد."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "متن دکمه «رد کردن» می‌تواند حداکثر 40 نویسه داشته باشد."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "برای کارکرد این وب‌سایت از کوکی‌های ضروری استفاده می‌کنیم. با رضایت شما، از کوکی‌های دیگری نیز استفاده می‌کنیم، مثلاً برای تحلیل آمار یا گفت‌وگو."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "تا زمانی که این افزونه فعال است، کد JavaScript پانوشت قالب تنها پس از پذیرش کوکی‌ها توسط بازدیدکننده اجرا می‌شود."

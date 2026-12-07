@@ -40185,3 +40185,40 @@ msgstr "ClientFence का अपडेट इंस्टॉल करने �
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "ClientFence द्वारा clientfence.com को किया जाने वाला एकमात्र कॉल: यह रिलीज़ सूची पढ़ता है और इस साइट के बारे में कुछ नहीं भेजता। जब इसे कोई रिलीज़ मिलती है, तो अपडेट कर सकने वाले स्टाफ़ को घंटी के आइकन पर सूचना और एक ईमेल मिलता है। उन्हें डैशबोर्ड पर एक बैनर भी दिखता है।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "क्लाइंट क्षेत्र के आगंतुकों के लिए कुकी सूचना। आगंतुक के कुकी स्वीकार या अस्वीकार करने के बाद उस ब्राउज़र में यह सूचना फिर दिखाई नहीं देती। पेज के नीचे “कुकी सेटिंग्स” लिंक से इसे फिर से खोला जा सकता है।"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "“स्वीकार करें” बटन का टेक्स्ट"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "कुकी सेटिंग्स"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "अस्वीकार करें"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "“अस्वीकार करें” बटन का टेक्स्ट"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "क्लाइंट क्षेत्र के आगंतुकों को “स्वीकार करें” और “अस्वीकार करें” बटन के साथ कुकी सूचना दिखाता है।"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "“अस्वीकार करें” बटन के टेक्स्ट में अधिकतम 40 वर्ण हो सकते हैं।"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "इस वेबसाइट को चलाने के लिए हम ज़रूरी कुकी का इस्तेमाल करते हैं। आपकी सहमति से हम अन्य कुकी का भी इस्तेमाल करते हैं, जैसे विश्लेषण या चैट के लिए।"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "जब यह एक्सटेंशन चालू होता है, तो थीम के फ़ुटर का JavaScript कोड आगंतुक के कुकी स्वीकार करने के बाद ही चलता है।"

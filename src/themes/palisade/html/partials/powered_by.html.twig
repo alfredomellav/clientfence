@@ -1,6 +1,13 @@
 {# The "Powered by ClientFence" line of every client area, store and sign-in page (layout_default.html.twig,
    partials/auth_shell.html.twig). No setting hides it; an extension may, with an onBeforeClientPoweredBy
-   listener (ClientFenceExtension::poweredByShown()). #}
-{% if powered_by_shown() %}
-<p class="cf-powered-by">{{ 'Powered by :name'|trans({ ':name': '<a href="https://clientfence.com/">ClientFence</a>' })|raw }}</p>
+   listener (ClientFenceExtension::poweredByShown()). With Cookie Consent on, the line also holds the
+   "Cookie settings" link (mod_cookieconsent_index.html.twig opens the banner), shown even when the rest is hidden. #}
+{% set powered_by = powered_by_shown() %}
+{% set cookie_settings = guest.extension_is_on({ mod: 'cookieconsent' }) %}
+{% if powered_by or cookie_settings %}
+<p class="cf-powered-by">
+    {%- if powered_by %}{{ 'Powered by :name'|trans({ ':name': '<a href="https://clientfence.com/">ClientFence</a>' })|raw }}{% endif %}
+    {%- if powered_by and cookie_settings %} · {% endif %}
+    {%- if cookie_settings %}<a href="#cookie-consent-block" data-cookie-settings>{{ 'Cookie settings'|trans }}</a>{% endif -%}
+</p>
 {% endif %}

@@ -36554,3 +36554,40 @@ msgstr "Оновлення ClientFence готове до встановленн�
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "Єдине звернення ClientFence до clientfence.com: читає список випусків і нічого не надсилає про цей сайт. Коли ClientFence знаходить випуск, співробітники з правом оновлення отримують сповіщення під значком дзвіночка й один лист і бачать банер на панелі."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Повідомлення про файли cookie для відвідувачів клієнтської області. Коли відвідувач приймає або відхиляє файли cookie, повідомлення більше не з’являється в цьому браузері. Його можна знову відкрити за посиланням «Налаштування файлів cookie» внизу сторінки."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "Текст кнопки «Прийняти»"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Налаштування файлів cookie"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Відхилити"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "Текст кнопки «Відхилити»"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Показує відвідувачам клієнтської області повідомлення про файли cookie з кнопками «Прийняти» та «Відхилити»."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "Текст кнопки «Відхилити» може містити до 40 символів."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Ми використовуємо файли cookie, необхідні для роботи сайту. За вашою згодою ми також використовуємо інші файли cookie, наприклад для аналітики чи чату."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Поки це розширення ввімкнено, код JavaScript у нижньому колонтитулі теми виконується лише після того, як відвідувач прийме файли cookie."

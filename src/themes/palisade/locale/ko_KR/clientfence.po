@@ -40177,3 +40177,40 @@ msgstr "ClientFence 업데이트 설치 가능"
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "ClientFence가 clientfence.com에 하는 유일한 호출입니다. 릴리스 목록을 읽기만 하며 이 사이트에 관한 정보는 보내지 않습니다. 릴리스를 찾으면 업데이트 권한이 있는 직원은 알림 벨에서 알림을 확인하고 이메일을 한 통 받으며 대시보드에서 배너를 볼 수 있습니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "고객 영역 방문자에게 표시되는 쿠키 안내입니다. 방문자가 쿠키를 수락하거나 거부하면 해당 브라우저에서는 안내가 다시 표시되지 않습니다. 페이지 하단의 ‘쿠키 설정’ 링크를 누르면 안내를 다시 열 수 있습니다."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "‘수락’ 버튼 문구"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "쿠키 설정"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "거부"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "‘거부’ 버튼 문구"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "고객 영역 방문자에게 ‘수락’ 및 ‘거부’ 버튼이 있는 쿠키 안내를 표시합니다."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "‘거부’ 버튼 문구는 최대 40자까지 입력할 수 있습니다."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "이 사이트가 작동하는 데 필요한 필수 쿠키를 사용합니다. 동의하시면 분석이나 채팅 등을 위한 다른 쿠키도 사용합니다."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "이 확장 기능이 켜져 있으면 방문자가 쿠키를 수락한 후에만 테마 바닥글의 JavaScript가 실행됩니다."

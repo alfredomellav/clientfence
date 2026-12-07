@@ -40185,3 +40185,40 @@ msgstr "ClientFence ಅಪ್‌ಡೇಟ್ ಸ್ಥಾಪನೆಗೆ ಸಿ�
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "ClientFence clientfence.com ಗೆ ಮಾಡುವ ಏಕೈಕ ಕರೆ: ಅದು ಬಿಡುಗಡೆ ಪಟ್ಟಿಯನ್ನು ಓದುತ್ತದೆ ಮತ್ತು ಈ ಸೈಟ್ ಬಗ್ಗೆ ಏನನ್ನೂ ಕಳುಹಿಸುವುದಿಲ್ಲ. ಬಿಡುಗಡೆ ಕಂಡುಬಂದಾಗ, ಅಪ್‌ಡೇಟ್ ಮಾಡಬಹುದಾದ ಸಿಬ್ಬಂದಿಗೆ ಗಂಟೆಯ ಐಕಾನ್‌ನಲ್ಲಿ ಅಧಿಸೂಚನೆ ಮತ್ತು ಒಂದು ಇಮೇಲ್ ಬರುತ್ತವೆ. ಅವರಿಗೆ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಬ್ಯಾನರ್ ಕೂಡ ಕಾಣಿಸುತ್ತದೆ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "ಕ್ಲೈಂಟ್ ಪ್ರದೇಶದ ಸಂದರ್ಶಕರಿಗೆ ಕುಕೀಗಳ ಕುರಿತ ಸೂಚನೆ. ಸಂದರ್ಶಕರು ಕುಕೀಗಳನ್ನು ಒಪ್ಪಿಕೊಂಡರೆ ಅಥವಾ ತಿರಸ್ಕರಿಸಿದರೆ ಆ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಸೂಚನೆ ಮತ್ತೆ ಕಾಣಿಸುವುದಿಲ್ಲ. ಪುಟದ ಕೆಳಭಾಗದಲ್ಲಿರುವ “ಕುಕೀ ಸೆಟ್ಟಿಂಗ್‌ಗಳು” ಲಿಂಕ್ ಮೂಲಕ ಅದನ್ನು ಮತ್ತೆ ತೆರೆಯಬಹುದು."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "“ಒಪ್ಪಿಕೊಳ್ಳಿ” ಬಟನ್‌ನ ಪಠ್ಯ"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "ಕುಕೀ ಸೆಟ್ಟಿಂಗ್‌ಗಳು"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "ತಿರಸ್ಕರಿಸಿ"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "“ತಿರಸ್ಕರಿಸಿ” ಬಟನ್‌ನ ಪಠ್ಯ"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "ಕ್ಲೈಂಟ್ ಪ್ರದೇಶದ ಸಂದರ್ಶಕರಿಗೆ “ಒಪ್ಪಿಕೊಳ್ಳಿ” ಮತ್ತು “ತಿರಸ್ಕರಿಸಿ” ಬಟನ್‌ಗಳಿರುವ ಕುಕೀ ಸೂಚನೆಯನ್ನು ತೋರಿಸುತ್ತದೆ."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "“ತಿರಸ್ಕರಿಸಿ” ಬಟನ್‌ನ ಪಠ್ಯವು ಗರಿಷ್ಠ 40 ಅಕ್ಷರಗಳನ್ನು ಹೊಂದಿರಬಹುದು."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "ಈ ವೆಬ್‌ಸೈಟ್ ಕಾರ್ಯನಿರ್ವಹಿಸಲು ಅಗತ್ಯವಾದ ಕುಕೀಗಳನ್ನು ಬಳಸುತ್ತೇವೆ. ನಿಮ್ಮ ಒಪ್ಪಿಗೆಯೊಂದಿಗೆ ಇತರ ಕುಕೀಗಳನ್ನೂ ಬಳಸುತ್ತೇವೆ, ಉದಾಹರಣೆಗೆ ವಿಶ್ಲೇಷಣೆ ಅಥವಾ ಚಾಟ್‌ಗಾಗಿ."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "ಈ ಎಕ್ಸ್‌ಟೆನ್ಶನ್ ಸಕ್ರಿಯವಾಗಿರುವಾಗ, ಸಂದರ್ಶಕರು ಕುಕೀಗಳನ್ನು ಒಪ್ಪಿಕೊಂಡ ನಂತರವೇ ಥೀಮ್‌ನ ಅಡಿಟಿಪ್ಪಣಿಯಲ್ಲಿರುವ JavaScript ಕೋಡ್ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ."

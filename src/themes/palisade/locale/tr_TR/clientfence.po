@@ -34168,3 +34168,40 @@ msgstr "ClientFence güncellemesi kuruluma hazır"
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "ClientFence'in clientfence.com'a yaptığı tek çağrı: sürüm listesini okur ve bu site hakkında hiçbir şey göndermez. Bir sürüm bulunduğunda güncelleme yetkisi olan personel zil simgesinde bir bildirim ve panoda bir banner görür, ayrıca bir e-posta alır."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Müşteri alanını ziyaret edenler için çerez bildirimi. Ziyaretçi çerezleri kabul ettiğinde veya reddettiğinde bildirim o tarayıcıda tekrar gösterilmez. Sayfanın altındaki “Çerez ayarları” bağlantısı bildirimi yeniden açar."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "“Kabul et” düğmesinin metni"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Çerez ayarları"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Reddet"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "“Reddet” düğmesinin metni"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Müşteri alanını ziyaret edenlere “Kabul et” ve “Reddet” düğmelerini içeren bir çerez bildirimi gösterir."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "“Reddet” düğmesinin metni en fazla 40 karakter olabilir."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Bu sitenin çalışması için gerekli çerezleri kullanıyoruz. Onayınızla, örneğin ziyaretçi istatistikleri veya sohbet için başka çerezler de kullanıyoruz."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Bu uzantı etkinken temanın alt bilgisindeki JavaScript kodu yalnızca ziyaretçi çerezleri kabul ettikten sonra çalışır."

@@ -40201,3 +40201,40 @@ msgstr "Posodobitev za ClientFence je pripravljena za namestitev"
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "Edini klic, ki ga ClientFence izvede na clientfence.com: prebere seznam izdaj in ne pošlje ničesar o tem spletnem mestu. Ko najde izdajo, osebje, ki sme posodabljati, prejme obvestilo pri ikoni zvonca in eno e-poštno sporočilo, na nadzorni plošči pa vidi pasico."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Obvestilo o piškotkih za obiskovalce območja za stranke. Ko obiskovalec sprejme ali zavrne piškotke, se obvestilo v tem brskalniku ne prikaže več. Znova ga lahko odpre s povezavo »Nastavitve piškotkov« na dnu strani."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "Besedilo gumba »Sprejmi«"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Nastavitve piškotkov"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Zavrni"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "Besedilo gumba »Zavrni«"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Obiskovalcem območja za stranke prikaže obvestilo o piškotkih z gumboma »Sprejmi« in »Zavrni«."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "Besedilo gumba »Zavrni« ima lahko največ 40 znakov."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Za delovanje tega spletnega mesta uporabljamo nujne piškotke. Z vašim soglasjem uporabljamo tudi druge piškotke, na primer za analitiko ali klepet."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Ko je ta razširitev vklopljena, se koda JavaScript v nogi teme izvede šele po tem, ko obiskovalec sprejme piškotke."

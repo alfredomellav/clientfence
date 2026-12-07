@@ -35987,3 +35987,40 @@ msgstr "ClientFence-update klaar voor installatie"
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "De enige aanroep die ClientFence naar clientfence.com doet: het leest de lijst met releases en verzendt niets over deze site. Wanneer het een release vindt, krijgen de medewerkers die mogen updaten een melding bij het belpictogram, één e-mail en een banner op het dashboard."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Een cookiemelding voor bezoekers van het klantgedeelte. Zodra een bezoeker cookies accepteert of weigert, verschijnt de melding niet meer in die browser. Via de link ‘Cookie-instellingen’ onderaan de pagina kan de bezoeker de melding opnieuw openen."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "Tekst van de knop ‘Accepteren’"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Cookie-instellingen"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Weigeren"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "Tekst van de knop ‘Weigeren’"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Toont bezoekers van het klantgedeelte een cookiemelding met de knoppen ‘Accepteren’ en ‘Weigeren’."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "De tekst van de knop ‘Weigeren’ mag maximaal 40 tekens bevatten."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "We gebruiken noodzakelijke cookies om deze website te laten werken. Met uw toestemming gebruiken we ook andere cookies, bijvoorbeeld voor bezoekersstatistieken of chat."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Zolang deze extensie is ingeschakeld, wordt de JavaScript-code in de voettekst van het thema pas uitgevoerd nadat een bezoeker cookies heeft geaccepteerd."

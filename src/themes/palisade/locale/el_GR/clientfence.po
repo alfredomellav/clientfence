@@ -36615,3 +36615,40 @@ msgstr "Ενημέρωση του ClientFence έτοιμη για εγκατάσ
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "Η μόνη κλήση που κάνει το ClientFence στο clientfence.com: διαβάζει τη λίστα εκδόσεων και δεν στέλνει τίποτα για αυτόν τον ιστότοπο. Όταν βρει νέα έκδοση, το προσωπικό που μπορεί να ενημερώνει λαμβάνει μια ειδοποίηση στο καμπανάκι και ένα email και βλέπει ένα banner στον πίνακα ελέγχου."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Ειδοποίηση για τα cookies για όσους επισκέπτονται τον χώρο πελατών. Μόλις ο επισκέπτης αποδεχτεί ή απορρίψει τα cookies, η ειδοποίηση παύει να εμφανίζεται σε αυτό το πρόγραμμα περιήγησης. Ο σύνδεσμος «Ρυθμίσεις cookies» στο κάτω μέρος της σελίδας την ανοίγει ξανά."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "Κείμενο κουμπιού «Αποδοχή»"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Ρυθμίσεις cookies"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Απόρριψη"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "Κείμενο κουμπιού «Απόρριψη»"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Εμφανίζει στους επισκέπτες του χώρου πελατών μια ειδοποίηση για τα cookies με τα κουμπιά «Αποδοχή» και «Απόρριψη»."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "Το κείμενο του κουμπιού «Απόρριψη» μπορεί να έχει έως 40 χαρακτήρες."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Χρησιμοποιούμε τα απαραίτητα cookies για τη λειτουργία αυτού του ιστότοπου. Με τη συγκατάθεσή σας χρησιμοποιούμε και άλλα cookies, για παράδειγμα για στατιστικά επισκεψιμότητας ή για συνομιλία."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Όσο αυτή η επέκταση είναι ενεργή, ο κώδικας JavaScript στο υποσέλιδο του θέματος εκτελείται μόνο αφού ο επισκέπτης αποδεχτεί τα cookies."

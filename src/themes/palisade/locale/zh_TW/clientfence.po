@@ -37063,3 +37063,40 @@ msgstr "ClientFence 更新可供安裝"
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "這是 ClientFence 對 clientfence.com 發出的唯一請求：僅讀取版本清單，不會傳送任何有關本站的資訊。發現新版本時，有權更新的員工會在通知鈴看到通知，收到一封郵件，並在儀表板上看到橫幅。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "向客戶區訪客顯示 Cookie 通知。訪客接受或拒絕 Cookie 後，該瀏覽器就不會再顯示通知。點選頁面底部的「Cookie 設定」連結，即可再次開啟通知。"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "「接受」按鈕文字"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Cookie 設定"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "拒絕"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "「拒絕」按鈕文字"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "向客戶區訪客顯示含有「接受」和「拒絕」按鈕的 Cookie 通知。"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "「拒絕」按鈕的文字最多可有 40 個字元。"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "我們使用必要的 Cookie，讓網站正常運作。經您同意後，我們也會使用其他 Cookie，例如用於分析或聊天的 Cookie。"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "啟用此擴充功能時，佈景主題頁尾的 JavaScript 只會在訪客接受 Cookie 後執行。"

@@ -35933,3 +35933,40 @@ msgstr "Mise à jour de ClientFence prête à installer"
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr "Le seul appel que ClientFence adresse à clientfence.com : il lit la liste des versions et n'envoie rien concernant ce site. Lorsqu'il trouve une version, les membres autorisés à mettre à jour reçoivent une notification sous l’icône de cloche et un e-mail, et voient une bannière sur le tableau de bord."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Avis sur les cookies destiné aux visiteurs de l’espace client. Une fois que le visiteur a accepté ou refusé les cookies, l’avis ne s’affiche plus dans ce navigateur. Le lien « Paramètres des cookies » en bas de page permet de le rouvrir."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "Texte du bouton « Accepter »"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Paramètres des cookies"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Refuser"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "Texte du bouton « Refuser »"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Affiche un avis sur les cookies avec les boutons « Accepter » et « Refuser » aux visiteurs de l’espace client."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "Le texte du bouton « Refuser » peut contenir jusqu’à 40 caractères."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Nous utilisons des cookies essentiels au fonctionnement de ce site. Avec votre accord, nous utilisons aussi d’autres cookies, par exemple pour mesurer l’audience ou pour le chat."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Lorsque cette extension est activée, le code JavaScript du pied de page du thème ne s’exécute qu’après l’acceptation des cookies par le visiteur."

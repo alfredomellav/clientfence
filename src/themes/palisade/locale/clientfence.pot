@@ -1507,7 +1507,7 @@ msgid "A note is required."
 msgstr ""
 
 #: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
-msgid "A notice about cookies for visitors of the client area. Once a visitor accepts it, it does not show again in that browser."
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
 msgstr ""
 
 #: src/modules/Invoice/Service.php
@@ -1880,6 +1880,10 @@ msgstr ""
 
 #: src/modules/Cookieconsent/Service.php src/modules/Order/templates/admin/mod_order_cancel_request_notice.html.twig src/modules/Order/templates/admin/mod_order_index.html.twig
 msgid "Accept"
+msgstr ""
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_quote.html.twig
@@ -5138,10 +5142,6 @@ msgstr ""
 msgid "Business registration number"
 msgstr ""
 
-#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
-msgid "Button text"
-msgstr ""
-
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Button text contrast: :ratio to 1 (4.5 or more reads well)."
 msgstr ""
@@ -7912,6 +7912,10 @@ msgstr ""
 
 #: src/modules/Cookieconsent/templates/client/mod_cookieconsent_index.html.twig
 msgid "Cookie notice"
+msgstr ""
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
 msgstr ""
 
 #: src/modules/Client/templates/client/mod_client_affiliates_page.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_health_panel.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_settings_store.html.twig …
@@ -24378,6 +24382,14 @@ msgstr ""
 msgid "Registration/Renewal Years"
 msgstr ""
 
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr ""
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr ""
+
 #: src/modules/Support/templates/admin/mod_support_ticket.html.twig src/modules/Support/templates/client/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig
 msgid "Related To"
 msgstr ""
@@ -27183,7 +27195,7 @@ msgid "Shown under the field."
 msgstr ""
 
 #: src/modules/Cookieconsent/manifest.json
-msgid "Shows a cookie notice with an Accept button to visitors of the client area."
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
 msgstr ""
 
 #: src/themes/palisade/config/settings.html.twig
@@ -29192,6 +29204,10 @@ msgstr ""
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
 msgid "The Registrant of a domain is always the client. These settings choose the Admin, Billing and Technical contacts."
+msgstr ""
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
 msgstr ""
 
 #: src/modules/Clientfence/Setup.php
@@ -34959,6 +34975,10 @@ msgstr ""
 msgid "We sent your affiliate payout using the payout details you gave us."
 msgstr ""
 
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr ""
+
 #: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
 msgid "We will try it again on %date%."
 msgstr ""
@@ -35201,6 +35221,10 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_helpdesk_mail.html.twig
 msgid "While on, ticket emails of this help desk ask clients to reply to %address%, the address this mailbox receives."
+msgstr ""
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
 msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
