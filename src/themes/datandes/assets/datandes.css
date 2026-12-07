@@ -168,3 +168,8 @@ h4, h5, h6, .h4, .h5, .h6 { font-weight: 600; }
 .sidebar-brand img { height: 30px; }
 .auth-brand img { height: 36px; }
 .auth-logo img, .topbar-logo img { height: 28px; }
+
+/* ---- Sign-in page, "Brand" style (Palisade .auth-brand.is-brand: a gradient of the brand colour): the
+   Datandes "D" is the same blue and disappears, so the logo is shown in white there. The "Dark" and
+   "Light" styles keep the coloured logo. */
+.auth-brand.is-brand img { filter: brightness(0) invert(1); }
