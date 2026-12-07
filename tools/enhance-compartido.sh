@@ -60,10 +60,13 @@ fi
 if [ -z "$previous" ]; then
   while IFS= read -r dir; do
     dir="${dir%/}"
+    [ -n "$dir" ] || continue
     [ -L "$dir" ] && continue
     [ "$(basename "$dir")" = "$SELF" ] && continue
     if [ -f "$dir/src/config.php" ] && [ ! -L "$dir/src/config.php" ]; then previous="$dir"; break; fi
-  done < <(ls -1dt "$DEPLOYS"/*/ 2>/dev/null || true)
+  done <<LISTA
+$(ls -1dt "$DEPLOYS"/*/ 2>/dev/null || true)
+LISTA
 fi
 [ -n "$previous" ] && echo "Despliegue anterior: $previous"
 

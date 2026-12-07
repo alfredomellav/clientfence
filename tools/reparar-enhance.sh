@@ -11,9 +11,9 @@
 #   5. Dice qué carpetas viejas de deploys/ se pueden borrar y qué poner en el cron de Enhance.
 #
 # Uso, en la consola del servidor:
-#   curl -fsSL https://raw.githubusercontent.com/alfredomellav/clientfence/claude/datandes/tools/reparar-enhance.sh | bash
-# o, si hay más de un sitio con despliegues, indicando la carpeta del sitio:
-#   curl -fsSL https://raw.githubusercontent.com/alfredomellav/clientfence/claude/datandes/tools/reparar-enhance.sh | bash -s -- /var/www/<carpeta-del-sitio>
+#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/alfredomellav/clientfence/claude/datandes/tools/reparar-enhance.sh)"
+# o, si hay más de un sitio con despliegues, indicando la carpeta del sitio al final:
+#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/alfredomellav/clientfence/claude/datandes/tools/reparar-enhance.sh)" - /var/www/<carpeta-del-sitio>
 set -euo pipefail
 
 fail() { echo; echo "ERROR: $*" >&2; echo "No se cambió nada más. Copia todo este texto y mándaselo a Claude." >&2; exit 1; }
@@ -23,18 +23,28 @@ step() { echo; echo "== $*"; }
 step "1. Buscando el sitio"
 SITE="${1:-}"
 if [ -z "$SITE" ]; then
-  candidates=()
+  # Sin "< <(...)": algunas consolas de Enhance no tienen /dev/fd.
+  found=""
   for base in "$PWD" "$HOME" /var/www; do
     [ -d "$base" ] || continue
+    dirs="$(find "$base" -maxdepth 3 -type d -name deploys 2>/dev/null || true)"
     while IFS= read -r d; do
-      ls "$d"/*/src/cron.php >/dev/null 2>&1 && candidates+=("$(dirname "$d")")
-    done < <(find "$base" -maxdepth 3 -type d -name deploys 2>/dev/null)
+      [ -n "$d" ] || continue
+      ls "$d"/*/src/cron.php >/dev/null 2>&1 && found="$found$(cd "$(dirname "$d")" && pwd -P)
+"
+    done <<LISTA
+$dirs
+LISTA
   done
-  mapfile -t candidates < <(printf '%s\n' "${candidates[@]}" | sort -u | sed '/^$/d')
+  found="$(printf '%s' "$found" | sort -u | sed '/^$/d')"
+  candidates=()
+  while IFS= read -r d; do [ -n "$d" ] && candidates+=("$d"); done <<LISTA
+$found
+LISTA
   [ "${#candidates[@]}" -eq 0 ] && fail "no encontré ninguna carpeta deploys/ con ClientFence. Indica la carpeta del sitio al final del comando."
   if [ "${#candidates[@]}" -gt 1 ]; then
     printf '  %s\n' "${candidates[@]}" >&2
-    fail "encontré más de un sitio (arriba). Repite el comando con la carpeta correcta al final: ... | bash -s -- <carpeta>"
+    fail "encontré más de un sitio (arriba). Repite el comando agregando al final un espacio, un guion, otro espacio y la carpeta correcta."
   fi
   SITE="${candidates[0]}"
 fi
@@ -77,7 +87,9 @@ else
     while IFS= read -r dir; do
       dir="${dir%/}"; [ -L "$dir" ] && continue
       if [ -f "$dir/src/config.php" ] && [ ! -L "$dir/src/config.php" ]; then source_config="$dir/src/config.php"; break; fi
-    done < <(ls -1dt "$DEPLOYS"/*/ 2>/dev/null)
+    done <<LISTA
+$(ls -1dt "$DEPLOYS"/*/ 2>/dev/null || true)
+LISTA
   fi
   [ -n "$source_config" ] || fail "no encontré ningún config.php en deploys/. No ejecutes el instalador."
   echo "Configuración encontrada en: $source_config"
@@ -90,10 +102,13 @@ else
   fi
   # Los archivos subidos quedan en src/data/uploads de cada despliegue: se juntan todos, sin pisar.
   while IFS= read -r up; do
+    [ -n "$up" ] || continue
     ( cd "$up" && find . -type f -print0 | while IFS= read -r -d '' f; do
         [ -e "$SHARED/data/uploads/$f" ] || { mkdir -p "$(dirname "$SHARED/data/uploads/$f")"; cp -p "$f" "$SHARED/data/uploads/$f"; }
       done )
-  done < <(find "$DEPLOYS" -mindepth 4 -maxdepth 4 -type d -path '*/src/data/uploads' ! -type l 2>/dev/null)
+  done <<LISTA
+$(find "$DEPLOYS" -mindepth 4 -maxdepth 4 -type d -path '*/src/data/uploads' 2>/dev/null || true)
+LISTA
   # Protección de data/ que trae ClientFence.
   for f in .htaccess index.html cache/.gitkeep log/index.html uploads/index.html; do
     [ -e "$SHARED/data/$f" ] || [ ! -e "$ACTIVE/src/data/$f" ] || cp -p "$ACTIVE/src/data/$f" "$SHARED/data/$f" 2>/dev/null || true
