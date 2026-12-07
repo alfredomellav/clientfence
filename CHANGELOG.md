@@ -1,12 +1,12 @@
 # Changelog
 
-## 1.0.65 (2026-12-04)
+## 1.0.65 (2026-12-07)
 
 A Domains page for clients, ticket emails per help desk and ticket CC recipients as in WHMCS, and product categories with their own link, texts and payment methods. Guide: [Client Domains page](https://clientfence.com/docs/hosting-and-domains/client-domains/).
 
-### New in ClientFence Pro (private beta)
+### New in ClientFence Pro
 
-These ClientFence Pro features are added and in private beta for now; they will be available to everyone soon. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+ClientFence Pro is out of beta, and these features are added. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
 
 - **Client Security Center with cPFence:** clients see the WAF status, malware scans, quarantined files and the LogSpot traffic dashboard of their Enhance websites, and can restore a file or mark it as safe. Guide: [Client Security Center](https://clientfence.com/docs/pro/security-center/).
 - **Client App Manager on Enhance:** clients install WordPress or Joomla, manage its users and updates, and open their site's admin area. Guide: [Client App Manager](https://clientfence.com/docs/pro/app-manager/).
@@ -30,6 +30,7 @@ The Pro tools are in a new Pro Tools admin menu.
 ### Changed
 
 - The help desk Email no longer gets the staff ticket emails.
+- The client area footer (footer text, footer links and custom pages set to show in the footer) also shows on the sign-in, sign-up and password reset screens, as in WHMCS.
 - **Ticket emails from the help desk, as WHMCS:** a help desk that imports a mailbox sends its ticket emails from its own Email, named with your sender name and the help desk name, and clients' replies go back to it. The mailbox sign-in is never shown to clients. Your mail server must allow sending from that address. Help desks that do not import a mailbox keep the sender of the email settings. Guide: [Help desks](https://clientfence.com/docs/support/helpdesks/#the-help-desk-email).
 - Staff email history, email details and the email queue show the time, and Date is the first column of Email history and the client's Emails tab.
 - The welcome email after sign-up is listed in the client's Emails history, as in WHMCS, and the Emails page says which emails are not listed ([#100](https://github.com/cPFence/clientfence/issues/100)).

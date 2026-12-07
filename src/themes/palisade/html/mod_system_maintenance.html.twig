@@ -5,7 +5,8 @@
 {% block body_class %}page-maintenance{% endblock %}
 
 {% block body %}
-{% embed 'partials/auth_shell.html.twig' %}
+{# auth_footer false: the footer's links lead to pages that are closed during maintenance. #}
+{% embed 'partials/auth_shell.html.twig' with { auth_footer: false } %}
     {% block auth_content %}
         {# ClientFence core patch: a pulsing status tile above the title (CF-135 redesign). #}
         <span class="bf-cart-item-icon cf-pub-icon" aria-hidden="true"><svg class="icon"><use href="#server"/></svg></span>

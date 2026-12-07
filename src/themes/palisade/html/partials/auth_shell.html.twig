@@ -34,7 +34,12 @@
                 {% block auth_content %}{% endblock %}
             </div>
         </div>
-        <footer class="auth-footer d-lg-none"><span dir="ltr">&copy; {{ 'now'|date('Y') }} {{ guest.system_company.name }}</span></footer>
+        {# ClientFence core patch: the client area footer (text, links, footer pages) on the sign-in screens too, as WHMCS shows its footer on every page. #}
+        {% if auth_footer ?? true %}
+            {{ include('partials/footer.html.twig') }}
+        {% else %}
+            <footer class="auth-footer d-lg-none"><span dir="ltr">&copy; {{ 'now'|date('Y') }} {{ guest.system_company.name }}</span></footer>
+        {% endif %}
         {# ClientFence core patch: the "Powered by ClientFence" line on the sign-in screens too. #}
         {{ include('partials/powered_by.html.twig') }}
     </main>
