@@ -140,6 +140,15 @@ class Client extends \ClientFence\Api\AbstractApi
         return $result > 0;
     }
 
+    /** ClientFence core patch: clients can manage CC recipients on their own tickets. */
+    #[RequiredParams(['id' => 'Ticket ID was not passed'])]
+    public function ticket_cc_set(array $data): array
+    {
+        $ticket = $this->getService()->findOneByClient($this->getIdentity(), (int) $data['id']);
+
+        return \ClientFence\Mod\Support\TicketCc::save($this->getDi(), $ticket, $data['cc'] ?? throw new \ClientFence\InformationException('CC recipients are missing.'));
+    }
+
     /**
      * Close ticket.
      */

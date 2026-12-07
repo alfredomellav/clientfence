@@ -11,11 +11,49 @@ declare(strict_types=1);
 
 namespace ClientFence\Mod\Servicedomain\Api;
 
+use ClientFence\PaginationOptions;
+
 /**
  * Domain service management.
  */
 class Client extends \ClientFence\Api\AbstractApi
 {
+    // ClientFence core patch: the Domains page lists each domain with its order's billing details.
+    public function get_list(array $data = []): array
+    {
+        [$sql, $params] = $this->getService()->getClientDomainListQuery((int) $this->getIdentity()->id, $data);
+        $data['per_page'] = min(100, filter_var($data['per_page'] ?? 10, FILTER_VALIDATE_INT, ['options' => ['default' => 10]]));
+        $page = $this->getDi()['pager']->getPaginatedResultSet($sql, $params, PaginationOptions::fromArray($data));
+        $invoices = $this->getDi()['mod_service']('Invoice');
+        foreach ($page['list'] as &$row) {
+            $row['order_id'] = (int) $row['order_id'];
+            $row['days_left'] = $row['days_left'] === null ? null : (int) $row['days_left'];
+            // What the domain renews at, as its own page shows it; null for an order that does not renew.
+            $order = $this->getDi()['db']->load('ClientOrder', $row['order_id']);
+            $row['renewal'] = $order instanceof \Model_ClientOrder ? $invoices->domainRenewal($order) : null;
+            unset($row['renew_price']);
+        }
+
+        return $page;
+    }
+
+    public function stats(): array
+    {
+        return $this->getService()->getClientDomainStats((int) $this->getIdentity()->id);
+    }
+
+    public function nameservers_get(): array
+    {
+        return $this->getService()->getClientNameservers((int) $this->getIdentity()->id);
+    }
+
+    public function nameservers_set(array $data): bool
+    {
+        $this->getService()->setClientNameservers((int) $this->getIdentity()->id, $data);
+
+        return true;
+    }
+
     /**
      * Change domain nameservers. Method sends action to registrar.
      *

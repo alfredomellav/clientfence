@@ -382,6 +382,8 @@ final class ActionFailures
             $failure['list_url'] = \ClientFence\Site::within($di, \ClientFence\Site::primary(), static fn (): string => $di['url']->adminLink('order/failed-actions'));
             $di['mod_service']('email')->sendTemplate([
                 'to_staff' => true,
+                // ClientFence core patch: a failed action's email goes only to the staff who may view its order's site.
+                'to_staff_record' => ['order', (int) $failure['order_id']],
                 'code' => 'mod_staff_order_action_failed',
                 'failure' => $failure,
             ]);

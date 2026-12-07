@@ -101,6 +101,11 @@ class Service implements InjectionAwareInterface
             $this->di['em']->getRepository(AdminPasswordReset::class)->deleteResetsForAdmin((int) $admin->getId());
         }
 
+        // ClientFence core patch: staff can switch their own ticket notifications on or off.
+        if (array_key_exists('ticket_emails', $data)) {
+            \ClientFence\Mod\Support\TicketEmails::saveEmailsOn($this->di, (int) $admin->getId(), (bool) $data['ticket_emails']);
+        }
+
         $event_params = [];
         $event_params['id'] = $admin->getId();
         $this->di['events_manager']->fire(['event' => 'onAfterAdminStaffProfileUpdate', 'params' => $event_params]);
@@ -120,6 +125,8 @@ class Service implements InjectionAwareInterface
             'status' => $identity->getStatus(),
             'api_token' => $identity->getApiToken(),
             'timezone' => $identity->getTimezone(),
+            // ClientFence core patch: show the ticket email preference on the staff profile.
+            'ticket_emails' => \ClientFence\Mod\Support\TicketEmails::emailsOn($this->di, (int) $identity->getId()),
             'created_at' => $identity->getCreatedAt()?->format('Y-m-d'),
             'updated_at' => $identity->getUpdatedAt()?->format('Y-m-d'),
         ];

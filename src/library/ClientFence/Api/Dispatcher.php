@@ -54,7 +54,8 @@ final class Dispatcher implements InjectionAwareInterface
         }
 
         // ClientFence core patch: methods starting with "_" are helpers of the API class (such as _getService), not calls.
-        if (str_starts_with($methodName, '_')) {
+        // ClientFence core patch: nor are the methods every API class inherits from AbstractApi (getIp, setIdentity...).
+        if (str_starts_with($methodName, '_') || in_array($methodName, array_map('strtolower', get_class_methods(AbstractApi::class)), true)) {
             throw new Exception(':type API call :method does not exist in module :module', [':type' => ucfirst($role), ':method' => $methodName, ':module' => $mod], 740);
         }
 
@@ -78,7 +79,9 @@ final class Dispatcher implements InjectionAwareInterface
         // without this, that permission did nothing for staff without Extensions access.
         // ClientFence core patch: product_translations_get checks the permission of each kind's own module (help desks:
         // Support, order form questions: Form Builder), so their pages work for staff without Products access.
-        $clientfenceOpenCall = in_array(strtolower($method), ['extension_get_navigation', 'system_template_exists', 'extension_config_get', 'extension_config_save', 'product_translations_get'], true)
+        // ClientFence core patch: order_upgrade_rule_get/save check Products (product rules) or Orders (service rules)
+        // themselves, so the product page opens for staff without Orders access.
+        $clientfenceOpenCall = in_array(strtolower($method), ['extension_get_navigation', 'system_template_exists', 'extension_config_get', 'extension_config_save', 'product_translations_get', 'order_upgrade_rule_get', 'order_upgrade_rule_save'], true)
             || (strtolower($method) === 'system_is_allowed' && is_string($clientfenceArgs['mod'] ?? null)
                 && preg_match('/^[a-z][a-z0-9_]*$/', $clientfenceArgs['mod']) === 1);
         if ($role === 'admin' && !$clientfenceOpenCall && !$this->isAllowedAdminFinalizationCall($mod, $method)) {

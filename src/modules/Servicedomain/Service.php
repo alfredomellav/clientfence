@@ -27,6 +27,8 @@ class Service implements \ClientFence\InjectionAwareInterface
     public const string REGISTRAR_CREDENTIAL_KEEP_SENTINEL = '__KEEP__';
     public const string PINNED_TLDS = 'servicedomain_pinned_tlds';
     public const int PINNED_MAX = 8;
+    private const EXPIRING = "status = 'active' AND expires_at BETWEEN NOW() AND ADDDATE(NOW(), 30)";
+    private const ATTENTION = "(status = 'suspended' OR (status = 'active' AND expires_at < NOW()))";
     /** ClientFence core patch (CF-240): "Use the client's details" for the admin, tech and billing contacts, on by default. */
     public const string USE_CLIENT_DETAILS = 'servicedomain_use_client_details';
     /** The default contact's fields, each saved as servicedomain_contact_<field>. */
@@ -282,6 +284,121 @@ class Service implements \ClientFence\InjectionAwareInterface
         };
     }
 
+    // ClientFence core patch: pending domain orders have their name in the order config until provisioning;
+    // the expiry is the registrar's (as the domain's page shows it), the order's due date until it is known; the
+    // price sorts go by the TLD's yearly renewal price, which the list shows (one currency per client).
+    private function clientDomainQuery(int $clientId): array
+    {
+        [$orders, $params] = $this->di['mod_service']('order')->getSearchQuery(['client_id' => $clientId, 'type' => 'domain', 'hide_addons' => true], true);
+        $config = 'CASE WHEN JSON_VALID(co.config) THEN co.config END';
+        $prefix = "CASE o.action WHEN 'register' THEN '$.register' WHEN 'transfer' THEN '$.transfer' END";
+        $sld = "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(o.domain_config, CONCAT($prefix, '_sld'))), '')";
+        $tld = "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(o.domain_config, CONCAT($prefix, '_tld'))), '')";
+        $sql = "SELECT o.id AS order_id, LOWER(COALESCE(CONCAT(d.sld, d.tld), CONCAT($sld, $tld), o.title)) AS domain,
+                       LOWER(COALESCE(d.tld, $tld)) AS tld, o.status, d.registered_at, COALESCE(d.expires_at, o.expires_at) AS expires_at,
+                       DATEDIFF(COALESCE(d.expires_at, o.expires_at), NOW()) AS days_left, o.period, COALESCE(o.price, 0) * COALESCE(o.quantity, 1) - COALESCE(o.discount, 0) AS price, o.currency, o.action,
+                       COALESCE(t.price_renew, o.price) AS renew_price
+                FROM (SELECT co.*, $config AS domain_config, JSON_UNQUOTE(JSON_EXTRACT($config, '$.action')) AS action
+                      FROM ($orders) co) o
+                LEFT JOIN service_domain d ON d.id = o.service_id
+                LEFT JOIN tld t ON t.tld = LOWER(COALESCE(d.tld, $tld))";
+
+        return [$sql, $params];
+    }
+
+    public function getClientDomainListQuery(int $clientId, array $data): array
+    {
+        [$domains, $params] = $this->clientDomainQuery($clientId);
+        $where = [];
+        if (($data['search'] ?? '') !== '') {
+            $where[] = 'INSTR(domain, LOWER(:search)) > 0';
+            $params['search'] = $data['search'];
+        }
+        if (($data['tld'] ?? '') !== '') {
+            $where[] = 'tld = LOWER(:tld)';
+            $params['tld'] = $data['tld'];
+        }
+        $status = $data['status'] ?? '';
+        if ($status === 'expiring' || $status === 'attention') {
+            $where[] = $status === 'expiring' ? self::EXPIRING : self::ATTENTION;
+        } elseif (in_array($status, \ClientFence\Mod\Order\Entity\Order::getValidStatuses(), true)) {
+            $where[] = 'status = :status';
+            $params['status'] = $status;
+        }
+        $sort = match ($data['sort'] ?? '') {
+            'due' => 'expires_at IS NULL, expires_at',
+            'name' => 'domain',
+            'price_desc' => 'renew_price DESC',
+            'price_asc' => 'renew_price',
+            'recent' => 'registered_at DESC',
+            default => "status = 'active' DESC",
+        };
+        $query = "SELECT * FROM ($domains) domains" . ($where ? ' WHERE ' . implode(' AND ', $where) : '');
+
+        return [$query . " ORDER BY $sort, order_id DESC", $params];
+    }
+
+    public function getClientDomainStats(int $clientId): array
+    {
+        [$domains, $params] = $this->clientDomainQuery($clientId);
+        $counts = ['total' => 0, 'active' => 0, 'expiring' => 0, 'attention' => 0];
+        $tlds = [];
+        $sql = "SELECT tld, COUNT(*) AS total, SUM(status = 'active') AS active, SUM(" . self::EXPIRING . ') AS expiring,
+                       SUM(' . self::ATTENTION . ") AS attention FROM ($domains) domains GROUP BY tld ORDER BY tld";
+        foreach ($this->di['dbal']->fetchAllAssociative($sql, $params) as $row) {
+            foreach (array_keys($counts) as $key) {
+                $counts[$key] += (int) $row[$key];
+            }
+            if ($row['tld'] !== null && $row['tld'] !== '') {
+                $tlds[] = $row['tld'];
+            }
+        }
+
+        return $counts + ['tlds' => $tlds];
+    }
+
+    public function getClientNameservers(int $clientId): array
+    {
+        $value = $this->di['dbal']->fetchOne("SELECT meta_value FROM extension_meta WHERE extension = 'mod_servicedomain' AND client_id = ? AND meta_key = 'nameservers'", [$clientId]);
+
+        return json_decode((string) $value, true) ?? ['ns1' => '', 'ns2' => '', 'ns3' => '', 'ns4' => '', 'ns5' => ''];
+    }
+
+    public function setClientNameservers(int $clientId, array $data): void
+    {
+        $nameservers = [];
+        foreach (['ns1', 'ns2', 'ns3', 'ns4', 'ns5'] as $key) {
+            $input = $data[$key] ?? '';
+            // A trailing dot names the same host, so ns1.example.com. must not pass as a second one.
+            $value = is_string($input) ? rtrim(mb_strtolower(trim($input)), '.') : null;
+            if ($value === null || ($value !== '' && filter_var(self::nameserverHost($value), FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false)) {
+                throw new \ClientFence\InformationException('Invalid nameserver hostname');
+            }
+            $nameservers[$key] = $value;
+        }
+        $clear = implode('', $nameservers) === '';
+        // Registrars drop repeated hosts, so the two required ones must differ.
+        if (!$clear && ($nameservers['ns1'] === '' || $nameservers['ns2'] === '' || $nameservers['ns1'] === $nameservers['ns2'])) {
+            throw new \ClientFence\InformationException('Nameserver 1 and nameserver 2 are required');
+        }
+        $this->saveClientDefault($clientId, 'nameservers', $clear ? null : json_encode($nameservers, JSON_THROW_ON_ERROR));
+    }
+
+    private function saveClientDefault(int $clientId, string $key, ?string $value): void
+    {
+        $db = $this->di['dbal'];
+        $db->transactional(function () use ($db, $clientId, $key, $value): void {
+            // The client row serializes competing saves because extension_meta has no unique key for a default.
+            $db->fetchOne('SELECT id FROM client WHERE id = ?' . \ClientFence\Doctrine\RowLock::suffix($db), [$clientId]);
+            $scope = ['extension' => 'mod_servicedomain', 'client_id' => $clientId, 'meta_key' => $key];
+            $db->delete('extension_meta', $scope);
+            if ($value !== null) {
+                $now = date('Y-m-d H:i:s');
+                $db->insert('extension_meta', $scope + ['meta_value' => $value, 'created_at' => $now, 'updated_at' => $now]);
+            }
+        });
+    }
+
     /**
      * The nameservers of the server that hosts the hosting order this domain was ordered with (the same cart family,
      * Cart\Service::resolveFamilyGroupId()), or null.
@@ -347,7 +464,15 @@ class Service implements \ClientFence\InjectionAwareInterface
         // @todo ?
         $systemService = $this->di['mod_service']('system');
         // ClientFence core patch: a domain ordered with hosting gets the hosting server's nameservers (as WHMCS), else the defaults.
-        $ns = $this->hostingNameservers($order) ?? $systemService->getNameservers();
+        $ns = $this->hostingNameservers($order);
+        // ClientFence core patch: client defaults apply only to orders without their own or a hosting server's nameservers.
+        if ($ns === null && empty($c['ns1'])) {
+            $defaults = $this->getClientNameservers((int) $order->client_id);
+            if ($defaults['ns1'] !== '') {
+                $ns = ['nameserver_1' => $defaults['ns1'], 'nameserver_2' => $defaults['ns2'], 'nameserver_3' => $defaults['ns3'], 'nameserver_4' => $defaults['ns4'], 'nameserver_5' => $defaults['ns5']];
+            }
+        }
+        $ns ??= $systemService->getNameservers();
         if (empty($ns)) {
             throw new \ClientFence\InformationException('Default domain nameservers are not configured');
         }
@@ -583,8 +708,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         $service = $orderService->getOrderService($order);
 
         if ($service instanceof \Model_ServiceDomain) {
-            // cancel if not canceled
-            if ($order->status != \Model_ClientOrder::STATUS_CANCELED) {
+            // cancel if not canceled; ClientFence core patch: a domain without a registrar record has nothing to cancel at a registrar
+            if ($order->status != \Model_ClientOrder::STATUS_CANCELED && $this->di['db']->load('TldRegistrar', $service->tld_registrar_id) instanceof \Model_TldRegistrar) {
                 $this->action_cancel($order);
             }
             $this->di['db']->trash($service);
@@ -679,6 +804,15 @@ class Service implements \ClientFence\InjectionAwareInterface
         $this->syncWhois($model, $order);
     }
 
+    // ClientFence core patch: saved defaults and registrar updates recognize the same internationalized nameservers.
+    private static function nameserverHost($value): string
+    {
+        $host = trim((string) $value);
+        $ascii = $host === '' ? '' : (string) idn_to_ascii($host, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46);
+
+        return preg_match('/[a-z0-9]/i', $ascii) === 1 ? $ascii : '';
+    }
+
     public function updateNameservers(\Model_ServiceDomain $model, $data): bool
     {
         if (!isset($data['ns1'])) {
@@ -689,7 +823,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         }
         // ClientFence core patch: blank fields do not count (registrars drop them): at least two nameservers, in any of the five fields;
         // a host's ASCII form (an IDN one converted) has a letter or digit, so blank-looking characters do not count either.
-        if (count(array_filter([$data['ns1'], $data['ns2'], $data['ns3'] ?? null, $data['ns4'] ?? null, $data['ns5'] ?? null], fn ($ns): bool => ($ns = trim((string) $ns)) !== '' && preg_match('/[a-z0-9]/i', (string) idn_to_ascii($ns, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46)) === 1)) < 2) {
+        if (count(array_filter([$data['ns1'], $data['ns2'], $data['ns3'] ?? null, $data['ns4'] ?? null, $data['ns5'] ?? null], fn ($ns): bool => self::nameserverHost($ns) !== '')) < 2) {
             throw new \ClientFence\InformationException('At least two name servers are required.');
         }
 
@@ -1073,6 +1207,10 @@ class Service implements \ClientFence\InjectionAwareInterface
         $order = $orderService->getServiceOrder($model);
 
         $tldRegistrar = $this->di['db']->load('TldRegistrar', $model->tld_registrar_id);
+        // ClientFence core patch: a domain without a registrar record stopped every domain action with a type error.
+        if (!$tldRegistrar instanceof \Model_TldRegistrar) {
+            throw new \ClientFence\InformationException('This domain has no registrar. Choose one in the Registrar field of the domain first.');
+        }
 
         if ($order instanceof \Model_ClientOrder) {
             $adapter = $this->registrarGetRegistrarAdapter($tldRegistrar, $order);

@@ -210,6 +210,8 @@ final class Notifications
             'ticket_new' => __trans('New ticket #:id: :subject', $v),
             'ticket_reply' => __trans('Client replied to ticket #:id: :subject', $v),
             'ticket_assigned' => __trans('Ticket #:id was assigned to you: :subject', $v),
+            'task_assigned' => __trans('A to-do task was assigned to you: :title', $v),
+            'reminder_due' => __trans('Reminder: :title', $v),
             'ticket_escalated' => __trans('Ticket #:id needs attention: :rule', $v),
             'client_signup' => __trans('New client: :name', $v),
             'quote_accepted' => __trans('Quote :number was accepted', $v),

@@ -1193,10 +1193,13 @@ dd {
     outline-offset: 3px;
   }
 
+  // A 2px arrow on whole pixels and a ring that ends at the button edge keep it sharp at 1x.
   > .icon {
     position: relative;
     width: 1.25rem;
     height: 1.25rem;
+    stroke-width: 2;
+    fill: none;
   }
 }
 
@@ -2133,24 +2136,62 @@ a.list-group-item {
   }
 }
 
+// One strip of tabs on a line across the full width; on a narrow screen it scrolls sideways inside itself. The line
+// is an inset shadow, so the open tab's underline (painted over it) is not clipped by the scrolling.
 .clientfence-hosting-tabs {
-  gap: .5rem;
+  flex-wrap: nowrap;
+  gap: .25rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  box-shadow: inset 0 -1px 0 var(--bs-border-color);
+  &::-webkit-scrollbar { display: none; }
+
+  .nav-item { flex: none; }
 
   .nav-link {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: .375rem;
-    border: 1px solid var(--bs-border-color);
-    background: var(--bf-surface);
-    color: var(--bs-body-color);
+    gap: .5rem;
+    padding: .75rem .875rem .8125rem;
+    border: 0;
+    border-radius: .625rem .625rem 0 0;
+    background: transparent;
+    color: var(--bs-secondary-color);
+    font-weight: 500;
+    white-space: nowrap;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto .5rem 0;
+      height: 2px;
+      border-radius: 2px 2px 0 0;
+      background: var(--bs-primary);
+      opacity: 0;
+    }
+
+    &:hover { color: var(--bs-emphasis-color); background: var(--bs-tertiary-bg); }
+
+    &:focus-visible {
+      outline: 0;
+      box-shadow: inset 0 0 0 2px rgba(var(--bs-primary-rgb), .5);
+    }
 
     &.active {
-      border-color: var(--bs-primary);
-      background: var(--bs-primary);
-      color: #fff;
+      background: transparent;
+      color: var(--bs-primary-text-emphasis);
+      font-weight: 600;
+      &::after { opacity: 1; }
     }
   }
 }
+
+// A tab pane focused by a URL hash open matches :focus-visible too: its outline shows only after a key press
+// (palisade.js sets .cf-keys on keydown and clears it on pointerdown).
+.tab-pane:focus-visible { outline: 0; }
+.cf-keys .tab-pane:focus-visible { outline: 2px solid rgba(var(--bs-primary-rgb), .5); outline-offset: 4px; border-radius: $border-radius-lg; }
 
 .clientfence-dns-note {
   margin: .625rem 0 0;
@@ -4762,6 +4803,53 @@ main .row > :nth-child(n+5) > :is(.card, .stat-card) { animation-delay: 200ms; }
 .cf-filter-label { flex: 1; min-width: 0; overflow: hidden; color: var(--bs-secondary-color); font-size: .8rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .cf-filter-count { color: var(--bs-emphasis-color); font-size: 1.125rem; font-weight: 700; }
 
+// The Domains page (mod_servicedomain_index): the status cards above, a filter bar that wraps on phones, then one
+// row per domain on the services row grid with the expiry, the days left (amber within 30 days, red once past)
+// and a thin bar of the time left in the current period.
+.cf-filter-all { --cf-dot: var(--pal-accent); }
+.cf-filter-expiring { --cf-dot: var(--bs-warning); }
+.cf-filter-attention { --cf-dot: var(--bs-danger); }
+.cf-dom-filters {
+  flex-direction: row; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .75rem .875rem;
+  .cf-dom-search { flex: 1 1 14rem; width: auto; min-width: 0; }
+  .form-select { flex: 0 1 11rem; width: auto; min-width: 0; }
+  @include media-breakpoint-down(sm) {
+    .form-select { flex: 1 1 calc(50% - .25rem); }
+    .btn { flex: 1 1 100%; }
+  }
+}
+@include media-breakpoint-up(xl) {
+  .cf-svc-row.cf-dom-row { grid-template-columns: auto minmax(0, 1fr) 11rem 9.5rem 7.5rem auto; }
+}
+.cf-dom-left {
+  color: var(--bs-secondary-color); font-size: .75rem;
+  &.is-soon { color: var(--bs-warning-text-emphasis); font-weight: 600; }
+  &.is-late { color: var(--bs-danger-text-emphasis); font-weight: 600; }
+}
+.cf-dom-bar {
+  --cf-bar: var(--pal-accent);
+  display: block; width: 100%; max-width: 9rem; height: 4px; margin-top: .375rem;
+  border: 0; border-radius: 2px; background: var(--bs-secondary-bg); color: var(--cf-bar); appearance: none; overflow: hidden;
+  &::-webkit-progress-bar { border-radius: 2px; background: var(--bs-secondary-bg); }
+  &::-webkit-progress-value { border-radius: 2px; background: var(--cf-bar); }
+  &::-moz-progress-bar { border-radius: 2px; background: var(--cf-bar); }
+  &.is-soon { --cf-bar: var(--bs-warning); }
+  &.is-late { --cf-bar: var(--bs-danger); }
+}
+.cf-dom-foot {
+  // The last row above keeps its bottom border (the footer is the last div), so no border here.
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .75rem 1.25rem;
+  color: var(--bs-secondary-color); font-size: .875rem;
+  > nav { margin-inline-start: auto; }
+}
+.cf-dom-size {
+  display: flex; align-items: center; gap: .5rem;
+  .form-select { width: auto; }
+}
+.cf-dom-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; padding: 1rem 1.25rem; }
+// The dashboard's Domains card: the expiring count under the number in the alert colour.
+.stat-card .stat-meta.is-warn { color: var(--bs-warning-text-emphasis); font-weight: 600; }
+
 // The service page (mod_order_manage): a summary card with a glow, the price as the key figure, the next renewal
 // as a pill (amber within 14 days), the service's own actions, then the facts. No overflow, filter or transform
 // here: the actions open confirm dialogs.
@@ -5039,12 +5127,17 @@ main .row > :nth-child(n+5) > :is(.card, .stat-card) { animation-delay: 200ms; }
   background-image: radial-gradient(320px 180px at 100% 0, rgba(var(--pal-accent-rgb), .14), transparent 70%);
   &:hover, &:focus-visible { border-color: rgba(var(--pal-accent-rgb), .45); box-shadow: 0 14px 32px -14px rgba(var(--pal-brand-rgb), .45); }
 }
-// One account: the tabs as glass pills, the open one in the brand gradient.
+// One account: the tabs as a strip, a pale accent tint on hover, the open one in the brand colour over an
+// underline in the brand gradient that grows from the middle.
 .clientfence-hosting-tabs .nav-link {
-  background: var(--pal-glass);
-  transition: border-color .25s, box-shadow .25s, color .25s;
-  &:hover { border-color: rgba(var(--pal-accent-rgb), .45); }
-  &.active { border-color: transparent; background: linear-gradient(135deg, var(--pal-brand), color-mix(in srgb, var(--pal-accent) 80%, var(--pal-brand))); box-shadow: 0 6px 16px -8px var(--pal-brand); }
+  transition: color .2s, background-color .2s;
+  &::after { background: linear-gradient(90deg, var(--pal-brand), var(--pal-accent)); scale: .4 1; transition: opacity .25s, scale .3s var(--pal-ease); }
+  .icon { opacity: .75; transition: opacity .2s; }
+  &:hover { background: rgba(var(--pal-accent-rgb), .07); }
+  &:focus-visible { box-shadow: inset 0 0 0 2px rgba(var(--pal-accent-rgb), .55); }
+  &:is(:hover, .active) .icon { opacity: 1; }
+  &.active { color: var(--pal-brand); &::after { scale: 1; } }
+  [data-bs-theme="dark"] &.active { color: var(--pal-accent); }
 }
 // Usage: meters with a glow and a bar that fills in the brand gradient (amber and red stay), tinted resource tiles.
 .clientfence-hosting-meter { background-image: radial-gradient(360px 200px at 100% 0, rgba(var(--pal-accent-rgb), .12), transparent 70%); }
@@ -5067,7 +5160,7 @@ main .row > :nth-child(n+5) > :is(.card, .stat-card) { animation-delay: 200ms; }
 .clientfence-hosting [data-backup-restore] { padding: .875rem 1rem; border: 1px solid rgba(var(--bs-danger-rgb), .3); border-radius: 12px; background: linear-gradient(110deg, rgba(var(--bs-danger-rgb), .08), transparent 70%); }
 @media (prefers-reduced-motion: reduce) {
   .clientfence-hosting-bar .progress-bar { animation: none; }
-  .clientfence-hosting-tabs .nav-link, .clientfence-hosting-resource { transition: none; }
+  .clientfence-hosting-tabs .nav-link, .clientfence-hosting-tabs .nav-link::after, .clientfence-hosting-tabs .icon, .clientfence-hosting-resource { transition: none; }
 
 }
 

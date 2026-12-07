@@ -39726,3 +39726,436 @@ msgstr "Kliendi turvakeskus"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
 msgstr "Andke igale kliendile kliendialal oma turvapaneel, mis töötab Enhance’is cPFence abil. Kliendid saavad veebisaidi tulemüüri sisse ja välja lülitada, vaadata blokeeritud päringuid, otsida pahavara ning vaadata nakatunud ja karantiini pandud faile. Kui tulemüürireegel blokeerib nende veebisaidi, saavad nad selle ohutult väljalülitatavate reeglite loendist valida ja välja lülitada. LogSpot liikluse töölaud avaneb ühe klõpsuga. Peagi lisandub teiste juhtpaneelide tugi."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client App Manager"
+msgstr "Kliendi rakenduste haldur"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard."
+msgstr "Andke igale kliendile kliendialal oma turvapaneel, mis töötab Enhance’is cPFence abil. Kliendid saavad veebisaidi tulemüüri sisse ja välja lülitada, vaadata blokeeritud päringuid, otsida pahavara ning vaadata nakatunud ja karantiini pandud faile. Kui tulemüürireegel blokeerib nende veebisaidi, saavad nad selle ohutult väljalülitatavate reeglite loendist valida ja välja lülitada. LogSpot liikluse töölaud avaneb ühe klõpsuga."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Let clients install WordPress, Joomla, n8n and OpenClaw in a few clicks from the client area, then run their WordPress sites there: plugins and themes from the WordPress directory, users and passwords, maintenance mode, WordPress updates for every site at once, and one-click sign-in to WordPress admin. Works on Enhance."
+msgstr "Laske klientidel paigaldada WordPress, Joomla, n8n ja OpenClaw kliendialal mõne klõpsuga ning hallata seal oma WordPressi saite. Nad saavad hallata WordPressi kataloogi pistikprogramme ja teemasid, kasutajaid, paroole ja hooldusrežiimi, uuendada WordPressi kõigil saitidel korraga ning logida ühe klõpsuga sisse WordPressi haldusse. Töötab Enhance’is."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access."
+msgstr "Ainult e-posti majutus Enhance’is. Müüge näiteks 1, 5 või 10 postkastiga pakette. Kliendid haldavad postkaste, paroole, edasisuunamist ja automaatvastuseid kliendialal ning loevad kirju veebimeilis ilma juhtpaneeli ligipääsuta."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website and the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a WAF rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "Andke igale kliendile kliendialal oma turvapaneel, mis töötab Enhance’is cPFence abil. Kliendid saavad vaadata oma veebisaidi WAF-i olekut ja WAF-i blokeeritud päringuid, otsida pahavara ning vaadata nakatunud ja karantiini pandud faile. Kui WAF-i reegel blokeerib nende veebisaidi, saavad nad selle ohutult väljalülitatavate reeglite loendist valida ja välja lülitada. LogSpot liikluse töölaud avaneb ühe klõpsuga. Teie valite, mida iga toode kuvab."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website, run a malware scan and view infected and quarantined files. One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "Andke igale kliendile kliendialal oma turvapaneel, mis töötab Enhance’is cPFence abil. Kliendid saavad vaadata oma veebisaidi WAF-i olekut, otsida pahavara ning vaadata nakatunud ja karantiini pandud faile. LogSpot liikluse töölaud avaneb ühe klõpsuga. Teie valite, mida iga toode kuvab."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/Service.php
+msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
+msgstr "Pank töötleb veel selle arvega seotud makset. Arve saab kustutada alles siis, kui makse on õnnestunud või ebaõnnestunud."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "Teie turvalisuse huvides ei kuvata siin sisselogimis- või kinnituslingiga e-kirju, näiteks parooli lähtestamiseks või e-posti aadressi kinnitamiseks saadetud kirju."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "Siit leiate e-kirjad, mis oleme teile saatnud."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a reminder is due."
+msgstr "Meeldetuletuse ajal saate teate kellaikooni juures ja e-kirja."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a task is assigned to you."
+msgstr "Kui teile määratakse ülesanne, saate teate kellaikooni juures ja e-kirja."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "A to-do task was assigned to you: :title"
+msgstr "Teile määrati ülesanne: :title"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Assign a task to one staff member or to a whole staff group."
+msgstr "Määrake ülesanne ühele töötajale või tervele töötajate grupile."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bulk domain editor"
+msgstr "Domeenide hulgimuutmine"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change many domain extensions and domains at once: registrar, prices and order settings of extensions; nameservers, lock and privacy of domains."
+msgstr "Muutke korraga mitut domeenilaiendit ja domeeni: laiendite registripidajat, hindu ja tellimisseadeid ning domeenide nimeservereid, lukustust ja privaatsust."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change the nameservers, lock or privacy of many client domains in one step."
+msgstr "Muutke ühe sammuga mitme kliendidomeeni nimeservereid, lukustust või privaatsust."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Keep your team’s work in one place. Hand each task to the right person and see at a glance what is done, what is waiting and what is late."
+msgstr "Hoidke meeskonna töö ühes kohas. Määrake iga ülesanne õigele inimesele ja vaadake kohe, mis on valmis, mis ootab ja mis on üle tähtaja."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so everyone knows who the task is for."
+msgstr "Siduge ülesanne kliendiga, et kõik teaksid, kelle jaoks see on."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so the reminder says who it is about."
+msgstr "Siduge meeldetuletus kliendiga, et oleks näha, keda see puudutab."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Never miss a follow-up, a renewal call or a promised check again."
+msgstr "Pidage meeles iga järelpärimist, pikendamisega seotud kõnet ja lubatud kontrolli."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan staff work: create tasks, assign them to a staff member or a staff group, link a client, set start and end dates and a status, and get an alert when a task is assigned to you."
+msgstr "Planeerige töötajate tööd: looge ülesandeid, määrake need töötajale või töötajate grupile, siduge kliendiga ning määrake algus- ja lõppkuupäev ning olek. Saate teate, kui teile määratakse ülesanne."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Pro Tools"
+msgstr "Pro tööriistad"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Raise or lower extension prices by a percentage, with a preview first."
+msgstr "Tõstke või langetage laiendite hindu protsendi võrra. Vaadake muudatusi esmalt eelvaates."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders"
+msgstr "Meeldetuletused"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders for yourself, a staff member or a whole staff group."
+msgstr "Meeldetuletused teile, ühele töötajale või tervele töötajate grupile."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Repeat daily, weekly or monthly, or snooze for an hour or a day."
+msgstr "Korrake iga päev, nädal või kuu või lükake tunni või päeva võrra edasi."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Runs in the background, with a result for each domain; you can run the failed ones again with one click."
+msgstr "Muudatused tehakse taustal ja iga domeeni kohta näete tulemust. Ebaõnnestunud muudatusi saate ühe klõpsuga uuesti proovida."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Search, and download the list as a CSV file."
+msgstr "Otsige loendist ja laadige see alla CSV-failina."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set reminders for yourself or your team and get an alert when one is due."
+msgstr "Seadke endale või meeskonnale meeldetuletusi ja saate määratud ajal teate."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set the registrar, prices and order settings of many domain extensions at once."
+msgstr "Määrake korraga mitme domeenilaiendi registripidaja, hinnad ja tellimisseaded."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Staff see their own and their group’s tasks; Super Administrators see them all."
+msgstr "Töötajad näevad enda ja oma grupi ülesandeid. Peaadministraatorid näevad kõiki ülesandeid."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Start and end dates, with an Overdue tag when a task runs late."
+msgstr "Algus- ja lõppkuupäev ning tähtaja ületanud ülesannetel silt „Tähtaja ületanud“."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Statuses (Pending, In progress, On hold, Completed) with status notes."
+msgstr "Olekud (Ootel, Töös, Peatatud, Lõpetatud) koos olekumärkmetega."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop opening domains one by one: pick many and change them together."
+msgstr "Valige mitu domeeni ja muutke neid koos, ilma et peaksite igaüht eraldi avama."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "To-do tasks"
+msgstr "Tööülesanded"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Your open tasks counted on the menu, so nothing is forgotten."
+msgstr "Menüüs kuvatakse teie avatud ülesannete arv, et ükski ei ununeks."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "Meeldetuletus: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Komadega eraldatud täpsete registreerimisperioodide loend aastates. Jätke väli tühjaks, et lubada miinimumperioodi ja sellest ühe kuni nelja aasta võrra pikemaid perioode, kuid mitte üle 10 aasta kokku."
+
+# To translate (tools/locales.py starter).
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid ":count day(s) left"
+msgstr ":count päev(a) jäänud"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid ":count expiring within 30 days"
+msgstr "30 päeva jooksul aegub :count"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains."
+msgstr "Kuvab kliendialas lehe „Domeenid” ja töölaual kaardi „Domeenid”. Kui te domeene ei müü, lülitage see valik välja."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "A domain ordered with hosting still gets the hosting server's nameservers."
+msgstr "Koos veebimajutusega tellitud domeen kasutab endiselt majutusserveri nimeservereid."
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid "Active domains"
+msgstr "Aktiivsed domeenid"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Add or edit contacts"
+msgstr "Lisa või muuda kontakte"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All TLDs"
+msgstr "Kõik tippdomeenid (TLD)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All statuses"
+msgstr "Kõik olekud"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact"
+msgstr "Vaikimisi kasutatav WHOIS-kontakt"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact saved."
+msgstr "Vaikimisi kasutatav WHOIS-kontakt on salvestatud."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers"
+msgstr "Vaikimisi kasutatavad nimeserverid"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers saved."
+msgstr "Vaikimisi kasutatavad nimeserverid on salvestatud."
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "Domains are listed on their own page."
+msgstr "Domeenid on loetletud eraldi lehel."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expired :count day(s) ago"
+msgstr "Aegus :count päev(a) tagasi"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expires today"
+msgstr "Aegub täna"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Invalid nameserver hostname"
+msgstr "Vigane nimeserveri hostinimi"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "My account profile"
+msgstr "Minu konto profiil"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Name (A-Z)"
+msgstr "Nimi (A–Z)"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Nameserver 1 and nameserver 2 are required"
+msgstr "Nimeserver 1 ja nimeserver 2 on kohustuslikud"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New domain registrations use these nameservers. Leave them all empty to use ours."
+msgstr "Uute domeenide registreerimisel kasutatakse neid nimeservereid. Meie nimeserverite kasutamiseks jätke kõik väljad tühjaks."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New registrations and transfers use your default WHOIS contact, or your account profile when none is set."
+msgstr "Uute registreerimiste ja üleviimiste puhul kasutatakse teie vaikimisi valitud WHOIS-kontakti. Kui kontakti pole määratud, kasutatakse teie konto profiili."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "No domains match these filters."
+msgstr "Ükski domeen ei vasta nendele filtritele."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (high to low)"
+msgstr "Hind (kallimad enne)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (low to high)"
+msgstr "Hind (odavamad enne)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Recently registered"
+msgstr "Hiljuti registreeritud"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Register a domain"
+msgstr "Registreeri domeen"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Registered :date"
+msgstr "Registreeritud :date"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Search domains"
+msgstr "Otsi domeene"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Show all domains"
+msgstr "Kuva kõik domeenid"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "Show the Domains page"
+msgstr "Kuva leht „Domeenid”"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Showing :from to :to of :total domains"
+msgstr "Kuvatakse domeene :from–:to, kokku :total"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Sort by"
+msgstr "Sortimisalus"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Time left in this period"
+msgstr "Perioodi lõpuni jäänud aeg"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "View domains"
+msgstr "Vaata domeene"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "WHOIS profiles"
+msgstr "WHOIS-profiilid"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no contacts yet."
+msgstr "Teil pole veel kontakte."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no domains yet."
+msgstr "Teil pole veel domeene."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
+msgstr "Teie domeenid ühes kohas. Valige domeen, et hallata selle nimeservereid, kontakte ja pikendamist."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Määratud töötajad"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Need töötajad saavad e-kirju selle kasutajatoe uute piletite ja klientide vastuste kohta. Kui pilet on määratud töötajale, saab vastuse kohta e-kirja ainult tema. Töötajatel peab olema ka piletite vaatamise õigus. Piletite kohta saadetavad e-kirjad saab oma profiilil välja lülitada."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "Piletite e-kirjad: saada mulle e-kirju minu kasutajatugede uute piletite ja klientide vastuste kohta"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "Piletite e-kirjad: saada sellele töötajale e-kirju tema kasutajatugede uute piletite ja klientide vastuste kohta"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "Pileti avamise e-kiri: saada kliendile või külalisele e-kiri, kui ta avab selles kasutajatoes pileti"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned :count of the :total :controller rows in one list call."
+msgstr "HostFact tagastas ühe loendipäringuga :controller kohta :count rida kokku :total reast."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Tasuta prooviperiood"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr "Juhend"
+
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr "Peamine sait"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
+msgstr "Me ei saada paroole kunagi e-postiga. Konto haldamiseks logige kliendialasse sisse."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
+msgstr "Konto limiidini"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Halda kontot"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "Aitäh, et valisite %company%. Teie konto %title% on seadistatud. See e-kiri sisaldab kõike, mida vajate selle kasutamise alustamiseks: palun hoidke see alles."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Teie konto on valmis"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Teie konto on seadistatud ja kasutamiseks valmis."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
+msgstr "Sellel domeenil pole registripidajat. Valige esmalt domeeni väljal „Registripidaja“ registripidaja."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "Kaust :dir on veebisaidi kausta :root sees, kust selle saaks alla laadida; määrake CLIENTFENCE_BACKUP_DIR kaustaks väljaspool veebijuurt."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Piletil võib olla kuni 20 koopia saajat."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "Koopia"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Koopia saajad"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Koopia saajad puuduvad."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Koopia saajaid saab lisada ainult klientide piletitele."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "Eraldage e-posti aadressid komadega. Nendele aadressidele saadetakse e-kiri pileti avamise kohta ja meie vastused. Saajad saavad vastata e-posti teel."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "Eraldage e-posti aadressid komadega. Nendele aadressidele saadetakse e-kiri pileti avamise kohta ja töötajate vastused. Saajad saavad vastata e-posti teel."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Sisestage koopia saaja kehtiv e-posti aadress."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Pileti omanik saab neid e-kirju juba praegu."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Nendele aadressidele saadetakse e-kiri pileti avamise kohta ja meie vastused. Saajad saavad vastata e-posti teel."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "See aadress kuulub kasutajatoele või töötajale ja seda ei saa koopia saajate hulka lisada."

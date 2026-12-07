@@ -22,6 +22,7 @@ use ClientFence\Mod\Email\Repository\EmailTemplateGroupRepository;
 use ClientFence\Mod\Email\Repository\EmailTemplateRepository;
 use ClientFence\Mod\Email\Repository\QueuedEmailRepository;
 use ClientFence\Mod\Staff\Entity\Admin;
+use ClientFence\Mod\Support\MailImport;
 use ClientFence\Config;
 use ClientFence\Environment;
 use ClientFence\PaginationOptions;
@@ -32,8 +33,9 @@ use Symfony\Component\Finder\Finder;
 class Service implements \ClientFence\InjectionAwareInterface
 {
     /** ClientFence: emails carrying a sign-in, password or email confirmation link. */
+    // ClientFence core patch: the welcome email after sign-up carries no link or code, so it is logged like WHMCS's (GitHub #100).
     public const SIGN_IN_LINK_TEMPLATES = [
-        'mod_client_password_reset_request', 'mod_client_signup_admin', 'mod_client_signup', 'mod_client_confirm',
+        'mod_client_password_reset_request', 'mod_client_signup_admin', 'mod_client_confirm',
         'mod_client_user_password_reset', 'mod_staff_password_reset_request', 'mod_client_user_invite',
         'mod_client_clientfence_signin_pin', 'mod_staff_clientfence_signin_pin',
     ];
@@ -387,7 +389,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         unset($vars['reply_to']);
         // ClientFence core patch: `to_lang`, the language of a plain `to` address, is not a template variable.
         unset($vars['to_lang']);
-        unset($vars['to'], $vars['to_client'], $vars['to_staff'], $vars['to_staff_permission'], $vars['to_name'], $vars['from'], $vars['from_name'], $vars['to_admin'], $vars['client_billing_email']);
+        // ClientFence core patch: keep the help desk recipient filter out of template data.
+        unset($vars['to'], $vars['to_client'], $vars['to_staff'], $vars['to_staff_permission'], $vars['to_staff_record'], $vars['to_staff_helpdesk'], $vars['to_name'], $vars['from'], $vars['from_name'], $vars['to_admin'], $vars['client_billing_email']);
         unset($vars['default_description'], $vars['default_subject'], $vars['default_template'], $vars['code'], $vars['send_now'], $vars['throw_exceptions'], $vars['attachment']);
 
         // ClientFence core patch: API callers send 1/0 for these flags; sendMail() takes bool (a 1 threw a TypeError).
@@ -408,6 +411,21 @@ class Service implements \ClientFence\InjectionAwareInterface
             if (isset($data['to_staff_permission'])) {
                 [$module, $key] = $data['to_staff_permission'];
                 $staffList = array_values(array_filter($staffList, fn (array $member): bool => $staffService->hasPermission($this->di['db']->load('Admin', (int) $member['id']), $module, $key)));
+            }
+            // ClientFence core patch: `to_staff_record` [type, id] keeps it to the staff who may view that record's site (Site::staffMayOpen()): the email takes the record out of the portal.
+            if (isset($data['to_staff_record'])) {
+                [$recordType, $recordId] = $data['to_staff_record'];
+                $staffList = array_values(array_filter($staffList, fn (array $member): bool => \ClientFence\Site::staffMayOpen($this->di, (string) $recordType, (int) $recordId, 'view', (int) $member['id'])));
+            }
+            // ClientFence core patch: ticket emails respect help desk membership and staff email preferences.
+            if (isset($data['to_staff_helpdesk'])) {
+                [$helpdeskId, $onlyAdminIds] = $data['to_staff_helpdesk'];
+                $staffList = array_values(array_filter($staffList, function (array $member) use ($helpdeskId, $onlyAdminIds): bool {
+                    $adminId = (int) $member['id'];
+
+                    return ($onlyAdminIds === null || in_array($adminId, $onlyAdminIds, true))
+                        && \ClientFence\Mod\Support\TicketEmails::receives($this->di, $adminId, $helpdeskId);
+                }));
             }
             $staff = ['list' => $staffList];
             if ($staffList !== []) {
@@ -498,6 +516,15 @@ class Service implements \ClientFence\InjectionAwareInterface
         $siteSender = SiteMail::presentation($this->di);
         $from = $data['from'] ?? $siteSender['from_email'] ?? (!empty($customEmail) ? $customEmail : $companyEmail);
         $from_name = $data['from_name'] ?? $siteSender['from_name'] ?? (!empty($customName) ? $customName : $companyName);
+        // ClientFence core patch: an importing help desk's ticket emails come from its Email, as WHMCS sends from the department address.
+        if (!isset($data['from']) && isset($data['ticket']['id'])) {
+            $sender = MailImport::sender($this->di, (int) $data['ticket']['id']);
+            if ($sender !== null) {
+                $from = $sender['email'];
+                $from_name = mb_substr(trim($from_name . ' ' . $sender['name']), 0, 255);
+                $replyTo ??= $from;
+            }
+        }
 
         $sent = false;
 
@@ -531,7 +558,22 @@ class Service implements \ClientFence\InjectionAwareInterface
             $sent = $this->sendMail($to, $from, $subject, $content, $to_name, $from_name, $historyClientId, null, $send_now, $throw_exceptions, $attachment, $replyTo, sensitive: $signInLink, after_response: $after_response);
             // ClientFence core patch: contact copies: the account's contacts who get this kind of email
             // (Client/Contacts.php); a failed copy never fails the email itself.
-            foreach (\ClientFence\Mod\Client\Contacts::copies($this->di, (int) $customer['id'], (string) $data['code'], (string) $to) as $contact) {
+            $copies = \ClientFence\Mod\Client\Contacts::copies($this->di, (int) $customer['id'], (string) $data['code'], (string) $to);
+            // ClientFence core patch: guest ticket emails carry a private access link.
+            if (isset($data['ticket']['id']) && in_array($data['code'], ['mod_support_ticket_open', 'mod_support_ticket_staff_open', 'mod_support_ticket_staff_reply'], true)) {
+                $recipients = array_map(strtolower(...), array_column($copies, 'email'));
+                $recipients[] = strtolower(trim($to));
+                try {
+                    $cc = \ClientFence\Mod\Support\TicketCc::list($this->di, (int) $data['ticket']['id']);
+                    // Our own addresses (help desk, staff, company, this email's sender) never get copies, however they reached the list.
+                    foreach (array_diff($cc, $recipients, [strtolower(trim((string) $from))], \ClientFence\Mod\Support\MailImport::ownAddresses($this->di)) as $address) {
+                        $copies[] = ['email' => $address, 'name' => null];
+                    }
+                } catch (\Doctrine\DBAL\Exception $e) {
+                    $this->di['logger']->setChannel('email')->warning('Ticket CC copies not sent: ' . $e->getMessage());
+                }
+            }
+            foreach ($copies as $contact) {
                 try {
                     $this->sendMail($contact['email'], $from, $subject, $content, $contact['name'], $from_name, $historyClientId, null, $send_now, false, $attachment, $replyTo, sensitive: $signInLink, after_response: $after_response);
                 } catch (\Throwable $e) {

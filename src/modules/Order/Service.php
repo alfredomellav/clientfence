@@ -346,6 +346,18 @@ class Service implements InjectionAwareInterface
         ];
     }
 
+    private static function getOrderForEmail(\Pimple\Container $di, mixed $orderId): Order
+    {
+        $order = $di['em']->getRepository(Order::class)->find($orderId);
+        if (!$order instanceof Order) {
+            throw new \ClientFence\Exception('Order not found');
+        }
+        // ClientFence core patch: RedBean may have updated the order after Doctrine cached it.
+        $di['em']->refresh($order);
+
+        return $order;
+    }
+
     public static function onAfterAdminOrderActivate(\ClientFence\Event $event): void
     {
         $params = $event->getParameters();
@@ -354,15 +366,14 @@ class Service implements InjectionAwareInterface
         $service = $di['mod_service']('order');
 
         try {
-            $order = $di['em']->getRepository(Order::class)->find($order_id);
-            if (!$order instanceof Order) {
-                throw new \ClientFence\Exception('Order not found');
-            }
+            $order = self::getOrderForEmail($di, $order_id);
             $s = $service->getOrderServiceData($order);
             $orderArr = $service->toApiArray($order, true);
             // ClientFence core patch: on a panel cluster the website runs on an app server, not at the hosting server's IP.
             if ($orderArr['service_type'] === 'hosting' && isset($s['server'])) {
                 $s['server']['ip'] = $di['mod_service']('servicehosting')->websiteIp((int) $order->getServiceId()) ?? $s['server']['ip'];
+                // ClientFence core patch: an account without the control panel sign-in gets no Control panel section in the email.
+                $s['panel_login'] = $di['mod_service']('servicehosting')->offersPanelLogin((int) $order->getId(), (int) $order->getServiceId());
             }
 
             $email = $params;
@@ -386,10 +397,7 @@ class Service implements InjectionAwareInterface
         $orderService = $di['mod_service']('order');
 
         try {
-            $order = $di['em']->getRepository(Order::class)->find($order_id);
-            if (!$order instanceof Order) {
-                throw new \ClientFence\Exception('Order not found');
-            }
+            $order = self::getOrderForEmail($di, $order_id);
             $identity = $di['loggedin_admin'] ?? null;
             $service = $orderService->getOrderServiceData($order, $identity);
             $orderArr = $orderService->toApiArray($order, true, $identity);
@@ -415,10 +423,7 @@ class Service implements InjectionAwareInterface
         $service = $di['mod_service']('order');
 
         try {
-            $order = $di['em']->getRepository(Order::class)->find($order_id);
-            if (!$order instanceof Order) {
-                throw new \ClientFence\Exception('Order not found');
-            }
+            $order = self::getOrderForEmail($di, $order_id);
             $identity = $di['loggedin_admin'] ?? null;
             $s = $service->getOrderServiceData($order, $identity);
             $orderArr = $service->toApiArray($order, true, $identity);
@@ -449,10 +454,7 @@ class Service implements InjectionAwareInterface
         $service = $di['mod_service']('order');
 
         try {
-            $order = $di['em']->getRepository(Order::class)->find($order_id);
-            if (!$order instanceof Order) {
-                throw new \ClientFence\Exception('Order not found');
-            }
+            $order = self::getOrderForEmail($di, $order_id);
             $identity = $di['loggedin_admin'] ?? null;
             $s = $service->getOrderServiceData($order, $identity);
             $orderArr = $service->toApiArray($order, true, $identity);
@@ -478,10 +480,7 @@ class Service implements InjectionAwareInterface
         $service = $di['mod_service']('order');
 
         try {
-            $order = $di['em']->getRepository(Order::class)->find($order_id);
-            if (!$order instanceof Order) {
-                throw new \ClientFence\Exception('Order not found');
-            }
+            $order = self::getOrderForEmail($di, $order_id);
             $identity = $di['loggedin_admin'] ?? null;
             $orderArr = $service->toApiArray($order, true, $identity);
 
@@ -509,10 +508,7 @@ class Service implements InjectionAwareInterface
         $service = $di['mod_service']('order');
 
         try {
-            $order = $di['em']->getRepository(Order::class)->find($order_id);
-            if (!$order instanceof Order) {
-                throw new \ClientFence\Exception('Order not found');
-            }
+            $order = self::getOrderForEmail($di, $order_id);
             $identity = $di['loggedin_admin'] ?? null;
             $s = $service->getOrderServiceData($order, $identity);
             $orderArr = $service->toApiArray($order, true, $identity);
@@ -1056,6 +1052,10 @@ class Service implements InjectionAwareInterface
         if ($type) {
             $where[] = 'co.service_type = :service_type';
             $bindings['service_type'] = $type;
+        }
+        // ClientFence core patch: domains have their own client page when the theme enables it.
+        if (!empty($data['hide_domains'])) {
+            $where[] = "(co.service_type IS NULL OR co.service_type <> 'domain')";
         }
 
         if ($title) {
@@ -2553,6 +2553,8 @@ class Service implements InjectionAwareInterface
 
         $productService = $this->di['mod_service']('Product');
         $productService->releaseReservedPromoRedemptionsForOrder($order, 'order_deleted');
+        // ClientFence core patch: a waiting cancellation request of a deleted order is closed, not listed for a missing order.
+        $this->di['dbal']->update(CancelRequests::TABLE, ['status' => CancelRequests::STATUS_STOPPED, 'updated_at' => date('Y-m-d H:i:s')], ['client_order_id' => $orderId, 'status' => CancelRequests::STATUS_PENDING]);
         $this->rmClientOrderStatusByOrder($order);
         $this->rmOrder($order);
 

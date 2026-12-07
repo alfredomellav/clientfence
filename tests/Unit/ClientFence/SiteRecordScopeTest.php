@@ -74,7 +74,7 @@ function scopeDb(): Connection
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     foreach ([
         'CREATE TABLE client (id INTEGER PRIMARY KEY, site TEXT)',
-        "CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, site TEXT, group_master INTEGER DEFAULT 1, status TEXT DEFAULT 'active', updated_at TEXT)",
+        "CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, site TEXT, group_master INTEGER DEFAULT 1, status TEXT DEFAULT 'active', updated_at TEXT, service_type TEXT)",
         "CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, site TEXT, approved INTEGER DEFAULT 1, status TEXT DEFAULT 'unpaid', serie TEXT, nr TEXT, currency TEXT, created_at TEXT, updated_at TEXT)",
         'CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, rel_id INTEGER, title TEXT, task TEXT, status TEXT, quantity INTEGER, price REAL, charged INTEGER, taxed INTEGER, created_at TEXT, updated_at TEXT)',
         "CREATE TABLE support_ticket (id INTEGER PRIMARY KEY, client_id INTEGER, site TEXT, status TEXT DEFAULT 'open', updated_at TEXT)",
@@ -366,6 +366,7 @@ test('the client dashboard counts and lists that site\'s records only, and every
     $system = Mockery::mock();
     $system->allows('getParamValue')->andReturn(14);
     $services = ['support' => $support, 'order' => $orders, 'system' => $system, 'client' => Mockery::mock()->allows('toApiArray')->andReturn([])->getMock()];
+    $services['servicedomain'] = Mockery::mock()->expects('getClientDomainStats')->with(7)->andReturn(['total' => 3, 'active' => 2, 'expiring' => 1, 'attention' => 0, 'tlds' => ['.com']])->getMock();
     if ($siteModule) {
         scopeSites($di, scopeSiteB(), true, $services);
     } else {
@@ -384,6 +385,8 @@ test('the client dashboard counts and lists that site\'s records only, and every
     $index->setDi($di);
     $dashboard = $index->getDashboardData(scopeClient());
 
+    expect($dashboard['domains'])->toBe(['total' => 3, 'active' => 2, 'expiring' => 1])
+        ->and($dashboard['recent_services'])->toBe($dashboard['recent_orders']);
     expect([$dashboard['tickets']['total'], $dashboard['invoices']['total'], $dashboard['orders']['total'], $dashboard['recent_orders'], $dashboard['recent_tickets'], $expiring])->toBe($expected);
 })->with([
     'a site that keeps its records apart' => [true, [1, 1, 1, [1], [1], [true, ['client_id' => 7, 'days' => 14, 'site_scope' => 'shop/b']]]],

@@ -496,6 +496,10 @@ msgid_plural ":count days"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day(s) left"
+msgstr ""
+
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid ":count days"
 msgstr ""
@@ -506,6 +510,10 @@ msgstr ""
 
 #: src/modules/System/Service.php
 msgid ":count email template(s) have syntax errors and cannot send emails. Please review and fix them."
+msgstr ""
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid ":count expiring within 30 days"
 msgstr ""
 
 #: src/modules/Clientfence/Health.php
@@ -1258,6 +1266,10 @@ msgstr ""
 msgid "A Direct Debit payment is still being collected. You can remove the Direct Debit once it has finished."
 msgstr ""
 
+#: src/themes/palisade/config/settings.html.twig
+msgid "A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains."
+msgstr ""
+
 #: src/library/Payment/Adapter/PayPalEmail.php
 msgid "A PayPal subscription is already set up for this invoice. Its payment can take a few days to reach us."
 msgstr ""
@@ -1280,6 +1292,14 @@ msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "A bank payment of :amount from :date is clearing."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a reminder is due."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a task is assigned to you."
 msgstr ""
 
 #: src/modules/Clientfence/Notifications.php
@@ -1360,6 +1380,10 @@ msgstr ""
 
 #: src/library/Registrar/Adapter/Resellerclub.php
 msgid "A document number is required while registering an ES domain name. Enable a custom client field with a title containing \"passport\" or \"document\" (e.g. \"Passport Number\") and ask the client to fill it in."
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "A domain ordered with hosting still gets the hosting server's nameservers."
 msgstr ""
 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_config.html.twig
@@ -1542,6 +1566,10 @@ msgstr ""
 msgid "A payment for this invoice is still clearing."
 msgstr ""
 
+#: src/modules/Invoice/Service.php
+msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
+msgstr ""
+
 #: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
 msgid "A payment reminder is emailed for invoices %list%."
 msgstr ""
@@ -1638,8 +1666,16 @@ msgstr ""
 msgid "A three-letter currency code, such as EUR or EGP. Empty: EUR."
 msgstr ""
 
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr ""
+
 #: src/modules/Clientfence/Whmcs/Support.php
 msgid "A ticket file could not be written."
+msgstr ""
+
+#: src/modules/Clientfence/Notifications.php
+msgid "A to-do task was assigned to you: :title"
 msgstr ""
 
 #: src/modules/Servicedomain/Service.php
@@ -2156,6 +2192,10 @@ msgstr ""
 
 #: src/modules/Invoice/Reports.php src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Active clients"
+msgstr ""
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid "Active domains"
 msgstr ""
 
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
@@ -3010,6 +3050,10 @@ msgstr ""
 msgid "All Statuses"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "All TLDs"
+msgstr ""
+
 #: src/modules/Email/templates/admin/mod_email_settings.html.twig
 msgid "All Templates"
 msgstr ""
@@ -3112,6 +3156,10 @@ msgstr ""
 
 #: src/modules/Notification/templates/admin/mod_notification_index.html.twig
 msgid "All staff"
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "All statuses"
 msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig
@@ -4298,6 +4346,10 @@ msgstr ""
 msgid "Assign"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Assign a task to one staff member or to a whole staff group."
+msgstr ""
+
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "Assign an affiliate"
 msgstr ""
@@ -4324,6 +4376,10 @@ msgstr ""
 
 #: src/modules/Client/templates/admin/widgets/mod_client_affiliate_pane.html.twig src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "Assigned by staff"
+msgstr ""
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
 msgstr ""
 
 #: src/library/Registrar/Adapter/Realtimeregister.php
@@ -4786,7 +4842,7 @@ msgstr ""
 msgid "Besides cards, clients can save a bank account for automatic payments: BECS Direct Debit for AUD, SEPA Direct Debit for EUR and Bacs Direct Debit for GBP. Turn the method on in your Stripe dashboard first. A bank payment takes a few days to clear: meanwhile the invoice shows \"Payment pending\"."
 msgstr ""
 
-#: src/modules/System/templates/admin/mod_system_update.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Beta"
 msgstr ""
 
@@ -5050,6 +5106,10 @@ msgstr ""
 msgid "Bulk Delete Clients"
 msgstr ""
 
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bulk domain editor"
+msgstr ""
+
 #: src/modules/Order/Controller/Admin.php src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
 msgid "Bulk price update"
 msgstr ""
@@ -5082,10 +5142,6 @@ msgstr ""
 msgid "Button text contrast: :ratio to 1 (4.5 or more reads well)."
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
-msgid "Buy a licence"
-msgstr ""
-
 #: src/themes/palisade/html/mod_cart_index.html.twig src/themes/palisade/html/mod_order_product.html.twig
 msgid "By completing your order, you agree to our"
 msgstr ""
@@ -5116,6 +5172,22 @@ msgstr ""
 
 #: src/modules/Antispam/Service.php
 msgid "CAPTCHA verification failed. Please try again."
+msgstr ""
+
+#: src/modules/Client/Users.php src/modules/Support/MailImport.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr ""
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr ""
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr ""
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
 msgstr ""
 
 #: src/library/Payment/Adapter/CCAvenue.php
@@ -5686,6 +5758,10 @@ msgstr ""
 msgid "Change key"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change many domain extensions and domains at once: registrar, prices and order settings of extensions; nameservers, lock and privacy of domains."
+msgstr ""
+
 #: src/themes/palisade/html/mod_order_manage.html.twig
 msgid "Change options"
 msgstr ""
@@ -5708,6 +5784,10 @@ msgstr ""
 
 #: src/modules/Servicedomain/DomainTickets.php
 msgid "Change the nameservers of :domain"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change the nameservers, lock or privacy of many client domains in one step."
 msgstr ""
 
 #: src/modules/Order/Upgrades.php
@@ -6534,6 +6614,10 @@ msgstr ""
 msgid "Client #:id no longer exists."
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Client App Manager"
+msgstr ""
+
 #: src/modules/Index/templates/client/mod_index_dashboard.html.twig
 msgid "Client Area"
 msgstr ""
@@ -6618,7 +6702,7 @@ msgstr ""
 msgid "Client Profile Updated"
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Client Security Center"
 msgstr ""
 
@@ -7294,7 +7378,7 @@ msgstr ""
 msgid "Colour Mode"
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Coming soon"
 msgstr ""
 
@@ -7306,8 +7390,16 @@ msgstr ""
 msgid "Comma-separated day intervals. Leave empty to disable automatic reminders before the invoice due date."
 msgstr ""
 
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr ""
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr ""
+
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
-msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow any period from the minimum above upwards."
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_ratings.html.twig
@@ -9202,6 +9294,14 @@ msgstr ""
 msgid "Default domain nameservers are not configured"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Default nameservers"
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Default nameservers saved."
+msgstr ""
+
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Default order"
 msgstr ""
@@ -9986,6 +10086,10 @@ msgstr ""
 msgid "Domains"
 msgstr ""
 
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "Domains are listed on their own page."
+msgstr ""
+
 #: src/modules/Cart/Service.php
 msgid "Domains are not sold in this store."
 msgstr ""
@@ -10630,7 +10734,7 @@ msgstr ""
 msgid "Email was successfully sent"
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Email-only hosting"
 msgstr ""
 
@@ -11056,6 +11160,10 @@ msgstr ""
 
 #: src/modules/Servicednshosting/Service.php
 msgid "Enter a valid :type value of up to :max bytes."
+msgstr ""
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
 msgstr ""
 
 #: src/modules/Servicednshosting/Service.php
@@ -11806,6 +11914,10 @@ msgstr ""
 msgid "Expired"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day(s) ago"
+msgstr ""
+
 #: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/modules/Client/templates/client/mod_client_users_page.html.twig src/modules/Invoice/Reports.php …
 msgid "Expires"
 msgstr ""
@@ -11818,11 +11930,15 @@ msgstr ""
 msgid "Expires on"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expires today"
+msgstr ""
+
 #: src/modules/Index/templates/client/mod_index_dashboard.html.twig
 msgid "Expiring"
 msgstr ""
 
-#: src/themes/palisade/html/mod_index_dashboard.html.twig
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig src/themes/palisade/html/mod_index_dashboard.html.twig
 msgid "Expiring soon"
 msgstr ""
 
@@ -12506,6 +12622,10 @@ msgstr ""
 msgid "For the account types, choose any organizational directory and personal Microsoft accounts."
 msgstr ""
 
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr ""
+
 #: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
 msgid "For your security, passwords are never sent by email. Sign in to the client area to open your control panel directly or to set a new hosting password."
 msgstr ""
@@ -12708,6 +12828,10 @@ msgstr ""
 
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_order_form.html.twig
 msgid "Free subdomain"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
 msgstr ""
 
 #: src/modules/Activity/templates/admin/mod_activity_api_log.html.twig src/modules/Email/templates/admin/mod_email_details.html.twig src/modules/Email/templates/admin/mod_email_history.html.twig …
@@ -12959,7 +13083,7 @@ msgid "Give a subject (up to 200 characters) and a message (up to 5000 character
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
-msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website, run a malware scan and view infected and quarantined files. One click opens their LogSpot traffic dashboard. You choose what each product shows."
 msgstr ""
 
 #: src/modules/Support/templates/email/mod_support_ticket_feedback_request.html.twig
@@ -13322,6 +13446,10 @@ msgstr ""
 msgid "Guests"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr ""
+
 #: src/modules/Clientfence/Health.php
 msgid "HSTS, CSP and X-Content-Type-Options are sent."
 msgstr ""
@@ -13442,10 +13570,6 @@ msgstr ""
 msgid "Help desk: %name%"
 msgstr ""
 
-#: src/modules/Clientfence/Health.php
-msgid "Help desk: :name"
-msgstr ""
-
 #: src/modules/Support/templates/admin/mod_support_settings_escalation.html.twig
 msgid "Help desks"
 msgstr ""
@@ -13487,7 +13611,7 @@ msgid "Here is what needs you today."
 msgstr ""
 
 #: src/modules/Email/templates/client/mod_email_index.html.twig
-msgid "Here you can find all the emails we've sent you."
+msgid "Here you can find the emails we've sent you."
 msgstr ""
 
 #: src/modules/Client/templates/client/mod_client_balance.html.twig
@@ -13700,6 +13824,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Hostfact/Snapshot.php
 msgid "HostFact registrar #:id"
+msgstr ""
+
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned :count of the :total :controller rows in one list call."
 msgstr ""
 
 #: src/modules/Clientfence/Hostfact/Api.php
@@ -14838,6 +14966,10 @@ msgstr ""
 msgid "Invalid module name (:mod)."
 msgstr ""
 
+#: src/modules/Servicedomain/Service.php
+msgid "Invalid nameserver hostname"
+msgstr ""
+
 #: src/themes/admin_default/html_custom/partial_clientfence_toasts.html.twig src/themes/palisade/html/partials/i18n.html.twig
 msgid "Invalid or non-JSON response from server"
 msgstr ""
@@ -15358,10 +15490,6 @@ msgstr ""
 msgid "Its MX records point to another mail service, so the mailboxes here do not receive its mail."
 msgstr ""
 
-#: src/modules/Clientfence/Health.php
-msgid "Its email address is still :email, so new ticket notices go there instead of to your staff. Set your own address in Support > Help desks."
-msgstr ""
-
 #: src/modules/Clientfence/Whmcs/Csv.php
 msgid "Its services and domains become ClientFence orders."
 msgstr ""
@@ -15516,6 +15644,10 @@ msgstr ""
 
 #: src/modules/Client/templates/client/mod_client_profile.html.twig src/themes/palisade/html/mod_client_profile.html.twig
 msgid "Keep your personal data up to date."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Keep your team’s work in one place. Hand each task to the right person and see at a glance what is done, what is waiting and what is late."
 msgstr ""
 
 #: src/modules/Security/templates/admin/mod_security_settings.html.twig
@@ -15802,7 +15934,7 @@ msgstr ""
 msgid "Learn how %company% collects, uses, and protects personal information."
 msgstr ""
 
-#: src/modules/Extension/templates/admin/mod_extension_index.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Extension/templates/admin/mod_extension_index.html.twig
 msgid "Learn more"
 msgstr ""
 
@@ -15948,6 +16080,10 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings.html.twig
 msgid "Let clients add server access details"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Let clients install WordPress, Joomla, n8n and OpenClaw in a few clicks from the client area, then run their WordPress sites there: plugins and themes from the WordPress directory, users and passwords, maintenance mode, WordPress updates for every site at once, and one-click sign-in to WordPress admin. Works on Enhance."
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings.html.twig
@@ -16136,6 +16272,14 @@ msgstr ""
 
 #: src/themes/palisade/config/settings.html.twig
 msgid "Link Title"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so everyone knows who the task is for."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so the reminder says who it is about."
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_quote.html.twig
@@ -16594,6 +16738,10 @@ msgstr ""
 msgid "Main menu"
 msgstr ""
 
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr ""
+
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
 msgid "Maintain the registrar transfer code and renewal period stored for this service."
 msgstr ""
@@ -16760,6 +16908,10 @@ msgstr ""
 
 #: src/modules/Extension/templates/admin/mod_extension_languages.html.twig
 msgid "Manage Translations"
+msgstr ""
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
 msgstr ""
 
 #: src/modules/Notification/Service.php
@@ -17818,6 +17970,10 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Name (A-Z)"
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Name and contact details"
 msgstr ""
@@ -17860,6 +18016,10 @@ msgstr ""
 
 #: src/modules/Servicedomain/DomainTickets.php src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig …
 msgid "Nameserver 1"
+msgstr ""
+
+#: src/modules/Servicedomain/Service.php
+msgid "Nameserver 1 and nameserver 2 are required"
 msgstr ""
 
 #: src/modules/Servicedomain/Service.php
@@ -17914,7 +18074,7 @@ msgstr ""
 msgid "Needed to add the server to a server group. Leave empty for no limit."
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_health_panel.html.twig src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_health_panel.html.twig src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Needs attention"
 msgstr ""
 
@@ -18004,6 +18164,10 @@ msgstr ""
 
 #: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/modules/Client/templates/client/mod_client_users_page.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig …
 msgid "Never"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Never miss a follow-up, a renewal call or a promised check again."
 msgstr ""
 
 #: src/themes/palisade/html/mod_support_tickets.html.twig src/themes/palisade/html/partials/ticket_secrets.html.twig
@@ -18210,6 +18374,10 @@ msgstr ""
 msgid "New domain"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "New domain registrations use these nameservers. Leave them all empty to use ours."
+msgstr ""
+
 #: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_config.html.twig src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
 msgid "New field"
 msgstr ""
@@ -18402,7 +18570,7 @@ msgstr ""
 msgid "Next date is counted from renewal (payment) date"
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
 msgid "Next due"
 msgstr ""
 
@@ -18662,6 +18830,10 @@ msgstr ""
 msgid "No domains in this order."
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "No domains match these filters."
+msgstr ""
+
 #: src/modules/Clientfence/Whmcs/Preflight.php
 msgid "No double-encoded client names."
 msgstr ""
@@ -18774,7 +18946,7 @@ msgstr ""
 msgid "No licence"
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "No limit"
 msgstr ""
 
@@ -20070,7 +20242,7 @@ msgstr ""
 msgid "Oops... You just found an error page"
 msgstr ""
 
-#: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_health_panel.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig …
+#: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_health_panel.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig …
 msgid "Open"
 msgstr ""
 
@@ -21250,6 +21422,10 @@ msgstr ""
 msgid "Passwords ClientExec kept in a form PHP cannot check: those clients set a new one with \"Forgot password\", and the warnings name them."
 msgstr ""
 
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
+msgstr ""
+
 #: src/modules/Profile/Api/Admin.php
 msgid "Passwords do not match"
 msgstr ""
@@ -22018,7 +22194,7 @@ msgstr ""
 msgid "Pending Request"
 msgstr ""
 
-#: src/modules/Order/templates/admin/mod_order_index.html.twig src/modules/Order/templates/client/mod_order_list.html.twig src/themes/admin_default/html/macro_functions.html.twig …
+#: src/modules/Order/templates/admin/mod_order_index.html.twig src/modules/Order/templates/client/mod_order_list.html.twig src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig …
 msgid "Pending Setup"
 msgstr ""
 
@@ -22046,7 +22222,7 @@ msgstr ""
 msgid "People who sign in to this account with their own email, and what each of them can do."
 msgstr ""
 
-#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Per page"
 msgstr ""
 
@@ -22223,11 +22399,11 @@ msgid "Plan made."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
-msgid "Plans"
+msgid "Plan staff work: create tasks, assign them to a staff member or a staff group, link a client, set start and end dates and a status, and get an alert when a task is assigned to you."
 msgstr ""
 
-#: src/modules/Client/templates/email/mod_client_signup_admin.html.twig
-msgid "Please also %link%confirm your email address%link_end%. If the link has expired, you can ask for a new one after signing in."
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plans"
 msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
@@ -22630,6 +22806,14 @@ msgstr ""
 msgid "Price"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Price (high to low)"
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Price (low to high)"
+msgstr ""
+
 #: src/themes/admin_default/html/partial_pricing.html.twig
 msgid "Price for Period"
 msgstr ""
@@ -22738,10 +22922,6 @@ msgstr ""
 msgid "Primary IP address used to connect to the server. i.e. 127.0.0.1"
 msgstr ""
 
-#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
-msgid "Primary site"
-msgstr ""
-
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig src/modules/Invoice/templates/admin/mod_invoice_report.html.twig src/modules/Invoice/templates/client/mod_invoice_invoice.html.twig …
 msgid "Print"
 msgstr ""
@@ -22812,6 +22992,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Health.php
 msgid "Private paths blocked"
+msgstr ""
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Pro Tools"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
@@ -23358,6 +23542,10 @@ msgstr ""
 msgid "Raise memory_limit to 256M or more in this site's PHP settings (php.ini or the hosting panel), then reload this page."
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Raise or lower extension prices by a percentage, with a preview first."
+msgstr ""
+
 #: src/modules/Support/TicketFeedback.php
 msgid "Rate :name from 1 to :max."
 msgstr ""
@@ -23690,6 +23878,10 @@ msgstr ""
 msgid "Recent sign-ins"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Recently registered"
+msgstr ""
+
 #: src/modules/System/Service.php
 msgid "Recheck for Updates"
 msgstr ""
@@ -23990,8 +24182,16 @@ msgstr ""
 msgid "Register Domain"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Register a domain"
+msgstr ""
+
 #: src/modules/Servicedomain/templates/client/mod_servicedomain_order_form.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_order_form.html.twig src/themes/palisade/html/mod_order_index.html.twig
 msgid "Register a new domain"
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Registered :date"
 msgstr ""
 
 #: src/library/Registrar/Adapter/Synergywholesale.php
@@ -24204,6 +24404,18 @@ msgstr ""
 
 #: src/modules/Product/templates/admin/mod_product_promo.html.twig
 msgid "Remaining operational uses"
+msgstr ""
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr ""
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders for yourself, a staff member or a whole staff group."
 msgstr ""
 
 #: src/modules/Client/templates/admin/widgets/mod_client_contacts_pane.html.twig src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/modules/Client/templates/client/mod_client_contacts_page.html.twig …
@@ -24440,6 +24652,10 @@ msgstr ""
 
 #: src/modules/Staff/templates/admin/mod_staff_password_update.html.twig
 msgid "Repeat Password"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Repeat daily, weekly or monthly, or snooze for an hour or a day."
 msgstr ""
 
 #: src/modules/Client/templates/client/mod_client_user_invite.html.twig
@@ -25050,6 +25266,10 @@ msgstr ""
 msgid "Running (started :time)"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Runs in the background, with a result for each domain; you can run the failed ones again with one click."
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig
 msgid "S3-compatible (AWS S3, Backblaze B2, Wasabi, Cloudflare R2, MinIO...)"
 msgstr ""
@@ -25614,6 +25834,10 @@ msgstr ""
 msgid "Search clients, invoices, settings, support PINs…"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Search domains"
+msgstr ""
+
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Search email accounts"
 msgstr ""
@@ -25632,6 +25856,10 @@ msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "Search this client’s tickets"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Search, and download the list as a CSV file."
 msgstr ""
 
 #: src/themes/admin_default/html/macro_functions.html.twig
@@ -25871,7 +26099,7 @@ msgid "Sell VPS on Hetzner Cloud, Vultr, DigitalOcean and Linode. Each server is
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
-msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access. Other control panels are coming soon."
+msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access."
 msgstr ""
 
 #: src/library/Registrar/Adapter/Webhosting4u.php
@@ -26518,6 +26746,10 @@ msgstr ""
 msgid "Set priority"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set reminders for yourself or your team and get an alert when one is due."
+msgstr ""
+
 #: src/modules/Support/templates/admin/mod_support_settings_escalation.html.twig
 msgid "Set status"
 msgstr ""
@@ -26548,6 +26780,10 @@ msgstr ""
 
 #: src/modules/Product/templates/admin/mod_product_promos.html.twig
 msgid "Set the public promo code, discount type, value, and validity window."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set the registrar, prices and order settings of many domain extensions at once."
 msgstr ""
 
 #: src/modules/Clientfence/Backups.php
@@ -26674,7 +26910,7 @@ msgstr ""
 msgid "Shopping cart not found"
 msgstr ""
 
-#: src/modules/Serviceapikey/templates/client/mod_serviceapikey_manage.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig …
+#: src/modules/Serviceapikey/templates/client/mod_serviceapikey_manage.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig …
 msgid "Show"
 msgstr ""
 
@@ -26798,6 +27034,10 @@ msgstr ""
 msgid "Show all activity from this client"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Show all domains"
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_login_history.html.twig
 msgid "Show all login events for this client"
 msgstr ""
@@ -26850,6 +27090,10 @@ msgstr ""
 msgid "Show report"
 msgstr ""
 
+#: src/themes/palisade/config/settings.html.twig
+msgid "Show the Domains page"
+msgstr ""
+
 #: src/modules/Support/templates/admin/mod_support_settings_network.html.twig
 msgid "Show the Network Status page to visitors who are not signed in"
 msgstr ""
@@ -26888,6 +27132,10 @@ msgstr ""
 
 #: src/modules/Widgets/templates/admin/mod_widgets_index.html.twig
 msgid "Showing"
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Showing :from to :to of :total domains"
 msgstr ""
 
 #: src/themes/palisade/html/partials/pay_methods.html.twig
@@ -27214,6 +27462,10 @@ msgstr ""
 msgid "Sorry, but \":product\" is not allowed to be upgraded to \":upgrade\""
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Sort by"
+msgstr ""
+
 #: src/modules/Custompages/templates/admin/mod_custompages_page.html.twig
 msgid "Sort order"
 msgstr ""
@@ -27386,6 +27638,10 @@ msgstr ""
 msgid "Staff password reset"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Staff see their own and their group’s tasks; Super Administrators see them all."
+msgstr ""
+
 #: src/modules/Activity/templates/admin/mod_activity_api_log.html.twig
 msgid "Staff session"
 msgstr ""
@@ -27444,6 +27700,10 @@ msgstr ""
 
 #: src/modules/Activity/templates/admin/mod_activity_api_log.html.twig src/modules/Activity/templates/admin/mod_activity_index.html.twig src/modules/Client/templates/admin/mod_client_login_history.html.twig …
 msgid "Start Typing the Client Name or ID"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Start and end dates, with an Overdue tag when a task runs late."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig
@@ -27534,6 +27794,10 @@ msgstr ""
 msgid "Statuses"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Statuses (Pending, In progress, On hold, Completed) with status notes."
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "Stays a licence product."
 msgstr ""
@@ -27576,6 +27840,10 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Stop in 1 day"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop opening domains one by one: pick many and change them together."
 msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_cancel_request_notice.html.twig src/modules/Order/templates/admin/mod_order_index.html.twig
@@ -28070,7 +28338,7 @@ msgstr ""
 msgid "System name"
 msgstr ""
 
-#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig src/modules/Staff/templates/email/mod_staff_tld_price_changes.html.twig
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig …
 msgid "TLD"
 msgstr ""
 
@@ -28500,6 +28768,10 @@ msgstr ""
 
 #: src/modules/Invoice/templates/client/mod_invoice_thankyou.html.twig src/themes/palisade/html/mod_invoice_thankyou.html.twig
 msgid "Thank You"
+msgstr ""
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
 msgstr ""
 
 #: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
@@ -29623,7 +29895,7 @@ msgid "The folder :dir could not be made."
 msgstr ""
 
 #: src/modules/Clientfence/Backups.php
-msgid "The folder :dir is inside the website, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
 msgstr ""
 
 #: src/modules/Clientfence/Health.php
@@ -30659,6 +30931,10 @@ msgstr ""
 msgid "The ticket files folder cannot be written."
 msgstr ""
 
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "The title, description and options in other languages. Leave blank to use the default text; give the options in the same order."
 msgstr ""
@@ -30903,6 +31179,10 @@ msgstr ""
 msgid "There was an error while applying database patches. Please check the error log for information on the error, correct it, and then perform the backup patching method to complete the update."
 msgstr ""
 
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr ""
+
 #: src/modules/Antispam/templates/admin/mod_antispam_settings.html.twig
 msgid "These cannot sign up, order, or be set by a client on their profile. Staff can still use them for a client. The client is not told which detail matched. Empty lists check nothing."
 msgstr ""
@@ -30941,6 +31221,10 @@ msgstr ""
 
 #: src/modules/Email/templates/admin/mod_email_template.html.twig
 msgid "These values will change when real email is sent. You can pass them to admin or guest API calls to fetch additional information."
+msgstr ""
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
 msgstr ""
 
 #: src/modules/Clientfence/Pro.php
@@ -31021,6 +31305,10 @@ msgstr ""
 
 #: src/modules/Cart/Service.php src/modules/Order/AddonOrders.php
 msgid "This add-on cannot be ordered for this service."
+msgstr ""
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr ""
 
 #: src/modules/Servicehosting/Panel/Enhance/Mail.php
@@ -31143,6 +31431,10 @@ msgstr ""
 msgid "This device already has a passkey for your sign-in."
 msgstr ""
 
+#: src/modules/Servicedomain/Service.php
+msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
+msgstr ""
+
 #: src/modules/Servicedomain/DomainTickets.php
 msgid "This domain has no requests waiting."
 msgstr ""
@@ -31221,10 +31513,6 @@ msgstr ""
 
 #: src/modules/Staff/templates/admin/mod_staff_group.html.twig
 msgid "This group has no staff members."
-msgstr ""
-
-#: src/modules/Support/templates/admin/mod_support_helpdesk_mail.html.twig
-msgid "This help desk's email is the mailbox being read, so its new-ticket alerts go to staff (the \"New ticket\" staff email) instead of to that address, where they would be deleted unread."
 msgstr ""
 
 #: src/modules/Servicehosting/Api/Client.php src/modules/Servicehosting/Panel/Panels.php
@@ -32027,6 +32315,14 @@ msgstr ""
 msgid "Ticket content required"
 msgstr ""
 
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr ""
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr ""
+
 #: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_ticket_escalated.html.twig
 msgid "Ticket escalated"
 msgstr ""
@@ -32065,6 +32361,10 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_ticket.html.twig
 msgid "Ticket numbers to merge with this one"
+msgstr ""
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
@@ -32137,6 +32437,10 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_ticket.html.twig src/modules/Support/templates/client/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig
 msgid "Time Opened"
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Time left in this period"
 msgstr ""
 
 #: src/modules/Cron/templates/admin/mod_cron_settings.html.twig
@@ -32217,6 +32521,10 @@ msgstr ""
 
 #: src/modules/Antispam/Service.php
 msgid "To use reCAPTCHA you must get an API key from <a href='https://www.google.com/recaptcha/admin/create'>here</a>"
+msgstr ""
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "To-do tasks"
 msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
@@ -33267,6 +33575,10 @@ msgstr ""
 msgid "Up to date"
 msgstr ""
 
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
+msgstr ""
+
 #: src/modules/Activity/templates/admin/mod_activity_settings.html.twig src/modules/Antispam/templates/admin/mod_antispam_settings.html.twig src/modules/Client/templates/admin/mod_client_group.html.twig …
 msgid "Update"
 msgstr ""
@@ -34197,6 +34509,10 @@ msgstr ""
 
 #: src/modules/Custompages/Service.php
 msgid "View custom pages"
+msgstr ""
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "View domains"
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_ticket.html.twig
@@ -35271,7 +35587,7 @@ msgstr ""
 msgid "You cannot pay this invoice with a saved card."
 msgstr ""
 
-#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php
+#: src/library/ClientFence/Api/StaffSiteCheck.php src/modules/Client/Controller/Admin.php src/modules/Support/Api/Admin.php
 msgid "You cannot work on this site."
 msgstr ""
 
@@ -35417,6 +35733,10 @@ msgstr ""
 
 #: src/modules/Invoice/Api/Client.php
 msgid "You have no card saved with eWAY."
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "You have no domains yet."
 msgstr ""
 
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_accounts.html.twig
@@ -35751,6 +36071,10 @@ msgstr ""
 msgid "Your account is created with your Google email. By continuing, you agree to our"
 msgstr ""
 
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr ""
+
 #: src/modules/Client/templates/email/mod_client_signup.html.twig
 msgid "Your account is ready."
 msgstr ""
@@ -35761,6 +36085,10 @@ msgstr ""
 
 #: src/themes/palisade/html/mod_order_product.html.twig
 msgid "Your account is ready. Sign in to place your order; you come back here."
+msgstr ""
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
 msgstr ""
 
 #: src/modules/Client/TwoFactor.php
@@ -35923,6 +36251,10 @@ msgstr ""
 msgid "Your domain is active"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
+msgstr ""
+
 #: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
 msgid "Your domain transfer has started"
 msgstr ""
@@ -36009,6 +36341,10 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Your logo and color on the client area, the sign-in page, invoices and this admin area."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Your open tasks counted on the menu, so nothing is forgotten."
 msgstr ""
 
 #: src/modules/Order/templates/email/mod_order_hold_refused.html.twig
@@ -36255,7 +36591,7 @@ msgstr ""
 msgid "attempts"
 msgstr ""
 
-#: src/modules/Client/Users.php
+#: src/modules/Client/Users.php src/modules/Support/MailImport.php
 msgid "authorized user"
 msgstr ""
 

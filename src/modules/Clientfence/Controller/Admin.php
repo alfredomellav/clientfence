@@ -22,6 +22,9 @@ use ClientFence\Mod\Clientfence\Whmcs\Run;
  */
 class Admin implements \ClientFence\InjectionAwareInterface
 {
+    /** The Pro Tools a teaser on the Pro page can open (?tool=), by the id of the paid module that brings each one. */
+    private const PRO_TOOLS = ['tasks', 'reminders', 'bulkdomains'];
+
     protected ?\Pimple\Container $di = null;
 
     public function setDi(\Pimple\Container $di): void
@@ -32,6 +35,39 @@ class Admin implements \ClientFence\InjectionAwareInterface
     public function getDi(): ?\Pimple\Container
     {
         return $this->di;
+    }
+
+    /**
+     * The Pro Tools menu group, which the paid modules fill (location protools). Super Administrators also see a
+     * teaser for each tool whose module is not switched on; with no entries the group is not shown.
+     */
+    public function fetchNavigation(): array
+    {
+        $labels = [__trans('To-do tasks'), __trans('Reminders'), __trans('Bulk domain editor')];
+        $extension = $this->di['mod_service']('extension');
+        $subpages = [];
+        foreach ($this->isSuperAdmin() ? self::PRO_TOOLS : [] as $i => $id) {
+            if (!$extension->isExtensionActive('mod', $id)) {
+                $subpages[] = [
+                    'location' => 'protools',
+                    'label' => $labels[$i],
+                    'index' => ($i + 1) * 100,
+                    'uri' => $this->di['url']->adminLink('clientfence/pro', ['tool' => $id]),
+                    'class' => '',
+                    'badge' => 'Pro',
+                ];
+            }
+        }
+
+        return [
+            'group' => [
+                'index' => 590,
+                'location' => 'protools',
+                'label' => __trans('Pro Tools'),
+                'class' => 'tool',
+            ],
+            'subpages' => $subpages,
+        ];
     }
 
     public function register(\ClientFence\App &$app): void
@@ -147,15 +183,22 @@ class Admin implements \ClientFence\InjectionAwareInterface
         ]);
     }
 
-    /** The paid plans page (Pro.php): the licence key, its check and the paid modules. Super Administrators only. */
+    /**
+     * The paid plans page (Pro.php): the licence key, its check and the paid modules. Super Administrators only.
+     * A Pro Tools teaser (?tool=) puts that tool on top.
+     */
     public function get_pro(\ClientFence\App $app): string
     {
         $this->di['is_admin_logged'];
         if (!$this->isSuperAdmin()) {
             throw new \ClientFence\InformationException('Only Super Administrators can manage ClientFence Pro.', null, 403);
         }
+        $tool = $this->di['request']->query->all()['tool'] ?? null; // all(): an array value is ignored, not an error page
 
-        return $app->render('mod_clientfence_pro', ['pro' => (new \ClientFence\Mod\Clientfence\Pro($this->di))->view()]);
+        return $app->render('mod_clientfence_pro', [
+            'pro' => (new \ClientFence\Mod\Clientfence\Pro($this->di))->view(),
+            'pro_tool' => in_array($tool, self::PRO_TOOLS, true) ? $tool : null,
+        ]);
     }
 
     /**

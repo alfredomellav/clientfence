@@ -57,13 +57,14 @@
                     </ul>
                 </nav>
                 {# An authorized user without the invoices permission cannot see the balance; "Only when not zero" hides a zero balance (ClientFence). #}
+                {# ClientFence core patch: a client without a currency sees the default one, as on the Wallet page (forum #201); a top-up needs a currency (Invoice\Service::generateFundsInvoice()). #}
                 {% set show_balance = settings.sidebar_balance_enabled|default('1') %}
-                {% if client and show_balance and profile and profile.currency is not null and (show_balance != 'nonzero' or profile.balance|default(0) != 0) and (not clientfence_user or clientfence_user.owner or 'invoices' in clientfence_user.permissions) %}
+                {% if client and show_balance and profile and (show_balance != 'nonzero' or profile.balance|default(0) != 0) and (not clientfence_user or clientfence_user.owner or 'invoices' in clientfence_user.permissions) %}
                     <div class="sidebar-balance">
                         <span>{{ 'Account Balance'|trans }}</span>
                         <div class="sidebar-balance-row">
-                            <strong>{{ (profile.balance|default(0))|format_currency(profile.currency) }}</strong>
-                            {% if guest.invoice_funds_enabled %}
+                            <strong>{{ (profile.balance|default(0))|format_currency(profile.currency ?: default_currency) }}</strong>
+                            {% if guest.invoice_funds_enabled and profile.currency %}
                                 <a class="sidebar-balance-add" href="{{ 'client/balance'|url }}#bf-h-amount"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg>{{ 'Add credit'|trans }}</a>
                             {% endif %}
                         </div>
@@ -242,10 +243,10 @@
 {% if settings.footer_to_top_enabled|default('0') %}
     <button type="button" class="bf-to-top" aria-label="{{ 'Back to Top'|trans }}" title="{{ 'Back to Top'|trans }}">
         <svg class="bf-top-ring" viewBox="0 0 48 48" aria-hidden="true">
-            <circle class="bf-top-track" cx="24" cy="24" r="22" pathLength="100"/>
-            <circle class="bf-top-progress" cx="24" cy="24" r="22" pathLength="100"/>
+            <circle class="bf-top-track" cx="24" cy="24" r="22.75" pathLength="100"/>
+            <circle class="bf-top-progress" cx="24" cy="24" r="22.75" pathLength="100"/>
         </svg>
-        <svg class="icon" aria-hidden="true"><use href="#arrow-up"/></svg>
+        <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg>
     </button>
 {% endif %}
 <div class="wait" style="display: none">

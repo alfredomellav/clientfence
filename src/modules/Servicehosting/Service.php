@@ -819,6 +819,17 @@ class Service implements InjectionAwareInterface
         return null;
     }
 
+    /**
+     * ClientFence core patch: whether a hosting order offers the control panel sign-in (Panels::orderFeatures() `login`,
+     * which an extension may take off), as the client area's Control panel button asks.
+     */
+    public function offersPanelLogin(int $orderId, int $serviceId): bool
+    {
+        $manager = (string) $this->di['em']->getConnection()->fetchOne('SELECT s.manager FROM service_hosting h JOIN service_hosting_server s ON s.id = h.service_hosting_server_id WHERE h.id = ?', [$serviceId]);
+
+        return in_array('login', Panel\Panels::orderFeatures($this->di, $orderId, Panel\Panels::panelNamed($manager)), true);
+    }
+
     public function toApiArray(\Model_ServiceHosting $model, $deep = false, $identity = null): array
     {
         $serviceHostingServerModel = $this->di['db']->load('ServiceHostingServer', $model->service_hosting_server_id);

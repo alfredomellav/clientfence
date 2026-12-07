@@ -39726,3 +39726,436 @@ msgstr "კლიენტის უსაფრთხოების ცენ�
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
 msgstr "მიეცით თითოეულ კლიენტს საკუთარი უსაფრთხოების პანელი კლიენტის პანელში, რომელიც Enhance-ზე cPFence-ის მეშვეობით მუშაობს. კლიენტებს შეუძლიათ ჩართონ ან გამორთონ ვებსაიტის ქსელური ეკრანი, ნახონ დაბლოკილი მოთხოვნები, გაუშვან სკანირება მავნე პროგრამების გამოსავლენად და ნახონ ინფიცირებული და კარანტინში მოთავსებული ფაილები. თუ ქსელური ეკრანის წესი მათ საიტს ბლოკავს, შეუძლიათ აირჩიონ ის იმ წესების სიიდან, რომელთა გამორთვაც უსაფრთხოა, და გამორთონ. ერთი დაწკაპუნებით გახსნიან ტრაფიკის მთავარ გვერდს LogSpot-ში. მალე სხვა მართვის პანელების მხარდაჭერაც დაემატება."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client App Manager"
+msgstr "კლიენტის აპლიკაციების მართვა"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard."
+msgstr "მიეცით თითოეულ კლიენტს საკუთარი უსაფრთხოების პანელი კლიენტის პანელში, რომელიც Enhance-ზე cPFence-ის მეშვეობით მუშაობს. კლიენტებს შეუძლიათ ჩართონ ან გამორთონ ვებსაიტის ქსელური ეკრანი, ნახონ დაბლოკილი მოთხოვნები, გაუშვან სკანირება მავნე პროგრამების გამოსავლენად და ნახონ ინფიცირებული და კარანტინში მოთავსებული ფაილები. თუ ქსელური ეკრანის წესი მათ საიტს ბლოკავს, შეუძლიათ აირჩიონ ის იმ წესების სიიდან, რომელთა გამორთვაც უსაფრთხოა, და გამორთონ. ერთი დაწკაპუნებით გახსნიან ტრაფიკის მთავარ გვერდს LogSpot-ში."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Let clients install WordPress, Joomla, n8n and OpenClaw in a few clicks from the client area, then run their WordPress sites there: plugins and themes from the WordPress directory, users and passwords, maintenance mode, WordPress updates for every site at once, and one-click sign-in to WordPress admin. Works on Enhance."
+msgstr "მიეცით კლიენტებს საშუალება, კლიენტის პანელიდან რამდენიმე დაწკაპუნებით დააყენონ WordPress, Joomla, n8n და OpenClaw და იქვე მართონ თავიანთი WordPress საიტები. მათ შეუძლიათ მართონ WordPress-ის კატალოგის პლაგინები და თემები, მომხმარებლები, პაროლები და ტექნიკური მომსახურების რეჟიმი, ერთდროულად განაახლონ WordPress ყველა საიტზე და ერთი დაწკაპუნებით შევიდნენ WordPress-ის ადმინისტრირების პანელში. მუშაობს Enhance-ზე."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access."
+msgstr "ჰოსტინგი მხოლოდ ელფოსტისთვის Enhance-ზე. გაყიდეთ გეგმები, მაგალითად, 1, 5 ან 10 საფოსტო ყუთით. კლიენტები კლიენტის პანელიდან მართავენ საფოსტო ყუთებს, პაროლებს, გადამისამართებასა და ავტომატურ პასუხებს, წერილებს კი ვებფოსტაში კითხულობენ მართვის პანელზე წვდომის გარეშე."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website and the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a WAF rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "მიეცით თითოეულ კლიენტს საკუთარი უსაფრთხოების პანელი კლიენტის პანელში, რომელიც Enhance-ზე cPFence-ის მეშვეობით მუშაობს. კლიენტებს შეუძლიათ ნახონ თავიანთი ვებსაიტის WAF-ის სტატუსი და მოთხოვნები, რომლებიც WAF-მა დაბლოკა, გაუშვან სკანირება მავნე პროგრამების გამოსავლენად და ნახონ ინფიცირებული და კარანტინში მოთავსებული ფაილები. თუ WAF-ის წესი მათ საიტს ბლოკავს, შეუძლიათ აირჩიონ ის იმ წესების სიიდან, რომელთა გამორთვაც უსაფრთხოა, და გამორთონ. ერთი დაწკაპუნებით გახსნიან ტრაფიკის მთავარ გვერდს LogSpot-ში. თქვენ ირჩევთ, რას აჩვენებს თითოეული პროდუქტი."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website, run a malware scan and view infected and quarantined files. One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "მიეცით თითოეულ კლიენტს საკუთარი უსაფრთხოების პანელი კლიენტის პანელში, რომელიც Enhance-ზე cPFence-ის მეშვეობით მუშაობს. კლიენტებს შეუძლიათ ნახონ თავიანთი ვებსაიტის WAF-ის სტატუსი, გაუშვან სკანირება მავნე პროგრამების გამოსავლენად და ნახონ ინფიცირებული და კარანტინში მოთავსებული ფაილები. ერთი დაწკაპუნებით გახსნიან ტრაფიკის მთავარ გვერდს LogSpot-ში. თქვენ ირჩევთ, რას აჩვენებს თითოეული პროდუქტი."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/Service.php
+msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
+msgstr "ბანკი ჯერ კიდევ ამუშავებს ამ ინვოისთან დაკავშირებულ გადახდას. ინვოისის წაშლა შესაძლებელია მხოლოდ მას შემდეგ, რაც გადახდა წარმატებით ან წარუმატებლად დასრულდება."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "თქვენი უსაფრთხოებისთვის აქ არ ჩანს შესვლის ან დადასტურების ბმულის შემცველი წერილები, მაგალითად, პაროლის აღდგენის ან ელფოსტის მისამართის დადასტურების წერილები."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "აქ ნახავთ ელფოსტას, რომელიც გამოგიგზავნეთ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a reminder is due."
+msgstr "შეხსენების დროს მიიღებთ შეტყობინებას ზარის ხატულასთან და ელფოსტით."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a task is assigned to you."
+msgstr "როცა დავალებას გინიშნავენ, მიიღებთ შეტყობინებას ზარის ხატულასთან და ელფოსტით."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "A to-do task was assigned to you: :title"
+msgstr "მოგენიჭათ დავალება: :title"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Assign a task to one staff member or to a whole staff group."
+msgstr "დავალება მიანიჭეთ ერთ თანამშრომელს ან პერსონალის მთელ ჯგუფს."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bulk domain editor"
+msgstr "დომენების ჯგუფური რედაქტორი"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change many domain extensions and domains at once: registrar, prices and order settings of extensions; nameservers, lock and privacy of domains."
+msgstr "ერთდროულად შეცვალეთ რამდენიმე დომენის დაბოლოება და დომენი: დაბოლოებებისთვის — რეგისტრატორი, ფასები და შეკვეთის პარამეტრები, დომენებისთვის — სახელების სერვერები, დაბლოკვა და კონფიდენციალურობა."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change the nameservers, lock or privacy of many client domains in one step."
+msgstr "ერთი მოქმედებით შეცვალეთ კლიენტების რამდენიმე დომენის სახელების სერვერები, დაბლოკვა ან კონფიდენციალურობა."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Keep your team’s work in one place. Hand each task to the right person and see at a glance what is done, what is waiting and what is late."
+msgstr "თავი მოუყარეთ გუნდის სამუშაოს ერთ სივრცეში. თითოეული დავალება შესაბამის ადამიანს მიანიჭეთ და ერთი შეხედვით ნახეთ, რა დასრულდა, რა ელოდება შესრულებას და რა დაგვიანდა."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so everyone knows who the task is for."
+msgstr "მიაბით კლიენტი, რათა ყველამ იცოდეს, ვისთვის სრულდება დავალება."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so the reminder says who it is about."
+msgstr "მიაბით კლიენტი, რათა შეხსენებაში ჩანდეს, ვის ეხება იგი."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Never miss a follow-up, a renewal call or a promised check again."
+msgstr "არ გამოგრჩეთ განმეორებითი დაკავშირება, განახლების თაობაზე ზარი ან დაპირებული შემოწმება."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan staff work: create tasks, assign them to a staff member or a staff group, link a client, set start and end dates and a status, and get an alert when a task is assigned to you."
+msgstr "დაგეგმეთ პერსონალის სამუშაო: შექმენით დავალებები, მიანიჭეთ თანამშრომელს ან პერსონალის ჯგუფს, მიაბით კლიენტი და მიუთითეთ დაწყებისა და დასრულების თარიღები და სტატუსი. როცა დავალებას გინიშნავენ, შეტყობინება მოგივათ."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Pro Tools"
+msgstr "Pro ხელსაწყოები"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Raise or lower extension prices by a percentage, with a preview first."
+msgstr "გაზარდეთ ან შეამცირეთ დაბოლოებების ფასები პროცენტულად. ჯერ წინასწარ ნახეთ ცვლილებები."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders"
+msgstr "შეხსენებები"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders for yourself, a staff member or a whole staff group."
+msgstr "შეხსენებები თქვენთვის, თანამშრომლისთვის ან პერსონალის მთელი ჯგუფისთვის."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Repeat daily, weekly or monthly, or snooze for an hour or a day."
+msgstr "გაიმეორეთ ყოველდღე, ყოველ კვირას ან ყოველ თვეს, ან გადადეთ ერთი საათით ან ერთი დღით."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Runs in the background, with a result for each domain; you can run the failed ones again with one click."
+msgstr "ცვლილებები ფონურად სრულდება და თითოეული დომენის შედეგს ხედავთ. წარუმატებელი ოპერაციები შეგიძლიათ ერთი დაწკაპუნებით ხელახლა გაუშვათ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Search, and download the list as a CSV file."
+msgstr "მოძებნეთ სიაში და ჩამოტვირთეთ სია CSV ფაილად."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set reminders for yourself or your team and get an alert when one is due."
+msgstr "დააყენეთ შეხსენებები თქვენთვის ან თქვენი გუნდისთვის და მიიღეთ შეტყობინება დანიშნულ დროს."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set the registrar, prices and order settings of many domain extensions at once."
+msgstr "ერთდროულად მიუთითეთ რეგისტრატორი, ფასები და შეკვეთის პარამეტრები რამდენიმე დომენის დაბოლოებისთვის."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Staff see their own and their group’s tasks; Super Administrators see them all."
+msgstr "თანამშრომლები ხედავენ საკუთარ და თავიანთი ჯგუფის დავალებებს. სუპერადმინისტრატორები ყველა დავალებას ხედავენ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Start and end dates, with an Overdue tag when a task runs late."
+msgstr "დაწყებისა და დასრულების თარიღები და ნიშანი „ვადაგადაცილებული“, თუ დავალების ვადა გავიდა."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Statuses (Pending, In progress, On hold, Completed) with status notes."
+msgstr "სტატუსები (მოლოდინში, მიმდინარეობს, შეჩერებული, დასრულებული) და სტატუსის შენიშვნები."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop opening domains one by one: pick many and change them together."
+msgstr "აირჩიეთ რამდენიმე დომენი და შეცვალეთ ერთად, თითოეულის ცალ-ცალკე გახსნის გარეშე."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "To-do tasks"
+msgstr "შესასრულებელი დავალებები"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Your open tasks counted on the menu, so nothing is forgotten."
+msgstr "მენიუში ჩანს თქვენი ღია დავალებების რაოდენობა, რათა არცერთი არ გამოგრჩეთ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "შეხსენება: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "ზუსტი სარეგისტრაციო პერიოდების სია წლებში, მძიმით გამოყოფილი. დატოვეთ ველი ცარიელი, რომ დაუშვათ მინიმალური პერიოდი და მასზე ერთი, ორი, სამი ან ოთხი წლით გრძელი პერიოდები, მაქსიმუმ 10 წლამდე."
+
+# To translate (tools/locales.py starter).
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid ":count day(s) left"
+msgstr "დარჩა :count დღე"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid ":count expiring within 30 days"
+msgstr "30 დღეში ვადა ეწურება: :count"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains."
+msgstr "კლიენტის სივრცეში აჩვენებს გვერდს „დომენები“, ხოლო მართვის პანელზე — ბარათს „დომენები“. გამორთეთ, თუ დომენებს არ ყიდით."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "A domain ordered with hosting still gets the hosting server's nameservers."
+msgstr "ჰოსტინგთან ერთად შეკვეთილი დომენი კვლავ ჰოსტინგის სერვერის სახელების სერვერებს იყენებს."
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid "Active domains"
+msgstr "აქტიური დომენები"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Add or edit contacts"
+msgstr "კონტაქტების დამატება ან რედაქტირება"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All TLDs"
+msgstr "ყველა TLD"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All statuses"
+msgstr "ყველა სტატუსი"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact"
+msgstr "ნაგულისხმევი WHOIS კონტაქტი"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact saved."
+msgstr "ნაგულისხმევი WHOIS კონტაქტი შენახულია."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers"
+msgstr "ნაგულისხმევი სახელების სერვერები"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers saved."
+msgstr "ნაგულისხმევი სახელების სერვერები შენახულია."
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "Domains are listed on their own page."
+msgstr "დომენების სია ცალკე გვერდზეა."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expired :count day(s) ago"
+msgstr "ვადა :count დღის წინ ამოიწურა"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expires today"
+msgstr "ვადა დღეს იწურება"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Invalid nameserver hostname"
+msgstr "სახელების სერვერის ჰოსტის სახელი არასწორია"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "My account profile"
+msgstr "ჩემი ანგარიშის პროფილი"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Name (A-Z)"
+msgstr "სახელი (ა-ჰ)"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Nameserver 1 and nameserver 2 are required"
+msgstr "სახელების სერვერი 1 და სახელების სერვერი 2 სავალდებულოა"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New domain registrations use these nameservers. Leave them all empty to use ours."
+msgstr "ახალი დომენების რეგისტრაციისას გამოიყენება ეს სახელების სერვერები. ჩვენი სერვერების გამოსაყენებლად ყველა ველი ცარიელი დატოვეთ."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New registrations and transfers use your default WHOIS contact, or your account profile when none is set."
+msgstr "ახალი რეგისტრაციისა და გადატანისას გამოიყენება თქვენი ნაგულისხმევი WHOIS კონტაქტი. თუ ის მითითებული არ არის, გამოიყენება თქვენი ანგარიშის პროფილი."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "No domains match these filters."
+msgstr "ამ ფილტრებს არცერთი დომენი არ შეესაბამება."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (high to low)"
+msgstr "ფასი (მაღლიდან დაბლისკენ)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (low to high)"
+msgstr "ფასი (დაბლიდან მაღლისკენ)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Recently registered"
+msgstr "ახლახან რეგისტრირებული"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Register a domain"
+msgstr "დომენის რეგისტრაცია"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Registered :date"
+msgstr "რეგისტრაციის თარიღი: :date"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Search domains"
+msgstr "დომენების ძიება"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Show all domains"
+msgstr "ყველა დომენის ჩვენება"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "Show the Domains page"
+msgstr "გვერდის „დომენები“ ჩვენება"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Showing :from to :to of :total domains"
+msgstr "ნაჩვენებია დომენები :from–:to, სულ :total"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Sort by"
+msgstr "დალაგების კრიტერიუმი"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Time left in this period"
+msgstr "ამ პერიოდში დარჩენილი დრო"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "View domains"
+msgstr "დომენების ნახვა"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "WHOIS profiles"
+msgstr "WHOIS პროფილები"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no contacts yet."
+msgstr "ჯერ არ გაქვთ კონტაქტები."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no domains yet."
+msgstr "ჯერ არ გაქვთ დომენები."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
+msgstr "თქვენი დომენური სახელები ერთ ადგილას. აირჩიეთ დომენი მისი სახელების სერვერების, კონტაქტებისა და განახლების სამართავად."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "მიმაგრებული პერსონალი"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "ამ მხარდაჭერის განყოფილებაში ახალი თიკეტებისა და კლიენტების პასუხების შესახებ ელფოსტას ეს თანამშრომლები იღებენ. თუ თიკეტი კონკრეტულ თანამშრომელს აქვს მიბარებული, პასუხის შესახებ შეტყობინებას მხოლოდ ის იღებს. პერსონალის წევრებს თიკეტების ნახვის უფლებაც სჭირდებათ. მათ შეუძლიათ თიკეტების შესახებ ელფოსტის მიღება საკუთარ პროფილში გამორთონ."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "ელფოსტა თიკეტების შესახებ: გამომიგზავნეთ ელფოსტა ჩემს მხარდაჭერის განყოფილებებში ახალი თიკეტებისა და კლიენტების პასუხების შესახებ"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "ელფოსტა თიკეტების შესახებ: გაუგზავნეთ პერსონალის ამ წევრს ელფოსტა მის მხარდაჭერის განყოფილებებში ახალი თიკეტებისა და კლიენტების პასუხების შესახებ"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "თიკეტის გახსნის დადასტურება: გაუგზავნეთ ელფოსტა კლიენტს ან სტუმარს, როცა ის ამ მხარდაჭერის განყოფილებაში თიკეტს გახსნის"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned :count of the :total :controller rows in one list call."
+msgstr "სიის ერთი მოთხოვნით HostFact-მა :controller ტიპის სულ :total სტრიქონიდან :count სტრიქონი დააბრუნა."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "უფასო საცდელი პერიოდი"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr "სახელმძღვანელო"
+
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr "მთავარი საიტი"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
+msgstr "პაროლებს ელფოსტით არასოდეს ვაგზავნით. ანგარიშის სამართავად შედით კლიენტის პანელში."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
+msgstr "ანგარიშის ლიმიტამდე"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "ანგარიშის მართვა"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "გმადლობთ, რომ %company% აირჩიეთ. თქვენი ანგარიში %title% მომზადდა. ეს ელფოსტა შეიცავს ყველაფერს, რაც მის გამოსაყენებლად გჭირდებათ: გთხოვთ, შეინახოთ ის."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "თქვენი ანგარიში მზადაა"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "თქვენი ანგარიში დაყენებულია და გამოსაყენებლად მზადაა."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
+msgstr "ამ დომენისთვის რეგისტრატორი არ არის მითითებული. ჯერ აირჩიეთ რეგისტრატორი დომენის ველში „რეგისტრატორი“."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "საქაღალდე :dir ვებსაიტის საქაღალდის (:root) შიგნითაა, საიდანაც მისი ჩამოტვირთვა შეიძლება; CLIENTFENCE_BACKUP_DIR-ს მიეცით საქაღალდე ვებ-ძირის გარეთ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "ერთ თიკეტს შეიძლება ჰყავდეს მაქსიმუმ 20 ასლის მიმღები."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "ასლი"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "ასლის მიმღებები"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "ასლის მიმღებები მითითებული არ არის."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "ასლის მიმღებების დამატება მხოლოდ კლიენტების თიკეტებში შეიძლება."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "ელფოსტის მისამართები ერთმანეთისგან მძიმეებით გამოყავით. ამ მისამართების მფლობელები იღებენ თიკეტის გახსნის შეტყობინებას და ჩვენს პასუხებს. მათ პასუხის გაცემა ელფოსტით შეუძლიათ."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "ელფოსტის მისამართები ერთმანეთისგან მძიმეებით გამოყავით. ამ მისამართების მფლობელები იღებენ თიკეტის გახსნის შეტყობინებას და პერსონალის პასუხებს. მათ პასუხის გაცემა ელფოსტით შეუძლიათ."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "მიუთითეთ ასლის მიმღების ელფოსტის სწორი მისამართი."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "თიკეტის მფლობელი უკვე იღებს ამ წერილებს."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "ამ მისამართების მფლობელები იღებენ თიკეტის გახსნის შეტყობინებას და ჩვენს პასუხებს. მათ პასუხის გაცემა ელფოსტით შეუძლიათ."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "ეს მისამართი მხარდაჭერის განყოფილებას ან პერსონალის წევრს ეკუთვნის და ასლის მიმღებთა სიაში ვერ დაემატება."

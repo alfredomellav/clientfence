@@ -218,7 +218,7 @@ test('batch client serialization excludes admin-only fields on the real path', f
     }
 });
 
-test('onAfterAdminOrderActivate fires template', function (): void {
+test('onAfterAdminOrderActivate reads the refreshed service id for the activation email', function (): void {
     $params = ['id' => 1];
 
     $eventMock = Mockery::mock(\ClientFence\Event::class);
@@ -235,13 +235,18 @@ test('onAfterAdminOrderActivate fires template', function (): void {
 
     $serviceMock = Mockery::mock(Service::class)->makePartial();
     $serviceMock->shouldAllowMockingProtectedMethods();
-    $serviceMock->shouldReceive('getOrderServiceData')->atLeast()->once()->andReturn([]);
+    $serviceMock->shouldReceive('getOrderServiceData')->once()
+        ->with(Mockery::on(fn (Order $order): bool => $order->getServiceId() === 42))->andReturn([]);
     $serviceMock->shouldReceive('toApiArray')->atLeast()->once()->andReturn($orderArr);
 
     $admin = createEntity(ClientFence\Mod\Staff\Entity\Admin::class);
 
     $di = container();
-    $di['em']->getRepository(Order::class)->shouldReceive('find')->byDefault()->andReturn(createEntity(Order::class, ['id' => 1]));
+    $order = createEntity(Order::class, ['id' => 1, 'service_id' => null]);
+    $di['em']->getRepository(Order::class)->shouldReceive('find')->with(1)->andReturn($order);
+    $di['em']->shouldReceive('refresh')->with($order)->andReturnUsing(static function (Order $order): void {
+        $order->setServiceId(42);
+    });
     $di['loggedin_admin'] = $admin;
     $di['mod_service'] = $di->protect(function ($serviceName) use ($emailServiceMock, $serviceMock) {
         if ($serviceName == 'email') {
@@ -313,6 +318,7 @@ test('the hosting activation email gives the website IP from the panel, else the
     });
     $hostingServiceMock = Mockery::mock();
     $hostingServiceMock->shouldReceive('websiteIp')->once()->with(5)->andReturn($websiteIp);
+    $hostingServiceMock->shouldReceive('offersPanelLogin')->once()->with(1, 5)->andReturn(false);
 
     $serviceMock = Mockery::mock(Service::class)->makePartial();
     $serviceMock->shouldReceive('getOrderServiceData')->andReturn(['server' => ['ip' => '198.51.100.1', 'name' => 'Panel']]);
@@ -329,7 +335,9 @@ test('the hosting activation email gives the website IP from the panel, else the
 
     Service::onAfterAdminOrderActivate($eventMock);
 
-    expect($sent['service']['server']['ip'])->toBe($shown);
+    expect($sent['service']['server']['ip'])->toBe($shown)
+        // A mailbox-only account (no control panel sign-in): the email leaves out its Control panel section.
+        ->and($sent['service']['panel_login'])->toBeFalse();
 })->with([
     'panel answers' => ['203.0.113.7', '203.0.113.7'],
     'no panel or it failed' => [null, '198.51.100.1'],
@@ -1464,6 +1472,11 @@ dataset('searchQueryData', fn (): array => [
     'hide_addons' => [
         ['hide_addons' => true],
         'co.group_master = 1',
+        [],
+    ],
+    'hide_domains' => [
+        ['hide_domains' => true],
+        "(co.service_type IS NULL OR co.service_type <> 'domain')",
         [],
     ],
     'created_at' => [
@@ -3173,7 +3186,7 @@ test('a cancellation scheduled at the period end covers the active addons, and t
         ->and($master->status)->toBe(Order::STATUS_CANCELED);
 });
 
-// ClientFence: deleting an order cancels its open renewal and waiting upgrade invoices.
+// ClientFence: deleting an order cancels its open renewal and waiting upgrade invoices and closes its cancellation request.
 test('deleteFromOrder cancels subscriptions before deletion and cancels open invoices', function (): void {
     $order = orderServiceCreateLegacyOrderModel(10);
     $order->status = Order::STATUS_ACTIVE;
@@ -3182,6 +3195,8 @@ test('deleteFromOrder cancels subscriptions before deletion and cancels open inv
     $dbal->shouldReceive('update')->once()->with('invoice', Mockery::on(fn (array $v): bool => $v['status'] === Model_Invoice::STATUS_CANCELED), ['id' => 40, 'status' => Model_Invoice::STATUS_UNPAID]);
     $dbal->shouldReceive('update')->once()->with('client_order_upgrade', Mockery::on(fn (array $v): bool => $v['error'] === 'The order was deleted.'), Mockery::any());
     $dbal->shouldReceive('executeStatement')->once()->with(Mockery::pattern('/^UPDATE invoice i SET i.status = :canceled/'), Mockery::on(fn (array $p): bool => $p['order_id'] === '10'));
+    // Its waiting cancellation request is closed (Orders > Cancellation requests listed a missing order).
+    $dbal->shouldReceive('update')->once()->with('client_order_cancel_request', Mockery::on(fn (array $v): bool => $v['status'] === 'stopped'), ['client_order_id' => 10, 'status' => 'pending']);
     $subscriptionService = Mockery::mock(ClientFence\Mod\Invoice\ServiceSubscription::class);
     $subscriptionService->shouldReceive('cancelForOrder')->once()->with($order)->globally()->ordered()->andReturn(1);
     $di = container();
@@ -4730,6 +4745,7 @@ test('staff deleting a pending order cancel its own unpaid first invoice and tak
     $dbal->shouldReceive('fetchAllAssociative')->andReturn([]);
     $dbal->shouldReceive('fetchFirstColumn')->andReturnUsing(fn (string $sql, array $params = [], array $types = []): array => $db->fetchFirstColumn($sql, $params, $types));
     $dbal->shouldReceive('executeStatement')->andReturnUsing(fn (string $sql, array $params = []): int => $db->executeStatement(str_replace(['UPDATE invoice i SET i.status', 'i.updated_at ='], ['UPDATE invoice AS i SET status', 'updated_at ='], $sql), $params));
+    $dbal->shouldReceive('update')->with('client_order_cancel_request', Mockery::any(), ['client_order_id' => 7, 'status' => 'pending'])->andReturn(0);
     $subscriptions = Mockery::mock(ClientFence\Mod\Invoice\ServiceSubscription::class);
     $subscriptions->shouldReceive('cancelForOrder')->andReturn(0);
     $di = container();

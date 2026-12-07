@@ -13,8 +13,8 @@ use Doctrine\DBAL\Connection;
  * `gunzip < file.sql.gz | mysql dbname`. Binary values are written as hex, times in UTC
  * (TIMESTAMP columns), as mysqldump does.
  *
- * Left out: the rows of `session` (live sign-ins must not travel in an unencrypted file; after a
- * restore everyone signs in again) and the values of generated columns (the server computes
+ * Left out: the rows of `session` (live sign-ins must not travel in an unencrypted file; restore()
+ * keeps the live ones, a restore with mysql signs everyone out) and the values of generated columns (the server computes
  * them). Not dumped: triggers, stored routines and events; FOSSBilling uses none.
  */
 final class DatabaseDump
@@ -167,6 +167,7 @@ final class DatabaseDump
      * Loads a dump write() made back into the database (the automatic rollback of a failed update,
      * Update::performUpdate()): its tables and views replace those of the same name, and the ones
      * made since (not in the dump) are dropped, so the database is as it was when the dump was made.
+     * A table dumped without its rows (NO_ROWS) that exists keeps its rows, so nobody is signed out.
      */
     public static function restore(Connection $db, string $file): void
     {
@@ -174,15 +175,19 @@ final class DatabaseDump
             throw new \RuntimeException('The database backup is missing or incomplete: ' . $file);
         }
         [$mode, $zone] = $db->fetchNumeric('SELECT @@session.sql_mode, @@session.time_zone');
+        $tables = $db->fetchAllNumeric('SHOW FULL TABLES');
+        $keep = array_intersect(self::NO_ROWS, array_map(static fn (array $t): string => strtolower((string) $t[0]), $tables));
         $dumped = [];
         $statement = '';
+        $skip = false;
         try {
             // write() escapes line breaks in values, so every statement ends with ";" at the end of a line.
             while (($line = gzgets($gz)) !== false) {
                 if ($statement === '' && preg_match('/\A-- (?:Table|View) (.+)\n\z/', $line, $m) === 1) {
                     $dumped[] = $m[1];
+                    $skip = str_starts_with($line, '-- Table ') && in_array(strtolower($m[1]), $keep, true);
                 }
-                if ($statement === '' && (str_starts_with($line, '--') || trim($line) === '')) {
+                if ($skip || ($statement === '' && (str_starts_with($line, '--') || trim($line) === ''))) {
                     continue;
                 }
                 $statement .= $line;
@@ -192,7 +197,7 @@ final class DatabaseDump
                 }
             }
             $db->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
-            foreach ($db->fetchAllNumeric('SHOW FULL TABLES') as [$name, $type]) {
+            foreach ($tables as [$name, $type]) {
                 if (!in_array((string) $name, $dumped, true)) {
                     $db->executeStatement((strtoupper((string) $type) === 'VIEW' ? 'DROP VIEW ' : 'DROP TABLE ') . self::name((string) $name));
                 }

@@ -181,6 +181,43 @@ test('replies reach their ticket only from the people on it', function (): void 
     expect(mailImportDecide($db, mailImportEmail('alice@client.test', 'Re: [Ticket #999] Q', 'x')))->toMatchArray(['status' => MailImport::IMPORTED, 'ticket_id' => null, 'client_id' => 5]);
 });
 
+test('CC senders can reply only to the ticket that includes them', function (): void {
+    $db = mailImportDb();
+    $db->executeStatement('CREATE TABLE support_ticket_cc (ticket_id INTEGER, email TEXT, PRIMARY KEY (ticket_id, email))');
+    $db->executeStatement('CREATE TABLE support_ticket_author (message_id INTEGER PRIMARY KEY, ticket_id INTEGER, client_id INTEGER, user_id INTEGER, name TEXT, created_at TEXT)');
+    $di = mailImportContainer($db, ['mail_insecure_imports' => '0']);
+    $sender = 'team@agency.test';
+    $db->insert('support_ticket_cc', ['ticket_id' => 12, 'email' => $sender]);
+    $message = MimeMessage::parse(mailImportEmail($sender, 'Re: [Ticket #12] Down', 'Reply'));
+    $decision = MailImport::decide($di, $message, 1);
+    expect($decision)->toMatchArray(['status' => MailImport::REPLIED, 'ticket_id' => 12, 'client_id' => 5]);
+    (new ReflectionMethod(MailImport::class, 'finish'))->invoke(null, $di, $message, $decision, 5, 12, 40);
+    expect($db->fetchAssociative('SELECT user_id, name FROM support_ticket_author WHERE message_id = 40'))->toBe(['user_id' => 0, 'name' => $sender]);
+
+    $guestReply = MimeMessage::parse(mailImportEmail($sender, 'Re: [Ticket #13] Question', 'Reply'));
+    $db->insert('support_ticket_cc', ['ticket_id' => 13, 'email' => $sender]);
+    expect(MailImport::decide($di, $guestReply, 1)['status'])->toBe(MailImport::BLOCKED_SENDER);
+});
+
+test('a CC sender is available to staff notifications only during the imported reply', function (): void {
+    $di = Tests\Helpers\container();
+    $di['db']->allows('getExistingModelById')->andReturn(new Model_Client());
+    $support = Mockery::mock(ClientFence\Mod\Support\Service::class);
+    $ticket = new ClientFence\Mod\Support\Entity\SupportTicket();
+    Tests\Helpers\setEntityId($ticket, 12);
+    $support->allows('getTicketById')->with(12)->andReturn($ticket);
+    $support->expects('ticketReply')->andReturnUsing(function (): int {
+        expect(MailImport::replyAuthor())->toBe('team@agency.test (' . __trans('CC') . ')');
+
+        return 40;
+    });
+
+    $message = MimeMessage::parse(mailImportEmail('team@agency.test', 'Re: [Ticket #12] Down', 'Reply'));
+    $decision = ['status' => MailImport::REPLIED, 'ticket_id' => 12, 'cc_sender' => $message->from['email']];
+    (new ReflectionMethod(MailImport::class, 'create'))->invoke(null, $di, $support, $message, $decision, 'Reply', 5);
+    expect(MailImport::replyAuthor())->toBeNull();
+});
+
 test('a reply to a merged ticket goes to the ticket it was merged into', function (): void {
     $db = mailImportDb();
     $db->executeStatement('CREATE TABLE ' . ClientFence\Mod\Support\TicketMerge::TABLE . ' (ticket_id INTEGER PRIMARY KEY, merged_into INTEGER, access_hash TEXT, subject TEXT, merged_by INTEGER, merged_at TEXT)');
@@ -287,38 +324,38 @@ test('IMAP strings are quoted and cannot carry a second command', function (): v
         ->and(fn () => (new ImapClient(2))->connect('127.0.0.1', 1, 'none'))->toThrow(MailException::class, 'Could not connect');
 });
 
-test('ticket emails ask for replies to the imported mailbox, and its alerts go to staff', function (): void {
+test('ticket emails use the public address and name of the help desk importing the mailbox', function (): void {
     $db = mailImportDb();
     $di = mailImportContainer($db);
 
-    // Help desk 1 has a mailbox row but no server yet; help desk 2 has none.
-    expect(MailImport::replyAddress($di, 1))->toBeNull()
-        ->and(MailImport::replyAddress($di, 2))->toBeNull()
+    expect(MailImport::sender($di, 12))->toBeNull()
+        ->and(MailImport::sender($di, 14))->toBeNull()
         ->and(MailImport::isImportedAddress($di, 'tickets@clientfence.test'))->toBeFalse();
 
-    // The address being read comes first.
     $db->update(MailImport::MAILBOX_TABLE, ['host' => 'mail.clientfence.test'], ['helpdesk_id' => 1]);
-    expect(MailImport::replyAddress($di, 1))->toBe('tickets@clientfence.test')
-        ->and(MailImport::mailboxForStaff($di, 1))->toMatchArray(['reply_to' => 'tickets@clientfence.test', 'desk_email' => 'support@clientfence.test'])
+    expect(MailImport::sender($di, 12))->toBe(['email' => 'support@clientfence.test', 'name' => 'Support'])
+        ->and(MailImport::sender($di, 999))->toBeNull()
+        ->and(MailImport::mailboxForStaff($di, 1)['reply_to'])->toBe('support@clientfence.test')
         ->and(MailImport::isImportedAddress($di, ' Tickets@ClientFence.test '))->toBeTrue()
         ->and(MailImport::isImportedAddress($di, 'support@clientfence.test'))->toBeFalse();
 
-    // A login that is not an address: the help desk email, which is then the imported address.
-    $db->update(MailImport::MAILBOX_TABLE, ['username' => 'tickets'], ['helpdesk_id' => 1]);
-    expect(MailImport::replyAddress($di, 1))->toBe('support@clientfence.test')
-        ->and(MailImport::isImportedAddress($di, 'support@clientfence.test'))->toBeTrue();
+    $db->update('support_helpdesk', ['email' => 'invalid'], ['id' => 1]);
+    expect(MailImport::sender($di, 12))->toBeNull()
+        ->and(MailImport::mailboxForStaff($di, 1)['reply_to'])->toBeNull();
 
-    // Turned off: the Email settings' Reply-To stays and alerts go to the help desk email again.
+    $db->update('support_helpdesk', ['email' => 'support@clientfence.test'], ['id' => 1]);
+    $db->update(MailImport::MAILBOX_TABLE, ['username' => 'tickets'], ['helpdesk_id' => 1]);
+    expect(MailImport::isImportedAddress($di, 'support@clientfence.test'))->toBeTrue();
+
     $db->update(MailImport::MAILBOX_TABLE, ['enabled' => 0], ['helpdesk_id' => 1]);
-    expect(MailImport::replyAddress($di, 1))->toBeNull()
+    expect(MailImport::sender($di, 12))->toBeNull()
         ->and(MailImport::isImportedAddress($di, 'support@clientfence.test'))->toBeFalse();
 
-    // A broken database never stops the ticket email.
     $broken = new Pimple\Container();
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->shouldReceive('getConnection')->andThrow(new RuntimeException('down'));
     $broken['em'] = $em;
-    expect(MailImport::replyAddress($broken, 1))->toBeNull()
+    expect(MailImport::sender($broken, 12))->toBeNull()
         ->and(MailImport::isImportedAddress($broken, 'support@clientfence.test'))->toBeFalse();
 });
 

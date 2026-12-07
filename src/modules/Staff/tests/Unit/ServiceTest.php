@@ -16,8 +16,7 @@ use ClientFence\Mod\Staff\Repository\AdminGroupMemberRepository;
 use ClientFence\Mod\Staff\Repository\AdminGroupRepository;
 use ClientFence\Mod\Staff\Service;
 use ClientFence\Mod\Support\Entity\Helpdesk;
-use ClientFence\Mod\Support\Repository\HelpdeskRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\DBAL\DriverManager;
 
 use function Tests\Helpers\container;
 use function Tests\Helpers\createEntity;
@@ -516,6 +515,8 @@ test('onAfterClientReplyTicket limits client details in the email notification',
         ->with([
             'to_staff' => true,
             'to_staff_permission' => ['support', 'view'],
+            'to_staff_record' => ['ticket', $ticketId],
+            'to_staff_helpdesk' => [null, null],
             'code' => 'mod_staff_ticket_reply',
             'ticket' => [
                 'subject' => 'Example ticket',
@@ -574,6 +575,8 @@ test('onAfterClientReplyTicket still sends when its client no longer exists', fu
         ->with([
             'to_staff' => true,
             'to_staff_permission' => ['support', 'view'],
+            'to_staff_record' => ['ticket', $ticketId],
+            'to_staff_helpdesk' => [null, null],
             'code' => 'mod_staff_ticket_reply',
             'ticket' => [
                 'subject' => 'Example ticket',
@@ -674,6 +677,7 @@ test('onAfterClientCloseTicket sends email notification', function (): void {
         ->with([
             'to_staff' => true,
             'to_staff_permission' => ['support', 'view'],
+            'to_staff_record' => ['ticket', $ticketId],
             'code' => 'mod_staff_ticket_close',
             'ticket' => [
                 'priority' => 100,
@@ -898,6 +902,7 @@ test('onAfterClientSignUp sends sanitized client details in the email variables'
     $emailServiceMock->shouldReceive('sendTemplate')->once()
         ->with([
             'to_staff' => true,
+            'to_staff_record' => ['client', $clientId],
             'code' => 'mod_staff_client_signup',
             'c' => $clientDetails,
         ]);
@@ -1044,6 +1049,8 @@ test('onAfterClientOpenTicket sends mod_staff_ticket_open email', function (): v
     $emailConfig = [
         'to_staff' => true,
         'to_staff_permission' => ['support', 'view'],
+        'to_staff_record' => ['ticket', 1],
+        'to_staff_helpdesk' => [1, null],
         'code' => 'mod_staff_ticket_open',
         'ticket' => [
             'priority' => 100,
@@ -1066,125 +1073,76 @@ test('onAfterClientOpenTicket sends mod_staff_ticket_open email', function (): v
         }
     });
 
-    $repoMock = Mockery::mock(HelpdeskRepository::class);
-    $repoMock->shouldReceive('find')->atLeast()->once()
-        ->andReturn(null);
-    $emMock = Mockery::mock(EntityManagerInterface::class);
-    $emMock->shouldReceive('getRepository')
-        ->with(Helpdesk::class)
-        ->atLeast()->once()
-        ->andReturn($repoMock);
-    $di['em'] = $emMock;
-    $admin = new Model_Admin();
-    $admin->loadBean(new Tests\Helpers\DummyBean());
-    $di['loggedin_admin'] = $admin;
-
     $eventMock = Mockery::mock('ClientFence\Event');
     $eventMock->shouldReceive('getDi')->atLeast()->once()
         ->andReturn($di);
 
     $eventMock->shouldReceive('getparameters')->atLeast()->once()
-        ->andReturn(['id' => random_int(1, 100)]);
+        ->andReturn(['id' => 1]);
 
     $service = new Service();
     $service->onAfterClientOpenTicket($eventMock);
 });
 
-test('onAfterClientOpenTicket sends mod_support_helpdesk_ticket_open email', function (): void {
+test('staff ticket notifications reach the subscribed recipients for the event', function (string $hook, string $code, ?int $assignee, array $expected): void {
     $di = container();
+    $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE support_helpdesk_staff_off (helpdesk_id INTEGER, admin_id INTEGER, PRIMARY KEY (helpdesk_id, admin_id))');
+    $db->executeStatement('CREATE TABLE support_staff_ticket_email_off (admin_id INTEGER PRIMARY KEY)');
+    $db->executeStatement('CREATE TABLE support_ticket_assignment (ticket_id INTEGER PRIMARY KEY, admin_id INTEGER)');
+    $db->executeStatement("CREATE TABLE admin (id INTEGER PRIMARY KEY, name TEXT, email TEXT, signature TEXT DEFAULT '', status TEXT DEFAULT 'active', system_name TEXT)");
+    foreach ([1, 2, 3, 4] as $id) {
+        $db->insert('admin', ['id' => $id, 'name' => "Staff $id", 'email' => "staff$id@example.test"]);
+    }
+    $db->insert('support_helpdesk_staff_off', ['helpdesk_id' => 7, 'admin_id' => 2]);
+    $db->insert('support_helpdesk_staff_off', ['helpdesk_id' => 8, 'admin_id' => 4]);
+    $db->insert('support_staff_ticket_email_off', ['admin_id' => 3]);
+    if ($assignee !== null) {
+        $db->insert('support_ticket_assignment', ['ticket_id' => 12, 'admin_id' => $assignee]);
+    }
 
-    $clientId = 7;
-    $ticketModel = new ClientFence\Mod\Support\Entity\SupportTicket();
-    setEntityId($ticketModel, 1);
-    $helpdesk = new Helpdesk();
-    setEntityId($helpdesk, 1);
-    $ticketModel->setSupportHelpdesk($helpdesk);
-    $ticketModel->setClientId($clientId);
-    $clientModel = createEntity(ClientFence\Mod\Client\Entity\Client::class);
-    $clientDetails = [
-        'id' => $clientId,
-        'email' => 'client@example.com',
-        'first_name' => 'Example',
-        'last_name' => 'Client',
-        'company_vat' => 'VAT-SECRET',
-        'birthday' => '1990-01-02',
-        'phone' => '555-0100',
-        'address_1' => '123 Privacy St',
-        'timezone' => 'UTC',
-    ];
-    $ticketClientDetails = [
-        'id' => $clientId,
-        'email' => 'client@example.com',
-        'first_name' => 'Example',
-        'last_name' => 'Client',
-    ];
+    $helpdesk = (new Helpdesk())->setEmail('desk@example.test');
+    setEntityId($helpdesk, 7);
+    $ticket = (new ClientFence\Mod\Support\Entity\SupportTicket())->setSupportHelpdesk($helpdesk)->setAccessHash('guest-ticket');
+    $support = Mockery::mock(ClientFence\Mod\Support\Service::class);
+    $support->allows('getTicketById')->with(12)->andReturn($ticket);
+    $support->allows('toApiArray')->andReturn(['id' => 12]);
+    $em = $di['em'];
+    $em->allows('getConnection')->andReturn($db);
+    $em->getRepository(Helpdesk::class)->allows('find')->with(7)->andReturn($helpdesk);
 
-    $supportServiceMock = Mockery::mock(ClientFence\Mod\Support\Service::class);
-    $supportServiceMock->shouldReceive('getTicketById')->atLeast()->once()
-        ->andReturn($ticketModel);
+    $email = Mockery::mock(ClientFence\Mod\Email\Service::class)->makePartial();
+    $email->setDi($di);
+    $template = (new ClientFence\Mod\Email\Entity\EmailTemplate($code, 1))->setEnabled(true);
+    $email->getTemplateRepository()->expects('findOneByActionCode')->with($code)->andReturn($template);
+    $email->getTemplateGroupRepository()->allows('getGroupIdsForTemplate')->andReturn([1]);
+    $members = $em->getRepository(AdminGroupMember::class);
+    $members->allows('getActiveStaffInGroups')->with([1])->andReturn($db->fetchAllAssociative('SELECT id, name, email, signature FROM admin ORDER BY id'));
+    $staff = Mockery::mock(Service::class);
+    $staff->allows('getAdminGroupMemberRepository')->andReturn($members);
+    $system = Mockery::mock(ClientFence\Mod\System\Service::class);
+    $system->allows('getParamValue')->andReturn('company@example.test');
+    $system->shouldReceive('renderEmailTplString', 'renderEmailSubjectString')->andReturn('Message');
+    $di['mod_service'] = $di->protect(Tests\Helpers\moduleService(['support' => $support, 'email' => $email, 'staff' => $staff, 'system' => $system]));
+    $email->expects('setVars')->with($template, Mockery::on(fn (array $vars): bool => !array_key_exists('to_staff_helpdesk', $vars)))->andReturn(true);
+    $sent = [];
+    $email->allows('sendMail')->andReturnUsing(function (string $to) use (&$sent): bool {
+        $sent[] = $to;
 
-    $supportTicketArray = [];
-    $supportServiceMock->shouldReceive('toApiArray')->atLeast()->once()
-        ->andReturn($supportTicketArray);
-
-    $clientServiceMock = Mockery::mock(ClientFence\Mod\Client\Service::class);
-    $clientServiceMock->shouldReceive('get')->once()
-        ->with(['id' => $clientId])
-        ->andReturn($clientModel);
-    $clientServiceMock->shouldReceive('toApiArray')->once()
-        ->with($clientModel)
-        ->andReturn($clientDetails);
-
-    $helpdeskModel = (new Helpdesk())->setEmail('helpdesk@support.com');
-
-    $emailServiceMock = Mockery::mock(ClientFence\Mod\Email\Service::class);
-    $emailConfig = [
-        'to' => $helpdeskModel->getEmail(),
-        'code' => 'mod_support_helpdesk_ticket_open',
-        'ticket' => [
-            'priority' => 100,
-            'client' => $ticketClientDetails,
-        ],
-    ];
-    $emailServiceMock->shouldReceive('sendTemplate')->atLeast()->once()
-        ->with($emailConfig)
-        ->andReturn(true);
-
-    $di['mod_service'] = $di->protect(function ($name) use ($supportServiceMock, $clientServiceMock, $emailServiceMock) {
-        if ($name == 'support') {
-            return $supportServiceMock;
-        }
-        if ($name == 'client') {
-            return $clientServiceMock;
-        }
-        if ($name == 'email') {
-            return $emailServiceMock;
-        }
+        return true;
     });
 
-    $repoMock = Mockery::mock(HelpdeskRepository::class);
-    $repoMock->shouldReceive('find')->atLeast()->once()
-        ->andReturn($helpdeskModel);
-    $emMock = Mockery::mock(EntityManagerInterface::class);
-    $emMock->shouldReceive('getRepository')
-        ->with(Helpdesk::class)
-        ->atLeast()->once()
-        ->andReturn($repoMock);
-    $di['em'] = $emMock;
-    $admin = new Model_Admin();
-    $admin->loadBean(new Tests\Helpers\DummyBean());
-    $di['loggedin_admin'] = $admin;
-
-    $eventMock = Mockery::mock('ClientFence\Event');
-    $eventMock->shouldReceive('getDi')->atLeast()->once()
-        ->andReturn($di);
-
-    $eventMock->shouldReceive('getparameters')->atLeast()->once()
-        ->andReturn(['id' => random_int(1, 100)]);
-
-    $service = new Service();
-    $service->onAfterClientOpenTicket($eventMock);
-});
+    $event = new ClientFence\Event(null, $hook, ['id' => 12]);
+    $event->setDi($di);
+    Service::$hook($event);
+    expect($sent)->toBe($expected);
+})->with([
+    'new ticket with a help desk address' => ['onAfterClientOpenTicket', 'mod_staff_ticket_open', null, ['staff1@example.test', 'staff4@example.test']],
+    'reply to an assigned ticket' => ['onAfterClientReplyTicket', 'mod_staff_ticket_reply', 4, ['staff4@example.test']],
+    'assignee has ticket emails off' => ['onAfterClientReplyTicket', 'mod_staff_ticket_reply', 3, []],
+    'an assignee unticked on this help desk still gets it, as WHMCS' => ['onAfterClientReplyTicket', 'mod_staff_ticket_reply', 2, ['staff2@example.test']],
+    'reply to an unassigned ticket' => ['onAfterClientReplyTicket', 'mod_staff_ticket_reply', null, ['staff1@example.test', 'staff4@example.test']],
+]);
 
 test('getList returns paginated result', function (): void {
     $pagerMock = Mockery::mock(ClientFence\Pagination::class)->makePartial();
@@ -1322,6 +1280,7 @@ test('toModel_AdminApiArray returns admin array data', function (): void {
         ];
 
     $di = container();
+    $di['em']->allows('getConnection')->andReturn($di['dbal']);
 
     $service = new Service();
     $service->setDi($di);
@@ -1365,6 +1324,25 @@ test('update updates admin details', function (): void {
 
     $result = $serviceMock->update($adminModel, $data);
     expect($result)->toBeTrue();
+});
+
+test('staff edit saves the ticket email switch for the staff member being edited', function (): void {
+    $di = container();
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE support_staff_ticket_email_off (admin_id INTEGER PRIMARY KEY)');
+    $di['em']->allows('getConnection')->andReturn($db);
+    $di['loggedin_admin'] = staffHierarchyBypassAdmin();
+    $staff = staffRegularAdmin();
+    $staff->status = Model_Admin::STATUS_ACTIVE;
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->allows('hasPermission')->andReturn(true);
+    $service->setDi($di);
+
+    $service->update($staff, ['ticket_emails' => '0']);
+    expect($service->toModel_AdminApiArray($staff)['ticket_emails'])->toBeFalse();
+    $service->update($staff, ['ticket_emails' => '1']);
+    expect($service->toModel_AdminApiArray($staff)['ticket_emails'])->toBeTrue();
 });
 
 test('update rejects deactivating last active super administrator', function (): void {

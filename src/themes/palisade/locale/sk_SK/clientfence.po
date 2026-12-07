@@ -39733,4 +39733,437 @@ msgstr "Centrum zabezpečenia pre klientov"
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
-msgstr "Dajte každému klientovi vlastný panel zabezpečenia v klientskej zóne vďaka cPFence na Enhance. Klienti môžu zapínať a vypínať firewall webu, zobraziť blokované požiadavky, spustiť kontrolu na prítomnosť malvéru a zobraziť infikované súbory aj súbory v karanténe. Ak pravidlo firewallu blokuje ich web, môžu ho vypnúť výberom zo zoznamu pravidiel, ktoré možno bezpečne vypnúť. Nástenka prenosu dát v LogSpot sa otvorí jedným kliknutím. Podpora ďalších ovládacích panelov pribudne čoskoro."
+msgstr "Dajte každému klientovi vlastný panel zabezpečenia v klientskej zóne vďaka cPFence na Enhance. Klienti môžu zapínať a vypínať firewall webu, zobraziť blokované požiadavky, spustiť kontrolu na prítomnosť malvéru a zobraziť infikované súbory aj súbory v karanténe. Ak pravidlo firewallu blokuje ich web, môžu ho vypnúť výberom zo zoznamu pravidiel, ktoré možno bezpečne vypnúť. Prehľad prevádzky v LogSpot sa otvorí jedným kliknutím. Podpora ďalších ovládacích panelov pribudne čoskoro."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client App Manager"
+msgstr "Správca aplikácií pre klientov"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard."
+msgstr "Dajte každému klientovi vlastný panel zabezpečenia v klientskej zóne vďaka cPFence na Enhance. Klienti môžu zapínať a vypínať firewall webu, zobraziť blokované požiadavky, spustiť kontrolu na prítomnosť malvéru a zobraziť infikované súbory aj súbory v karanténe. Ak pravidlo firewallu blokuje ich web, môžu ho vypnúť výberom zo zoznamu pravidiel, ktoré možno bezpečne vypnúť. Prehľad prevádzky v LogSpot sa otvorí jedným kliknutím."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Let clients install WordPress, Joomla, n8n and OpenClaw in a few clicks from the client area, then run their WordPress sites there: plugins and themes from the WordPress directory, users and passwords, maintenance mode, WordPress updates for every site at once, and one-click sign-in to WordPress admin. Works on Enhance."
+msgstr "Umožnite klientom nainštalovať WordPress, Joomla, n8n a OpenClaw niekoľkými kliknutiami z klientskej zóny a spravovať tam svoje weby na WordPress. Môžu spravovať pluginy a témy z katalógu WordPress, používateľov, heslá a režim údržby, aktualizovať WordPress na všetkých weboch naraz a prihlásiť sa do administrácie WordPress jedným kliknutím. Funguje na Enhance."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access."
+msgstr "Hosting iba pre e-mail na Enhance. Predávajte balíky napríklad s 1, 5 alebo 10 schránkami. Klienti si v klientskej zóne spravujú schránky, heslá, preposielanie a automatické odpovede. Poštu čítajú vo webmaile bez prístupu k ovládaciemu panelu."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website and the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a WAF rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "Dajte každému klientovi vlastný panel zabezpečenia v klientskej zóne vďaka cPFence na Enhance. Klienti môžu zobraziť stav WAF na svojom webe a požiadavky, ktoré WAF zablokoval, spustiť kontrolu na prítomnosť malvéru a zobraziť infikované súbory aj súbory v karanténe. Ak pravidlo WAF blokuje ich web, môžu ho vypnúť výberom zo zoznamu pravidiel, ktoré možno bezpečne vypnúť. Prehľad prevádzky v LogSpot sa otvorí jedným kliknutím. Vy rozhodujete, čo jednotlivé produkty zobrazujú."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website, run a malware scan and view infected and quarantined files. One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "Dajte každému klientovi vlastný panel zabezpečenia v klientskej zóne vďaka cPFence na Enhance. Klienti môžu zobraziť stav WAF na svojom webe, spustiť kontrolu na prítomnosť malvéru a zobraziť infikované súbory aj súbory v karanténe. Prehľad prevádzky v LogSpot sa otvorí jedným kliknutím. Vy rozhodujete, čo jednotlivé produkty zobrazujú."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/Service.php
+msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
+msgstr "Banka stále spracúva platbu za túto faktúru. Faktúru môžete odstrániť až po tom, čo platba prebehne alebo zlyhá."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "Pre vašu bezpečnosť tu nezobrazujeme e-maily s odkazom na prihlásenie alebo potvrdenie, napríklad na obnovenie hesla alebo potvrdenie e-mailovej adresy."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "Tu nájdete e-maily, ktoré sme vám poslali."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a reminder is due."
+msgstr "V čase pripomenutia dostanete upozornenie pri ikone zvončeka a e-mail."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a task is assigned to you."
+msgstr "Keď vám niekto pridelí úlohu, dostanete upozornenie pri ikone zvončeka a e-mail."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "A to-do task was assigned to you: :title"
+msgstr "Bola vám pridelená úloha: :title"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Assign a task to one staff member or to a whole staff group."
+msgstr "Prideľte úlohu jednému pracovníkovi alebo celej skupine personálu."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bulk domain editor"
+msgstr "Hromadná úprava domén"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change many domain extensions and domains at once: registrar, prices and order settings of extensions; nameservers, lock and privacy of domains."
+msgstr "Zmeňte viacero doménových koncoviek a domén naraz: pri koncovkách registrátora, ceny a nastavenia objednávok, pri doménach menné servery, zámok a ochranu súkromia."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change the nameservers, lock or privacy of many client domains in one step."
+msgstr "V jednom kroku zmeňte menné servery, zámok alebo ochranu súkromia viacerých domén klientov."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Keep your team’s work in one place. Hand each task to the right person and see at a glance what is done, what is waiting and what is late."
+msgstr "Majte prácu tímu na jednom mieste. Prideľte každú úlohu správnej osobe a hneď uvidíte, čo je hotové, čo čaká a čo mešká."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so everyone knows who the task is for."
+msgstr "Prepojte úlohu s klientom, aby všetci vedeli, pre koho je určená."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so the reminder says who it is about."
+msgstr "Pripojte klienta, aby bolo z pripomenutia jasné, koho sa týka."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Never miss a follow-up, a renewal call or a promised check again."
+msgstr "Nezabudnite sa znova ozvať, zavolať kvôli predĺženiu alebo vykonať sľúbenú kontrolu."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan staff work: create tasks, assign them to a staff member or a staff group, link a client, set start and end dates and a status, and get an alert when a task is assigned to you."
+msgstr "Plánujte prácu personálu: vytvárajte úlohy, prideľujte ich pracovníkovi alebo skupine personálu, pripojte klienta a nastavte dátumy začatia a ukončenia a stav. Keď vám niekto pridelí úlohu, dostanete upozornenie."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Pro Tools"
+msgstr "Nástroje Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Raise or lower extension prices by a percentage, with a preview first."
+msgstr "Zvýšte alebo znížte ceny koncoviek o zadané percento. Najskôr si zmeny prezrite."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders"
+msgstr "Pripomenutia"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders for yourself, a staff member or a whole staff group."
+msgstr "Pripomenutia pre vás, pracovníka alebo celú skupinu personálu."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Repeat daily, weekly or monthly, or snooze for an hour or a day."
+msgstr "Opakujte denne, týždenne alebo mesačne alebo odložte o hodinu či deň."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Runs in the background, with a result for each domain; you can run the failed ones again with one click."
+msgstr "Zmeny prebiehajú na pozadí a pri každej doméne vidíte výsledok. Neúspešné zmeny môžete zopakovať jedným kliknutím."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Search, and download the list as a CSV file."
+msgstr "Prehľadajte zoznam a stiahnite ho ako súbor CSV."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set reminders for yourself or your team and get an alert when one is due."
+msgstr "Nastavte pripomenutia pre seba alebo svoj tím a v určenom čase dostanete upozornenie."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set the registrar, prices and order settings of many domain extensions at once."
+msgstr "Nastavte registrátora, ceny a nastavenia objednávok pre viacero doménových koncoviek naraz."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Staff see their own and their group’s tasks; Super Administrators see them all."
+msgstr "Pracovníci vidia svoje úlohy a úlohy svojej skupiny. Hlavní správcovia vidia všetky."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Start and end dates, with an Overdue tag when a task runs late."
+msgstr "Dátum začatia a ukončenia so štítkom „Po splatnosti“, keď úloha mešká."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Statuses (Pending, In progress, On hold, Completed) with status notes."
+msgstr "Stavy (Čaká, Rieši sa, Pozastavené, Dokončené) s poznámkami k stavu."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop opening domains one by one: pick many and change them together."
+msgstr "Vyberte viacero domén a upravte ich spolu bez otvárania jednotlivých domén."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "To-do tasks"
+msgstr "Úlohy na vybavenie"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Your open tasks counted on the menu, so nothing is forgotten."
+msgstr "Počet svojich otvorených úloh nájdete v ponuke, aby ste na žiadnu nezabudli."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "Pripomenutie: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Zoznam presných období registrácie v rokoch, oddelený čiarkou. Ak pole necháte prázdne, povolíte minimálne obdobie aj obdobia dlhšie o jeden až štyri roky, najviac však na 10 rokov."
+
+# To translate (tools/locales.py starter).
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid ":count day(s) left"
+msgstr "Zostáva :count d."
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid ":count expiring within 30 days"
+msgstr "Do 30 dní vyprší platnosť domén: :count"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains."
+msgstr "Stránka Domény v klientskej zóne a karta Domény na nástenke. Ak domény nepredávate, túto možnosť vypnite."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "A domain ordered with hosting still gets the hosting server's nameservers."
+msgstr "Doména objednaná spolu s hostingom naďalej používa menné servery hostingového servera."
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid "Active domains"
+msgstr "Aktívne domény"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Add or edit contacts"
+msgstr "Pridať alebo upraviť kontakty"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All TLDs"
+msgstr "Všetky TLD"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All statuses"
+msgstr "Všetky stavy"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact"
+msgstr "Predvolený kontakt WHOIS"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact saved."
+msgstr "Predvolený kontakt WHOIS bol uložený."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers"
+msgstr "Predvolené menné servery"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers saved."
+msgstr "Predvolené menné servery boli uložené."
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "Domains are listed on their own page."
+msgstr "Zoznam domén nájdete na samostatnej stránke."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expired :count day(s) ago"
+msgstr "Platnosť vypršala pred :count d."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expires today"
+msgstr "Platnosť vyprší dnes"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Invalid nameserver hostname"
+msgstr "Neplatný názov hostiteľa menného servera"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "My account profile"
+msgstr "Profil môjho účtu"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Name (A-Z)"
+msgstr "Názov (A-Z)"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Nameserver 1 and nameserver 2 are required"
+msgstr "Zadajte menné servery 1 a 2"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New domain registrations use these nameservers. Leave them all empty to use ours."
+msgstr "Pri registrácii nových domén sa použijú tieto menné servery. Ak chcete použiť naše, nechajte všetky polia prázdne."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New registrations and transfers use your default WHOIS contact, or your account profile when none is set."
+msgstr "Pri nových registráciách a prevodoch sa použije váš predvolený kontakt WHOIS. Ak ho nenastavíte, použijú sa údaje z profilu vášho účtu."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "No domains match these filters."
+msgstr "Týmto filtrom nevyhovuje žiadna doména."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (high to low)"
+msgstr "Cena (od najvyššej)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (low to high)"
+msgstr "Cena (od najnižšej)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Recently registered"
+msgstr "Naposledy registrované"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Register a domain"
+msgstr "Registrovať doménu"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Registered :date"
+msgstr "Dátum registrácie: :date"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Search domains"
+msgstr "Hľadať domény"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Show all domains"
+msgstr "Zobraziť všetky domény"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "Show the Domains page"
+msgstr "Zobraziť stránku Domény"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Showing :from to :to of :total domains"
+msgstr "Zobrazené domény :from až :to z :total"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Sort by"
+msgstr "Zoradiť podľa"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Time left in this period"
+msgstr "Čas do konca obdobia"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "View domains"
+msgstr "Zobraziť domény"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "WHOIS profiles"
+msgstr "Profily WHOIS"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no contacts yet."
+msgstr "Zatiaľ nemáte žiadne kontakty."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no domains yet."
+msgstr "Zatiaľ nemáte žiadne domény."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
+msgstr "Vaše domény na jednom mieste. Vyberte doménu, ak chcete spravovať jej menné servery, kontakty a obnovenie."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Priradení členovia personálu"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Títo členovia personálu dostávajú e-maily o nových tiketoch a odpovediach klientov v tomto oddelení podpory. Ak je tiket niekomu priradený, e-mail o odpovedi dostane iba daný člen personálu. Členovia personálu potrebujú aj oprávnenie na zobrazenie tiketov. E-maily o tiketoch si môžu vypnúť vo svojom profile."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "E-maily o tiketoch: posielať mi e-maily o nových tiketoch a odpovediach klientov v mojich oddeleniach podpory"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "E-maily o tiketoch: posielať tomuto členovi personálu e-maily o nových tiketoch a odpovediach klientov v jeho oddeleniach podpory"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "E-mail o otvorení tiketu: poslať klientovi alebo hosťovi e-mail, keď otvorí tiket v tomto oddelení podpory"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned :count of the :total :controller rows in one list call."
+msgstr "HostFact pri jednej požiadavke na výpis vrátil :count z celkového počtu :total riadkov pre :controller."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Bezplatná skúšobná verzia"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr "Návod"
+
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr "Hlavný web"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
+msgstr "Heslá nikdy neposielame e-mailom. Ak chcete spravovať svoj účet, prihláste sa do klientskej zóny."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
+msgstr "Až do limitu účtu"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Spravovať účet"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "Ďakujeme, že ste si vybrali %company%. Váš účet %title% bol zriadený. Tento e-mail obsahuje všetko, čo potrebujete na začiatok: uschovajte si ho."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Váš účet je pripravený"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Váš účet je nastavený a pripravený na použitie."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
+msgstr "Táto doména nemá registrátora. Najprv vyberte registrátora v poli „Registrátor“ na stránke domény."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "Priečinok :dir je vo vnútri priečinka :root webu, kde by sa dal stiahnuť; nastavte CLIENTFENCE_BACKUP_DIR na priečinok mimo koreňového priečinka webu."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Tiket môže mať najviac 20 príjemcov kópie."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "Kópia"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Príjemcovia kópie"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Nie sú uvedení príjemcovia kópie."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Príjemcov kópie možno pridať len do tiketov klientov."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "E-mailové adresy oddeľte čiarkami. Príjemcovia na týchto adresách dostanú e-mail o otvorení tiketu aj naše odpovede a môžu odpovedať e-mailom."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "E-mailové adresy oddeľte čiarkami. Príjemcovia na týchto adresách dostanú e-mail o otvorení tiketu aj odpovede personálu a môžu odpovedať e-mailom."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Zadajte platnú e-mailovú adresu príjemcu kópie."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Vlastník tiketu už tieto e-maily dostáva."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Príjemcovia na týchto adresách dostanú e-mail o otvorení tiketu aj naše odpovede a môžu odpovedať e-mailom."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Táto adresa patrí oddeleniu podpory alebo členovi personálu a nemožno ju pridať medzi príjemcov kópie."

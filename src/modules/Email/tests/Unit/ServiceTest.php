@@ -806,7 +806,25 @@ dataset('sendTemplateExistsStaffProvider', fn (): array => [
         'never',
         'staff@clientfence.com',
     ],
+    // The welcome email is queued with the client, so it reaches the client's email history (GitHub #100).
+    [
+        [
+            'code' => 'mod_client_signup',
+            'default_subject' => 'SUBJECT',
+            'default_template' => 'TEMPLATE',
+            'default_description' => 'DESCRIPTION',
+            'to_client' => 1,
+        ],
+        'atLeastOnce',
+        'never',
+        'staff@clientfence.com',
+    ],
 ]);
+
+test('only the emails with a link or code stay out of the email history, as in WHMCS', function (): void {
+    expect(ClientFence\Mod\Email\Service::SIGN_IN_LINK_TEMPLATES)->not->toContain('mod_client_signup')
+        ->toContain('mod_client_confirm', 'mod_client_password_reset_request', 'mod_client_signup_admin');
+});
 
 test('sendTemplate handles to_staff and to_client options', function (array $data, string $clientGetExpects, string $staffResolveExpects, string $expectedRecipient): void {
     $service = new ClientFence\Mod\Email\Service();
@@ -2727,6 +2745,81 @@ test('sendTemplate with to_staff_permission sends a staff email only to the staf
     'every staff member of the template groups' => [null, ['support@example.com', 'manager@example.com']],
     'only the staff with the permission' => [['client', 'manage_affiliates'], ['manager@example.com']],
 ]);
+
+test('sendTemplate with to_staff_record sends a staff email only to the staff a site module lets view that record', function (): void {
+    $service = new ClientFence\Mod\Email\Service();
+    $di = container();
+
+    $templateRepo = Mockery::mock(ClientFence\Mod\Email\Repository\EmailTemplateRepository::class);
+    $templateRepo->shouldReceive('findOneByActionCode')->andReturn(emailTemplate(data: ['enabled' => true]));
+    $templateGroupRepo = Mockery::mock(ClientFence\Mod\Email\Repository\EmailTemplateGroupRepository::class);
+    $templateGroupRepo->shouldReceive('getGroupIdsForTemplate')->andReturn([3]);
+    $groupMemberRepo = Mockery::mock(ClientFence\Mod\Staff\Repository\AdminGroupMemberRepository::class);
+    $groupMemberRepo->shouldReceive('getActiveStaffInGroups')->andReturn([
+        ['id' => 1, 'email' => 'brand-a@example.com', 'name' => 'Brand A', 'signature' => '', 'timezone' => null],
+        ['id' => 2, 'email' => 'all-sites@example.com', 'name' => 'All sites', 'signature' => '', 'timezone' => null],
+    ]);
+    $staffService = Mockery::mock(ClientFence\Mod\Staff\Service::class);
+    $staffService->shouldReceive('getAdminGroupMemberRepository')->andReturn($groupMemberRepo);
+    $staffService->shouldReceive('isSuperAdministrator')->andReturn(false);
+
+    // A site module "shop" with site B, which staff member #1 is kept off.
+    $shop = new class {
+        public array $asked = [];
+
+        public function siteNames(): array
+        {
+            return ['b' => 'Shop B'];
+        }
+
+        public function siteByKey(string $own): ?ClientFence\Site
+        {
+            return $own === 'b' ? new ClientFence\Site('https://b.example.test/', 'b.example.test', 'b') : null;
+        }
+
+        public function staffSiteAccess(int $staffId, ClientFence\Site $site, string $operation): ?bool
+        {
+            $this->asked[] = [$staffId, $site->key, $operation];
+
+            return $staffId === 1 && $site->key === 'shop/b' ? false : null;
+        }
+    };
+    // Ticket 7 of client 5, who is on site B.
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, site TEXT)');
+    $db->executeStatement('CREATE TABLE support_ticket (id INTEGER PRIMARY KEY, client_id INTEGER, site TEXT)');
+    $db->executeStatement('CREATE TABLE email_queue (id INTEGER PRIMARY KEY, site TEXT)');
+    $db->insert('client', ['id' => 5, 'site' => 'shop/b']);
+    $db->insert('support_ticket', ['id' => 7, 'client_id' => 5]);
+
+    $recipients = [];
+    $system = Mockery::mock(ClientFence\Mod\System\Service::class);
+    $system->shouldReceive('getParamValue')->andReturn('value');
+    $system->shouldReceive('renderEmailTplString', 'renderEmailSubjectString')->andReturnUsing(function (string $tpl, array $vars) use (&$recipients): string {
+        $recipients[] = $vars['staff']['email'] ?? null;
+
+        return 'value';
+    });
+    $crypt = Mockery::mock('ClientFence\Crypt');
+    $crypt->shouldReceive('encrypt')->andReturn('encrypted');
+    $module = Mockery::mock(ClientFence\Module::class)->makePartial();
+    $module->shouldReceive('getConfig')->andReturn(['from_name' => 'Test', 'from_email' => 'test@test.com']);
+    $module->shouldReceive('cannotRun')->andReturn(null);
+
+    $di['em'] = emailBuildEm(null, $templateRepo, null, true, $templateGroupRepo);
+    $di['dbal'] = $db;
+    $di['crypt'] = $crypt;
+    // A ticket from email piping: cron, with no staff signed in.
+    $di['is_cron'] = true;
+    $di['request_cache'] = new ArrayObject(['site.providers' => ['shop']]);
+    $di['mod'] = $di->protect(fn () => $module);
+    $di['mod_service'] = $di->protect(moduleService(['staff' => $staffService, 'system' => $system, 'shop' => $shop]));
+    $service->setDi($di);
+
+    expect($service->sendTemplate(['code' => 'mod_email_test', 'to_staff' => true, 'to_staff_record' => ['ticket', 7], 'default_subject' => 'S', 'default_template' => 'T', 'default_description' => 'D']))->toBeTrue()
+        ->and(array_values(array_unique($recipients)))->toBe(['all-sites@example.com'])
+        ->and($shop->asked)->toBe([[1, null, 'view'], [1, 'shop/b', 'view'], [2, null, 'view'], [2, 'shop/b', 'view']]);
+});
 
 test('custom templates are checked with the client and staff variables every email gets', function (): void {
     $service = new ClientFence\Mod\Email\Service();

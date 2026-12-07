@@ -287,7 +287,8 @@ class Admin implements \ClientFence\InjectionAwareInterface
         $this->di['mod_service']('staff')->checkPermissionsAndThrowException('support', 'view');
 
         $file = \ClientFence\Mod\Support\TicketFiles::find($this->di, (string) $id);
-        if ($file === null) {
+        // ClientFence core patch: the attachment belongs to the site of its ticket.
+        if ($file === null || !\ClientFence\Site::staffMayOpen($this->di, 'ticket', (int) $file['ticket_id'], 'view')) {
             return new \Symfony\Component\HttpFoundation\Response('File not found', 404, ['Content-Type' => 'text/plain; charset=utf-8']);
         }
 

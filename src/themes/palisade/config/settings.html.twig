@@ -166,6 +166,13 @@
         </div>
     </div>
 
+    {# ClientFence: the client area's Domains page, its menu link and the dashboard's Domains card; on until saved off (a missing value is on). #}
+    <div class="mb-4">
+        <h5 class="mb-2">{{ 'Domains'|trans }}</h5>
+        <label class="form-check" for="domains_page"><input class="form-check-input" type="checkbox" name="domains_page" value="1" id="domains_page"{% if settings.domains_page|default('1') != '0' %} checked{% endif %}><span class="form-check-label">{{ 'Show the Domains page'|trans }}</span></label>
+        <small class="form-hint d-block">{{ 'A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains.'|trans }}</small>
+    </div>
+
     {# ClientFence core patch: staff links at the end of the left menu for signed-in clients (partial_menu.html.twig). #}
     <div class="mb-4">
         <h5 class="mb-2">{{ 'Menu Links'|trans }}</h5>

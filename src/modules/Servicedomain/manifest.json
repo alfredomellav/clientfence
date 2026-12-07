@@ -4,6 +4,9 @@
   "name": "Domain product type",
   "description": "ClientFence core module",
   "version": "1.0.0",
+  "client_pages": {
+    "domains": "domains"
+  },
   "rate_limits": {
     "domain_lookup_ip": {
       "policy": "fixed_window",

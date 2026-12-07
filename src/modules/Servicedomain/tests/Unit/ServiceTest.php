@@ -16,6 +16,7 @@ use ClientFence\Mod\Servicedomain\Service;
 use ClientFence\Mod\System\Service as SystemService;
 
 use function Tests\Helpers\container;
+use function Tests\Helpers\model;
 
 class ServicedomainServiceSyncProbe extends Service
 {
@@ -607,6 +608,7 @@ test('a domain ordered with hosting uses the nameservers shared by its hosting s
     $systemServiceMock = Mockery::mock(SystemService::class);
     $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
     $nameservers = ['ns1' => 'ns1.server-a.test', 'ns2' => 'ns2.server-a.test', 'ns3' => null, 'ns4' => 'ns4.server-a.test', 'ns5' => 'ns5.server-a.test'];
+    $dbalMock->allows('fetchOne')->with(Mockery::pattern('/FROM extension_meta/'), [1])->andReturn(false);
     $dbalMock->shouldReceive('fetchAssociative')->once()
         ->with(Mockery::pattern('/FROM client_order o/'), ['c9_1', 1, 7])
         ->andReturn(['config' => $shared === null ? '{"server_id":"4"}' : '{"server_id":"4","server_group_id":3}', 'service_hosting_server_id' => null]);
@@ -1130,6 +1132,7 @@ test('deletes action', function (): void {
     $dbMock->shouldReceive('trash')
         ->atLeast()->once()
         ->andReturn(null);
+    $dbMock->shouldReceive('load')->with('TldRegistrar', Mockery::any())->andReturn(model(Model_TldRegistrar::class));
 
     $di = container();
     $di['mod_service'] = $di->protect(fn ($name) => $orderServiceMock);
@@ -1142,6 +1145,40 @@ test('deletes action', function (): void {
     $result = $serviceMock->action_delete($order);
 
     expect($result)->toBeNull();
+});
+
+test('a domain without a registrar record is deleted without a call to a registrar', function (): void {
+    $domainModel = model(Model_ServiceDomain::class, ['tld_registrar_id' => 9]);
+    $orderServiceMock = Mockery::mock(OrderService::class);
+    $orderServiceMock->shouldReceive('getOrderService')->andReturn($domainModel);
+    $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $serviceMock->shouldNotReceive('_getD');
+    $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->shouldReceive('load')->with('TldRegistrar', 9)->andReturnNull();
+    $dbMock->shouldReceive('trash')->once()->with($domainModel);
+    $di = container();
+    $di['mod_service'] = $di->protect(fn ($name) => $orderServiceMock);
+    $di['db'] = $dbMock;
+    $serviceMock->setDi($di);
+    $order = model(Model_ClientOrder::class, ['status' => Model_ClientOrder::STATUS_ACTIVE]);
+
+    $serviceMock->action_delete($order);
+});
+
+test('a domain action without a registrar record says so instead of a type error', function (): void {
+    $orderServiceMock = Mockery::mock(OrderService::class);
+    $orderServiceMock->shouldReceive('getServiceOrder')->andReturnNull();
+    $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->shouldReceive('load')->with('TldRegistrar', 9)->andReturnNull();
+    $di = container();
+    $di['mod_service'] = $di->protect(fn ($name) => $orderServiceMock);
+    $di['db'] = $dbMock;
+    $service = new Service();
+    $service->setDi($di);
+    $domainModel = model(Model_ServiceDomain::class, ['tld_registrar_id' => 9]);
+
+    expect(fn () => (fn () => $this->_getD($domainModel))->call($service))
+        ->toThrow(ClientFence\InformationException::class, 'This domain has no registrar.');
 });
 
 test('updates nameservers', function (): void {

@@ -17,7 +17,7 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
 {
     private const LIVE_URL = 'https://api.openprovider.eu/v1';
     private const SANDBOX_URL = 'https://api.sandbox.openprovider.nl/v1';
-    private const PRICE_SLICE = 25;
+    private const PRICE_SLICE = 75;
 
     public $config = [
         'username' => null,
@@ -221,7 +221,8 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         if ($tlds === []) {
             $offset = 0;
             do {
-                $page = $this->request('GET', '/tlds', ['status' => 'ACT', 'only_names' => 'true', 'limit' => 1000, 'offset' => $offset]);
+                // Not only_names: Openprovider refuses it with code 299 (GitHub #96); the plain list is the 1.0.63 request without prices.
+                $page = $this->request('GET', '/tlds', ['status' => 'ACT', 'limit' => 1000, 'offset' => $offset]);
                 $rows = (array) ($page['results'] ?? []);
                 foreach ($rows as $row) {
                     $tlds[] = '.' . strtolower(ltrim($row['name'], '.'));

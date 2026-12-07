@@ -103,6 +103,31 @@
                         </label>
                     </div>
                     {% endif %}
+                    {# ClientFence core patch: the help desk's ticket emails, as WHMCS's "No Autoresponder" and "Assigned Admin Users" (Support/TicketEmails.php). #}
+                    {% if helpdesk.sends_open_email is defined %}
+                    <div class="col-12">
+                        <label class="form-check form-switch form-switch-2 mb-0">
+                            <input name="sends_open_email" type="hidden" value="0">
+                            <input class="form-check-input" name="sends_open_email" type="checkbox" value="1"{% if helpdesk.sends_open_email %} checked{% endif %}>
+                            <span class="form-check-label">{{ 'Ticket opened email: email the client or guest when they open a ticket in this help desk'|trans }}</span>
+                        </label>
+                    </div>
+                    {% endif %}
+                    {% if helpdesk.staff_off is defined %}
+                    <div class="col-12">
+                        <label class="form-label d-block">{{ 'Assigned staff'|trans }}</label>
+                        <input type="hidden" name="staff[]" value="">
+                        <div class="d-flex flex-wrap gap-3">
+                            {% for id, name in admin.support_ticket_assignable_staff %}
+                            <label class="form-check mb-0">
+                                <input class="form-check-input" name="staff[]" type="checkbox" value="{{ id }}"{% if id not in helpdesk.staff_off %} checked{% endif %}>
+                                <span class="form-check-label">{{ name }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        <div class="form-text">{{ 'They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile.'|trans }}</div>
+                    </div>
+                    {% endif %}
                     <div class="col-lg-6">
                         <label class="form-label d-block">{{ 'Tickets Can Be Reopened?'|trans }}</label>
                         <div class="d-flex flex-wrap gap-3">

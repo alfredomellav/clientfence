@@ -90,6 +90,9 @@ final class TicketMerge
             $db->executeStatement('UPDATE support_ticket_note SET support_ticket_id = :master WHERE support_ticket_id IN (:ids)', ['master' => $masterId] + $list, $types);
             $db->executeStatement('UPDATE support_ticket_file SET ticket_id = :master WHERE ticket_id IN (:ids)', ['master' => $masterId] + $list, $types);
             $db->executeStatement('UPDATE support_ticket_author SET ticket_id = :master WHERE ticket_id IN (:ids)', ['master' => $masterId] + $list, $types);
+            $updateCc = self::isMysql($db) ? 'UPDATE IGNORE' : 'UPDATE OR IGNORE';
+            $db->executeStatement($updateCc . ' support_ticket_cc SET ticket_id = :master WHERE ticket_id IN (:ids)', ['master' => $masterId] + $list, $types);
+            $db->executeStatement('DELETE FROM support_ticket_cc WHERE ticket_id IN (:ids)', $list, $types);
             $db->executeStatement('UPDATE ' . MailImport::LOG_TABLE . ' SET ticket_id = :master WHERE ticket_id IN (:ids)', ['master' => $masterId] + $list, $types);
             // Tickets merged before into one of these now lead to the oldest.
             $db->executeStatement('UPDATE ' . self::TABLE . ' SET merged_into = :master WHERE merged_into IN (:ids)', ['master' => $masterId] + $list, $types);
@@ -141,10 +144,19 @@ final class TicketMerge
         $db = self::db($di);
         $moved = 0;
         try {
-            foreach (['support_ticket_message' => 'support_ticket_id', 'support_ticket_note' => 'support_ticket_id', 'support_ticket_file' => 'ticket_id', 'support_ticket_author' => 'ticket_id', MailImport::LOG_TABLE => 'ticket_id', TicketFeedback::RATINGS => 'ticket_id', TicketFeedback::FEEDBACK => 'ticket_id'] as $table => $column) {
+            foreach (['support_ticket_message' => 'support_ticket_id', 'support_ticket_note' => 'support_ticket_id', 'support_ticket_file' => 'ticket_id', 'support_ticket_author' => 'ticket_id', MailImport::LOG_TABLE => 'ticket_id', TicketFeedback::RATINGS => 'ticket_id', TicketFeedback::FEEDBACK => 'ticket_id', 'support_ticket_cc' => 'ticket_id'] as $table => $column) {
                 // An indexed join finds the few rows (usually none), so the cron never scans a table.
                 $pairs = $db->fetchAllNumeric("SELECT DISTINCT m.ticket_id, m.merged_into FROM " . self::TABLE . " m JOIN {$table} x ON x.{$column} = m.ticket_id");
                 foreach ($pairs as [$from, $to]) {
+                    if ($table === 'support_ticket_cc') {
+                        $moved += $db->transactional(static function (Connection $db) use ($from, $to): int {
+                            $update = self::isMysql($db) ? 'UPDATE IGNORE' : 'UPDATE OR IGNORE';
+                            $movedCc = $db->executeStatement($update . ' support_ticket_cc SET ticket_id = ? WHERE ticket_id = ?', [$to, $from]);
+
+                            return (int) $movedCc + (int) $db->delete('support_ticket_cc', ['ticket_id' => $from]);
+                        });
+                        continue;
+                    }
                     $moved += (int) $db->executeStatement("UPDATE {$table} SET {$column} = ? WHERE {$column} = ?", [(int) $to, (int) $from]);
                 }
             }

@@ -412,3 +412,22 @@ test('mailbox allowance reads a left-out mailboxes resource as 0 and one without
     'no total' => [[['name' => 'mailboxes', 'usage' => 0]], null],
     'a total' => [[['name' => 'mailboxes', 'usage' => 0, 'total' => 5]], 5],
 ]);
+
+// Some panel calls take a single JSON value as their body, not an object.
+test('a change sends an object, an empty object or a single value as its JSON body', function (mixed $body, string $sent): void {
+    $seen = null;
+    $api = new Api(new MockHttpClient(function (string $method, string $url, array $options) use (&$seen): MockResponse {
+        $seen = $options['body'];
+
+        return new MockResponse('{}');
+    }), 'https://panel.test', 'token');
+
+    $api->put('/orgs/B/thing', $body);
+
+    expect($seen)->toBe($sent);
+})->with([
+    'object' => [['a' => 1], '{"a":1}'],
+    'empty' => [[], '{}'],
+    'boolean' => [false, 'false'],
+    'string' => ['activate', '"activate"'],
+]);

@@ -30,8 +30,13 @@ use Symfony\Component\Filesystem\Filesystem;
  */
 class Pro
 {
-    /** The licence purchase page; null while sales are not open (the page shows "Coming soon"). */
-    public const BUY_URL = null;
+    /** The licence purchase page of each plan (the cf_freetrial promo gives the first month free). */
+    public const BUY_URLS = [
+        'pro' => 'https://my.cpfence.app/cart.php?a=add&pid=99&billingcycle=monthly&promocode=cf_freetrial',
+        'business' => 'https://my.cpfence.app/cart.php?a=add&pid=100&billingcycle=monthly&promocode=cf_freetrial',
+    ];
+    /** The sales page; each feature has its own section (#cloud-vps, #multi-brand, ...). */
+    public const SALES_URL = 'https://clientfence.com/pro/';
     public const SERVER = 'https://my.cpfence.app';
     /** The base64 Ed25519 public key of the archive signing key pair; empty refuses every install. */
     public const PUBLIC_KEY = 'BQj1SrrvzrCoCfqidSmsL4v4vufX3SnHKjuDFaTG0os=';
@@ -232,14 +237,23 @@ class Pro
         $available = array_filter((array) ($state['available']['modules'] ?? []), fn ($v, $name): bool => $this->isModuleName($name), ARRAY_FILTER_USE_BOTH);
         $modules = [];
         $usage = [];
+        $extension = $this->di['mod_service']('extension');
         foreach (array_unique([...$installed, ...array_keys($available)]) as $name) {
             $manifest = in_array($name, $installed, true) ? json_decode((string) @file_get_contents($this->root . '/modules/' . $name . '/manifest.json'), true) : null;
             $version = is_array($manifest) && is_string($manifest['version'] ?? null) ? $manifest['version'] : null;
             $newer = isset($available[$name]) && ($version === null || version_compare((string) $available[$name], $version, '>'));
+            // The module names its own staff page (admin_page, an admin path; routed only while the module is on); else its standard settings page (Module::hasSettingsPage()).
+            $page = is_string($manifest['admin_page'] ?? null) && preg_match('#\A[a-z0-9_-]+(/[a-z0-9_-]+)*\z#', $manifest['admin_page']) === 1
+                && $extension->isExtensionActive('mod', strtolower($name)) ? $manifest['admin_page']
+                : (is_file($this->root . '/modules/' . $name . '/templates/admin/mod_' . strtolower($name) . '_settings.html.twig') ? 'extension/settings/' . strtolower($name) : null);
             $modules[] = [
                 'name' => is_array($manifest) && is_string($manifest['name'] ?? null) ? $manifest['name'] : $name,
                 'version' => $version,
                 'available' => $newer ? (string) $available[$name] : null,
+                'page' => $version !== null ? $page : null,
+                'open' => ($manifest['admin_page_label'] ?? null) === 'open',
+                // A module set up per product has no page of its own: its guide (project_url) instead.
+                'guide' => $version !== null && $page === null && is_string($manifest['project_url'] ?? null) && str_starts_with($manifest['project_url'], 'https://') ? $manifest['project_url'] : null,
             ];
             $usage += $version !== null ? $this->usage($name) : [];
         }
@@ -266,7 +280,8 @@ class Pro
             'usage' => $usage,
             'installed' => $installed !== [],
             'update' => array_filter($modules, static fn (array $m): bool => $m['available'] !== null) !== [],
-            'buy_url' => self::BUY_URL,
+            'buy_urls' => self::BUY_URLS,
+            'sales_url' => self::SALES_URL,
         ];
     }
 

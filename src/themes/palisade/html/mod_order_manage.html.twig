@@ -3,7 +3,13 @@
    adds to the header and the panel with mod_service<type>_head.html.twig (`part`: meta, actions or manage).
    No Order Notes row: notes are staff notes. #}
 {% extends request.ajax ? "layout_blank.html.twig" : "layout_default.html.twig" %}
-{% set active_menu = 'services' %}
+{# A domain's page belongs to the Domains page while it is on (theme setting domains_page) and the user may see domains. #}
+{# Set here, before the layout runs (the layout reuses it): an authorized user's permissions. #}
+{% set clientfence_user = clientfence_user is defined ? clientfence_user : (client ? client.client_user_session : null) %}
+{% set cf_user = clientfence_user %}
+{% set in_domains = order.service_type == 'domain' and settings.domains_page|default('1') != '0' and (not cf_user or cf_user.owner or 'domains' in cf_user.permissions) %}
+{% set back_url = in_domains ? 'domains'|url : 'order/service'|url %}
+{% set active_menu = in_domains ? 'domains' : 'services' %}
 
 {% import "macro_functions.html.twig" as mf %}
 
@@ -13,7 +19,7 @@
 
 {% block body_class %}order-manage{% endblock %}
 {% block breadcrumb %}
-<li class="breadcrumb-item"><a href="{{ 'order/service'|url}}">{{ 'Services'|trans }}</a></li>
+<li class="breadcrumb-item"><a href="{{ back_url }}">{{ in_domains ? 'Domains'|trans : 'Services'|trans }}</a></li>
 <li class="breadcrumb-item active" aria-current="page">{{ order.title }}</li>
 {% endblock %}
 
@@ -55,7 +61,7 @@
 
 {% block content %}
 {# ClientFence core patch: a Back link to the list this page belongs to. #}
-<a class="bf-linkbtn" href="{{ 'order/service'|url }}"><span class="flip-rtl d-inline-block" aria-hidden="true">←</span> {{ 'Back'|trans }}</a>
+<a class="bf-linkbtn" href="{{ back_url }}"><span class="flip-rtl d-inline-block" aria-hidden="true">←</span> {{ 'Back'|trans }}</a>
     {# Inside the block: the layout sets clientfence_user (an authorized user's permissions). #}
     {% set open_invoice = can_renew and order.unpaid_invoice_id and (not clientfence_user or clientfence_user.owner or 'invoices' in clientfence_user.permissions) ? client.invoice_get_list({ 'id': order.unpaid_invoice_id, 'status': 'unpaid', 'per_page': 1 }).list|first : null %}
     {{ render_widgets('client.order.manage.content.start', { 'order': order }) }}

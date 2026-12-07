@@ -898,7 +898,8 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
             throw new InformationException('Invalid locale code: :code', [':code' => $client->getLang()]);
         }
         $client->setTimezone(i18n::validateTimezone($data['timezone'] ?? null));
-        $client->setCurrency($data['currency'] ?? null);
+        // ClientFence core patch: the New client form's empty choice is no currency, not '' (forum #201: the balance showed "¤0.00").
+        $client->setCurrency(($data['currency'] ?? null) ?: null);
 
         $client->setCustom1($data['custom_1'] ?? null);
         $client->setCustom2($data['custom_2'] ?? null);
@@ -940,6 +941,11 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
         $this->di['events_manager']->fire(['event' => 'onBeforeAdminCreateClient', 'params' => $eventParams]);
         // ClientFence core patch: a client can be in several groups (group_ids, Client/Groups.php); group_id alone is one.
         $groupIds = Groups::valid($this->di, (array) ($data['group_ids'] ?? [$data['group_id'] ?? null]));
+        // ClientFence core patch: a client made by staff on the primary site gets the default currency (forum #201); one
+        // made on another site (onKey()) gets none, so its first order or invoice picks it on that site.
+        if (empty($data['currency']) && \ClientFence\Site::current($this->di)->key === null) {
+            $data['currency'] = $this->di['mod_service']('currency')->getCurrencyRepository()->findDefault()?->getCode();
+        }
         $client = $this->createClient($data);
         $client->setClientGroupId($groupIds[0] ?? null);
         $this->di['em']->persist($client);
@@ -1055,18 +1061,26 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
             $email['code'] = 'mod_client_signup_admin';
             $email['hash'] = $this->createPasswordResetRequestForClient($client);
             $email['send_now'] = true;
+            // Customized copies may still test it; false hides their old link (the confirmation is its own email).
             $email['require_email_confirmation'] = false;
-
-            $config = $this->di['mod_config']('client');
-            if (isset($config['require_email_confirmation']) && $config['require_email_confirmation']) {
-                $email['require_email_confirmation'] = true;
-                $email['email_confirmation_link'] = $this->generateEmailConfirmationLink($clientId);
-            }
 
             $emailService = $this->di['mod_service']('email');
             $emailService->sendTemplate($email);
         } catch (\Exception $exc) {
             $this->di['logger']->setChannel('email')->error('Failed to send client welcome email', ['exception' => $exc->getMessage()]);
+        }
+        $this->sendRequiredEmailConfirmation($client);
+    }
+
+    /**
+     * ClientFence core patch: a client made by staff gets the separate confirmation email, as in WHMCS (forum #199),
+     * when the setting asks for one and the address is not confirmed yet.
+     */
+    public function sendRequiredEmailConfirmation(Client|\Model_Client $client): void
+    {
+        $approved = $client instanceof Client ? $client->getEmailApproved() : $client->email_approved;
+        if (!$approved && ($this->di['mod_config']('client')['require_email_confirmation'] ?? false)) {
+            $this->sendEmailConfirmationForClient($client);
         }
     }
 

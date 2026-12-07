@@ -753,7 +753,7 @@ test('checkoutCart returns array with expected keys', function (): void {
         ->toBe([['event' => 'onAfterOrderCreate', 'params' => ['id' => 99, 'client_id' => 0], 'isolated' => true], ['event' => 'onAfterOrderCreate', 'params' => ['id' => 100, 'client_id' => 0], 'isolated' => true]]);
 });
 
-test('checkout uses the offered category methods and the final balance to decide whether to take payment', function (int $total, float $credit, ?int $gatewayId, ?string $error): void {
+test('checkout uses the offered category methods and the final balance to decide whether to take payment', function (int $total, float $credit, array $categoryGateways, string $gatewayCurrency, ?int $gatewayId, ?string $error): void {
     $cart = createEntity(Cart::class, ['id' => 3, 'currency_id' => 2]);
     $client = createEntity(Client::class, ['id' => 9, 'currency' => 'USD']);
     $line = createEntity(CartProduct::class, ['id' => 13]);
@@ -766,7 +766,11 @@ test('checkout uses the offered category methods and the final balance to decide
     $service->allows('toApiArray')->andReturn(['items' => [$item], 'total' => $total]);
     $service->allows('getCartProducts')->andReturn([$line]);
     $service->allows('cartProductToApiArray')->andReturn($item);
-    $service->allows('cartCategoryGateways')->andReturn([8]);
+    if ($total > 0) {
+        $service->shouldReceive('cartCategoryGateways')->once()->andReturn($categoryGateways);
+    } else {
+        $service->shouldReceive('cartCategoryGateways')->never();
+    }
     $service->allows('isStockAvailable')->andReturn(true);
     $currencies = Mockery::mock(CurrencyRepository::class);
     $currencies->allows('find')->with(2)->andReturn(createEntity(Currency::class, ['code' => 'USD', 'conversion_rate' => 1.0]));
@@ -799,8 +803,9 @@ test('checkout uses the offered category methods and the final balance to decide
     $gateway = new Model_PayGateway();
     $gateway->loadBean(new Tests\Helpers\DummyBean());
     $gateway->id = 8;
+    $gateway->gateway = 'Stripe';
     $gateway->allow_single = true;
-    $gateway->accepted_currencies = '["EUR"]';
+    $gateway->accepted_currencies = json_encode([$gatewayCurrency]);
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->allows('wrapInTransaction')->andReturnUsing(fn (Closure $work) => $work());
     $em->allows('persist')->andReturnUsing(function (Order $order): void {
@@ -831,11 +836,15 @@ test('checkout uses the offered category methods and the final balance to decide
         expect($result[1])->toBe($total > 0 ? $invoice : null)
             ->and($result[1]?->gateway_id)->toBeNull();
     }
+    // Module tests are outside the Mockery integration of tests/Unit, so the call counts are checked here.
+    $service->mockery_verify();
+    $invoices->mockery_verify();
 })->with([
-    'no category method offered in the cart currency' => [100, 0.0, null, 'These products cannot be paid with the same payment method. Please order them separately.'],
-    'credit covers the final invoice balance despite a submitted gateway' => [100, 20.0, 8, null],
-    'free cart without a gateway' => [0, 0.0, null, null],
-    'forged gateway still refused on a free cart' => [0, 0.0, 99999999, 'Payment method not found'],
+    'paid cart with no shared category payment method' => [100, 0.0, [], 'USD', null, 'These products cannot be paid with the same payment method. Please order them separately.'],
+    'no category method offered in the cart currency' => [100, 0.0, [8], 'EUR', null, 'These products cannot be paid with the same payment method. Please order them separately.'],
+    'credit covers the final invoice balance despite a submitted gateway' => [100, 20.0, [8], 'EUR', 8, null],
+    'free cart without a gateway' => [0, 0.0, [], 'EUR', null, null],
+    'forged gateway still refused on a free cart' => [0, 0.0, [], 'EUR', 99999999, 'Payment method not found'],
 ]);
 
 test('bundled add-ons use the main cart product category', function (array $main, array $config): void {

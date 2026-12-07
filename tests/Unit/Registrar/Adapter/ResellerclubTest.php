@@ -119,6 +119,20 @@ test('a non-JSON response never logs the request URL, since it carries auth-user
         ->and($logged)->not->toContain('api-key');
 });
 
+test('a domain details reply stays out of the info log', function (): void {
+    $adapter = createResellerclubAdapter(new MockHttpClient([
+        new MockResponse('98765'),
+        new MockResponse('{"domsecret":"test-transfer-code"}'),
+    ]));
+    $logger = new Tests\Helpers\TestLogger();
+    $adapter->setLog($logger);
+
+    $adapter->getEpp(createResellerclubDomain());
+
+    $info = array_filter($logger->calls, fn (array $call): bool => $call['method'] === 'info');
+    expect(json_encode($info))->not->toContain('test-transfer-code');
+});
+
 test('a GET request never logs its auth-userid/api-key in the debug-level "API REQUEST" log', function (): void {
     // includeAuthorizationParams() appends auth-userid/api-key to every request, and GET requests
     // put them straight into the query string. _makeRequest() logs that query string at debug

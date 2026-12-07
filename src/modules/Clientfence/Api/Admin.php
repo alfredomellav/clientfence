@@ -377,7 +377,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $names = \ClientFence\Site::names($this->getDi());
 
-        return $names === [] ? [] : [\ClientFence\Site::PRIMARY => __trans('Primary site')] + $names;
+        return $names === [] ? [] : [\ClientFence\Site::PRIMARY => __trans('Main site')] + $names;
     }
 
     /**

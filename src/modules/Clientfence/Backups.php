@@ -447,10 +447,15 @@ final class Backups
             throw new InformationException('The folder :dir cannot be written by the web server user.', [':dir' => $dir]);
         }
         $real = realpath($dir);
-        foreach (array_filter([$_SERVER['DOCUMENT_ROOT'] ?? '', PATH_ROOT]) as $root) {
+        // Cron has no web root: a DOCUMENT_ROOT there, or one of "/", would flag every folder.
+        $roots = \ClientFence\Environment::isCLI() ? [PATH_ROOT] : [$_SERVER['DOCUMENT_ROOT'] ?? '', PATH_ROOT];
+        foreach (array_filter($roots) as $root) {
             $root = realpath((string) $root);
+            if ($root === '/' && realpath(PATH_ROOT) !== '/') {
+                continue;
+            }
             if ($real !== false && $root !== false && str_starts_with($real . '/', rtrim($root, '/') . '/')) {
-                throw new InformationException('The folder :dir is inside the website, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root.', [':dir' => $dir]);
+                throw new InformationException('The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root.', [':dir' => $dir, ':root' => $root]);
             }
         }
         // A web server that reaches the folder anyway gets nothing (Apache).

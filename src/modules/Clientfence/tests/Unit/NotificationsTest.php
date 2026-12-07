@@ -224,6 +224,8 @@ test('every kind has its own text and an unknown kind reads generic', function (
     expect(Notifications::text('ticket_escalated', ['id' => 5, 'rule' => 'No reply in 4 hours']))->toBe('Ticket #5 needs attention: No reply in 4 hours')
         ->and(Notifications::text('credit_added', ['amount' => '3.00 USD']))->toBe('3.00 USD was added to your account credit')
         ->and(Notifications::text('announcement', ['title' => 'Office closed']))->toBe('Announcement: Office closed')
+        ->and(Notifications::text('task_assigned', ['title' => 'Call the bank']))->toBe('A to-do task was assigned to you: Call the bank')
+        ->and(Notifications::text('reminder_due', ['title' => 'Call the bank']))->toBe('Reminder: Call the bank')
         ->and(Notifications::text('gone_kind', []))->toBe('Notification');
 });
 

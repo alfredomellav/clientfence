@@ -69,6 +69,27 @@ test('approveClientEmailByHash confirms the email the link was sent to', functio
     expect((int) $db->fetchOne('SELECT COUNT(*) FROM extension_meta'))->toBe(0);
 });
 
+test('the staff welcome email carries no confirmation link; the separate confirmation email follows when required', function (bool $required, bool $approved, int $confirmations): void {
+    $client = createEntity(ClientFence\Mod\Client\Entity\Client::class, ['id' => 5, 'email_approved' => $approved]);
+    $emailService = Mockery::mock(ClientFence\Mod\Email\Service::class);
+    $emailService->shouldReceive('sendTemplate')->once()
+        ->with(Mockery::on(fn (array $email): bool => $email['code'] === 'mod_client_signup_admin' && $email['require_email_confirmation'] === false && !isset($email['email_confirmation_link'])));
+
+    $service = Mockery::mock(ClientFence\Mod\Client\Service::class)->makePartial();
+    $service->shouldReceive('createPasswordResetRequestForClient')->andReturn('hash');
+    $service->shouldReceive('sendEmailConfirmationForClient')->times($confirmations)->with($client);
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $emailService);
+    $di['mod_config'] = $di->protect(fn (): array => ['require_email_confirmation' => $required]);
+    $service->setDi($di);
+
+    $service->sendAdminCreatedWelcomeEmailForClient($client);
+})->with([
+    'confirmation required' => [true, false, 1],
+    'address already confirmed' => [true, true, 0],
+    'confirmation off' => [false, false, 0],
+]);
+
 test('approveClientEmailByHash refuses a link sent before the email changed, an old link or one without an email', function (string $tokenEmail, int $age): void {
     [$service, $db] = confirmEmailService('victim@example.com', $tokenEmail === '' ? null : $tokenEmail, date('Y-m-d H:i:s', time() - $age));
 
@@ -913,6 +934,43 @@ test('isClientTaxable returns correct value', function ($getParamValueReturn, $t
     expect($result)->toEqual($expected);
 })->with('isClientTaxableProvider');
 
+test('adminCreateClient gives a client made by staff the default currency when none is chosen', function (array $data, ?string $saved, ?string $site = null): void {
+    $service = new ClientFence\Mod\Client\Service();
+    $eventManagerMock = Mockery::mock('ClientFence\EventManager');
+    $eventManagerMock->shouldReceive('fire');
+    $modMock = Mockery::mock(ClientFence\Module::class)->makePartial();
+    $modMock->shouldReceive('getConfig')->andReturn([]);
+    $modMock->shouldReceive('cannotRun')->andReturnNull();
+    $repo = Mockery::mock(ClientFence\Mod\Currency\Repository\CurrencyRepository::class);
+    $repo->shouldReceive('findDefault')->andReturn(createEntity(ClientFence\Mod\Currency\Entity\Currency::class, ['code' => 'EUR']));
+    $currencyService = Mockery::mock(ClientFence\Mod\Currency\Service::class);
+    $currencyService->shouldReceive('getCurrencyRepository')->andReturn($repo);
+
+    $di = container();
+    $di['events_manager'] = $eventManagerMock;
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['mod'] = $di->protect(fn (): Mockery\MockInterface => $modMock);
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $currencyService);
+    $di['password'] = Mockery::mock(ClientFence\PasswordManager::class)->shouldIgnoreMissing();
+    // ClientFence: $site set means a site module is switched on, and the client is made on that site ('' the primary).
+    $di['request_cache'] = new ArrayObject(['site.providers' => $site === null ? [] : ['shop']]);
+    $client = null;
+    $di['em']->shouldReceive('persist')->andReturnUsing(function (object $persisted) use (&$client): void {
+        $client ??= $persisted;
+    });
+    $service->setDi($di);
+
+    $create = fn (): int => $service->adminCreateClient(['password' => uniqid(), 'email' => 'test@unit.vm', 'first_name' => 'test', 'send_welcome_email' => false] + $data);
+    in_array($site, [null, ''], true) ? $create() : ClientFence\Site::within($di, new ClientFence\Site('https://shop.example.test/', 'shop.example.test', $site), $create);
+    expect($client->getCurrency())->toBe($saved);
+})->with([
+    'empty choice' => [['currency' => ''], 'EUR'],
+    'no currency sent' => [[], 'EUR'],
+    'a chosen currency' => [['currency' => 'USD'], 'USD'],
+    'site module, made on the primary site' => [[], 'EUR', ''],
+    'site module, made on a brand' => [[], null, 'shop/brand'],
+]);
+
 test('adminCreateClient returns int', function (): void {
     $service = new ClientFence\Mod\Client\Service();
 
@@ -921,6 +979,7 @@ test('adminCreateClient returns int', function (): void {
         'email' => 'test@unit.vm',
         'first_name' => 'test',
         'aid' => 'LEGACY-1001',
+        'currency' => 'USD',
     ];
 
     $eventManagerMock = Mockery::mock('ClientFence\EventManager');

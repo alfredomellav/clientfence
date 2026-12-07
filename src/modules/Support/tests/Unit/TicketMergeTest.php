@@ -20,6 +20,9 @@ function ticketMergeDb(): Connection
         'CREATE TABLE support_ticket_note (id INTEGER PRIMARY KEY, support_ticket_id INTEGER, note TEXT)',
         'CREATE TABLE support_ticket_file (id INTEGER PRIMARY KEY, ticket_id INTEGER, message_id INTEGER)',
         'CREATE TABLE support_ticket_author (message_id INTEGER PRIMARY KEY, ticket_id INTEGER)',
+        'CREATE TABLE support_ticket_message_rating (message_id INTEGER PRIMARY KEY, ticket_id INTEGER)',
+        'CREATE TABLE support_ticket_feedback (ticket_id INTEGER PRIMARY KEY)',
+        'CREATE TABLE support_ticket_cc (ticket_id INTEGER, email TEXT, created_at TEXT, PRIMARY KEY (ticket_id, email))',
         'CREATE TABLE support_ticket_secret (id INTEGER PRIMARY KEY, ticket_id INTEGER)',
         'CREATE TABLE support_ticket_secret_event (id INTEGER PRIMARY KEY, ticket_id INTEGER)',
         'CREATE TABLE support_mail_import (id INTEGER PRIMARY KEY, ticket_id INTEGER)',
@@ -68,6 +71,9 @@ test('tickets of one client merge into the oldest', function (): void {
     $di = ticketMergeContainer($db);
     $db->insert('support_ticket_secret', ['id' => 1, 'ticket_id' => 12]);
     $db->insert('support_ticket_secret_event', ['id' => 1, 'ticket_id' => 12]);
+    foreach ([[10, 'a@example.test'], [12, 'b@example.test'], [15, 'a@example.test']] as [$id, $address]) {
+        $db->insert('support_ticket_cc', ['ticket_id' => $id, 'email' => $address]);
+    }
 
     expect(TicketMerge::merge($di, ['15', 12, '10', 10], null, 3))->toBe(['id' => 10, 'merged' => [12, 15]]);
 
@@ -80,6 +86,7 @@ test('tickets of one client merge into the oldest', function (): void {
         ->and($db->fetchOne('SELECT support_ticket_id FROM support_ticket_note WHERE id = 1'))->toBe(10)
         ->and($db->fetchOne('SELECT ticket_id FROM support_ticket_file WHERE id = 1'))->toBe(10)
         ->and($db->fetchOne('SELECT ticket_id FROM support_ticket_author WHERE message_id = 104'))->toBe(10)
+        ->and($db->fetchAllNumeric('SELECT email, ticket_id FROM support_ticket_cc ORDER BY email'))->toBe([['a@example.test', 10], ['b@example.test', 10]])
         ->and($db->fetchOne('SELECT ticket_id FROM support_mail_import WHERE id = 1'))->toBe(10)
         ->and($db->fetchOne('SELECT COUNT(*) FROM support_ticket_secret'))->toBe(0)
         ->and($db->fetchOne('SELECT COUNT(*) FROM support_ticket_secret_event'))->toBe(0)
@@ -109,8 +116,12 @@ test('the sweep moves a reply saved for a merged ticket after its merge', functi
     $db->insert('support_ticket_message', ['id' => 200, 'support_ticket_id' => 12, 'content' => 'late', 'created_at' => '2026-10-07 10:00:00']);
     $db->insert('support_ticket_file', ['id' => 2, 'ticket_id' => 12, 'message_id' => 200]);
     $db->insert('support_ticket_author', ['message_id' => 200, 'ticket_id' => 12]);
+    foreach ([[10, 'a@example.test'], [12, 'a@example.test'], [12, 'b@example.test']] as [$id, $address]) {
+        $db->insert('support_ticket_cc', ['ticket_id' => $id, 'email' => $address]);
+    }
 
-    expect(TicketMerge::sweep($di))->toBe(3)
+    expect(TicketMerge::sweep($di))->toBe(5)
+        ->and($db->fetchAllNumeric('SELECT email, ticket_id FROM support_ticket_cc ORDER BY email'))->toBe([['a@example.test', 10], ['b@example.test', 10]])
         ->and($db->fetchOne('SELECT support_ticket_id FROM support_ticket_message WHERE id = 200'))->toBe(10)
         ->and($db->fetchOne('SELECT ticket_id FROM support_ticket_file WHERE id = 2'))->toBe(10)
         ->and($db->fetchOne('SELECT ticket_id FROM support_ticket_author WHERE message_id = 200'))->toBe(10)

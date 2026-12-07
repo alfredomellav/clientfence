@@ -36120,3 +36120,436 @@ msgstr "Trung tâm bảo mật cho khách hàng"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
 msgstr "Cung cấp cho mỗi khách hàng một bảng điều khiển bảo mật riêng trong khu vực khách hàng, dùng cPFence trên Enhance. Khách hàng có thể bật hoặc tắt tường lửa của trang web, xem các yêu cầu bị chặn, quét tìm mã độc và xem các tệp bị nhiễm hoặc bị cách ly. Nếu một quy tắc tường lửa chặn trang web của họ, họ có thể tắt quy tắc đó từ danh sách các quy tắc có thể tắt an toàn. Chỉ cần một cú nhấp để mở bảng điều khiển lưu lượng của họ trong LogSpot. Sắp có hỗ trợ cho các bảng điều khiển khác."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client App Manager"
+msgstr "Trình quản lý ứng dụng cho khách hàng"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard."
+msgstr "Cung cấp cho mỗi khách hàng một bảng điều khiển bảo mật riêng trong khu vực khách hàng, dùng cPFence trên Enhance. Khách hàng có thể bật hoặc tắt tường lửa của trang web, xem các yêu cầu bị chặn, quét tìm mã độc và xem các tệp bị nhiễm hoặc bị cách ly. Nếu một quy tắc tường lửa chặn trang web của họ, họ có thể tắt quy tắc đó từ danh sách các quy tắc có thể tắt an toàn. Chỉ cần một cú nhấp để mở bảng điều khiển lưu lượng của họ trong LogSpot."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Let clients install WordPress, Joomla, n8n and OpenClaw in a few clicks from the client area, then run their WordPress sites there: plugins and themes from the WordPress directory, users and passwords, maintenance mode, WordPress updates for every site at once, and one-click sign-in to WordPress admin. Works on Enhance."
+msgstr "Cho phép khách hàng cài đặt WordPress, Joomla, n8n và OpenClaw chỉ với vài cú nhấp từ khu vực khách hàng rồi quản lý các trang WordPress ngay tại đó. Khách hàng có thể quản lý plugin và giao diện từ thư mục WordPress, người dùng, mật khẩu và chế độ bảo trì, cập nhật WordPress cho tất cả các trang cùng lúc và đăng nhập trang quản trị WordPress bằng một cú nhấp. Hoạt động trên Enhance."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access."
+msgstr "Hosting chỉ dành cho email trên Enhance. Bán các gói có 1, 5 hoặc 10 hộp thư chẳng hạn. Khách hàng quản lý hộp thư, mật khẩu, chuyển tiếp và trả lời tự động trong khu vực khách hàng, rồi đọc thư qua webmail mà không cần truy cập bảng điều khiển."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website and the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a WAF rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "Cung cấp cho mỗi khách hàng một bảng điều khiển bảo mật riêng trong khu vực khách hàng, dùng cPFence trên Enhance. Khách hàng có thể xem trạng thái WAF của trang web và các yêu cầu mà WAF đã chặn, quét tìm mã độc và xem các tệp bị nhiễm hoặc bị cách ly. Nếu một quy tắc WAF chặn trang web của họ, họ có thể tắt quy tắc đó từ danh sách các quy tắc có thể tắt an toàn. Chỉ cần một cú nhấp để mở bảng điều khiển lưu lượng của họ trong LogSpot. Bạn chọn nội dung hiển thị trên từng sản phẩm."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website, run a malware scan and view infected and quarantined files. One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "Cung cấp cho mỗi khách hàng một bảng điều khiển bảo mật riêng trong khu vực khách hàng, dùng cPFence trên Enhance. Khách hàng có thể xem trạng thái WAF của trang web, quét tìm mã độc và xem các tệp bị nhiễm hoặc bị cách ly. Chỉ cần một cú nhấp để mở bảng điều khiển lưu lượng của họ trong LogSpot. Bạn chọn nội dung hiển thị trên từng sản phẩm."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/Service.php
+msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
+msgstr "Ngân hàng vẫn đang xử lý một khoản thanh toán cho hóa đơn này. Chỉ có thể xóa hóa đơn sau khi khoản thanh toán hoàn tất hoặc thất bại."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "Để bảo vệ quý khách, chúng tôi không hiển thị ở đây những email có liên kết đăng nhập hoặc xác nhận, chẳng hạn như email đặt lại mật khẩu hoặc xác nhận địa chỉ email."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "Tại đây, quý khách có thể xem các email chúng tôi đã gửi cho quý khách."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a reminder is due."
+msgstr "Nhận thông báo ở biểu tượng chuông và qua email khi đến giờ nhắc."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a task is assigned to you."
+msgstr "Nhận thông báo ở biểu tượng chuông và qua email khi bạn được giao việc."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "A to-do task was assigned to you: :title"
+msgstr "Bạn được giao một công việc: :title"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Assign a task to one staff member or to a whole staff group."
+msgstr "Giao việc cho một nhân viên hoặc cả nhóm nhân viên."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bulk domain editor"
+msgstr "Chỉnh sửa tên miền hàng loạt"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change many domain extensions and domains at once: registrar, prices and order settings of extensions; nameservers, lock and privacy of domains."
+msgstr "Thay đổi nhiều đuôi tên miền và tên miền cùng lúc: nhà đăng ký, giá và thiết lập đặt hàng cho đuôi tên miền, cùng máy chủ tên miền, khóa và quyền riêng tư cho tên miền."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change the nameservers, lock or privacy of many client domains in one step."
+msgstr "Thay đổi máy chủ tên miền, khóa hoặc quyền riêng tư của nhiều tên miền khách hàng trong một bước."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Keep your team’s work in one place. Hand each task to the right person and see at a glance what is done, what is waiting and what is late."
+msgstr "Tập trung công việc của nhóm vào một nơi. Giao từng việc cho đúng người và xem nhanh việc nào đã xong, đang chờ hoặc quá hạn."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so everyone knows who the task is for."
+msgstr "Liên kết khách hàng để mọi người biết công việc dành cho ai."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so the reminder says who it is about."
+msgstr "Liên kết khách hàng để lời nhắc cho biết khách hàng liên quan."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Never miss a follow-up, a renewal call or a promised check again."
+msgstr "Đừng bỏ lỡ lần liên hệ tiếp theo, cuộc gọi gia hạn hay việc kiểm tra đã hứa."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan staff work: create tasks, assign them to a staff member or a staff group, link a client, set start and end dates and a status, and get an alert when a task is assigned to you."
+msgstr "Lên kế hoạch làm việc cho nhân viên: tạo công việc, giao cho nhân viên hoặc nhóm nhân viên, liên kết khách hàng, đặt ngày bắt đầu, ngày kết thúc và trạng thái. Nhận thông báo khi bạn được giao việc."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Pro Tools"
+msgstr "Công cụ Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Raise or lower extension prices by a percentage, with a preview first."
+msgstr "Tăng hoặc giảm giá đuôi tên miền theo tỷ lệ phần trăm và xem trước thay đổi."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders"
+msgstr "Lời nhắc"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders for yourself, a staff member or a whole staff group."
+msgstr "Lời nhắc cho chính bạn, một nhân viên hoặc cả nhóm nhân viên."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Repeat daily, weekly or monthly, or snooze for an hour or a day."
+msgstr "Lặp lại hằng ngày, hằng tuần hoặc hằng tháng, hoặc hoãn một giờ hay một ngày."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Runs in the background, with a result for each domain; you can run the failed ones again with one click."
+msgstr "Các thay đổi chạy ngầm và hiển thị kết quả cho từng tên miền. Bạn có thể chạy lại các thao tác thất bại chỉ bằng một cú nhấp chuột."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Search, and download the list as a CSV file."
+msgstr "Tìm kiếm trong danh sách và tải xuống dưới dạng tệp CSV."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set reminders for yourself or your team and get an alert when one is due."
+msgstr "Đặt lời nhắc cho chính bạn hoặc nhóm và nhận thông báo khi đến giờ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set the registrar, prices and order settings of many domain extensions at once."
+msgstr "Đặt nhà đăng ký, giá và thiết lập đặt hàng cho nhiều đuôi tên miền cùng lúc."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Staff see their own and their group’s tasks; Super Administrators see them all."
+msgstr "Nhân viên xem được công việc của mình và của nhóm. Quản trị viên cấp cao xem được tất cả."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Start and end dates, with an Overdue tag when a task runs late."
+msgstr "Ngày bắt đầu và ngày kết thúc, kèm nhãn “Quá hạn” khi công việc trễ hạn."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Statuses (Pending, In progress, On hold, Completed) with status notes."
+msgstr "Các trạng thái (Đang chờ, Đang xử lý, Tạm dừng, Đã hoàn tất) kèm ghi chú trạng thái."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop opening domains one by one: pick many and change them together."
+msgstr "Chọn nhiều tên miền và thay đổi cùng lúc mà không cần mở từng tên miền."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "To-do tasks"
+msgstr "Việc cần làm"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Your open tasks counted on the menu, so nothing is forgotten."
+msgstr "Số công việc còn mở của bạn xuất hiện trên menu để bạn không bỏ sót việc nào."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "Lời nhắc: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Danh sách thời hạn đăng ký chính xác (tính bằng năm), cách nhau bằng dấu phẩy. Để trống để cho phép thời hạn tối thiểu và các thời hạn dài hơn mức đó 1, 2, 3 hoặc 4 năm, nhưng tổng thời hạn đăng ký không được vượt quá 10 năm."
+
+# To translate (tools/locales.py starter).
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid ":count day(s) left"
+msgstr "Còn :count ngày"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid ":count expiring within 30 days"
+msgstr ":count tên miền sẽ hết hạn trong vòng 30 ngày"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains."
+msgstr "Hiển thị trang Tên miền trong khu vực khách hàng và thẻ Tên miền trên bảng điều khiển. Tắt tùy chọn này nếu bạn không bán tên miền."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "A domain ordered with hosting still gets the hosting server's nameservers."
+msgstr "Tên miền đặt mua cùng dịch vụ lưu trữ vẫn sử dụng máy chủ tên miền của máy chủ lưu trữ."
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid "Active domains"
+msgstr "Tên miền đang hoạt động"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Add or edit contacts"
+msgstr "Thêm hoặc chỉnh sửa liên hệ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All TLDs"
+msgstr "Tất cả tên miền cấp cao nhất (TLD)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All statuses"
+msgstr "Tất cả trạng thái"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact"
+msgstr "Liên hệ WHOIS mặc định"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact saved."
+msgstr "Đã lưu liên hệ WHOIS mặc định."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers"
+msgstr "Máy chủ tên miền mặc định"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers saved."
+msgstr "Đã lưu máy chủ tên miền mặc định."
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "Domains are listed on their own page."
+msgstr "Danh sách tên miền nằm trên một trang riêng."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expired :count day(s) ago"
+msgstr "Đã hết hạn :count ngày trước"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expires today"
+msgstr "Hết hạn hôm nay"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Invalid nameserver hostname"
+msgstr "Tên máy chủ của máy chủ tên miền không hợp lệ"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "My account profile"
+msgstr "Hồ sơ tài khoản của tôi"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Name (A-Z)"
+msgstr "Tên (A-Z)"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Nameserver 1 and nameserver 2 are required"
+msgstr "Phải nhập cả máy chủ tên miền 1 và máy chủ tên miền 2"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New domain registrations use these nameservers. Leave them all empty to use ours."
+msgstr "Tên miền đăng ký mới sẽ sử dụng các máy chủ tên miền này. Để trống tất cả các trường nếu bạn muốn sử dụng máy chủ tên miền của chúng tôi."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New registrations and transfers use your default WHOIS contact, or your account profile when none is set."
+msgstr "Khi đăng ký mới hoặc chuyển tên miền, hệ thống sẽ sử dụng liên hệ WHOIS mặc định của bạn. Nếu bạn chưa chọn liên hệ, hệ thống sẽ sử dụng hồ sơ tài khoản của bạn."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "No domains match these filters."
+msgstr "Không có tên miền nào phù hợp với các bộ lọc này."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (high to low)"
+msgstr "Giá (từ cao đến thấp)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (low to high)"
+msgstr "Giá (từ thấp đến cao)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Recently registered"
+msgstr "Đăng ký gần đây"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Register a domain"
+msgstr "Đăng ký tên miền"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Registered :date"
+msgstr "Ngày đăng ký: :date"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Search domains"
+msgstr "Tìm kiếm tên miền"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Show all domains"
+msgstr "Hiển thị tất cả tên miền"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "Show the Domains page"
+msgstr "Hiển thị trang Tên miền"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Showing :from to :to of :total domains"
+msgstr "Hiển thị từ :from đến :to trong tổng số :total tên miền"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Sort by"
+msgstr "Sắp xếp theo"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Time left in this period"
+msgstr "Thời gian còn lại trong kỳ này"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "View domains"
+msgstr "Xem tên miền"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "WHOIS profiles"
+msgstr "Hồ sơ WHOIS"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no contacts yet."
+msgstr "Bạn chưa có liên hệ nào."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no domains yet."
+msgstr "Bạn chưa có tên miền nào."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
+msgstr "Tất cả tên miền của bạn ở cùng một nơi. Chọn một tên miền để quản lý máy chủ tên miền, liên hệ và việc gia hạn."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Nhân viên được phân công"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Những nhân viên này nhận email về phiếu hỗ trợ mới và phản hồi của khách hàng tại bộ phận hỗ trợ này. Nếu phiếu đã được giao cho một nhân viên, chỉ người đó nhận được email khi có phản hồi. Nhân viên cũng cần có quyền xem phiếu hỗ trợ và có thể tắt email về phiếu hỗ trợ trong hồ sơ của mình."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "Email về phiếu hỗ trợ: gửi email cho tôi khi có phiếu hỗ trợ mới hoặc phản hồi của khách hàng tại các bộ phận hỗ trợ của tôi"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "Email về phiếu hỗ trợ: gửi email cho nhân viên này khi có phiếu hỗ trợ mới hoặc phản hồi của khách hàng tại các bộ phận hỗ trợ của họ"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "Email xác nhận mở phiếu hỗ trợ: gửi email cho khách hàng hoặc khách vãng lai khi họ mở phiếu tại bộ phận hỗ trợ này"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned :count of the :total :controller rows in one list call."
+msgstr "Trong một lần lấy danh sách, HostFact đã trả về :count trong tổng số :total dòng của :controller."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Dùng thử miễn phí"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr "Hướng dẫn"
+
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr "Trang web chính"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
+msgstr "Chúng tôi không bao giờ gửi mật khẩu qua email. Quý khách vui lòng đăng nhập vào khu vực khách hàng để quản lý tài khoản."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
+msgstr "Tối đa bằng giới hạn của tài khoản"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Quản lý tài khoản"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "Cảm ơn quý khách đã chọn %company%. Tài khoản %title% của quý khách đã được thiết lập. Email này có mọi thông tin quý khách cần để bắt đầu sử dụng: vui lòng lưu lại để tham khảo."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Tài khoản của quý khách đã sẵn sàng"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Tài khoản của quý khách đã được thiết lập và sẵn sàng sử dụng."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
+msgstr "Tên miền này chưa có nhà đăng ký. Vui lòng chọn một nhà đăng ký trong trường “Nhà đăng ký” của tên miền trước."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "Thư mục :dir nằm bên trong thư mục :root của website, nơi nó có thể bị tải xuống; hãy đặt CLIENTFENCE_BACKUP_DIR thành thư mục nằm ngoài web root."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Mỗi phiếu yêu cầu có thể có tối đa 20 người nhận bản sao."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "CC"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Người nhận bản sao"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Chưa có người nhận bản sao."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Chỉ có thể thêm người nhận bản sao vào phiếu yêu cầu của khách hàng."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "Phân tách các địa chỉ email bằng dấu phẩy. Người nhận tại các địa chỉ này sẽ nhận được email thông báo mở phiếu yêu cầu và các phản hồi của chúng tôi. Họ có thể trả lời qua email."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "Phân tách các địa chỉ email bằng dấu phẩy. Người nhận tại các địa chỉ này sẽ nhận được email thông báo mở phiếu yêu cầu và các phản hồi của nhân viên. Họ có thể trả lời qua email."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Vui lòng nhập địa chỉ email hợp lệ cho người nhận bản sao."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Chủ phiếu yêu cầu đã nhận được các email này."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Người nhận tại các địa chỉ này sẽ nhận được email thông báo mở phiếu yêu cầu và các phản hồi của chúng tôi. Họ có thể trả lời qua email."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Địa chỉ này thuộc về bộ phận hỗ trợ hoặc một nhân viên nên không thể thêm vào danh sách người nhận bản sao."

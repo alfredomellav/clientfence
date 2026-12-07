@@ -154,8 +154,10 @@
                             </select>
                         </div>
                         <div class="col-sm-6">
+                            {# ClientFence core patch: the default currency is preselected; with a site module the first invoice takes the site's default (Invoice/Service.php). #}
+                            {% set sites = admin.clientfence_sites %}
                             <label class="form-label" for="new-client-currency">{{ 'Currency'|trans }}</label>
-                            {{ mf.selectbox('currency', guest.currency_get_pairs, request.currency, 0, 'Select Currency'|trans, 'new-client-currency') }}
+                            {{ mf.selectbox('currency', guest.currency_get_pairs, request.currency|default(sites is empty ? default_currency : ''), 0, 'Select Currency'|trans, 'new-client-currency') }}
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label" for="new-client-language">{{ 'Language'|trans }}</label>
@@ -167,7 +169,6 @@
                             </select>
                         </div>
                         {# ClientFence core patch: the client's site, only with a site module (Client\Api\Admin::create() `site`). #}
-                        {% set sites = admin.clientfence_sites %}
                         {% if sites is not empty %}
                         <div class="col-sm-6">
                             <label class="form-label" for="new-client-site">{{ 'Site'|trans }}</label>

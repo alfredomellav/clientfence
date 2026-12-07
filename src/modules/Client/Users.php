@@ -123,6 +123,7 @@ final class Users
         'serviceapikey' => ['reset' => 'manageproducts', 'update_ips' => 'manageproducts', 'ip_add' => 'manageproducts', 'ip_remove' => 'manageproducts', 'ip_request_withdraw' => 'manageproducts'],
         'servicecustom' => ['call' => 'manageproducts'],
         'servicedomain' => [
+            'get_list' => 'domains', 'stats' => 'domains', 'nameservers_get' => 'domains', 'nameservers_set' => 'managedomains',
             'sync' => 'domains', 'update_nameservers' => 'managedomains', 'update_contacts' => 'managedomains',
             'enable_privacy_protection' => 'managedomains', 'disable_privacy_protection' => 'managedomains',
             'get_transfer_code' => 'managedomains', 'lock' => 'managedomains', 'unlock' => 'managedomains',
@@ -141,7 +142,7 @@ final class Users
         'support' => [
             // Help desk names: the service page's request forms list them while it renders.
             'ticket_get_list' => 'tickets', 'ticket_get' => 'tickets', 'helpdesk_get_pairs' => '*',
-            'ticket_create' => 'tickets', 'ticket_reply' => 'tickets', 'ticket_close' => 'tickets',
+            'ticket_create' => 'tickets', 'ticket_reply' => 'tickets', 'ticket_close' => 'tickets', 'ticket_cc_set' => 'tickets',
             // Ticket attachments (Support/TicketFiles.php).
             'ticket_file_upload' => 'tickets', 'ticket_file_discard' => 'tickets',
             // ClientFence core patch: authorized users need tickets permission for ticket secrets.
@@ -526,9 +527,15 @@ final class Users
         if (!self::allows($context, 'products')) {
             $result['orders'] = null;
             $result['recent_orders'] = [];
+            $result['recent_services'] = [];
         }
-        foreach ($result['recent_orders'] as $key => $order) {
-            $result['recent_orders'][$key]['client'] = self::trimProfile($context, $order['client']);
+        if (!self::allows($context, 'domains')) {
+            $result['domains'] = null;
+        }
+        foreach (['recent_orders', 'recent_services'] as $list) {
+            foreach ($result[$list] ?? [] as $key => $order) {
+                $result[$list][$key]['client'] = self::trimProfile($context, $order['client']);
+            }
         }
 
         return $result;
@@ -719,6 +726,17 @@ final class Users
         return $result;
     }
 
+    public static function replyAuthor(\Pimple\Container $di): ?string
+    {
+        $context = self::context($di);
+        if ($context === null) {
+            return null;
+        }
+        $name = trim($context['first_name'] . ' ' . $context['last_name']) ?: $context['email'];
+
+        return $name . ' (' . __trans('authorized user') . ')';
+    }
+
     /**
      * Records the signed-in user as the author of the newest client message of a ticket
      * (Service::onAfterClientOpenTicket and onAfterClientReplyTicket). Owner sessions record
@@ -760,20 +778,22 @@ final class Users
             return $ticket;
         }
         try {
-            $names = $di['em']->getConnection()->fetchAllKeyValue(
-                'SELECT message_id, name FROM support_ticket_author WHERE ticket_id = ? AND message_id IN (' . implode(',', $ids) . ')',
+            $names = $di['em']->getConnection()->fetchAllAssociativeIndexed(
+                'SELECT message_id, name, user_id FROM support_ticket_author WHERE ticket_id = ? AND message_id IN (' . implode(',', $ids) . ')',
                 [(int) ($ticket['id'] ?? 0)]
             );
         } catch (\Throwable) {
             return $ticket;
         }
         foreach ($ticket['messages'] as $i => $message) {
-            $name = $names[(int) ($message['id'] ?? 0)] ?? null;
-            if ($name === null || ($message['author']['role'] ?? '') !== 'client') {
+            $row = $names[(int) ($message['id'] ?? 0)] ?? null;
+            if ($row === null || ($message['author']['role'] ?? '') !== 'client') {
                 continue;
             }
-            $ticket['messages'][$i]['author']['name'] = $staff ? $name . ' (' . __trans('authorized user') . ')' : $name;
-            $ticket['messages'][$i]['author']['clientfence_user'] = true;
+            // User 0: a ticket CC recipient's email reply (TicketCc), not an authorized user.
+            $cc = (int) $row['user_id'] === 0;
+            $ticket['messages'][$i]['author']['name'] = $staff ? $row['name'] . ' (' . ($cc ? __trans('CC') : __trans('authorized user')) . ')' : $row['name'];
+            $ticket['messages'][$i]['author'][$cc ? 'cc' : 'clientfence_user'] = true;
         }
 
         return $ticket;
@@ -1273,6 +1293,11 @@ final class Users
         \ClientFence\Mod\Invoice\Receipts::forgetClient($clientId);
         try {
             $db = $di['em']->getConnection();
+            try {
+                $db->executeStatement('DELETE FROM support_ticket_cc WHERE ticket_id IN (SELECT id FROM support_ticket WHERE client_id = ?)', [$clientId]);
+            } catch (\Doctrine\DBAL\Exception\TableNotFoundException) {
+                // An install awaiting its update has no ticket CCs yet.
+            }
             $users = $db->fetchFirstColumn('SELECT user_id FROM client_user_account WHERE client_id = ?', [$clientId]);
             $db->delete('client_user_account', ['client_id' => $clientId]);
             $db->delete('client_user_invite', ['client_id' => $clientId]);

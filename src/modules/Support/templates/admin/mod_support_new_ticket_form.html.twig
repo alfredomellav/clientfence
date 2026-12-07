@@ -48,6 +48,12 @@
                             {{ mf.selectbox('site', bf_ticket_sites, '', 0, 'The client\'s site'|trans, 'new-client-ticket-site') }}
                         </div>
                         {% endif %}
+                        {# ClientFence core patch: optional CC recipients, sent the ticket opened email (Support/TicketCc). #}
+                        <div class="col-12">
+                            <label class="form-label" for="new-client-ticket-cc">{{ 'CC Recipients'|trans }}</label>
+                            <input class="form-control" type="text" id="new-client-ticket-cc" name="cc" dir="ltr" inputmode="email" autocomplete="off">
+                            <small class="form-hint">{{ 'Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email.'|trans }}</small>
+                        </div>
                         <div class="col-12">
                             <label class="form-label" for="new-client-ticket-message">{{ 'Message'|trans }}</label>
                             <textarea class="form-control" name="content" rows="10" required id="new-client-ticket-message"

@@ -298,7 +298,7 @@ LOCK TABLES `setting` WRITE;
 -- ClientFence core patch: fresh installs include the hosting panel subscription column.
 INSERT INTO `setting` (`id`, `param`, `value`, `public`, `category`, `hash`, `created_at`, `updated_at`)
 VALUES
-	(1,'last_patch','136',0,NULL,NULL,NOW(),NOW()),
+	(1,'last_patch','138',0,NULL,NULL,NOW(),NOW()),
 	(2,'company_name','Company Name',0,NULL,NULL,NOW(),NOW()),
 	(3,'company_email','support@yourcompany.com',0,NULL,NULL,NOW(),NOW()),
 	(4,'company_signature','ClientFence - Client Management, Invoicing and Support Software',0,NULL,NULL,NOW(),NOW()),
@@ -344,7 +344,7 @@ VALUES
 	-- ClientFence core patch: fresh installs include the number series migration.
 	-- ClientFence core patch: fresh installs include the notice and email log site migration.
 	-- ClientFence core patch: fresh installs include the separate accounts email migration.
-	(33,'clientfence_patch','32',0,NULL,NULL,NOW(),NOW()),
+	(33,'clientfence_patch','33',0,NULL,NULL,NOW(),NOW()),
 	(34,'clientfence_setup','pending',0,NULL,NULL,NOW(),NOW()),
 	(35,'invoice_series_paid','CF',0,NULL,NULL,NOW(),NOW()),
 	(36,'migrations_servicednshosting','1',0,NULL,NULL,NOW(),NOW());

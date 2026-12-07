@@ -3007,6 +3007,10 @@ class Service implements InjectionAwareInterface
             }
             throw new InformationException('A paid or refunded invoice cannot be deleted. Refund it instead.');
         }
+        // ClientFence core patch: a clearing debit still needs its invoice when the bank confirms payment.
+        if (PendingPayments::forInvoice($this->di, (int) $model->id) !== null) {
+            throw new InformationException('A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails.');
+        }
         $this->di['events_manager']->fire(['event' => 'onBeforeAdminInvoiceDelete', 'params' => ['id' => $model->id]]);
 
         $id = $model->id;
@@ -3847,8 +3851,16 @@ class Service implements InjectionAwareInterface
 
     public function generateFundsInvoice(\Model_Client $client, $amount)
     {
-        if (!$client->currency) {
-            throw new InformationException('You must have at least one active order before you can add funds so you cannot proceed at the current time!');
+        $newCurrency = !$client->currency;
+        if ($newCurrency) {
+            // ClientFence core patch: a first top-up gives a primary-site client the default currency, as a first invoice does
+            // (forum #201), on the primary site only; elsewhere it is refused, so the first order picks it on that site.
+            $primary = \ClientFence\Site::current($this->di)->key === null && \ClientFence\Site::storedKey($this->di, 'client', (int) $client->id) === null;
+            $default = $primary ? $this->di['mod_service']('currency')->getCurrencyRepository()->findDefault() : null;
+            if (!$default instanceof Currency) {
+                throw new InformationException('You must have at least one active order before you can add funds so you cannot proceed at the current time!');
+            }
+            $client->currency = $default->getCode();
         }
 
         if (!$this->isFundsEnabled()) {
@@ -3874,7 +3886,10 @@ class Service implements InjectionAwareInterface
         $proforma->updated_at = date('Y-m-d H:i:s');
         // ClientFence core patch: saved, numbered and given its line in one transaction: a number that cannot be taken
         // (ClientFence\NumberSeries) leaves no approved invoice without a number or line in the client's list.
-        $this->di['db']->transaction(function () use ($proforma, $amount): void {
+        $this->di['db']->transaction(function () use ($proforma, $amount, $client, $newCurrency): void {
+            if ($newCurrency) {
+                $this->di['db']->store($client);
+            }
             $this->di['db']->store($proforma);
             $this->setInvoiceDefaults($proforma);
             $this->di['mod_service']('Invoice', 'InvoiceItem')->generateForAddFunds($proforma, $amount);

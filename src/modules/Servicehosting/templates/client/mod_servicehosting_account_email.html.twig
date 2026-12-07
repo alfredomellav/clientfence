@@ -53,7 +53,7 @@
             <span class="clientfence-hosting-tile-icon" data-row-icon><svg class="icon icon-sm" aria-hidden="true"><use href="#mail"/></svg></span>
             <div class="min-w-0 flex-grow-1">
                 <div class="d-flex flex-wrap align-items-center gap-2">
-                    <span class="clientfence-email-address text-truncate"><bdi dir="ltr" data-row-address></bdi></span>
+                    <span class="clientfence-email-address text-truncate" dir="ltr"><bdi data-row-address></bdi></span>
                     <span class="badge text-bg-secondary" data-row-badge="forwarder" hidden>{{ 'Forwarder'|trans }}</span>
                     <span class="badge text-bg-info" data-row-badge="catch_all" hidden>{{ 'Catch-all'|trans }}</span>
                     <span class="badge text-bg-danger" data-row-badge="status" hidden>{{ 'Suspended'|trans }}</span>
@@ -115,7 +115,7 @@
             </div>
             <div class="mb-3">
                 <label class="form-label" for="clientfence-email-quota">{{ 'Mailbox size (MB)'|trans }}</label>
-                <input type="number" class="form-control" id="clientfence-email-quota" name="quota_mb" min="1" max="1000000" step="1" placeholder="{{ 'No limit'|trans }}">
+                <input type="number" class="form-control" id="clientfence-email-quota" name="quota_mb" min="1" max="1000000" step="1" placeholder="{{ 'Up to the account\'s limit'|trans }}">
                 {# Datandes: on a mail-only product the size is the product's (`mailbox_quota_mb` of servicehosting/emails) and at most that. #}
                 <div class="form-text" data-quota-note hidden></div>
             </div>
@@ -142,7 +142,7 @@
         <p class="mb-3"><bdi dir="ltr" data-address></bdi></p>
         <div class="mb-3" data-mailbox-only>
             <label class="form-label" for="clientfence-email-edit-quota">{{ 'Mailbox size (MB)'|trans }}</label>
-            <input type="number" class="form-control" id="clientfence-email-edit-quota" name="quota_mb" min="1" max="1000000" step="1" placeholder="{{ 'No limit'|trans }}">
+            <input type="number" class="form-control" id="clientfence-email-edit-quota" name="quota_mb" min="1" max="1000000" step="1" placeholder="{{ 'Up to the account\'s limit'|trans }}">
             <div class="form-text" data-quota-note hidden></div>
             <div class="form-text" data-used></div>
         </div>

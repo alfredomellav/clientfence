@@ -57,6 +57,7 @@ final class Migrations
         30 => 'm30NameserverFive',
         31 => 'm31CategoryStore',
         32 => 'm32CategoryGateways',
+        33 => 'm33TicketCc',
     ];
 
     public static function latest(): int
@@ -545,6 +546,14 @@ final class Migrations
         $columns = $db->createSchemaManager()->listTableColumns('product_category');
         if (!isset($columns['gateways'])) {
             $db->executeStatement('ALTER TABLE product_category ADD COLUMN gateways mediumtext DEFAULT NULL');
+        }
+    }
+
+    /** 33: support_ticket_cc (Support/TicketCc.php), before a ticket is opened with CC recipients. */
+    private static function m33TicketCc(\Pimple\Container $di): void
+    {
+        if (!$di['dbal']->createSchemaManager()->tablesExist(['support_ticket_cc'])) {
+            $di['dbal']->executeStatement(Service::tables()['support_ticket_cc']);
         }
     }
 }

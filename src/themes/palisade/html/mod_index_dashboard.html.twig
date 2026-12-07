@@ -127,12 +127,15 @@
     {# Sections are null when an authorized user's permissions do not show them (ClientFence). #}
     <div class="row g-3 mb-4">
         {% if dashboard.orders is not null %}
+        {# With the Domains page on (and the user may see domains), the Services list leaves domains out, so this card and Recent services do too. #}
+        {% set domains_on = settings.domains_page|default('1') != '0' and dashboard.domains|default(null) is not null %}
+        {% set own_domains = domains_on ? dashboard.domains : { active: 0, total: 0 } %}
         <div class="col-6 col-xl-3">
             <a class="stat-card d-block" href="{{ 'order/service'|url }}">
                 <span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#server"/></svg></span>
                 <div class="stat-label">{{ 'Active services'|trans }}</div>
-                <div class="stat-value">{{ dashboard.orders.active }}</div>
-                <div class="stat-meta">{{ ':count in total'|trans({ ':count': dashboard.orders.total }) }}</div>
+                <div class="stat-value">{{ dashboard.orders.active - own_domains.active }}</div>
+                <div class="stat-meta">{{ ':count in total'|trans({ ':count': dashboard.orders.total - own_domains.total }) }}</div>
             </a>
         </div>
         {% endif %}
@@ -156,7 +159,21 @@
             </a>
         </div>
         {% endif %}
-        {% if dashboard.orders is not null %}
+        {# Theme setting "Show the Domains page" (on unless '0'): a Domains card instead of "Expiring soon"; null while the user may not see domains. #}
+        {% if settings.domains_page|default('1') != '0' and dashboard.domains|default(null) is not null %}
+        <div class="col-6 col-xl-3">
+            <a class="stat-card d-block{% if dashboard.domains.expiring > 0 %} is-alert{% endif %}" href="{{ 'domains'|url }}">
+                <span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#world-plus"/></svg></span>
+                <div class="stat-label">{{ 'Active domains'|trans }}</div>
+                <div class="stat-value">{{ dashboard.domains.active }}</div>
+                {% if dashboard.domains.expiring > 0 %}
+                    <div class="stat-meta is-warn">{{ ':count expiring within 30 days'|trans({ ':count': dashboard.domains.expiring }) }}</div>
+                {% else %}
+                    <div class="stat-meta">{{ ':count in total'|trans({ ':count': dashboard.domains.total }) }}</div>
+                {% endif %}
+            </a>
+        </div>
+        {% elseif dashboard.orders is not null %}
         <div class="col-6 col-xl-3">
             <a class="stat-card d-block{% if dashboard.orders.expiring > 0 %} is-alert{% endif %}" href="{{ 'order/service'|url }}">
                 <span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#alert-triangle"/></svg></span>
@@ -176,9 +193,10 @@
                     <h2>{{ 'Recent services'|trans }}</h2>
                     <a class="btn btn-sm btn-outline-secondary" href="{{ 'order/service'|url }}">{{ 'View all'|trans }}</a>
                 </div>
-                {% if dashboard.recent_orders %}
+                {% set recent_orders = domains_on ? dashboard.recent_services|default([]) : dashboard.recent_orders %}
+                {% if recent_orders %}
                     <div>
-                        {% for order in dashboard.recent_orders %}
+                        {% for order in recent_orders %}
                             <a class="list-row" href="{{ "order/service/manage/#{order.id}"|url }}">
                                 <div class="min-w-0">
                                     <div class="list-row-title text-truncate">{{ order.title|truncate(48) }}</div>

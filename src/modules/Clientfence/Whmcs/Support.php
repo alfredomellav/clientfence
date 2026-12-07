@@ -7,6 +7,7 @@ namespace ClientFence\Mod\Clientfence\Whmcs;
 use ClientFence\Mod\Support\HiddenHelpdesks;
 use ClientFence\Mod\Support\HiddenKbCategories;
 use ClientFence\Sanitizer\BrowserHtmlSanitizer;
+use ClientFence\Mod\Support\TicketCc;
 use ClientFence\Mod\Support\TicketFeedback;
 use ClientFence\Mod\Support\TicketFiles;
 use ClientFence\Mod\Support\TicketMerge;
@@ -90,6 +91,9 @@ final class Support
      * @param string                                      $files        this install's ticket files folder
      * @param int                                         $keepDays     its "Keep ticket files" days (0: kept)
      */
+    /** @var list<string>|null staff and help desk addresses, read once */
+    private ?array $ownEmails = null;
+
     public function __construct(
         private readonly Source $source,
         private readonly Connection $db,
@@ -496,8 +500,21 @@ final class Support
         if ($assigned !== null) {
             $this->db->insert('support_ticket_assignment', ['ticket_id' => $id, 'admin_id' => $assigned, 'assigned_by' => null, 'assigned_at' => $created]);
         }
-        if (trim((string) ($row['cc'] ?? '')) !== '') {
-            $this->warn(sprintf('Ticket #%d had CC recipients in WHMCS; ClientFence tickets have none, so they no longer get its replies.', $id));
+        $cc = array_map('trim', explode(',', strtolower((string) ($row['cc'] ?? ''))));
+        $cc = array_diff(array_unique($cc), ['', strtolower(trim((string) ($client['email'] ?? '')))]);
+        if ($clientId === null && $cc !== []) {
+            $this->warn(sprintf('Ticket #%d is a guest ticket; its CC recipients were not imported.', $id));
+        } else {
+            // Staff and help desk addresses are never CC recipients (TicketCc::addresses()).
+            $this->ownEmails ??= $this->db->fetchFirstColumn('SELECT LOWER(email) FROM admin UNION SELECT LOWER(email) FROM support_helpdesk WHERE email IS NOT NULL UNION SELECT LOWER(username) FROM support_helpdesk_mail');
+            $valid = array_filter($cc, fn (string $address): bool => filter_var($address, FILTER_VALIDATE_EMAIL) !== false && !in_array($address, $this->ownEmails, true));
+            $valid = array_slice($valid, 0, TicketCc::MAX_RECIPIENTS);
+            foreach ($valid as $address) {
+                $this->db->insert('support_ticket_cc', ['ticket_id' => $id, 'email' => $address, 'created_at' => $created]);
+            }
+            if (count($valid) < count($cc)) {
+                $this->warn(sprintf('Ticket #%d: some CC recipients were invalid, staff or help desk addresses, or over the limit of 20.', $id));
+            }
         }
         if ((string) ($row['tid'] ?? '') !== '' && (string) $row['tid'] !== (string) $id) {
             $this->warn(sprintf('Ticket #%d was numbered %s in WHMCS; it is #%d now.', $id, $row['tid'], $id));

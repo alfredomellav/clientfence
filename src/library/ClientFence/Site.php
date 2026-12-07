@@ -190,6 +190,8 @@ use Symfony\Component\HttpFoundation\Response;
  * view the client's site or one of its orders, invoices, quotes or tickets. Calls that work on every site at once
  * (exports, reports, API logs, carts, mass mail, the accounting sync, batch jobs) and over a client's whole account (the
  * statement, the privacy export) are refused to staff with a site closed to them. The staff permissions apply as well.
+ * A staff email about one record goes only to the staff who may view it (`to_staff_record` of
+ * Email\Service::sendTemplate()), as it carries the record out of the portal.
  */
 final readonly class Site
 {
@@ -555,7 +557,7 @@ final readonly class Site
                 $key = $keys[(int) $row['id']] ?? null;
                 $rows[$i]['site'] = is_string($key) ? $key : null;
                 // A key no module names now (switched off) is shown as it is stored.
-                $rows[$i]['site_name'] = is_string($key) ? ($names[$key] ?? $key) : __trans('Primary site');
+                $rows[$i]['site_name'] = is_string($key) ? ($names[$key] ?? $key) : __trans('Main site');
             }
         }
 
@@ -595,18 +597,20 @@ final readonly class Site
     /**
      * The sites the signed-in staff member may `$operation` ('view' or 'act'): null for every site (also without a site
      * module, for cron, the console and a Super Administrator), else the stored keys, null for the primary site. See
-     * "Staff per site" in the class comment.
+     * "Staff per site" in the class comment. `$staffId` asks for that staff member instead (a staff email's recipient),
+     * also from cron or the console.
      *
      * @return list<?string>|null
      */
-    public static function staffSites(\Pimple\Container $di, string $operation): ?array
+    public static function staffSites(\Pimple\Container $di, string $operation, ?int $staffId = null): ?array
     {
-        $staffId = self::staffMember($di);
+        $cacheKey = 'site.staff.' . $operation . ($staffId === null ? '' : '.' . $staffId);
+        $staffId = $staffId === null ? self::staffMember($di) : (self::providers($di) === [] || $di['mod_service']('Staff')->isSuperAdministrator($staffId) ? null : $staffId);
         if ($staffId === null) {
             return null;
         }
 
-        return RequestCache::remember($di, 'site.staff.' . $operation, static function () use ($di, $staffId, $operation): ?array {
+        return RequestCache::remember($di, $cacheKey, static function () use ($di, $staffId, $operation): ?array {
             $sites = [];
             $closed = false;
             foreach ([null, ...array_keys(self::names($di))] as $key) {
@@ -639,13 +643,14 @@ final readonly class Site
     }
 
     /**
-     * Whether the signed-in staff member may `$operation` record `$id` of `$type` (a RECORDS type): its stored key (a
-     * client's own site) is one of staffSites(). A client's profile may also be viewed where one of its records may. A
-     * record that does not exist may (its own lookup says so); a key that cannot be read may not.
+     * Whether the signed-in staff member (or staff member `$staffId`, staffSites()) may `$operation` record `$id` of
+     * `$type` (a RECORDS type): its stored key (a client's own site) is one of staffSites(). A client's profile may also
+     * be viewed where one of its records may. A record that does not exist may (its own lookup says so); a key that
+     * cannot be read may not.
      */
-    public static function staffMayOpen(\Pimple\Container $di, string $type, int $id, string $operation): bool
+    public static function staffMayOpen(\Pimple\Container $di, string $type, int $id, string $operation, ?int $staffId = null): bool
     {
-        $sites = self::staffSites($di, $operation);
+        $sites = self::staffSites($di, $operation, $staffId);
         if ($sites === null) {
             return true;
         }

@@ -47,6 +47,8 @@ class Session implements InjectionAwareInterface
 
         if (!headers_sent()) {
             session_set_save_handler($this->handler);
+            // ClientFence core patch: replace browser-supplied IDs that the site never issued.
+            ini_set('session.use_strict_mode', '1');
         }
 
         $currentCookieParams = session_get_cookie_params();

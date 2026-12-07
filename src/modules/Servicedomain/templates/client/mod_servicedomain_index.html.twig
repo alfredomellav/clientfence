@@ -1,0 +1,196 @@
+{# ClientFence: the Domains page (/domains, theme setting "Show the Domains page"). Status cards from
+   servicedomain_stats (one click filters, a second click shows every domain again), a filter bar
+   (a plain GET form; domains.js applies a select as soon as it changes), one row per domain from
+   servicedomain_get_list, and a dialog for the client's default nameservers for new registrations.
+   Authorized users need `domains` for the page and `managedomains` for the dialog. #}
+{% extends request.ajax ? "layout_blank.html.twig" : "layout_default.html.twig" %}
+{% set active_menu = 'domains' %}
+
+{% import "macro_functions.html.twig" as mf %}
+
+{% block meta_title %}{{ 'Domains'|trans }}{% endblock %}
+
+{% block body_class %}domain-list{% endblock %}
+{% block breadcrumb %}
+    <li class="breadcrumb-item active" aria-current="page">{{ 'Domains'|trans }}</li>
+{% endblock %}
+
+{% block content %}
+    {% set user = clientfence_user|default(null) %}
+    {% set can_manage = not user or user.owner or 'managedomains' in user.permissions %}
+    {% set can_order = not user or user.owner or 'orders' in user.permissions %}
+    {% set domain_product = guest.clientfence_store_open and can_order ? guest.product_get_list({ type: 'domain', per_page: 1 }).list|first : null %}
+    {% set register_href = domain_product ? ('order/' ~ (domain_product.slug ?: domain_product.id))|url : null %}
+
+    {% set stats = client.servicedomain_stats %}
+    {% set statuses = { 'active': 'Active'|trans, 'pending_setup': 'Pending Setup'|trans, 'suspended': 'Suspended'|trans, 'canceled': 'Canceled'|trans, 'expiring': 'Expiring soon'|trans, 'attention': 'Needs attention'|trans } %}
+    {% set sorts = { '': 'Default'|trans, 'due': 'Next due'|trans, 'name': 'Name (A-Z)'|trans, 'price_desc': 'Price (high to low)'|trans, 'price_asc': 'Price (low to high)'|trans, 'recent': 'Recently registered'|trans } %}
+    {% set search = request.search|default('') is iterable ? '' : request.search|default('')|trim %}
+    {% set tld = request.tld|default('') in stats.tlds ? request.tld : '' %}
+    {% set status = request.status|default('') is not iterable and statuses[request.status|default('')] is defined ? request.status : '' %}
+    {% set sort = request.sort|default('') is not iterable and sorts[request.sort|default('')] is defined ? request.sort|default('') : '' %}
+    {% set per_page = request.per_page|default(10) in [10, 25, 50] ? request.per_page|default(10) + 0 : 10 %}
+    {% set page = request.page|default('1') is not iterable and request.page|default('1') matches '/^[1-9]\\d*$/' ? request.page|default('1') + 0 : 1 %}
+    {# The filters a status card or the page size keeps. #}
+    {% set kept = { 'search': search, 'tld': tld, 'sort': sort, 'per_page': per_page != 10 ? per_page : '' }|filter(v => v is not same as('')) %}
+
+    <div class="bf-page-head mb-4">
+        <div>
+            <h1 class="bf-page-title">{{ 'Domains'|trans }}</h1>
+            <span class="bf-hint">{{ 'Your domain names in one place. Select one to manage its nameservers, contacts and renewal.'|trans }}</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            {% if can_manage %}
+                <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#cf-dom-ns-modal">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#sitemap"/></svg> {{ 'Default nameservers'|trans }}
+                </button>
+            {% endif %}
+            {% if register_href %}
+                <a class="btn btn-primary" href="{{ register_href }}">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#plus"/></svg> {{ 'Register a domain'|trans }}
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="cf-filter-cards mb-3">
+        {% for key, card in { '': { label: 'Total'|trans, count: stats.total }, 'active': { label: 'Active'|trans, count: stats.active }, 'expiring': { label: 'Expiring soon'|trans, count: stats.expiring }, 'attention': { label: 'Needs attention'|trans, count: stats.attention } } %}
+            {% set is_on = key and key == status %}
+            <a class="card cf-filter-card cf-filter-{{ key ?: 'all' }}{{ is_on ? ' active' }}" href="{{ 'domains'|url(query: is_on or not key ? kept : kept|merge({ 'status': key })) }}"{% if is_on %} aria-current="true"{% endif %}>
+                <span class="cf-filter-label">{{ card.label }}</span>
+                <span class="cf-filter-count">{{ card.count }}</span>
+            </a>
+        {% endfor %}
+    </div>
+
+    <div class="cf-dom" data-cf-domains>
+        <form class="card cf-dom-filters mb-3" method="get" action="{{ 'domains'|url }}" role="search" data-cf-autosubmit>
+            <label class="visually-hidden" for="cf-dom-search">{{ 'Search domains'|trans }}</label>
+            <input class="form-control cf-dom-search" type="search" id="cf-dom-search" name="search" value="{{ search }}" dir="auto" autocomplete="off" placeholder="{{ 'Search domains'|trans }}">
+            <label class="visually-hidden" for="cf-dom-tld">{{ 'TLD'|trans }}</label>
+            <select class="form-select" id="cf-dom-tld" name="tld">
+                <option value="">{{ 'All TLDs'|trans }}</option>
+                {% for name in stats.tlds %}
+                    <option value="{{ name }}" dir="ltr"{% if name == tld %} selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+            <label class="visually-hidden" for="cf-dom-status">{{ 'Status'|trans }}</label>
+            <select class="form-select" id="cf-dom-status" name="status">
+                <option value="">{{ 'All statuses'|trans }}</option>
+                {% for key, label in statuses %}
+                    <option value="{{ key }}"{% if key == status %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <label class="visually-hidden" for="cf-dom-sort">{{ 'Sort by'|trans }}</label>
+            <select class="form-select" id="cf-dom-sort" name="sort">
+                {% for key, label in sorts %}
+                    <option value="{{ key }}"{% if key == sort %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            {% if per_page != 10 %}<input type="hidden" name="per_page" value="{{ per_page }}">{% endif %}
+            <button class="btn btn-primary" type="submit"><svg class="icon icon-sm" aria-hidden="true"><use href="#search"/></svg> {{ 'Search'|trans }}</button>
+        </form>
+
+        <div class="card mb-4 cf-svc-list">
+            {% set domains = client.servicedomain_get_list({ 'search': search, 'tld': tld ?: null, 'status': status ?: null, 'sort': sort ?: null, 'page': page, 'per_page': per_page }) %}
+            {% if domains.list %}
+                {% set period_days = { 'D': 1, 'W': 7, 'M': 30, 'Y': 365 } %}
+                {% for item in domains.list %}
+                    {% set href = "order/service/manage/#{item.order_id}"|url %}
+                    {% set left = item.days_left %}
+                    {% set tone = left is null ? '' : (left < 0 ? ' is-late' : (left <= 30 ? ' is-soon' : '')) %}
+                    {% set unit = item.period|default('')|last %}
+                    {% set qty = item.period|default('')|slice(0, -1) %}
+                    {% set length = period_days[unit] is defined and qty matches '/^[1-9]\\d*$/' ? period_days[unit] * qty : 0 %}
+                    <div class="cf-svc-row cf-dom-row{{ tone }}">
+                        <span class="clientfence-hosting-monogram" aria-hidden="true"><svg class="icon"><use href="#world"/></svg></span>
+                        <div class="cf-svc-main">
+                            <a class="cf-svc-title" href="{{ href }}"><bdi dir="ltr">{{ item.domain }}</bdi></a>
+                            {% if item.registered_at %}<span class="cf-svc-meta">{{ 'Registered :date'|trans({ ':date': item.registered_at|format_date }) }}</span>{% endif %}
+                        </div>
+                        <div class="cf-svc-cell cf-svc-due">
+                            <span class="cf-label">{{ 'Expires'|trans }}</span>
+                            <span>{{ item.expires_at ? item.expires_at|format_date : '-' }}</span>
+                            {% if left is not null %}
+                                <span class="cf-dom-left{{ tone }}">
+                                    {%- if left < 0 -%}
+                                        {{ 'Expired :count day(s) ago'|trans({ ':count': -left }) }}
+                                    {%- elseif left == 0 -%}
+                                        {{ 'Expires today'|trans }}
+                                    {%- else -%}
+                                        {{ ':count day(s) left'|trans({ ':count': left }) }}
+                                    {%- endif -%}
+                                </span>
+                                {% if length > 0 %}
+                                    <progress class="cf-dom-bar{{ tone }}" max="100" value="{{ max(0, min(100, (left / length * 100)|round)) }}" aria-label="{{ 'Time left in this period'|trans }}"></progress>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        {# The renewal amount (Invoice\Service::domainRenewal(), as the domain's page), else what the order cost, without a period (not renewing yet or any more). #}
+                        <div class="cf-svc-cell cf-svc-price"><span class="cf-label">{{ 'Price'|trans }}</span><span>{% if item.renewal %}{% if item.renewal.free %}<strong>{{ 'Free'|trans }}</strong>{% else %}<strong>{{ item.renewal.amount|format_currency(item.currency ?? default_currency) }}</strong> {{ (item.renewal.years ~ 'Y')|period_title }}{% endif %}{% elseif item.price is not null %}<strong>{{ item.price|format_currency(item.currency ?? default_currency) }}</strong>{% else %}-{% endif %}</span></div>
+                        <div class="cf-svc-status">{{ mf.status_badge(item.status, 'order') }}</div>
+                        <a class="btn btn-sm btn-outline-primary" href="{{ href }}">{{ 'Manage'|trans }}</a>
+                    </div>
+                {% endfor %}
+                {% set from = (domains.page - 1) * domains.per_page + 1 %}
+                <div class="cf-dom-foot">
+                    <span>{{ 'Showing :from to :to of :total domains'|trans({ ':from': from, ':to': min(domains.total, from + domains.list|length - 1), ':total': domains.total }) }}</span>
+                    <form class="cf-dom-size" method="get" action="{{ 'domains'|url }}" data-cf-autosubmit>
+                        {% for name, value in kept|merge({ 'status': status })|filter((v, k) => k != 'per_page' and v is not same as('')) %}
+                            <input type="hidden" name="{{ name }}" value="{{ value }}">
+                        {% endfor %}
+                        <label class="text-nowrap" for="cf-dom-per-page">{{ 'Per page'|trans }}</label>
+                        <select class="form-select form-select-sm" id="cf-dom-per-page" name="per_page">
+                            {% for size in [10, 25, 50] %}<option value="{{ size }}"{% if size == per_page %} selected{% endif %}>{{ size }}</option>{% endfor %}
+                        </select>
+                        <button class="btn btn-sm btn-outline-secondary" type="submit" data-cf-no-js>{{ 'Show'|trans }}</button>
+                    </form>
+                    {{ include('partial_pagination.html.twig', { 'list': domains, 'url': 'domains' }) }}
+                </div>
+            {% elseif stats.total %}
+                <div class="empty-state cf-dom-empty">
+                    <span>{{ 'No domains match these filters.'|trans }}</span>
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ 'domains'|url }}">{{ 'Show all domains'|trans }}</a>
+                </div>
+            {% else %}
+                <div class="empty-state cf-dom-empty">
+                    <span>{{ 'You have no domains yet.'|trans }}</span>
+                    {% if register_href %}<a class="btn btn-sm btn-primary" href="{{ register_href }}">{{ 'Register a domain'|trans }}</a>{% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if can_manage %}
+        {% set ns = client.servicedomain_nameservers_get %}
+        <div class="modal fade" id="cf-dom-ns-modal" tabindex="-1" aria-labelledby="cf-dom-ns-title" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="cf-dom-ns-title">{{ 'Default nameservers'|trans }}</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans }}"></button>
+                    </div>
+                    <form method="post" action="{{ 'servicedomain/nameservers_set'|api_url }}" {{ fb_api_form({ message: 'Default nameservers saved.'|trans, reload: true }) }}>
+                        <div class="modal-body">
+                            <p class="mb-3">{{ 'New domain registrations use these nameservers. Leave them all empty to use ours.'|trans }}</p>
+                            <div class="row g-3">
+                                {% for i, label in { 1: 'Nameserver 1'|trans, 2: 'Nameserver 2'|trans, 3: 'Nameserver 3'|trans, 4: 'Nameserver 4'|trans, 5: 'Nameserver 5'|trans } %}
+                                    {# One field per row: five hostnames do not fit side by side without cutting them off. #}
+                                    <div class="col-12">
+                                        <label class="form-label" for="cf-dom-ns{{ i }}">{{ label }}{% if i > 2 %} <span class="text-body-secondary">{{ '(optional)'|trans }}</span>{% endif %}</label>
+                                        <input class="form-control" type="text" id="cf-dom-ns{{ i }}" name="ns{{ i }}" value="{{ attribute(ns, 'ns' ~ i)|default('') }}" dir="ltr" autocomplete="off" spellcheck="false" placeholder="ns{{ i }}.example.com">
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <p class="form-text mb-0 mt-3">{{ "A domain ordered with hosting still gets the hosting server's nameservers."|trans }}</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</button>
+                            <button type="submit" class="btn btn-primary">{{ 'Save'|trans }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

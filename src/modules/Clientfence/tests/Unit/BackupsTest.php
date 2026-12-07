@@ -232,6 +232,25 @@ test('update backups refuse a folder inside the site root', function (): void {
     }
 });
 
+test('a DOCUMENT_ROOT of / in a cron run does not refuse a folder outside the site', function (): void {
+    $dir = sys_get_temp_dir() . '/bf-root-' . bin2hex(random_bytes(4));
+    $previous = $_SERVER['DOCUMENT_ROOT'] ?? null;
+    $previousDir = getenv('CLIENTFENCE_BACKUP_DIR');
+    putenv('CLIENTFENCE_BACKUP_DIR=' . $dir);
+    $_SERVER['DOCUMENT_ROOT'] = '/';
+    try {
+        expect(Backups::localFolder())->toBe($dir);
+    } finally {
+        if ($previous === null) {
+            unset($_SERVER['DOCUMENT_ROOT']);
+        } else {
+            $_SERVER['DOCUMENT_ROOT'] = $previous;
+        }
+        (new Filesystem())->remove($dir);
+        putenv($previousDir === false ? 'CLIENTFENCE_BACKUP_DIR' : 'CLIENTFENCE_BACKUP_DIR=' . $previousDir);
+    }
+});
+
 test('the default backups folder belongs to this install', function (): void {
     $previous = getenv('CLIENTFENCE_BACKUP_DIR');
     putenv('CLIENTFENCE_BACKUP_DIR');
@@ -349,6 +368,29 @@ test('a dump is loaded back statement by statement and tables made since are dro
     expect(fn () => DatabaseDump::restore($db, $file))->toThrow(RuntimeException::class, 'incomplete');
     unlink($file);
 });
+
+test('a restore keeps the live sign-ins of an existing session table', function (array $tables, int $run): void {
+    $file = tempnam(sys_get_temp_dir(), 'dump');
+    file_put_contents($file, gzencode("-- Table session\nDROP TABLE IF EXISTS `session`;\nCREATE TABLE `session` (\n  `id` varchar(32) NOT NULL\n) ENGINE=InnoDB;\n\n-- Table client\nDROP TABLE IF EXISTS `client`;\n\n-- Dump completed 2026-12-06 00:00:00 UTC\n"));
+    $sql = [];
+    $db = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $db->shouldReceive('fetchNumeric')->andReturn(['STRICT_TRANS_TABLES', 'SYSTEM']);
+    $db->shouldReceive('fetchAllNumeric')->with('SHOW FULL TABLES')->andReturn($tables);
+    $db->shouldReceive('executeStatement')->andReturnUsing(function (string $statement) use (&$sql): int {
+        $sql[] = $statement;
+
+        return 0;
+    });
+
+    DatabaseDump::restore($db, $file);
+    unlink($file);
+
+    expect(array_values(array_filter($sql, fn (string $s): bool => str_contains($s, '`session`'))))->toHaveCount($run)
+        ->and($sql)->toContain('DROP TABLE IF EXISTS `client`');
+})->with([
+    'the table exists: its rows stay' => [[['session', 'BASE TABLE'], ['client', 'BASE TABLE']], 0],
+    'a database without it: it is made' => [[['client', 'BASE TABLE']], 2],
+]);
 
 test('the backup email goes out in the staff email layout', function (): void {
     [$di] = backupsContainer();

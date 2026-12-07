@@ -35556,3 +35556,436 @@ msgstr "Centru de securitate pentru clienți"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
 msgstr "Oferiți fiecărui client propriul panou de securitate în zona clientului, cu cPFence pe Enhance. Clienții pot activa sau dezactiva firewallul site-ului, pot vedea solicitările blocate, pot scana după programe rău intenționate și pot vedea fișierele infectate și cele în carantină. Dacă o regulă de firewall le blochează site-ul, o pot dezactiva din lista de reguli care pot fi dezactivate în siguranță. Cu un clic deschid panoul de trafic din LogSpot. În curând vor fi acceptate și alte panouri de control."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client App Manager"
+msgstr "Manager de aplicații pentru clienți"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard."
+msgstr "Oferiți fiecărui client propriul panou de securitate în zona clientului, cu cPFence pe Enhance. Clienții pot activa sau dezactiva firewallul site-ului, pot vedea solicitările blocate, pot scana după programe rău intenționate și pot vedea fișierele infectate și cele în carantină. Dacă o regulă de firewall le blochează site-ul, o pot dezactiva din lista de reguli care pot fi dezactivate în siguranță. Cu un clic deschid panoul de trafic din LogSpot."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Let clients install WordPress, Joomla, n8n and OpenClaw in a few clicks from the client area, then run their WordPress sites there: plugins and themes from the WordPress directory, users and passwords, maintenance mode, WordPress updates for every site at once, and one-click sign-in to WordPress admin. Works on Enhance."
+msgstr "Permiteți clienților să instaleze WordPress, Joomla, n8n și OpenClaw cu câteva clicuri din zona clientului și să își administreze site-urile WordPress de acolo. Pot gestiona pluginurile și temele din directorul WordPress, utilizatorii, parolele și modul de mentenanță, pot actualiza WordPress pe toate site-urile simultan și se pot conecta la panoul de administrare WordPress cu un singur clic. Funcționează pe Enhance."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access."
+msgstr "Hosting doar pentru e-mail pe Enhance. Vindeți planuri cu 1, 5 sau 10 căsuțe de e-mail, de exemplu. Clienții gestionează căsuțele, parolele, redirecționarea și răspunsurile automate din zona clientului și citesc mesajele în webmail, fără acces la panoul de control."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website and the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a WAF rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "Oferiți fiecărui client propriul panou de securitate în zona clientului, cu cPFence pe Enhance. Clienții pot vedea starea WAF pentru site-ul lor și solicitările pe care le-a blocat WAF, pot scana după programe rău intenționate și pot vedea fișierele infectate și cele în carantină. Dacă o regulă WAF le blochează site-ul, o pot dezactiva din lista de reguli care pot fi dezactivate în siguranță. Cu un clic deschid panoul de trafic din LogSpot. Dumneavoastră alegeți ce afișează fiecare produs."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website, run a malware scan and view infected and quarantined files. One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "Oferiți fiecărui client propriul panou de securitate în zona clientului, cu cPFence pe Enhance. Clienții pot vedea starea WAF pentru site-ul lor, pot scana după programe rău intenționate și pot vedea fișierele infectate și cele în carantină. Cu un clic deschid panoul de trafic din LogSpot. Dumneavoastră alegeți ce afișează fiecare produs."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/Service.php
+msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
+msgstr "Banca încă procesează o plată pentru această factură. Puteți șterge factura numai după ce plata se finalizează sau eșuează."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "Pentru siguranța dumneavoastră, aici nu afișăm e-mailurile cu link de autentificare sau de confirmare, cum ar fi cele pentru resetarea parolei sau confirmarea adresei de e-mail."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "Aici găsiți e-mailurile pe care vi le-am trimis."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a reminder is due."
+msgstr "O notificare la pictograma clopoțel și un e-mail la ora mementoului."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a task is assigned to you."
+msgstr "O notificare la pictograma clopoțel și un e-mail când vi se atribuie o sarcină."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "A to-do task was assigned to you: :title"
+msgstr "Vi s-a atribuit o sarcină: :title"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Assign a task to one staff member or to a whole staff group."
+msgstr "Atribuiți o sarcină unui membru al personalului sau unui întreg grup de personal."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bulk domain editor"
+msgstr "Editor în masă pentru domenii"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change many domain extensions and domains at once: registrar, prices and order settings of extensions; nameservers, lock and privacy of domains."
+msgstr "Modificați mai multe extensii și domenii simultan: registratorul, prețurile și setările de comandă pentru extensii, respectiv nameserverele, blocarea și confidențialitatea pentru domenii."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change the nameservers, lock or privacy of many client domains in one step."
+msgstr "Modificați nameserverele, blocarea sau confidențialitatea mai multor domenii ale clienților într-un singur pas."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Keep your team’s work in one place. Hand each task to the right person and see at a glance what is done, what is waiting and what is late."
+msgstr "Organizați activitatea echipei într-un singur loc. Atribuiți fiecare sarcină persoanei potrivite și vedeți imediat ce s-a finalizat, ce așteaptă și ce a depășit termenul."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so everyone knows who the task is for."
+msgstr "Asociați un client, astfel încât toată lumea să știe pentru cine este sarcina."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so the reminder says who it is about."
+msgstr "Asociați un client pentru ca mementoul să arate la cine se referă."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Never miss a follow-up, a renewal call or a promised check again."
+msgstr "Nu uitați să reveniți, să sunați pentru o reînnoire sau să faceți o verificare promisă."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan staff work: create tasks, assign them to a staff member or a staff group, link a client, set start and end dates and a status, and get an alert when a task is assigned to you."
+msgstr "Planificați activitatea personalului: creați sarcini, atribuiți-le unui membru sau unui grup de personal, asociați un client și stabiliți datele de început și de sfârșit și starea. Primiți o notificare când vi se atribuie o sarcină."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Pro Tools"
+msgstr "Instrumente Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Raise or lower extension prices by a percentage, with a preview first."
+msgstr "Măriți sau reduceți prețurile extensiilor cu un procent și previzualizați mai întâi modificările."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders"
+msgstr "Mementouri"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders for yourself, a staff member or a whole staff group."
+msgstr "Mementouri pentru dumneavoastră, un membru al personalului sau un întreg grup de personal."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Repeat daily, weekly or monthly, or snooze for an hour or a day."
+msgstr "Repetați zilnic, săptămânal sau lunar ori amânați cu o oră sau o zi."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Runs in the background, with a result for each domain; you can run the failed ones again with one click."
+msgstr "Modificările se aplică în fundal. Puteți vedea rezultatul pentru fiecare domeniu și puteți relua operațiunile eșuate cu un singur clic."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Search, and download the list as a CSV file."
+msgstr "Căutați în listă și descărcați-o ca fișier CSV."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set reminders for yourself or your team and get an alert when one is due."
+msgstr "Setați mementouri pentru dumneavoastră sau pentru echipă și primiți o notificare la ora stabilită."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set the registrar, prices and order settings of many domain extensions at once."
+msgstr "Stabiliți registratorul, prețurile și setările de comandă pentru mai multe extensii de domeniu simultan."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Staff see their own and their group’s tasks; Super Administrators see them all."
+msgstr "Membrii personalului văd sarcinile proprii și pe cele ale grupului. Super Administratorii le văd pe toate."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Start and end dates, with an Overdue tag when a task runs late."
+msgstr "Date de început și de sfârșit, cu eticheta „Restantă” când o sarcină depășește termenul."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Statuses (Pending, In progress, On hold, Completed) with status notes."
+msgstr "Stări (În așteptare, În desfășurare, Suspendat, Finalizat) cu note privind starea."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop opening domains one by one: pick many and change them together."
+msgstr "Selectați mai multe domenii și modificați-le împreună fără a le deschide pe rând."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "To-do tasks"
+msgstr "Sarcini de îndeplinit"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Your open tasks counted on the menu, so nothing is forgotten."
+msgstr "Numărul sarcinilor dumneavoastră deschise apare în meniu, astfel încât să nu uitați niciuna."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "Memento: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Listă separată prin virgulă a perioadelor exacte de înregistrare, în ani. Lăsați câmpul gol pentru a permite perioada minimă și perioadele cu unu până la patru ani mai lungi, fără ca vreuna dintre perioade să depășească 10 ani."
+
+# To translate (tools/locales.py starter).
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid ":count day(s) left"
+msgstr "Zile rămase: :count"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid ":count expiring within 30 days"
+msgstr "Expiră în următoarele 30 de zile: :count"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains."
+msgstr "Afișează pagina Domenii în zona de client și cardul Domenii în panoul de control. Dezactivați opțiunea dacă nu vindeți domenii."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "A domain ordered with hosting still gets the hosting server's nameservers."
+msgstr "Un domeniu comandat împreună cu găzduirea folosește în continuare nameserverele serverului de găzduire."
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid "Active domains"
+msgstr "Domenii active"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Add or edit contacts"
+msgstr "Adăugați sau editați contacte"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All TLDs"
+msgstr "Toate TLD-urile"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All statuses"
+msgstr "Toate stările"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact"
+msgstr "Contact WHOIS implicit"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact saved."
+msgstr "Contactul WHOIS implicit a fost salvat."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers"
+msgstr "Nameservere implicite"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers saved."
+msgstr "Nameserverele implicite au fost salvate."
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "Domains are listed on their own page."
+msgstr "Domeniile sunt listate pe o pagină separată."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expired :count day(s) ago"
+msgstr "Zile de la expirare: :count"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expires today"
+msgstr "Expiră astăzi"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Invalid nameserver hostname"
+msgstr "Nume de gazdă nevalid pentru nameserver"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "My account profile"
+msgstr "Profilul contului meu"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Name (A-Z)"
+msgstr "Nume (A-Z)"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Nameserver 1 and nameserver 2 are required"
+msgstr "Nameserverul 1 și nameserverul 2 sunt obligatorii"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New domain registrations use these nameservers. Leave them all empty to use ours."
+msgstr "La înregistrarea domeniilor noi se folosesc aceste nameservere. Pentru a le folosi pe ale noastre, lăsați toate câmpurile goale."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New registrations and transfers use your default WHOIS contact, or your account profile when none is set."
+msgstr "Pentru înregistrările noi și transferuri se folosește contactul WHOIS implicit. Dacă nu este setat, se folosește profilul contului."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "No domains match these filters."
+msgstr "Niciun domeniu nu corespunde acestor filtre."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (high to low)"
+msgstr "Preț (descrescător)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (low to high)"
+msgstr "Preț (crescător)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Recently registered"
+msgstr "Înregistrate recent"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Register a domain"
+msgstr "Înregistrați un domeniu"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Registered :date"
+msgstr "Data înregistrării: :date"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Search domains"
+msgstr "Căutați domenii"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Show all domains"
+msgstr "Afișați toate domeniile"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "Show the Domains page"
+msgstr "Afișați pagina Domenii"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Showing :from to :to of :total domains"
+msgstr "Domenii afișate: :from–:to din :total"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Sort by"
+msgstr "Sortare după"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Time left in this period"
+msgstr "Timp rămas din această perioadă"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "View domains"
+msgstr "Vedeți domeniile"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "WHOIS profiles"
+msgstr "Profiluri WHOIS"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no contacts yet."
+msgstr "Nu aveți încă niciun contact."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no domains yet."
+msgstr "Nu aveți încă niciun domeniu."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
+msgstr "Toate numele de domeniu într-un singur loc. Selectați un domeniu pentru a-i gestiona nameserverele, contactele și reînnoirea."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Personal alocat"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Acești membri ai personalului primesc e-mailuri despre tichetele noi și răspunsurile clienților din acest helpdesk. Dacă tichetul este deja alocat cuiva, doar persoana respectivă primește e-mailul despre răspuns. Membrii personalului au nevoie și de permisiunea de a vedea tichetele și pot dezactiva e-mailurile despre tichete din propriul profil."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "E-mailuri despre tichete: trimite-mi e-mailuri despre tichetele noi și răspunsurile clienților din helpdesk-urile mele"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "E-mailuri despre tichete: trimite acestui membru al personalului e-mailuri despre tichetele noi și răspunsurile clienților din helpdesk-urile de care se ocupă"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "Confirmare de deschidere a tichetului: trimite un e-mail clientului sau vizitatorului când deschide un tichet în acest helpdesk"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned :count of the :total :controller rows in one list call."
+msgstr "HostFact a returnat :count din cele :total de rânduri pentru :controller într-o singură cerere de listare."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Perioadă de probă gratuită"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr "Ghid"
+
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr "Site principal"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
+msgstr "Nu trimitem niciodată parole prin e-mail. Autentificați-vă în zona clientului pentru a vă administra contul."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
+msgstr "Până la limita contului"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Gestionați contul"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "Vă mulțumim că ați ales %company%. Contul dumneavoastră %title% a fost configurat. Acest e-mail conține tot ce aveți nevoie pentru a-l folosi: vă rugăm să îl păstrați pentru evidențele dumneavoastră."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Contul dumneavoastră este gata"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Contul dumneavoastră este configurat și gata de utilizare."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
+msgstr "Acest domeniu nu are un registrator. Selectați mai întâi unul în câmpul „Registrator” al domeniului."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "Dosarul :dir se află în interiorul dosarului :root al site-ului, unde ar putea fi descărcat; setați CLIENTFENCE_BACKUP_DIR la un dosar din afara rădăcinii web."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Un tichet poate avea cel mult 20 de destinatari în copie."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "CC"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Destinatari în copie"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Nu au fost specificați destinatarii în copie."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Destinatarii în copie pot fi adăugați doar la tichetele clienților."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "Separați adresele de e-mail prin virgule. Destinatarii de la aceste adrese primesc e-mailul de deschidere a tichetului și răspunsurile noastre și pot răspunde prin e-mail."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "Separați adresele de e-mail prin virgule. Destinatarii de la aceste adrese primesc e-mailul de deschidere a tichetului și răspunsurile personalului și pot răspunde prin e-mail."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Introduceți o adresă de e-mail validă pentru destinatarul în copie."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Titularul tichetului primește deja aceste e-mailuri."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Destinatarii de la aceste adrese primesc e-mailul de deschidere a tichetului și răspunsurile noastre și pot răspunde prin e-mail."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Această adresă aparține helpdeskului sau unui membru al personalului și nu poate fi adăugată ca destinatar în copie."

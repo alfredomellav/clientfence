@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use ClientFence\Mod\Email\Entity\EmailTemplate;
 use ClientFence\Mod\Email\Entity\QueuedEmail;
 use ClientFence\Mod\Email\Service;
 use ClientFence\Site;
@@ -62,6 +63,32 @@ test('mail whose site wait is over still goes after newer due mail', function ()
 
     expect(array_map(fn (QueuedEmail $queue): string => $queue->getSubject(), $this->email->getQueuedEmailRepository()->findDueBatch(2)))->toBe(['open', 'closed']);
 });
+
+test('queued ticket mail uses the help desk sender only while mailbox import is on', function (int $enabled, array $expected): void {
+    $db = $this->db;
+    (new SchemaTool($this->em))->createSchema([$this->em->getClassMetadata(EmailTemplate::class)]);
+    $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, site TEXT)');
+    $db->executeStatement('CREATE TABLE support_ticket (id INTEGER PRIMARY KEY, support_helpdesk_id INTEGER, client_id INTEGER, site TEXT)');
+    $db->executeStatement('CREATE TABLE support_helpdesk (id INTEGER PRIMARY KEY, name TEXT, email TEXT)');
+    $db->executeStatement('CREATE TABLE support_helpdesk_mail (helpdesk_id INTEGER PRIMARY KEY, enabled INTEGER, host TEXT, username TEXT)');
+    $db->executeStatement('CREATE TABLE email_queue_reply_to (queue_id INTEGER PRIMARY KEY, reply_to TEXT, created_at TEXT)');
+    $db->insert('support_ticket', ['id' => 7, 'support_helpdesk_id' => 2]);
+    $db->insert('support_helpdesk', ['id' => 2, 'name' => 'Sales', 'email' => 'sales@example.test']);
+    $db->insert('support_helpdesk_mail', ['helpdesk_id' => 2, 'enabled' => $enabled, 'host' => 'imap.example.test', 'username' => 'hidden@example.test']);
+
+    $system = Mockery::mock();
+    $system->allows('getParamValue')->with('company_email')->andReturn('office@example.test');
+    $system->allows('getParamValue')->with('company_name')->andReturn('Acme Hosting');
+    $system->shouldReceive('renderEmailSubjectString', 'renderEmailTplString')->andReturnArg(0);
+    $this->di['mod_service'] = $this->di->protect(Tests\Helpers\moduleService(['system' => $system]));
+    $this->di['is_cron'] = true;
+    $this->email->sendTemplate(['code' => 'mod_support_ticket_staff_reply', 'to' => 'guest@example.test', 'ticket' => ['id' => 7]]);
+
+    expect($db->fetchNumeric('SELECT q.sender, q.from_name, r.reply_to FROM email_queue q LEFT JOIN email_queue_reply_to r ON r.queue_id = q.id'))->toBe($expected);
+})->with([
+    'import on' => [1, ['sales@example.test', 'Acme Hosting Sales', 'sales@example.test']],
+    'import off' => [0, ['office@example.test', 'Acme Hosting', null]],
+]);
 
 test('a paid-invoice email is queued for its unavailable stored brand', function (): void {
     $this->db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, site TEXT)');

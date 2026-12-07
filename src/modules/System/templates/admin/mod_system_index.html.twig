@@ -28,15 +28,19 @@
                     <div class="flex-fill min-w-0">
                         <div class="d-flex flex-wrap align-items-center gap-2">
                             <h4 class="cf-pro-title" id="cf-pro-card-title">ClientFence Pro</h4>
-                            <span class="cf-pro-soon">{{ 'Coming soon'|trans }}</span>
+                            <span class="cf-pro-soon">{{ 'Beta'|trans }}</span>
                         </div>
                         <ul class="cf-pro-chips">
-                            <li>{{ 'Cloud VPS'|trans }}</li>
-                            <li>{{ 'Proxmox VPS'|trans }}</li>
-                            <li>{{ 'Multi-Brand'|trans }}</li>
-                            <li>{{ 'Usage billing'|trans }}</li>
-                            <li>{{ 'AI reply drafts'|trans }}</li>
-                            <li>{{ 'No “Powered by” link'|trans }}</li>
+                            <li><a href="{{ pro.sales_url }}#cloud-vps" target="_blank" rel="noopener">{{ 'Cloud VPS'|trans }}</a></li>
+                            <li><a href="{{ pro.sales_url }}#proxmox-vps" target="_blank" rel="noopener">{{ 'Proxmox VPS'|trans }}</a></li>
+                            <li><a href="{{ pro.sales_url }}#multi-brand" target="_blank" rel="noopener">{{ 'Multi-Brand'|trans }}</a></li>
+                            <li><a href="{{ pro.sales_url }}#usage-billing" target="_blank" rel="noopener">{{ 'Usage billing'|trans }}</a></li>
+                            <li><a href="{{ pro.sales_url }}#ai-reply-drafts" target="_blank" rel="noopener">{{ 'AI reply drafts'|trans }}</a></li>
+                            <li><a href="{{ pro.sales_url }}#email-hosting" target="_blank" rel="noopener">{{ 'Email-only hosting'|trans }}</a></li>
+                            <li><a href="{{ pro.sales_url }}#security-center" target="_blank" rel="noopener">{{ 'Client Security Center'|trans }}</a></li>
+                            <li><a href="{{ pro.sales_url }}#app-manager" target="_blank" rel="noopener">{{ 'Client App Manager'|trans }}</a></li>
+                            <li><a href="{{ pro.sales_url }}#to-do-tasks" target="_blank" rel="noopener">{{ 'Pro Tools'|trans }}</a></li>
+                            <li><a href="{{ pro.sales_url }}#no-powered-by" target="_blank" rel="noopener">{{ 'No “Powered by” link'|trans }}</a></li>
                         </ul>
                         <p class="cf-pro-note">{{ 'More features are coming to the paid plans soon.'|trans }}</p>
                     </div>
@@ -63,7 +67,7 @@
                                         <div class="card-body d-flex align-items-center gap-3">
                                             <span class="bf-tile cf-pro-hub-tile" aria-hidden="true"><svg class="icon"><use href="#key" /></svg></span>
                                             <div class="flex-fill min-w-0">
-                                                <div class="fw-semibold">{{ pro.plan ?: 'ClientFence Pro' }}</div>
+                                                <div class="fw-semibold d-flex align-items-center gap-2">{{ pro.plan ?: 'ClientFence Pro' }} <span class="cf-pro-soon">{{ 'Beta'|trans }}</span></div>
                                                 <div class="small {{ pro.problem ? 'text-danger' : 'text-secondary' }}">{{ pro.problem ? 'Licence problem'|trans : 'Licence, allowance and module updates'|trans }}</div>
                                             </div>
                                             <svg class="icon text-secondary flex-shrink-0 bf-flip" aria-hidden="true"><use href="#chevron-right" /></svg>

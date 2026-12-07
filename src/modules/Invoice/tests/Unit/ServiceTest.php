@@ -5594,14 +5594,41 @@ test('counts invoices', function (): void {
     expect($result)->toBeArray();
 });
 
-test('throws exception when generating funds invoice without active order', function (): void {
+test('a first top-up gives a client without a currency the default one, saved only with the invoice', function (?string $default, string $error, bool $siteModule = false, ?string $clientSite = null, bool $onBrand = false): void {
     $service = new Service();
     $clientModel = new Model_Client();
     $clientModel->loadBean(new Tests\Helpers\DummyBean());
+    $clientModel->id = 7;
 
-    expect(fn () => $service->generateFundsInvoice($clientModel, 10))
-        ->toThrow(ClientFence\Exception::class, 'You must have at least one active order before you can add funds so you cannot proceed at the current time!');
-});
+    $repo = Mockery::mock(ClientFence\Mod\Currency\Repository\CurrencyRepository::class);
+    $repo->shouldReceive('findDefault')->andReturn($default === null ? null : Tests\Helpers\createEntity(ClientFence\Mod\Currency\Entity\Currency::class, ['code' => $default]));
+    $currencyService = Mockery::mock(ClientFence\Mod\Currency\Service::class);
+    $currencyService->shouldReceive('getCurrencyRepository')->andReturn($repo);
+    $systemService = Mockery::mock(SystemService::class);
+    $systemService->shouldReceive('getParamValue')->with('funds_enabled', true)->andReturn('0');
+    $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->shouldReceive('store')->never();
+
+    $di = container();
+    $di['db'] = $dbMock;
+    $di['mod_service'] = $di->protect(fn (string $name): Mockery\MockInterface => $name === 'currency' ? $currencyService : $systemService);
+    // ClientFence: the client's stored site (null: the primary site) while a site module is switched on.
+    $di['request_cache'] = new ArrayObject(['site.providers' => $siteModule ? ['shop'] : []]);
+    $di['dbal']->allows('fetchOne')->with('SELECT site FROM client WHERE id = ?', [7])->andReturn($clientSite);
+    $service->setDi($di);
+
+    // Top-ups off stops it after the currency step, before anything is saved.
+    $run = fn () => $service->generateFundsInvoice($clientModel, 10);
+    $call = $onBrand ? fn () => ClientFence\Site::within($di, new ClientFence\Site('https://shop.example.test/', 'shop.example.test', 'shop/brand'), $run) : $run;
+    expect($call)->toThrow(ClientFence\Exception::class, $error)
+        ->and($clientModel->currency)->toBe($clientSite === null && !$onBrand ? $default : null);
+})->with([
+    'default found' => ['EUR', 'Adding funds to the account balance is currently disabled'],
+    'no default currency' => [null, 'You must have at least one active order before you can add funds so you cannot proceed at the current time!'],
+    'site module, a primary-site client' => ['EUR', 'Adding funds to the account balance is currently disabled', true],
+    'site module, a brand client' => ['EUR', 'You must have at least one active order before you can add funds so you cannot proceed at the current time!', true, 'shop/brand'],
+    'site module, a primary-site client on a brand' => ['EUR', 'You must have at least one active order before you can add funds so you cannot proceed at the current time!', true, null, true],
+]);
 
 test('throws exception when generating funds invoice while the feature is disabled', function (): void {
     $service = new Service();
@@ -6667,6 +6694,18 @@ test('a paid invoice cannot be deleted', function (string $status): void {
 
     expect(fn () => $service->deleteInvoiceByAdmin($invoice))->toThrow(ClientFence\InformationException::class);
 })->with([Model_Invoice::STATUS_PAID, Model_Invoice::STATUS_REFUNDED]);
+
+test('staff cannot delete an unpaid invoice while its bank payment clears', function (): void {
+    $invoice = Tests\Helpers\model(Model_Invoice::class, ['id' => 5, 'client_id' => 7, 'status' => Model_Invoice::STATUS_UNPAID]);
+    $di = container();
+    $di['dbal']->shouldReceive('fetchAssociative')
+        ->with(Mockery::pattern("/txn_status = 'processing'/"), [5, ClientFence\Mod\Invoice\MassPay::TASK . 5])
+        ->andReturn(['amount' => 10, 'currency' => 'USD', 'created_at' => date('Y-m-d H:i:s')]);
+    $service = new Service();
+    $service->setDi($di);
+
+    expect(fn () => $service->deleteInvoiceByAdmin($invoice))->toThrow(ClientFence\InformationException::class, 'A payment of this invoice is still clearing.');
+});
 
 test('a paid invoice keeps its amount but its other details can change', function (): void {
     $invoice = new Model_Invoice();

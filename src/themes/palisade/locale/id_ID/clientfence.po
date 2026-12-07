@@ -36212,3 +36212,436 @@ msgstr "Pusat Keamanan Klien"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. Other control panels are coming soon."
 msgstr "Berikan setiap klien panel keamanan sendiri di Area Klien dengan cPFence di Enhance. Klien bisa menyalakan atau mematikan firewall situs web, melihat permintaan yang diblokir, menjalankan pemindaian malware, dan melihat file yang terinfeksi atau dikarantina. Jika aturan firewall memblokir situs mereka, klien bisa menonaktifkannya dari daftar aturan yang aman untuk dinonaktifkan. Satu klik membuka dasbor lalu lintas mereka di LogSpot. Dukungan untuk panel kontrol lain segera hadir."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Client App Manager"
+msgstr "Pengelola Aplikasi Klien"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients turn the website firewall on or off, see the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a firewall rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard."
+msgstr "Berikan setiap klien panel keamanan sendiri di Area Klien dengan cPFence di Enhance. Klien bisa menyalakan atau mematikan firewall situs web, melihat permintaan yang diblokir, menjalankan pemindaian malware, dan melihat file yang terinfeksi atau dikarantina. Jika aturan firewall memblokir situs mereka, klien bisa menonaktifkannya dari daftar aturan yang aman untuk dinonaktifkan. Satu klik membuka dasbor lalu lintas mereka di LogSpot."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Let clients install WordPress, Joomla, n8n and OpenClaw in a few clicks from the client area, then run their WordPress sites there: plugins and themes from the WordPress directory, users and passwords, maintenance mode, WordPress updates for every site at once, and one-click sign-in to WordPress admin. Works on Enhance."
+msgstr "Izinkan klien memasang WordPress, Joomla, n8n, dan OpenClaw dalam beberapa klik dari Area Klien, lalu mengelola situs WordPress mereka di sana. Mereka dapat mengelola plugin dan tema dari direktori WordPress, pengguna, kata sandi, dan mode pemeliharaan, memperbarui WordPress di semua situs sekaligus, serta masuk ke admin WordPress dengan satu klik. Berfungsi di Enhance."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, for example 1, 5 or 10 mailboxes. Clients fully manage their email from the client area (mailboxes, passwords, forwarding and automatic replies) and read it in webmail, with no control panel access."
+msgstr "Hosting khusus email di Enhance. Jual paket dengan, misalnya, 1, 5, atau 10 kotak surat. Klien mengelola kotak surat, kata sandi, penerusan, dan balasan otomatis dari Area Klien dan membaca email di webmail tanpa akses ke panel kontrol."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website and the requests it blocked, run a malware scan and view infected and quarantined files, and turn off a WAF rule that blocks their site (from a safe list). One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "Berikan setiap klien panel keamanan sendiri di Area Klien dengan cPFence di Enhance. Klien bisa melihat status WAF situs web mereka dan permintaan yang diblokir oleh WAF, menjalankan pemindaian malware, dan melihat file yang terinfeksi atau dikarantina. Jika aturan WAF memblokir situs mereka, klien bisa menonaktifkannya dari daftar aturan yang aman untuk dinonaktifkan. Satu klik membuka dasbor lalu lintas mereka di LogSpot. Anda memilih apa yang ditampilkan setiap produk."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Give each client their own security panel in the client area, powered by cPFence on Enhance. Clients see the WAF status of their website, run a malware scan and view infected and quarantined files. One click opens their LogSpot traffic dashboard. You choose what each product shows."
+msgstr "Berikan setiap klien panel keamanan sendiri di Area Klien dengan cPFence di Enhance. Klien bisa melihat status WAF situs web mereka, menjalankan pemindaian malware, dan melihat file yang terinfeksi atau dikarantina. Satu klik membuka dasbor lalu lintas mereka di LogSpot. Anda memilih apa yang ditampilkan setiap produk."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/Service.php
+msgid "A payment of this invoice is still clearing. It cannot be deleted until the payment is completed or fails."
+msgstr "Bank masih memproses pembayaran untuk faktur ini. Faktur baru dapat dihapus setelah pembayaran selesai atau gagal."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "For your security, emails with a sign-in or confirmation link, such as password resets and email confirmations, are not listed."
+msgstr "Demi keamanan Anda, email yang berisi tautan untuk masuk atau melakukan konfirmasi, seperti email untuk mereset kata sandi atau mengonfirmasi alamat email Anda, tidak ditampilkan di sini."
+
+#: src/modules/Email/templates/client/mod_email_index.html.twig
+msgid "Here you can find the emails we've sent you."
+msgstr "Di sini Anda dapat melihat email yang telah kami kirim kepada Anda."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a reminder is due."
+msgstr "Notifikasi pada ikon lonceng dan email saat waktu pengingat tiba."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "A bell alert and an email when a task is assigned to you."
+msgstr "Notifikasi pada ikon lonceng dan email saat tugas diberikan kepada Anda."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "A to-do task was assigned to you: :title"
+msgstr "Anda mendapat tugas: :title"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Assign a task to one staff member or to a whole staff group."
+msgstr "Berikan tugas kepada satu anggota staf atau seluruh grup staf."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bulk domain editor"
+msgstr "Editor domain massal"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change many domain extensions and domains at once: registrar, prices and order settings of extensions; nameservers, lock and privacy of domains."
+msgstr "Ubah beberapa ekstensi domain dan domain sekaligus: registrar, harga, dan pengaturan pesanan untuk ekstensi, serta nameserver, penguncian, dan privasi untuk domain."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Change the nameservers, lock or privacy of many client domains in one step."
+msgstr "Ubah nameserver, penguncian, atau privasi beberapa domain klien dalam satu langkah."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Keep your team’s work in one place. Hand each task to the right person and see at a glance what is done, what is waiting and what is late."
+msgstr "Kelola pekerjaan tim di satu tempat. Berikan setiap tugas kepada orang yang tepat dan lihat sekilas tugas yang selesai, tertunda, atau terlambat."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so everyone knows who the task is for."
+msgstr "Tautkan klien agar semua orang tahu untuk siapa tugas tersebut dikerjakan."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Link a client, so the reminder says who it is about."
+msgstr "Tautkan klien agar pengingat menunjukkan klien yang dimaksud."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Never miss a follow-up, a renewal call or a promised check again."
+msgstr "Ingat setiap tindak lanjut, panggilan perpanjangan, dan pemeriksaan yang dijanjikan."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Plan staff work: create tasks, assign them to a staff member or a staff group, link a client, set start and end dates and a status, and get an alert when a task is assigned to you."
+msgstr "Rencanakan pekerjaan staf: buat tugas, berikan kepada anggota atau grup staf, tautkan klien, lalu tetapkan tanggal mulai, tanggal selesai, dan status. Terima notifikasi saat Anda mendapat tugas."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Pro Tools"
+msgstr "Alat Pro"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Raise or lower extension prices by a percentage, with a preview first."
+msgstr "Naikkan atau turunkan harga ekstensi berdasarkan persentase dan lihat pratinjaunya terlebih dahulu."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders"
+msgstr "Pengingat"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Reminders for yourself, a staff member or a whole staff group."
+msgstr "Pengingat untuk Anda sendiri, seorang anggota staf, atau seluruh grup staf."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Repeat daily, weekly or monthly, or snooze for an hour or a day."
+msgstr "Ulangi setiap hari, minggu, atau bulan, atau tunda selama satu jam atau satu hari."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Runs in the background, with a result for each domain; you can run the failed ones again with one click."
+msgstr "Perubahan berjalan di latar belakang dan hasilnya ditampilkan untuk setiap domain. Anda dapat mencoba kembali perubahan yang gagal dengan satu klik."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Search, and download the list as a CSV file."
+msgstr "Telusuri daftar dan unduh sebagai file CSV."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set reminders for yourself or your team and get an alert when one is due."
+msgstr "Atur pengingat untuk Anda atau tim Anda dan terima notifikasi saat waktunya tiba."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set the registrar, prices and order settings of many domain extensions at once."
+msgstr "Tetapkan registrar, harga, dan pengaturan pesanan untuk beberapa ekstensi domain sekaligus."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Staff see their own and their group’s tasks; Super Administrators see them all."
+msgstr "Staf dapat melihat tugas sendiri dan tugas grupnya. Super Administrator dapat melihat semua tugas."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Start and end dates, with an Overdue tag when a task runs late."
+msgstr "Tanggal mulai dan selesai, dengan label “Terlambat” saat tugas melewati tenggat."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Statuses (Pending, In progress, On hold, Completed) with status notes."
+msgstr "Status (Tertunda, Sedang Diproses, Dijeda, Selesai) beserta catatan status."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Stop opening domains one by one: pick many and change them together."
+msgstr "Pilih beberapa domain dan ubah sekaligus tanpa membukanya satu per satu."
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "To-do tasks"
+msgstr "Daftar tugas"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Your open tasks counted on the menu, so nothing is forgotten."
+msgstr "Jumlah tugas terbuka Anda ditampilkan di menu agar tidak ada yang terlupakan."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Reminder: :title"
+msgstr "Pengingat: :title"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "Comma-separated list of exact registration periods, in years. Leave blank to allow the minimum and the next four years, up to 10 years."
+msgstr "Daftar periode pendaftaran tepat, dalam tahun, dipisah koma. Kosongkan untuk mengizinkan periode minimum serta periode yang satu hingga empat tahun lebih panjang, hingga maksimum 10 tahun per periode."
+
+# To translate (tools/locales.py starter).
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid ":count day(s) left"
+msgstr "Tersisa :count hari"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid ":count expiring within 30 days"
+msgstr ":count akan kedaluwarsa dalam 30 hari"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "A Domains page in the client area and a Domains card on the dashboard. Turn off if you do not sell domains."
+msgstr "Halaman Domain di area klien dan kartu Domain di dasbor. Nonaktifkan jika Anda tidak menjual domain."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "A domain ordered with hosting still gets the hosting server's nameservers."
+msgstr "Domain yang dipesan bersama hosting tetap menggunakan nameserver milik server hosting."
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig
+msgid "Active domains"
+msgstr "Domain aktif"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Add or edit contacts"
+msgstr "Tambah atau edit kontak"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All TLDs"
+msgstr "Semua TLD"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "All statuses"
+msgstr "Semua status"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact"
+msgstr "Kontak WHOIS default"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default WHOIS contact saved."
+msgstr "Kontak WHOIS default disimpan."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers"
+msgstr "Nameserver default"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Default nameservers saved."
+msgstr "Nameserver default disimpan."
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "Domains are listed on their own page."
+msgstr "Daftar domain tersedia di halaman tersendiri."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expired :count day(s) ago"
+msgstr "Kedaluwarsa :count hari yang lalu"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Expires today"
+msgstr "Kedaluwarsa hari ini"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Invalid nameserver hostname"
+msgstr "Nama host nameserver tidak valid"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "My account profile"
+msgstr "Profil akun saya"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Name (A-Z)"
+msgstr "Nama (A-Z)"
+
+#: src/modules/Servicedomain/Service.php
+msgid "Nameserver 1 and nameserver 2 are required"
+msgstr "Nameserver 1 dan nameserver 2 wajib diisi"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New domain registrations use these nameservers. Leave them all empty to use ours."
+msgstr "Pendaftaran domain baru menggunakan nameserver ini. Kosongkan semua kolom untuk menggunakan nameserver kami."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "New registrations and transfers use your default WHOIS contact, or your account profile when none is set."
+msgstr "Pendaftaran baru dan transfer menggunakan kontak WHOIS default Anda. Jika belum ditetapkan, profil akun Anda akan digunakan."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "No domains match these filters."
+msgstr "Tidak ada domain yang cocok dengan filter ini."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (high to low)"
+msgstr "Harga (tertinggi ke terendah)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Price (low to high)"
+msgstr "Harga (terendah ke tertinggi)"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Recently registered"
+msgstr "Baru didaftarkan"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Register a domain"
+msgstr "Daftarkan domain"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Registered :date"
+msgstr "Tanggal pendaftaran: :date"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Search domains"
+msgstr "Cari domain"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Show all domains"
+msgstr "Tampilkan semua domain"
+
+#: src/themes/palisade/config/settings.html.twig
+msgid "Show the Domains page"
+msgstr "Tampilkan halaman Domain"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Showing :from to :to of :total domains"
+msgstr "Menampilkan :from hingga :to dari :total domain"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Sort by"
+msgstr "Urutkan berdasarkan"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Time left in this period"
+msgstr "Sisa waktu dalam periode ini"
+
+#: src/modules/Order/templates/client/mod_order_list.html.twig
+msgid "View domains"
+msgstr "Lihat domain"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "WHOIS profiles"
+msgstr "Profil WHOIS"
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no contacts yet."
+msgstr "Anda belum memiliki kontak."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "You have no domains yet."
+msgstr "Anda belum memiliki domain."
+
+#: src/themes/palisade/html/mod_servicedomain_index.html.twig
+msgid "Your domain names in one place. Select one to manage its nameservers, contacts and renewal."
+msgstr "Semua nama domain Anda ada di sini. Pilih domain untuk mengelola nameserver, kontak, dan perpanjangannya."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Assigned staff"
+msgstr "Staf yang ditugaskan"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "They get the emails about new tickets and client replies in this help desk; a reply on a ticket assigned to someone goes only to that staff member. Staff also need permission to view tickets, and can turn ticket emails off on their profile."
+msgstr "Staf ini menerima email tentang tiket baru dan balasan klien di pusat bantuan ini. Jika tiket sudah ditugaskan kepada seorang staf, hanya staf tersebut yang menerima email tentang balasannya. Staf juga memerlukan izin untuk melihat tiket dan dapat menonaktifkan email tiket di profil masing-masing."
+
+#: src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Ticket emails: email me about new tickets and client replies in my help desks"
+msgstr "Email tiket: kirimi saya email tentang tiket baru dan balasan klien di pusat bantuan saya"
+
+#: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
+msgid "Ticket emails: email this staff member about new tickets and client replies in their help desks"
+msgstr "Email tiket: kirimi staf ini email tentang tiket baru dan balasan klien di pusat bantuan yang ditanganinya"
+
+#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig
+msgid "Ticket opened email: email the client or guest when they open a ticket in this help desk"
+msgstr "Email konfirmasi pembukaan tiket: kirimi klien atau tamu email saat mereka membuka tiket di pusat bantuan ini"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Hostfact/Api.php
+msgid "HostFact returned :count of the :total :controller rows in one list call."
+msgstr "HostFact mengembalikan :count dari total :total baris untuk :controller dalam satu permintaan daftar."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Free trial"
+msgstr "Uji coba gratis"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Guide"
+msgstr "Panduan"
+
+#: src/library/ClientFence/Site.php src/modules/Clientfence/Api/Admin.php
+msgid "Main site"
+msgstr "Situs utama"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Passwords are never sent by email. Sign in to the client area to manage your account."
+msgstr "Kami tidak pernah mengirim kata sandi melalui email. Masuk ke area klien untuk mengelola akun Anda."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Up to the account's limit"
+msgstr "Hingga batas akun"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Manage account"
+msgstr "Kelola akun"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Thank you for choosing %company%. Your account %title% has been set up. This email holds everything you need to start using it: please keep it for your records."
+msgstr "Terima kasih telah memilih %company%. Akun Anda %title% telah disiapkan. Email ini berisi semua yang Anda perlukan untuk mulai menggunakannya: harap simpan untuk arsip Anda."
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is ready"
+msgstr "Akun Anda siap"
+
+#: src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig
+msgid "Your account is set up and ready to use."
+msgstr "Akun Anda telah disiapkan dan siap digunakan."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
+msgstr "Belum ada registrar untuk domain ini. Pilih registrar terlebih dahulu di kolom “Registrar” pada halaman domain."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Backups.php
+msgid "The folder :dir is inside the website folder :root, where it could be downloaded; set CLIENTFENCE_BACKUP_DIR to a folder outside the web root."
+msgstr "Folder :dir berada di dalam folder :root situs web, tempat folder itu dapat diunduh; atur CLIENTFENCE_BACKUP_DIR ke folder di luar web root."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/TicketCc.php
+msgid "A ticket can have at most 20 CC recipients."
+msgstr "Satu tiket dapat memiliki maksimal 20 penerima tembusan."
+
+#: src/modules/Client/Users.php src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "CC"
+msgstr "CC"
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig …
+msgid "CC Recipients"
+msgstr "Penerima tembusan"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
+msgid "CC recipients are missing."
+msgstr "Penerima tembusan belum diisi."
+
+#: src/modules/Support/TicketCc.php
+msgid "CC recipients can only be added to client tickets."
+msgstr "Penerima tembusan hanya dapat ditambahkan ke tiket klien."
+
+#: src/themes/palisade/html/mod_support_tickets.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email."
+msgstr "Pisahkan alamat e-mail dengan koma. Pemilik alamat ini menerima e-mail pemberitahuan pembukaan tiket serta balasan kami dan dapat membalas melalui e-mail."
+
+#: src/modules/Support/templates/admin/mod_support_new_ticket_form.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Comma-separated email addresses. They get the ticket opened email and staff replies, and can reply by email."
+msgstr "Pisahkan alamat e-mail dengan koma. Pemilik alamat ini menerima e-mail pemberitahuan pembukaan tiket serta balasan staf dan dapat membalas melalui e-mail."
+
+#: src/modules/Support/TicketCc.php
+msgid "Enter a valid CC email address."
+msgstr "Masukkan alamat e-mail yang valid untuk penerima tembusan."
+
+#: src/modules/Support/TicketCc.php
+msgid "The ticket owner already receives these emails."
+msgstr "Pemilik tiket sudah menerima e-mail ini."
+
+#: src/themes/palisade/html/mod_support_ticket.html.twig
+msgid "These addresses get the ticket opened email and our replies, and can reply by email."
+msgstr "Pemilik alamat ini menerima e-mail pemberitahuan pembukaan tiket serta balasan kami dan dapat membalas melalui e-mail."
+
+#: src/modules/Support/TicketCc.php
+msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
+msgstr "Alamat ini milik pusat bantuan atau anggota staf dan tidak dapat ditambahkan sebagai penerima tembusan."

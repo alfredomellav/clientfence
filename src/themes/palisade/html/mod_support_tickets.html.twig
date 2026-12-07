@@ -78,6 +78,12 @@
                             {% if guest.support_kb_suggestions_enabled({ 'area': 'ticket' }) %}
                                 <div class="col-12">{{ include('mod_support_kb_suggestions.html.twig', { 'input_id': 'subject' }) }}</div>
                             {% endif %}
+                            {# ClientFence core patch: optional CC recipients, sent the ticket opened email (Support/TicketCc). #}
+                            <div class="col-12">
+                                <label for="ticket-cc" class="form-label">{{ 'CC Recipients'|trans }}</label>
+                                <input type="text" name="cc" class="form-control" id="ticket-cc" dir="ltr" inputmode="email" autocomplete="off" aria-describedby="ticket-cc-help">
+                                <div class="form-text" id="ticket-cc-help">{{ 'Comma-separated email addresses. They get the ticket opened email and our replies, and can reply by email.'|trans }}</div>
+                            </div>
                             <div class="col-12">
                                 <label for="message" class="form-label">{{ 'Message'|trans }}</label>
                                 <textarea name="content" class="form-control" id="message" rows="10" dir="auto" required>{{ request.content|e }}</textarea>
