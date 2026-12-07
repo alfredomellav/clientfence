@@ -435,26 +435,7 @@ class Service
     {
         $messages = [];
 
-        // Check if there's an update available
-        try {
-            $updater = $this->di['updater'];
-            if ($updater->isUpdateAvailable()) {
-                $version = $updater->getLatestVersion();
-                $updateUrl = $this->di['url']->adminLink('system/update');
-                $messages[] = $this->createAdminAlert(
-                    'info',
-                    __trans('ClientFence :version is available for download.', [':version' => $version]),
-                    __trans('Update Available'),
-                    [[
-                        'link' => $updateUrl,
-                        'text' => __trans('Review Update'),
-                        'type' => 'primary',
-                    ]]
-                );
-            }
-        } catch (\Exception $e) {
-            error_log($e->getMessage());
-        }
+        // ClientFence core patch: the update notice is a dashboard banner of its own, for the staff who may update the system (Clientfence\Updates::banners()).
 
         // Check if FOSSBilling is behind on database patches
         try {

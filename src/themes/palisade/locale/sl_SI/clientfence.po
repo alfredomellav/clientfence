@@ -40175,3 +40175,24 @@ msgstr "Prejemniki na teh naslovih prejmejo e-poštno obvestilo o odprtju zahtev
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "Ta naslov pripada oddelku za podporo ali članu osebja in ga ni mogoče dodati med prejemnike kopije."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "Na voljo je nova različica modulov ClientFence Pro. Namestite jo s klikom na »Posodobite module« na strani ClientFence Pro."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "ClientFence :version je pripravljen za namestitev"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "ClientFence Pro :version je pripravljen za namestitev"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "Posodobitev za ClientFence Pro je pripravljena za namestitev"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "Posodobitev za ClientFence je pripravljena za namestitev"

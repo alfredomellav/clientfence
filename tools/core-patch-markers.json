@@ -12402,5 +12402,17 @@
     {
         "file": "modules/Staff/templates/email/mod_staff_ticket_reply.html.twig",
         "done": "ClientFence core patch: the reply's real sender (`reply_author`: an authorized user or a ticket CC recipient)"
+    },
+    {
+        "file": "modules/System/Service.php",
+        "done": "ClientFence core patch: the update notice is a dashboard banner of its own"
+    },
+    {
+        "file": "themes/admin_default/html/mod_index_dashboard.html.twig",
+        "done": "ClientFence core patch: the banners about updates ready to install"
+    },
+    {
+        "file": "themes/admin_default/html_custom/mod_index_dashboard.html.twig",
+        "done": "ClientFence core patch: the banners about updates ready to install"
     }
 ]

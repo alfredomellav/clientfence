@@ -40159,3 +40159,24 @@ msgstr "ಈ ವಿಳಾಸಗಳಿಗೆ ಟಿಕೆಟ್ ತೆರೆಯಲ
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "ಈ ವಿಳಾಸವು ಹೆಲ್ಪ್ ಡೆಸ್ಕ್ ಅಥವಾ ಸಿಬ್ಬಂದಿ ಸದಸ್ಯರಿಗೆ ಸೇರಿರುವುದರಿಂದ ಇದನ್ನು ಸಿಸಿ ಸ್ವೀಕರಿಸುವವರ ಪಟ್ಟಿಗೆ ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "ClientFence Pro ಮಾಡ್ಯೂಲ್‌ಗಳ ಹೊಸ ಆವೃತ್ತಿ ಬಿಡುಗಡೆಯಾಗಿದೆ. ಅದನ್ನು ಸ್ಥಾಪಿಸಲು ClientFence Pro ಪುಟದಲ್ಲಿ “ಮಾಡ್ಯೂಲ್‌ಗಳನ್ನು ನವೀಕರಿಸಿ” ಬಟನ್ ಕ್ಲಿಕ್ ಮಾಡಿ."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "ClientFence :version ಸ್ಥಾಪನೆಗೆ ಸಿದ್ಧವಾಗಿದೆ"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "ClientFence Pro :version ಸ್ಥಾಪನೆಗೆ ಸಿದ್ಧವಾಗಿದೆ"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "ClientFence Pro ಅಪ್‌ಡೇಟ್ ಸ್ಥಾಪನೆಗೆ ಸಿದ್ಧವಾಗಿದೆ"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "ClientFence ಅಪ್‌ಡೇಟ್ ಸ್ಥಾಪನೆಗೆ ಸಿದ್ಧವಾಗಿದೆ"

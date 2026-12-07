@@ -18,8 +18,9 @@ use Symfony\Component\Filesystem\Filesystem;
  *
  * Files in PATH_DATA/pro (folder 0700, files 0600): key (encrypted with $di['crypt']), answer (the latest blob, any
  * status), good (the latest blob whose status is Active, kept when a later check fails), state.json (display and
- * alerts only: checked_at, status, reachable, bad_since, alerted_at, plus the newest release on offer and the
- * installed one) and progress.json (the install's steps, for the page).
+ * alerts only: checked_at, status, reachable, bad_since, alerted_at, plus the newest release on offer, the
+ * installed one and update_notified, the release staff were last told about) and progress.json (the install's steps,
+ * for the page).
  *
  * The install: the licence check, then the release info, the core version and ionCube Loader checks, the download, its
  * SHA-256 and Ed25519 signature, then under the core update lock (Update::performUpdate()) a backup of the
@@ -144,13 +145,36 @@ class Pro
         return $this->record($key, $result);
     }
 
-    /** Check now and the daily check. */
+    /** Check now and the daily check; staff who may update are told once about a newer release of the installed modules. */
     public function check(): array
     {
         $key = $this->key() ?? throw new InformationException('Enter a licence key first.');
 
         // Under the install's lock: a check finishing after an install must not save its older state over it.
-        return $this->locked(fn (): array => $this->record($key, $this->verify($key)));
+        return $this->locked(fn (): array => $this->notifyUpdate($this->record($key, $this->verify($key))));
+    }
+
+    /**
+     * The release on offer when it is newer than the installed modules (the update chips of the Pro page), while the
+     * licence runs, or null: local files only (the dashboard banner).
+     */
+    public function pendingVersion(): ?string
+    {
+        if ($this->activeVersion() === null) {
+            return null;
+        }
+        $state = $this->state();
+        // A release this core cannot install is announced once the core is updated (install() refuses it until then).
+        if (version_compare(Version::CLIENTFENCE, (string) ($state['available']['min_core'] ?? '0'), '<')) {
+            return null;
+        }
+        foreach ((array) ($state['available']['modules'] ?? []) as $name => $offered) {
+            if ($this->isModuleName($name) && $this->isNewer($offered, $this->moduleVersion($name))) {
+                return is_string($state['available']['version'] ?? null) ? $state['available']['version'] : null;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -241,7 +265,7 @@ class Pro
         foreach (array_unique([...$installed, ...array_keys($available)]) as $name) {
             $manifest = in_array($name, $installed, true) ? json_decode((string) @file_get_contents($this->root . '/modules/' . $name . '/manifest.json'), true) : null;
             $version = is_array($manifest) && is_string($manifest['version'] ?? null) ? $manifest['version'] : null;
-            $newer = isset($available[$name]) && ($version === null || version_compare((string) $available[$name], $version, '>'));
+            $newer = isset($available[$name]) && $this->isNewer($available[$name], $version);
             // The module names its own staff page (admin_page, an admin path; routed only while the module is on); else its standard settings page (Module::hasSettingsPage()).
             $page = is_string($manifest['admin_page'] ?? null) && preg_match('#\A[a-z0-9_-]+(/[a-z0-9_-]+)*\z#', $manifest['admin_page']) === 1
                 && $extension->isExtensionActive('mod', strtolower($name)) ? $manifest['admin_page']
@@ -667,7 +691,7 @@ class Pro
         if ($state['reachable'] && $state['status'] === 'Active') {
             try {
                 $info = $this->info($key);
-                $state['available'] = ['version' => $info['version'], 'modules' => $info['modules']];
+                $state['available'] = ['version' => $info['version'], 'modules' => $info['modules'], 'min_core' => $info['min_core']];
             } catch (\Throwable) {
                 // The page keeps the release it knew.
             }
@@ -690,6 +714,21 @@ class Pro
         if ($due) {
             $this->alert(false, $state);
         }
+
+        return $state;
+    }
+
+    /** Tells staff once about pendingVersion(); recorded first, as Updates::runIfDue(), so a failing mail server does not repeat it. */
+    private function notifyUpdate(array $state): array
+    {
+        $version = $this->pendingVersion();
+        if ($version === null || ($state['update_notified'] ?? null) === $version) {
+            return $state;
+        }
+        $state['update_notified'] = $version;
+        $this->write('state.json', (string) json_encode($state));
+        // Super Administrators only: no one else may open the Pro page.
+        Updates::tellStaff($this->di, 'mod_staff_clientfence_pro_update', 'pro_update_ready', $version, 'clientfence/pro', ['version' => $version], true);
 
         return $state;
     }
@@ -770,6 +809,20 @@ class Pro
     private function isModuleName(mixed $name): bool
     {
         return is_string($name) && preg_match(self::MODULE_NAME, $name) === 1 && !$this->di['mod_service']('extension')->isCoreModule($name);
+    }
+
+    /** A module's installed version (its manifest), or null. */
+    private function moduleVersion(string $name): ?string
+    {
+        $manifest = json_decode((string) @file_get_contents($this->root . '/modules/' . $name . '/manifest.json'), true);
+
+        return is_array($manifest) && is_string($manifest['version'] ?? null) ? $manifest['version'] : null;
+    }
+
+    /** A release's module is new or newer than the installed one. */
+    private function isNewer(mixed $offered, ?string $installed): bool
+    {
+        return $installed === null || version_compare((string) $offered, $installed, '>');
     }
 
     private function resetOpcache(): void

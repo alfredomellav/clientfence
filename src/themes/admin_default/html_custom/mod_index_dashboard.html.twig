@@ -38,7 +38,8 @@
         {% endif %}
     {% else %}
     {# System notices need the system.manage_settings permission; other staff see none. #}
-    {% set alerts = admin.system_is_allowed({ 'mod': 'system', 'f': 'manage_settings' }) ? admin.system_cas_messages()|merge(admin.system_messages()) : [] %}
+    {# ClientFence core patch: the banners about updates ready to install, for the staff who may update the system (Updates::banners()). #}
+    {% set alerts = (admin.system_is_allowed({ 'mod': 'system', 'f': 'manage_settings' }) ? admin.system_cas_messages()|merge(admin.system_messages()) : [])|merge(admin.clientfence_update_banners) %}
     {% for alert in alerts %}
     {% set alertIcon = {danger: 'alert-triangle', warning: 'alert-triangle', success: 'circle-check', info: 'info-circle'}[alert.type]|default('info-circle') %}
     <div class="alert alert-{{ alert.type }} {{ alert.dismissible ? "alert-dismissible" : "" }} fade show mb-3" role="alert">

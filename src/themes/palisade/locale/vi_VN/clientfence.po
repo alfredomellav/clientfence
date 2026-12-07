@@ -36553,3 +36553,24 @@ msgstr "Người nhận tại các địa chỉ này sẽ nhận được email 
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "Địa chỉ này thuộc về bộ phận hỗ trợ hoặc một nhân viên nên không thể thêm vào danh sách người nhận bản sao."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "Các mô-đun ClientFence Pro đã có phiên bản mới. Để cài đặt, hãy nhấn “Cập nhật mô-đun” trên trang ClientFence Pro."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "ClientFence :version đã sẵn sàng để cài đặt"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "ClientFence Pro :version đã sẵn sàng để cài đặt"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "Bản cập nhật ClientFence Pro sẵn sàng để cài đặt"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "Bản cập nhật ClientFence sẵn sàng để cài đặt"

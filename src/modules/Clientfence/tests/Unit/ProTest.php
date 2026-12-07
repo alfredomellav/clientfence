@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 /**
  * ClientFence: the paid plans (Mod\Clientfence\Pro): the licence answers and their files, the install's refusals and
- * its rollback, and the licence emails, in a temporary folder standing in for the site, with a fake licensing server.
+ * its rollback, the licence emails and the notice of a newer release, in a temporary folder standing in for the site, with a fake licensing server.
  * The database dump and the extension manager are stand-ins here; the dev site runs the real ones.
  */
 
 use ClientFence\InformationException;
+use ClientFence\Mod\Clientfence\Notifications;
 use ClientFence\Mod\Clientfence\Pro;
 use PhpZip\ZipFile;
 use Symfony\Component\Filesystem\Filesystem;
@@ -86,6 +87,7 @@ final class ProTestWorld
         // #1 is a Super Administrator, #2 is not, #3 is inactive, #4 is the cron's own account.
         $db->executeStatement('CREATE TABLE admin (id INTEGER PRIMARY KEY, status TEXT, system_name TEXT)');
         $db->executeStatement("INSERT INTO admin VALUES (1, 'active', NULL), (2, 'active', NULL), (3, 'inactive', NULL), (4, 'active', 'cron')");
+        $db->executeStatement('CREATE TABLE ' . Notifications::TABLE . ' (id INTEGER PRIMARY KEY AUTOINCREMENT, audience TEXT NOT NULL, recipient_id INTEGER NOT NULL, kind TEXT NOT NULL, params TEXT NOT NULL, url TEXT NOT NULL, dedupe TEXT, created_at TEXT NOT NULL, read_at TEXT, UNIQUE (audience, recipient_id, dedupe))');
         $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
         $em->shouldReceive('getConnection')->andReturn($db);
         $world = $this;
@@ -105,6 +107,12 @@ final class ProTestWorld
             public function isSuperAdministrator(int $id): bool
             {
                 return $id !== 2;
+            }
+
+            // #1 and #2 may update the system (Updates::mayUpdate()); #2 is no Super Administrator.
+            public function hasPermission(object $member, string $module, ?string $key = null): bool
+            {
+                return in_array((int) $member->id, [1, 2], true);
             }
         };
         $extension = new class {
@@ -126,6 +134,27 @@ final class ProTestWorld
         $this->di = new Pimple\Container();
         $this->di['em'] = $em;
         $this->di['crypt'] = $crypt;
+        $this->di['db'] = new class {
+            public function getExistingModelById(string $type, int $id): object
+            {
+                return (object) ['id' => $id];
+            }
+
+            public function load(string $type, int $id): Model_Admin
+            {
+                $admin = new Model_Admin();
+                $admin->loadBean(new Tests\Helpers\DummyBean());
+                $admin->id = $id;
+
+                return $admin;
+            }
+        };
+        $this->di['url'] = new class {
+            public function adminLink(string $path): string
+            {
+                return 'https://example.test/admin/' . $path;
+            }
+        };
         $this->di['logger'] = new class {
             public function __call(string $name, array $args): void
             {
@@ -214,7 +243,7 @@ test('a check answer is kept as it came for the licence code, and read for the p
         ->and($world->file('good'))->toBe($answer)
         ->and(decoct(fileperms($world->root . '/site/data/pro') & 0o777))->toBe('700')
         ->and(decoct(fileperms($world->root . '/site/data/pro/answer') & 0o777))->toBe('600')
-        ->and($world->state())->toMatchArray(['status' => 'Active', 'reachable' => true, 'bad_since' => null, 'available' => ['version' => '1.0.3', 'modules' => ['Foo' => '1.0.3', 'Bar' => '1.0.3']]]);
+        ->and($world->state())->toMatchArray(['status' => 'Active', 'reachable' => true, 'bad_since' => null, 'available' => ['version' => '1.0.3', 'modules' => ['Foo' => '1.0.3', 'Bar' => '1.0.3'], 'min_core' => '1.0.0']]);
 
     // A later bad answer is kept as the latest; the last Active one stays.
     $world->answer = 'Suspended';
@@ -396,4 +425,38 @@ test('the licence email goes out when it turns bad, daily while bad, and once wh
     expect($world->mails)->toHaveCount(3)
         ->and($world->mails[2])->toMatchArray(['to_admin' => 1, 'ok' => true])
         ->and($world->state())->toMatchArray(['bad_since' => null, 'alerted_at' => null]);
+});
+
+test('Super Administrators are told once about a newer release of the installed modules, by email and the bell', function (): void {
+    $world = $this->world;
+    $bell = fn (): array => Notifications::latest($world->di, Notifications::STAFF, 1, fn (string $path): string => $path);
+
+    // Without the modules installed, a release on offer is no notice.
+    $world->pro->saveKey('KEY-123');
+    $world->pro->check();
+    expect($world->mails)->toBe([])
+        ->and($world->pro->pendingVersion())->toBeNull();
+
+    // Installed and the same release on offer: none either.
+    $world->pro->install();
+    $world->pro->check();
+    expect($world->mails)->toBe([])
+        ->and($bell())->toBe([]);
+
+    // A newer release this core cannot install yet: no notice.
+    $world->info = ['version' => '1.0.4', 'min_core' => '999.0.0', 'modules' => ['Foo' => '1.0.4', 'Bar' => '1.0.3']] + $world->info;
+    $world->pro->check();
+    expect($world->mails)->toBe([])
+        ->and($world->pro->pendingVersion())->toBeNull();
+
+    // Once it can: one email and one bell notice, not repeated by the next checks.
+    $world->info['min_core'] = '1.0.0';
+    $world->pro->check();
+    $world->pro->check();
+    expect($world->mails)->toHaveCount(1)
+        ->and($world->mails[0])->toMatchArray(['code' => 'mod_staff_clientfence_pro_update', 'to_admin' => 1, 'version' => '1.0.4', 'update_url' => 'https://example.test/admin/clientfence/pro', 'send_now' => true])
+        ->and($bell())->toHaveCount(1)
+        ->and($bell()[0])->toMatchArray(['kind' => 'pro_update_ready', 'text' => 'ClientFence Pro 1.0.4 is ready to install', 'url' => 'clientfence/pro'])
+        ->and(Notifications::unread($world->di, Notifications::STAFF, 2))->toBe(0)
+        ->and($world->pro->pendingVersion())->toBe('1.0.4');
 });

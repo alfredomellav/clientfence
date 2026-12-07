@@ -1486,6 +1486,10 @@ msgstr ""
 msgid "A new period starts today and renews on %date%: %charge%, less %credit% unused."
 msgstr ""
 
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr ""
+
 #: src/modules/Support/templates/email/mod_support_helpdesk_ticket_open.html.twig
 msgid "A new support ticket was opened in %helpdesk%: %subject%."
 msgstr ""
@@ -6870,8 +6874,8 @@ msgstr ""
 msgid "ClientFence %version% was installed successfully."
 msgstr ""
 
-#: src/modules/System/Service.php
-msgid "ClientFence :version is available for download."
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
 msgstr ""
 
 #: src/modules/Clientfence/Health.php
@@ -6890,6 +6894,10 @@ msgstr ""
 msgid "ClientFence ID"
 msgstr ""
 
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "ClientFence Pro is installed. The page reloads in a moment."
 msgstr ""
@@ -6900,6 +6908,10 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
 msgid "ClientFence Pro licence problem"
+msgstr ""
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
 msgstr ""
 
 #: src/modules/System/templates/admin/mod_system_update.html.twig
@@ -6992,6 +7004,10 @@ msgstr ""
 
 #: src/modules/Api/Controller/Client.php
 msgid "ClientFence update finalization is pending. Complete finalization before using the admin API."
+msgstr ""
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
 msgstr ""
 
 #: src/modules/Clientfence/Health.php src/modules/System/templates/admin/mod_system_settings.html.twig
@@ -20314,7 +20330,7 @@ msgstr ""
 msgid "Open the Articles tab to load data"
 msgstr ""
 
-#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+#: src/modules/Clientfence/Updates.php src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
 msgid "Open the Pro page"
 msgstr ""
 
@@ -25138,10 +25154,6 @@ msgstr ""
 msgid "Review POST values captured with the payment callback request."
 msgstr ""
 
-#: src/modules/System/Service.php
-msgid "Review Update"
-msgstr ""
-
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_hp.html.twig
 msgid "Review adapter-specific values that are sent to the active hosting server manager for this plan."
 msgstr ""
@@ -25942,7 +25954,7 @@ msgstr ""
 msgid "See the network status"
 msgstr ""
 
-#: src/modules/Staff/templates/email/mod_staff_clientfence_update.html.twig
+#: src/modules/Clientfence/Updates.php src/modules/Staff/templates/email/mod_staff_clientfence_update.html.twig
 msgid "See the update"
 msgstr ""
 
@@ -33585,10 +33597,6 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Update %version% available"
-msgstr ""
-
-#: src/modules/System/Service.php
-msgid "Update Available"
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig

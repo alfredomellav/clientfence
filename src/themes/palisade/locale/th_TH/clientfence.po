@@ -34210,3 +34210,24 @@ msgstr "ผู้รับตามที่อยู่เหล่านี้
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "ที่อยู่นี้เป็นของศูนย์ช่วยเหลือหรือพนักงาน จึงเพิ่มเป็นผู้รับสำเนาไม่ได้"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "โมดูล ClientFence Pro เวอร์ชันใหม่พร้อมให้ติดตั้งแล้ว คลิก “อัปเดตโมดูล” บนหน้า ClientFence Pro เพื่อติดตั้ง"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "ClientFence :version พร้อมติดตั้งแล้ว"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "ClientFence Pro :version พร้อมติดตั้งแล้ว"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "อัปเดต ClientFence Pro พร้อมติดตั้ง"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "อัปเดต ClientFence พร้อมติดตั้ง"

@@ -3,11 +3,12 @@
 declare(strict_types=1);
 
 /**
- * ClientFence: release notices (Mod\Clientfence\Updates): the feed format, the daily check and the
- * one email per release, on an in-memory SQLite state table with fake services.
+ * ClientFence: release notices (Mod\Clientfence\Updates): the feed format, the daily check, the
+ * one email and bell notice per release and the dashboard banner, on an in-memory SQLite state table with fake services.
  */
 
 use ClientFence\InformationException;
+use ClientFence\Mod\Clientfence\Notifications;
 use ClientFence\Mod\Clientfence\Updates;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -28,6 +29,15 @@ function updatesFeed(array $override = []): string
     ]);
 }
 
+function updatesAdmin(int $id): Model_Admin
+{
+    $admin = new Model_Admin();
+    $admin->loadBean(new Tests\Helpers\DummyBean());
+    $admin->id = $id;
+
+    return $admin;
+}
+
 final class UpdatesTestWorld
 {
     public array $requests = [];
@@ -37,15 +47,17 @@ final class UpdatesTestWorld
     /** The beta feed; null answers 404. */
     public string|Closure|null $beta = null;
     public Pimple\Container $di;
+    public Doctrine\DBAL\Connection $db;
 
     public function __construct()
     {
         $this->feed = updatesFeed();
-        $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        $db = $this->db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
         $db->executeStatement('CREATE TABLE mod_clientfence_state (name TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)');
         // #1 may update the system, #2 may not, #3 is inactive, #4 is the cron's own account.
         $db->executeStatement('CREATE TABLE admin (id INTEGER PRIMARY KEY, status TEXT, system_name TEXT)');
         $db->executeStatement("INSERT INTO admin VALUES (1, 'active', NULL), (2, 'active', NULL), (3, 'inactive', NULL), (4, 'active', 'cron')");
+        $db->executeStatement('CREATE TABLE ' . Notifications::TABLE . ' (id INTEGER PRIMARY KEY AUTOINCREMENT, audience TEXT NOT NULL, recipient_id INTEGER NOT NULL, kind TEXT NOT NULL, params TEXT NOT NULL, url TEXT NOT NULL, dedupe TEXT, created_at TEXT NOT NULL, read_at TEXT, UNIQUE (audience, recipient_id, dedupe))');
         $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
         $em->shouldReceive('getConnection')->andReturn($db);
         $world = $this;
@@ -79,17 +91,24 @@ final class UpdatesTestWorld
             }
         };
         $staff = new class {
-            public function hasPermission(object $member, string $module, string $key): bool
+            public function hasPermission(object $member, string $module, ?string $key = null): bool
             {
-                return $member->id === 1 && $module === 'system' && $key === 'system_update';
+                return $member->id === 1 && $module === 'system' && in_array($key, [null, 'system_update'], true);
             }
         };
         $this->di = new Pimple\Container();
         $this->di['em'] = $em;
+        $this->di['logger'] = Mockery::mock()->shouldIgnoreMissing();
         $this->di['db'] = new class {
             public function getExistingModelById(string $type, int $id): object
             {
                 return (object) ['id' => $id];
+            }
+
+            // The bell's own lookup (Notifications::staffWith()).
+            public function load(string $type, int $id): Model_Admin
+            {
+                return updatesAdmin($id);
             }
         };
         $this->di['mod_service'] = $this->di->protect(fn (string $name) => match (strtolower($name)) {
@@ -208,6 +227,41 @@ test('the staff who may update are emailed once about each new release', functio
 
     expect($world->mails)->toHaveCount(2)
         ->and($world->mails[1]['release']['version'])->toBe('99.2.0');
+});
+
+test('the staff who may update get one bell notice per new release', function (): void {
+    $world = new UpdatesTestWorld();
+
+    Updates::runIfDue($world->di);
+    Updates::check($world->di, true);
+    Updates::runIfDue($world->di);
+
+    $bell = Notifications::latest($world->di, Notifications::STAFF, 1, fn (string $path): string => $path);
+    expect($bell)->toHaveCount(1)
+        ->and($bell[0])->toMatchArray(['kind' => 'update_ready', 'text' => 'ClientFence 99.1.0 is ready to install', 'url' => 'system/update'])
+        ->and(Notifications::unread($world->di, Notifications::STAFF, 2))->toBe(0)
+        ->and(Notifications::unread($world->di, Notifications::STAFF, 3))->toBe(0)
+        ->and(Notifications::unread($world->di, Notifications::STAFF, 4))->toBe(0);
+});
+
+test('the update banner shows only to staff who may update, until the release is installed', function (): void {
+    $world = new UpdatesTestWorld();
+    Updates::check($world->di);
+
+    expect(Updates::banners($world->di, updatesAdmin(2)))->toBe([])
+        ->and(Updates::banners($world->di, null))->toBe([])
+        ->and(Updates::banners($world->di, updatesAdmin(1)))->toBe([[
+            'type' => 'info',
+            'title' => '',
+            'message' => 'ClientFence 99.1.0 is ready to install',
+            'buttons' => [['link' => 'https://example.test/admin/system/update', 'text' => 'See the update', 'type' => 'primary']],
+            'dismissible' => true,
+        ]]);
+
+    // The release is installed (the feed names this one): the banner goes.
+    $world->feed = updatesRelease(ClientFence\Version::CLIENTFENCE);
+    Updates::check($world->di, true);
+    expect(Updates::banners($world->di, updatesAdmin(1)))->toBe([]);
 });
 
 test('an older release is no notice', function (): void {

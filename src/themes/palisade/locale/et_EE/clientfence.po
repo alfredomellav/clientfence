@@ -40159,3 +40159,24 @@ msgstr "Nendele aadressidele saadetakse e-kiri pileti avamise kohta ja meie vast
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "See aadress kuulub kasutajatoele või töötajale ja seda ei saa koopia saajate hulka lisada."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "Ilmunud on ClientFence Pro moodulite uus versioon. Selle paigaldamiseks klõpsake lehel „ClientFence Pro“ nuppu „Uuenda mooduleid“."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "ClientFence :version on paigaldamiseks valmis"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "ClientFence Pro :version on paigaldamiseks valmis"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "ClientFence Pro uuendus on paigaldamiseks valmis"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "ClientFence uuendus on paigaldamiseks valmis"

@@ -41006,3 +41006,24 @@ msgstr "הנמענים בכתובות אלה מקבלים את הודעת הדו
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "כתובת זו שייכת למרכז התמיכה או לאיש צוות ולכן אי אפשר להוסיף אותה לרשימת נמעני העותק."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "יצאה גרסה חדשה של מודולי ClientFence Pro. כדי להתקין אותה, לחצו על ״עדכון מודולים״ בדף ClientFence Pro."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "גרסה :version של ClientFence מוכנה להתקנה"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "גרסה :version של ClientFence Pro מוכנה להתקנה"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "עדכון עבור ClientFence Pro מוכן להתקנה"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "עדכון עבור ClientFence מוכן להתקנה"

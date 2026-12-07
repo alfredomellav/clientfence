@@ -35989,3 +35989,24 @@ msgstr "Destinatarii de la aceste adrese primesc e-mailul de deschidere a tichet
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "Această adresă aparține helpdeskului sau unui membru al personalului și nu poate fi adăugată ca destinatar în copie."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "Este disponibilă o nouă versiune a modulelor ClientFence Pro. Pentru a o instala, apăsați pe „Actualizați modulele” în pagina ClientFence Pro."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "Versiunea :version a ClientFence este gata de instalare"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "Versiunea :version a ClientFence Pro este gata de instalare"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "Actualizare ClientFence Pro gata de instalare"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "Actualizare ClientFence gata de instalare"

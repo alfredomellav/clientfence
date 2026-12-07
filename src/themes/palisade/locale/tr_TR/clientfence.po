@@ -34142,3 +34142,24 @@ msgstr "Bu adreslerdeki alıcılar, destek talebinin açıldığını bildiren e
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "Bu adres yardım masasına veya bir personele ait olduğundan bilgi alıcısı olarak eklenemez."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "ClientFence Pro modüllerinin yeni sürümü yayımlandı. Yeni sürümü yüklemek için ClientFence Pro sayfasındaki “Modülleri güncelle” düğmesine tıklayın."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "ClientFence :version kuruluma hazır"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "ClientFence Pro :version kuruluma hazır"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "ClientFence Pro güncellemesi kuruluma hazır"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "ClientFence güncellemesi kuruluma hazır"

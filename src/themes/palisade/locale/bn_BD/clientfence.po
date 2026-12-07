@@ -40159,3 +40159,24 @@ msgstr "এই ঠিকানার প্রাপকরা টিকিট �
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "এই ঠিকানাটি হেল্প ডেস্ক বা কোনো স্টাফ সদস্যের, তাই এটি সিসি প্রাপক হিসেবে যোগ করা যাবে না।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "ClientFence Pro মডিউলগুলোর নতুন সংস্করণ প্রকাশিত হয়েছে। এটি ইনস্টল করতে ClientFence Pro পৃষ্ঠায় “মডিউল আপডেট করুন” বোতামে ক্লিক করুন।"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "ClientFence :version ইনস্টল করার জন্য প্রস্তুত"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "ClientFence Pro :version ইনস্টল করার জন্য প্রস্তুত"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "ClientFence Pro হালনাগাদ ইনস্টল করার জন্য প্রস্তুত"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "ClientFence হালনাগাদ ইনস্টল করার জন্য প্রস্তুত"

@@ -40151,3 +40151,24 @@ msgstr "이 주소의 수신자는 티켓 생성 알림과 저희 답변을 이�
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "헬프 데스크 또는 직원의 이메일 주소는 참조 수신자로 추가할 수 없습니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "ClientFence Pro 모듈의 새 버전이 출시되었습니다. ClientFence Pro 페이지에서 ‘모듈 업데이트’를 눌러 설치하세요."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "ClientFence :version 버전을 설치할 수 있습니다"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "ClientFence Pro :version 버전을 설치할 수 있습니다"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "ClientFence Pro 업데이트 설치 가능"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "ClientFence 업데이트 설치 가능"
