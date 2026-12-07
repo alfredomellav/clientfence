@@ -7,6 +7,7 @@ use ClientFence\InformationException;
 use ClientFence\Mod\Product\Entity\Product;
 use ClientFence\Mod\Servicednshosting\Api\Client;
 use ClientFence\Mod\Servicednshosting\Entity\ServiceDns;
+use ClientFence\Mod\Servicednshosting\Provider\DigitalOcean;
 use ClientFence\Mod\Servicednshosting\Provider\DnsHostingProviderInterface;
 use ClientFence\Mod\Servicednshosting\Service;
 use Doctrine\DBAL\DriverManager;
@@ -16,7 +17,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 
 use function Tests\Helpers\container;
 
-function dnsServiceFixture(DnsHostingProviderInterface $provider): array
+function dnsServiceFixture(DnsHostingProviderInterface $provider, array $modules = []): array
 {
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $config = ORMSetup::createAttributeMetadataConfig([dirname(__DIR__, 2) . '/Entity'], true);
@@ -45,12 +46,17 @@ function dnsServiceFixture(DnsHostingProviderInterface $provider): array
     };
     $service->setDi($di);
     $product = (new Product())->setType('dnshosting');
+    $productService = Mockery::mock(ClientFence\Mod\Product\Service::class);
+    $productService->shouldReceive('findProductById')->with(4)->andReturn($product);
+    $extension = Mockery::mock(ClientFence\Mod\Extension\Service::class, ['getCoreAndActiveModules' => array_keys($modules)]);
+    $di['mod_service'] = $di->protect(static fn (string $name) => $name === 'extension' ? $extension : $productService);
+    $di['mod'] = $di->protect(static fn (string $name) => Mockery::mock(ClientFence\Module::class, [
+        'hasService' => true, 'cannotRun' => null, 'getService' => $modules[$name],
+    ]));
+    $di['request_cache'] = new ArrayObject();
     $product->setConfig(json_encode(['dns' => $service->prepareProductConfig([
         'provider' => 'digitalocean', 'token' => 'test-private-token',
     ], [])], JSON_THROW_ON_ERROR));
-    $productService = Mockery::mock(ClientFence\Mod\Product\Service::class);
-    $productService->shouldReceive('findProductById')->with(4)->andReturn($product);
-    $di['mod_service'] = $di->protect(static fn (string $module) => $productService);
     $order = new Model_ClientOrder();
     $order->loadBean(new Tests\Helpers\DummyBean());
     $order->id = 5;
@@ -276,4 +282,37 @@ test('Servicednshosting uses the product\'s current provider credentials for an 
 
     $service->getZone(['order_id' => 5], 6);
     expect($auth[0])->toBe('Authorization: Bearer rotated-token');
+});
+
+test('Servicednshosting accepts a provider from an installed module and preserves built-in keys', function (): void {
+    $provider = Mockery::mock(DnsHostingProviderInterface::class);
+    $module = new class {
+        public string $providerClass;
+
+        public function dnsHostingProviders(): array
+        {
+            $entry = ['name' => 'Extension DNS', 'class' => $this->providerClass];
+
+            return ['extension_dns' => $entry, 'digitalocean' => $entry];
+        }
+    };
+    $module->providerClass = $provider::class;
+    [, , $builtInZone, , , $di] = dnsServiceFixture($provider, ['example' => $module]);
+    $di['http_client'] = new Symfony\Component\HttpClient\MockHttpClient();
+    $service = new Service();
+    $service->setDi($di);
+    $config = $service->prepareProductConfig(['provider' => 'extension_dns', 'token' => 'test-token'], []);
+    $zone = Mockery::mock(ServiceDns::class, ['getConfig' => $config]);
+    $zone->orderId = $builtInZone->orderId;
+    $build = new ReflectionMethod($service, 'provider');
+
+    expect($build->invoke($service, $zone))->toBeInstanceOf($provider::class)
+        ->and($build->invoke($service, $builtInZone))->toBeInstanceOf(DigitalOcean::class);
+});
+
+test('Servicednshosting refuses a provider when no installed module offers it', function (): void {
+    [$service] = dnsServiceFixture(Mockery::mock(DnsHostingProviderInterface::class));
+
+    expect(fn () => $service->prepareProductConfig(['provider' => 'extension_dns', 'token' => 'test-token'], []))
+        ->toThrow(InformationException::class, 'Choose a DNS provider.');
 });

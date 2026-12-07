@@ -20,6 +20,11 @@ use ClientFence\Validation\Api\RequiredParams;
 
 final class Admin extends AbstractApi
 {
+    public function providers(): array
+    {
+        return $this->getService()->getProviderNames();
+    }
+
     #[RequiredParams(['order_id' => 'Order ID is required.'])]
     public function zone(array $data): array
     {

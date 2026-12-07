@@ -28,6 +28,7 @@ use ClientFence\Mod\Servicednshosting\Provider\DnsHostingProviderInterface;
 use ClientFence\Mod\Servicednshosting\Provider\Hetzner;
 use ClientFence\Mod\Servicednshosting\Provider\PowerDNS;
 use ClientFence\Mod\Servicednshosting\Provider\Provider;
+use ClientFence\RequestCache;
 use ClientFence\SecretConfig;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\ParameterType;
@@ -35,15 +36,6 @@ use Pimple\Container;
 
 class Service implements InjectionAwareInterface
 {
-    private const PROVIDERS = [
-        'cloudflare' => Cloudflare::class,
-        'powerdns' => PowerDNS::class,
-        'hetzner' => Hetzner::class,
-        'cloudns' => ClouDNS::class,
-        'digitalocean' => DigitalOcean::class,
-        'desec' => Desec::class,
-    ];
-
     private const SECRET_FIELDS = ['token', 'auth_id', 'password'];
 
     private ?Container $di = null;
@@ -67,12 +59,51 @@ class Service implements InjectionAwareInterface
         ]];
     }
 
+    private function providers(): array
+    {
+        return RequestCache::remember($this->di, 'servicednshosting.providers', function (): array {
+            $providers = [
+                'cloudflare' => ['name' => __trans('Cloudflare'), 'class' => Cloudflare::class],
+                'powerdns' => ['name' => __trans('PowerDNS'), 'class' => PowerDNS::class],
+                'hetzner' => ['name' => __trans('Hetzner DNS'), 'class' => Hetzner::class],
+                'cloudns' => ['name' => __trans('ClouDNS'), 'class' => ClouDNS::class],
+                'digitalocean' => ['name' => __trans('DigitalOcean'), 'class' => DigitalOcean::class],
+                'desec' => ['name' => __trans('deSEC'), 'class' => Desec::class],
+            ];
+            foreach ($this->di['mod_service']('extension')->getCoreAndActiveModules() as $name) {
+                $module = $this->di['mod']($name);
+                if (!$module->hasService() || $module->cannotRun() !== null) {
+                    continue;
+                }
+                $service = $module->getService();
+                if (!method_exists($service, 'dnsHostingProviders') || !(new \ReflectionMethod($service, 'dnsHostingProviders'))->isPublic()) {
+                    continue;
+                }
+                foreach ($service->dnsHostingProviders() as $key => $entry) {
+                    if (isset($providers[$key]) || !preg_match('/^[a-z0-9_]{1,32}$/D', (string) $key)
+                        || !is_string($entry['name'] ?? null) || !is_string($entry['class'] ?? null)
+                        || !is_subclass_of($entry['class'], DnsHostingProviderInterface::class)) {
+                        continue;
+                    }
+                    $providers[$key] = $entry;
+                }
+            }
+
+            return $providers;
+        });
+    }
+
+    public function getProviderNames(): array
+    {
+        return array_map(static fn (array $provider): string => $provider['name'], $this->providers());
+    }
+
     public function prepareProductConfig(mixed $data, array $saved): array
     {
         $data = is_array($data) ? $data : [];
         $field = static fn (string $key): string => is_string($data[$key] ?? null) ? trim($data[$key]) : '';
         $provider = $field('provider');
-        if (!isset(self::PROVIDERS[$provider])) {
+        if (!isset($this->providers()[$provider])) {
             throw new InformationException('Choose a DNS provider.');
         }
         $previous = ($saved['provider'] ?? null) === $provider ? $saved : [];
@@ -130,7 +161,7 @@ class Service implements InjectionAwareInterface
     public function attachOrderConfig(Product $product, array $data): array
     {
         $config = json_decode($product->getConfig() ?? '', true)['dns'] ?? [];
-        if (!isset(self::PROVIDERS[$config['provider'] ?? ''])) {
+        if (!isset($this->providers()[$config['provider'] ?? ''])) {
             throw new InformationException('This DNS hosting product is not configured.');
         }
 
@@ -329,7 +360,7 @@ class Service implements InjectionAwareInterface
             $config = $product;
         }
         $config = SecretConfig::decryptMarkedValues($config, $this->di['crypt']);
-        $class = self::PROVIDERS[$config['provider']];
+        $class = $this->providers()[$config['provider']]['class'] ?? throw new InformationException('This DNS hosting product is not configured.');
 
         return new $class($this->di['http_client'], $config);
     }
@@ -425,9 +456,9 @@ class Service implements InjectionAwareInterface
         $types = ['A', 'AAAA', 'CNAME', 'MX', 'TXT'];
 
         return match ($provider) {
-            'digitalocean' => $types,
             'cloudflare', 'hetzner' => [...$types, 'DS'],
-            default => [...$types, 'SPF', 'DS'],
+            'powerdns', 'cloudns', 'desec' => [...$types, 'SPF', 'DS'],
+            default => $types,
         };
     }
 
