@@ -18,12 +18,16 @@
 
 # carpeta en el despliegue | carpeta en clientfence-compartido
 ENHANCE_DIRS="src/data|data
-src/public/uploads|public-uploads
 .clientfence-receipts|clientfence-receipts
 .clientfence-ticket-files|clientfence-ticket-files
 .clientfence-client-files|clientfence-client-files
 .clientfence-id-documents|clientfence-id-documents
 .clientfence-backups|clientfence-backups"
+
+# Lo que el servidor web entrega directamente (logos, ícono, hoja de color de marca): nginx de Enhance no
+# sigue enlaces a carpetas fuera del sitio publicado, así que en cada despliegue va una COPIA real,
+# y lo nuevo que tenga se rescata a clientfence-compartido antes de borrar la carpeta.
+ENHANCE_COPIES="src/public/uploads|public-uploads"
 
 # Copia los archivos de una carpeta a otra sin pisar los que ya están.
 enhance_copy_missing() {
@@ -44,6 +48,7 @@ enhance_rescatar() {
     enhance_copy_missing "$deploy/$here" "$shared/$there"
   done <<LISTA
 $ENHANCE_DIRS
+$ENHANCE_COPIES
 LISTA
   for theme in "$deploy"/src/themes/*/config/settings_data.json; do
     [ -f "$theme" ] && [ ! -L "$theme" ] || continue
@@ -70,6 +75,15 @@ enhance_enlazar() {
     ln -sfn "$shared/$there" "$deploy/$here"
   done <<LISTA
 $ENHANCE_DIRS
+LISTA
+  while IFS='|' read -r here there; do
+    [ -n "$here" ] || continue
+    mkdir -p "$shared/$there"
+    [ -L "$deploy/$here" ] && rm -f "$deploy/$here"
+    mkdir -p "$deploy/$here"
+    cp -a "$shared/$there/." "$deploy/$here/"
+  done <<LISTA
+$ENHANCE_COPIES
 LISTA
   for dir in "$deploy"/src/themes/*/config; do
     [ -d "$dir" ] && [ ! -L "$dir" ] || continue
@@ -195,4 +209,20 @@ LISTA
     echo "Las carpetas de despliegue se pueden borrar sin perder nada; los despliegues lo hacen solos."
   } > "$deploys/LEEME.txt"
   echo "  deploys/LEEME.txt actualizado"
+}
+
+# Pide al propio sitio cada archivo de clientfence-compartido/public-uploads y dice si lo entrega.
+enhance_comprobar_publicos() {
+  local shared="$1" url f code ok=0 bad=0
+  url="$(php -r '$c = require $argv[1]; $u = rtrim((string) ($c["url"] ?? ""), "/"); echo $u === "" ? "" : ((empty($c["security"]["force_https"]) ? "http://" : "https://") . preg_replace("#^https?://#", "", $u));' "$shared/config.php" 2>/dev/null || true)"
+  [ -n "$url" ] || { echo "  (no pude leer la dirección del sitio en config.php)"; return 0; }
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    case "$f" in */index.html|*/.htaccess) continue ;; esac
+    code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$url/public/uploads/$f" || echo 000)"
+    if [ "$code" = 200 ]; then ok=$((ok + 1)); else bad=$((bad + 1)); echo "  NO se ve ($code): $url/public/uploads/$f"; fi
+  done <<LISTA
+$(cd "$shared/public-uploads" 2>/dev/null && find . -type f | sed 's#^\./##')
+LISTA
+  echo "  Archivos públicos que el sitio entrega bien: $ok. Con problema: $bad."
 }
