@@ -60,6 +60,7 @@ fi
 if [ -z "$previous" ]; then
   while IFS= read -r dir; do
     dir="${dir%/}"
+    [ -L "$dir" ] && continue
     [ "$(basename "$dir")" = "$SELF" ] && continue
     if [ -f "$dir/src/config.php" ] && [ ! -L "$dir/src/config.php" ]; then previous="$dir"; break; fi
   done < <(ls -1dt "$DEPLOYS"/*/ 2>/dev/null || true)
@@ -127,6 +128,16 @@ ln -sfn "$SHARED/config.php" "$ROOT/src/config.php"
 if [ -f "$SHARED/config.php" ]; then
   rm -rf "$ROOT/src/install"
   echo "Carpeta install eliminada de este despliegue (ClientFence ya está instalado)."
+fi
+
+# Una descripción legible de este despliegue, para LEEME.txt (Enhance no deja la historia de git).
+git -C "$ROOT" log -1 --format='%s' > "$ROOT/.despliegue" 2>/dev/null || rm -f "$ROOT/.despliegue"
+
+if [ -f "$SHARED/config.php" ]; then
+  echo "Ordenando deploys/ (quedan este despliegue y el anterior):"
+  # shellcheck source=tools/enhance-despliegues.sh
+  . "$ROOT/tools/enhance-despliegues.sh"
+  enhance_ordenar_despliegues "$DEPLOYS" "$SHARED" "$SELF"
 fi
 
 echo "Configuración compartida lista. Este despliegue ($SELF) queda activo cuando Enhance lo publique."
