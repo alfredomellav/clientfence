@@ -346,8 +346,8 @@ enhance_comprobar_publicos "$SHARED"
 
 # ---------------------------------------------------------------- 7. Resumen
 step "7. Resumen"
-logos="$(find "$SHARED/public-uploads" -type f \( -name '*.png' -o -name '*.svg' -o -name '*.css' -o -name '*.ico' \) 2>/dev/null | wc -l)"
-temas="$(find "$SHARED/themes" -name settings_data.json -type f 2>/dev/null | wc -l)"
+logos="$({ find "$SHARED/public-uploads" -type f \( -name '*.png' -o -name '*.svg' -o -name '*.css' -o -name '*.ico' \) 2>/dev/null || true; } | wc -l || true)"
+temas="$({ find "$SHARED/themes" -name settings_data.json -type f 2>/dev/null || true; } | wc -l || true)"
 echo "Logos, ícono y color de marca guardados: $logos archivo(s)."
 echo "Ajustes de temas guardados: $temas."
 if [ "$logos" -eq 0 ]; then
