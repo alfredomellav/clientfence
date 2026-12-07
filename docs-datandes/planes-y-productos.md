@@ -82,7 +82,11 @@ Admin → **Ajustes → Pasarelas de pago → Mercado Pago**. Campos:
 
 - **Live access token:** de tu aplicación en Mercado Pago (Tus integraciones → tu aplicación →
   Credenciales de producción → Access Token, empieza con `APP_USR-`).
-- **Test access token:** el de las credenciales de prueba, para probar sin plata real.
+- **Test access token:** para probar sin plata real. Lo más confiable es entrar a Mercado Pago con el
+  **usuario vendedor de prueba**, crear ahí una aplicación Checkout Pro y copiar el Access Token de sus
+  credenciales de producción (empieza con `APP_USR-`, pero es de prueba porque la cuenta lo es). Sirve también el
+  `TEST-…` de las credenciales de prueba de tu aplicación real: con ese se abre la página sandbox de Mercado Pago;
+  con el del vendedor de prueba, la página normal. En ambos casos se paga con el **usuario comprador de prueba**.
 - **Webhook secret signature:** recomendado. En Mercado Pago: tu aplicación → **Webhooks** (no
   IPN) → Firma secreta. Con esto se rechazan avisos sin firma válida.
 - Modo de prueba activado mientras pruebas; la factura debe estar en CLP.

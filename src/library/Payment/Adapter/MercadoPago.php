@@ -113,8 +113,9 @@ class Payment_Adapter_MercadoPago implements ClientFence\InjectionAwareInterface
             return (string) $item->get();
         }
         $reply = $this->call('POST', '/checkout/preferences', $fields);
-        // Test credentials open the sandbox page, live ones the real one.
-        $url = (string) ($this->testMode() ? ($reply['sandbox_init_point'] ?? '') : ($reply['init_point'] ?? ''));
+        // Only an application's test credentials (TEST-…) open the sandbox page. A test seller account's token is an
+        // APP_USR-… one: its preference is a test one already and Mercado Pago opens it at init_point, as a live one.
+        $url = (string) (str_starts_with($this->token(), 'TEST-') ? ($reply['sandbox_init_point'] ?? '') : ($reply['init_point'] ?? ''));
         if ($url === '' || !str_starts_with($url, 'https://')) {
             throw new ClientFence\InformationException('Mercado Pago did not start the payment: :error', [':error' => $this->error($reply)]);
         }

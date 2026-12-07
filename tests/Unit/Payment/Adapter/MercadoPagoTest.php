@@ -123,6 +123,10 @@ test('the invoice page links to the page Mercado Pago made, once an hour for the
 
     $live = mpWorld(['POST /checkout/preferences' => ['init_point' => 'https://www.mercadopago.cl/checkout/v1/redirect?pref_id=pref-2', 'sandbox_init_point' => 'https://sandbox.mercadopago.cl/x']], 'CLP', ['test_mode' => false, 'access_token' => 'APP_USR-live']);
     expect($live->adapter->getHtml(null, 5, false))->toContain('href="https://www.mercadopago.cl/checkout/v1/redirect?pref_id=pref-2"');
+    // A test seller account's token (APP_USR-…) in test mode: Mercado Pago opens its test preference at init_point.
+    $seller = mpWorld(['POST /checkout/preferences' => ['init_point' => 'https://www.mercadopago.cl/checkout/v1/redirect?pref_id=pref-3', 'sandbox_init_point' => 'https://sandbox.mercadopago.cl/y']], 'CLP', ['test_access_token' => 'APP_USR-test-seller']);
+    expect($seller->adapter->getHtml(null, 5, false))->toContain('href="https://www.mercadopago.cl/checkout/v1/redirect?pref_id=pref-3"')
+        ->and($seller->calls[0][2])->toBe('Authorization: Bearer APP_USR-test-seller');
 });
 
 test('shows no button for a currency Mercado Pago does not take, or when it did not start the payment', function (): void {
