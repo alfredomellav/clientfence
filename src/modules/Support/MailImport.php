@@ -609,6 +609,7 @@ final class MailImport
     public static function mailboxForStaff(\Pimple\Container $di, int $helpdeskId): array
     {
         $row = self::mailbox($di, $helpdeskId);
+        $deskEmail = (string) self::db($di)->fetchOne('SELECT email FROM support_helpdesk WHERE id = ?', [$helpdeskId]);
 
         return [
             'helpdesk_id' => $helpdeskId,
@@ -626,28 +627,30 @@ final class MailImport
             'last_run_at' => $row['last_run_at'] ?? null,
             'last_ok' => isset($row['last_ok']) ? (bool) $row['last_ok'] : null,
             'last_result' => $row['last_result'] ?? null,
-            'reply_to' => self::replyCandidate($di, $helpdeskId, (string) ($row['username'] ?? '')),
-            'desk_email' => (string) self::db($di)->fetchOne('SELECT email FROM support_helpdesk WHERE id = ?', [$helpdeskId]),
+            'reply_to' => filter_var($deskEmail, FILTER_VALIDATE_EMAIL) ? $deskEmail : null,
+            'desk_email' => $deskEmail,
         ];
     }
 
     /**
-     * Where this help desk's ticket emails ask clients to reply while its mailbox is imported: the
-     * mailbox login (the address being read), else the help desk's email when the login is not an
-     * address. WHMCS sends ticket mail from the department address. Null: the Email settings'
-     * Reply-To stays (Email\ReplyTo).
+     * WHMCS sends ticket mail from the department address.
+     * @return array{email: string, name: string}|null
      */
-    public static function replyAddress(\Pimple\Container $di, int $helpdeskId): ?string
+    public static function sender(\Pimple\Container $di, int $ticketId): ?array
     {
         try {
-            $mailbox = self::mailbox($di, $helpdeskId);
-            if ($mailbox === null || !self::flag($mailbox['enabled'] ?? 0) || trim((string) ($mailbox['host'] ?? '')) === '') {
+            $desk = self::db($di)->fetchAssociative(
+                'SELECT h.email, h.name, m.enabled, m.host FROM support_ticket t
+                 JOIN support_helpdesk h ON h.id = t.support_helpdesk_id
+                 JOIN ' . self::MAILBOX_TABLE . ' m ON m.helpdesk_id = h.id WHERE t.id = ?',
+                [$ticketId]
+            );
+            if ($desk === false || !self::flag($desk['enabled']) || trim((string) $desk['host']) === '' || !filter_var($desk['email'], FILTER_VALIDATE_EMAIL)) {
                 return null;
             }
 
-            return self::replyCandidate($di, $helpdeskId, (string) ($mailbox['username'] ?? ''));
+            return ['email' => $desk['email'], 'name' => (string) $desk['name']];
         } catch (\Exception) {
-            // Never in the way of the ticket email: it keeps the Email settings' Reply-To.
             return null;
         }
     }

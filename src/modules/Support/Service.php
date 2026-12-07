@@ -237,8 +237,6 @@ class Service implements \ClientFence\InjectionAwareInterface
             }
             $email['code'] = 'mod_support_ticket_open';
             $email['ticket'] = $ticketArr;
-            // ClientFence core patch: replies go to the help desk's imported mailbox (MailImport::replyAddress()).
-            $email['reply_to'] = MailImport::replyAddress($di, (int) $helpdeskId);
             $emailService->sendTemplate($email);
         } catch (\Exception $exc) {
             $di['logger']->setChannel('email')->error('Failed to send ticket open email', ['exception' => $exc->getMessage()]);
@@ -268,7 +266,6 @@ class Service implements \ClientFence\InjectionAwareInterface
             }
             $email['code'] = 'mod_support_ticket_staff_open';
             $email['ticket'] = $ticketArr;
-            $email['reply_to'] = MailImport::replyAddress($di, (int) $ticketObj->getSupportHelpdeskId());
             $emailService->sendTemplate($email);
         } catch (\Exception $exc) {
             $di['logger']->setChannel('email')->error('Failed to send admin ticket open email', ['exception' => $exc->getMessage()]);
@@ -296,7 +293,6 @@ class Service implements \ClientFence\InjectionAwareInterface
             }
             $email['code'] = 'mod_support_ticket_staff_close';
             $email['ticket'] = $ticketArr;
-            $email['reply_to'] = MailImport::replyAddress($di, (int) $ticketObj->getSupportHelpdeskId());
             $emailService->sendTemplate($email);
         } catch (\Exception $exc) {
             $di['logger']->setChannel('email')->error('Failed to send ticket close email', ['exception' => $exc->getMessage()]);
@@ -326,7 +322,6 @@ class Service implements \ClientFence\InjectionAwareInterface
             }
             $email['code'] = 'mod_support_ticket_staff_reply';
             $email['ticket'] = $ticketArr;
-            $email['reply_to'] = MailImport::replyAddress($di, (int) $ticketObj->getSupportHelpdeskId());
             $emailService->sendTemplate($email);
         } catch (\Exception $exc) {
             $di['logger']->setChannel('email')->error('Failed to send ticket reply email', ['exception' => $exc->getMessage()]);

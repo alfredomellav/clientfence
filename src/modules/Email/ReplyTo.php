@@ -7,7 +7,7 @@ namespace ClientFence\Mod\Email;
 /**
  * ClientFence: a Reply-To kept for one queued email (email_queue has no column for it), used instead
  * of the Email settings' Reply-To when the email is sent. Ticket emails of a help desk whose
- * mailbox is imported ask for replies to that help desk (Support\MailImport::replyAddress()), so
+ * mailbox is imported ask for replies to that help desk (Support\MailImport::sender()), so
  * a client's email reply reaches the ticket. A row lives as long as its queued email.
  */
 final class ReplyTo

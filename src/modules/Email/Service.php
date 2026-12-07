@@ -22,6 +22,7 @@ use ClientFence\Mod\Email\Repository\EmailTemplateGroupRepository;
 use ClientFence\Mod\Email\Repository\EmailTemplateRepository;
 use ClientFence\Mod\Email\Repository\QueuedEmailRepository;
 use ClientFence\Mod\Staff\Entity\Admin;
+use ClientFence\Mod\Support\MailImport;
 use ClientFence\Config;
 use ClientFence\Environment;
 use ClientFence\PaginationOptions;
@@ -515,6 +516,15 @@ class Service implements \ClientFence\InjectionAwareInterface
         $siteSender = SiteMail::presentation($this->di);
         $from = $data['from'] ?? $siteSender['from_email'] ?? (!empty($customEmail) ? $customEmail : $companyEmail);
         $from_name = $data['from_name'] ?? $siteSender['from_name'] ?? (!empty($customName) ? $customName : $companyName);
+        // ClientFence core patch: an importing help desk's ticket emails come from its Email, as WHMCS sends from the department address.
+        if (!isset($data['from']) && isset($data['ticket']['id'])) {
+            $sender = MailImport::sender($this->di, (int) $data['ticket']['id']);
+            if ($sender !== null) {
+                $from = $sender['email'];
+                $from_name = mb_substr(trim($from_name . ' ' . $sender['name']), 0, 255);
+                $replyTo ??= $from;
+            }
+        }
 
         $sent = false;
 

@@ -324,38 +324,38 @@ test('IMAP strings are quoted and cannot carry a second command', function (): v
         ->and(fn () => (new ImapClient(2))->connect('127.0.0.1', 1, 'none'))->toThrow(MailException::class, 'Could not connect');
 });
 
-test('ticket emails ask for replies to the imported mailbox, and its alerts go to staff', function (): void {
+test('ticket emails use the public address and name of the help desk importing the mailbox', function (): void {
     $db = mailImportDb();
     $di = mailImportContainer($db);
 
-    // Help desk 1 has a mailbox row but no server yet; help desk 2 has none.
-    expect(MailImport::replyAddress($di, 1))->toBeNull()
-        ->and(MailImport::replyAddress($di, 2))->toBeNull()
+    expect(MailImport::sender($di, 12))->toBeNull()
+        ->and(MailImport::sender($di, 14))->toBeNull()
         ->and(MailImport::isImportedAddress($di, 'tickets@clientfence.test'))->toBeFalse();
 
-    // The address being read comes first.
     $db->update(MailImport::MAILBOX_TABLE, ['host' => 'mail.clientfence.test'], ['helpdesk_id' => 1]);
-    expect(MailImport::replyAddress($di, 1))->toBe('tickets@clientfence.test')
-        ->and(MailImport::mailboxForStaff($di, 1))->toMatchArray(['reply_to' => 'tickets@clientfence.test', 'desk_email' => 'support@clientfence.test'])
+    expect(MailImport::sender($di, 12))->toBe(['email' => 'support@clientfence.test', 'name' => 'Support'])
+        ->and(MailImport::sender($di, 999))->toBeNull()
+        ->and(MailImport::mailboxForStaff($di, 1)['reply_to'])->toBe('support@clientfence.test')
         ->and(MailImport::isImportedAddress($di, ' Tickets@ClientFence.test '))->toBeTrue()
         ->and(MailImport::isImportedAddress($di, 'support@clientfence.test'))->toBeFalse();
 
-    // A login that is not an address: the help desk email, which is then the imported address.
-    $db->update(MailImport::MAILBOX_TABLE, ['username' => 'tickets'], ['helpdesk_id' => 1]);
-    expect(MailImport::replyAddress($di, 1))->toBe('support@clientfence.test')
-        ->and(MailImport::isImportedAddress($di, 'support@clientfence.test'))->toBeTrue();
+    $db->update('support_helpdesk', ['email' => 'invalid'], ['id' => 1]);
+    expect(MailImport::sender($di, 12))->toBeNull()
+        ->and(MailImport::mailboxForStaff($di, 1)['reply_to'])->toBeNull();
 
-    // Turned off: the Email settings' Reply-To stays and alerts go to the help desk email again.
+    $db->update('support_helpdesk', ['email' => 'support@clientfence.test'], ['id' => 1]);
+    $db->update(MailImport::MAILBOX_TABLE, ['username' => 'tickets'], ['helpdesk_id' => 1]);
+    expect(MailImport::isImportedAddress($di, 'support@clientfence.test'))->toBeTrue();
+
     $db->update(MailImport::MAILBOX_TABLE, ['enabled' => 0], ['helpdesk_id' => 1]);
-    expect(MailImport::replyAddress($di, 1))->toBeNull()
+    expect(MailImport::sender($di, 12))->toBeNull()
         ->and(MailImport::isImportedAddress($di, 'support@clientfence.test'))->toBeFalse();
 
-    // A broken database never stops the ticket email.
     $broken = new Pimple\Container();
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->shouldReceive('getConnection')->andThrow(new RuntimeException('down'));
     $broken['em'] = $em;
-    expect(MailImport::replyAddress($broken, 1))->toBeNull()
+    expect(MailImport::sender($broken, 12))->toBeNull()
         ->and(MailImport::isImportedAddress($broken, 'support@clientfence.test'))->toBeFalse();
 });
 

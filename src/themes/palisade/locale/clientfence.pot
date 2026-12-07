@@ -31515,10 +31515,6 @@ msgstr ""
 msgid "This group has no staff members."
 msgstr ""
 
-#: src/modules/Support/templates/admin/mod_support_helpdesk_mail.html.twig
-msgid "This help desk's email is the mailbox being read, so its new-ticket alerts go to staff (the \"New ticket\" staff email) instead of to that address, where they would be deleted unread."
-msgstr ""
-
 #: src/modules/Servicehosting/Api/Client.php src/modules/Servicehosting/Panel/Panels.php
 msgid "This hosting account does not offer this feature."
 msgstr ""
