@@ -41,4 +41,9 @@ cat src/themes/admin_default/assets/clientfence/clientfence-admin.css \
 echo "== Manifiesto de archivos"
 php tools/build-pack-manifest.php src
 
+echo "== Configuración y datos que sobreviven a cada despliegue"
+# Enhance despliega cada commit en una carpeta nueva: config.php y data/ deben vivir fuera de ella.
+# Si no encuentra la configuración, este paso termina con error y el despliegue no se publica.
+bash tools/enhance-compartido.sh
+
 echo "== Listo. Carpeta a publicar: src"

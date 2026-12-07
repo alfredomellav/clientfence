@@ -47,11 +47,19 @@ Probado en este entorno con PHP 8.3 y Node 22: termina sin errores en unos 3 min
 Al publicar, `src` pasa a ser la raíz web. Comprueba que `src/.htaccess` llegó (algunas herramientas
 omiten archivos que empiezan con punto).
 
-**Importante:** cada despliegue reemplaza los archivos publicados. `config.php` y la carpeta `data/`
-(uploads, caché, logs) viven dentro de `src` y **no están en Git**; antes de activar el despliegue
-automático confirma en Enhance que la publicación conserva los archivos que no vienen del repositorio.
-Si no los conserva, apaga el despliegue automático y despliega a mano, respaldando `config.php` y
-`data/` antes.
+**Configuración y datos entre despliegues.** Enhance despliega cada commit en una carpeta nueva
+(`<sitio>/deploys/<commit>/`) y `deploys/current` apunta a la activa. Esa carpeta nueva no trae
+`config.php` ni `data/` (logo, archivos subidos, registros). Por eso el último paso del script
+(`tools/enhance-compartido.sh`) los guarda en `<sitio>/clientfence-compartido/`, fuera de `deploys/`, y
+deja en cada despliegue accesos directos a ellos. La primera vez copia la configuración y los datos
+del despliegue anterior. Si un despliegue que no es el primero no encuentra ninguna configuración,
+**se detiene con error** y no se publica: nunca queda un sitio sin configuración.
+
+- El registro del despliegue dice qué carpeta es la nueva y desde cuál copió la configuración.
+- Las carpetas viejas de `deploys/` se pueden borrar: ya no guardan nada propio. Conviene dejar la
+  anterior a la activa por si hay que volver atrás.
+- Cron (no cambia entre despliegues): `php <sitio>/deploys/current/src/cron.php`. El registro del
+  despliegue muestra la ruta completa.
 
 ## 3. Instalación
 
