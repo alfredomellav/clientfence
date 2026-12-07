@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.66 (2026-12-07)
+
+Update notices in the bell, on the dashboard and by email, for ClientFence and ClientFence Pro releases. Guide: [Update ClientFence](https://clientfence.com/docs/maintenance/update/).
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.14 comes out with this release. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- **Pro update notices:** Super Administrators get a notification in the bell, a dashboard banner and an email when a new release of the Pro modules is ready to install. Guide: [Update the modules](https://clientfence.com/docs/pro/clientfence-pro/#update-the-modules).
+- **Proxmox VPS:** the usage graphs show data on Proxmox servers that keep their usage history in the older format. Guide: [VPS](https://clientfence.com/docs/pro/vps/).
+
+### Added in the free version
+
+- **Update notices:** when a new ClientFence release is out, the staff who may install updates get a notification in the bell, one email, and a dashboard banner until the release is installed. It replaces the Update Available alert.
+
 ## 1.0.65 (2026-12-07)
 
 A Domains page for clients, ticket emails per help desk and ticket CC recipients as in WHMCS, and product categories with their own link, texts and payment methods. Guide: [Client Domains page](https://clientfence.com/docs/hosting-and-domains/client-domains/).
