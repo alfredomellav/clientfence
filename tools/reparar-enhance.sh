@@ -181,7 +181,7 @@ fi
 step "5. Ordenando deploys/ (quedan el activo y el anterior)"
 helper="$(mktemp)"
 if [ -f "$ACTIVE/tools/enhance-despliegues.sh" ]; then cp "$ACTIVE/tools/enhance-despliegues.sh" "$helper"
-else curl -fsSL https://raw.githubusercontent.com/alfredomellav/clientfence/claude/datandes/tools/enhance-despliegues.sh -o "$helper" || fail "no pude descargar tools/enhance-despliegues.sh"; fi
+else curl -fsSL https://raw.githubusercontent.com/alfredomellav/clientfence/7eb52a8ba0dcc0637b191f2607a952e80e67cb8f/tools/enhance-despliegues.sh -o "$helper" || fail "no pude descargar tools/enhance-despliegues.sh"; fi
 # shellcheck disable=SC1090
 . "$helper"; rm -f "$helper"
 enhance_ordenar_despliegues "$DEPLOYS" "$SHARED" "$active"
