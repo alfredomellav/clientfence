@@ -4842,7 +4842,7 @@ msgstr ""
 msgid "Besides cards, clients can save a bank account for automatic payments: BECS Direct Debit for AUD, SEPA Direct Debit for EUR and Bacs Direct Debit for GBP. Turn the method on in your Stripe dashboard first. A bank payment takes a few days to clear: meanwhile the invoice shows \"Payment pending\"."
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig src/modules/System/templates/admin/mod_system_update.html.twig
+#: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Beta"
 msgstr ""
 
