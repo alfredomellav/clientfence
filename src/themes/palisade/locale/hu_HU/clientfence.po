@@ -36509,3 +36509,8 @@ msgstr "Telepítésre kész ClientFence Pro-frissítés"
 #: src/modules/Clientfence/Notifications.php
 msgid "ClientFence update ready to install"
 msgstr "Telepítésre kész ClientFence-frissítés"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "Az egyetlen hívás, amelyet a ClientFence a clientfence.com felé intéz: beolvassa a kiadási listát, és semmit nem küld erről a webhelyről. Ha kiadást talál, a frissíteni jogosult személyzet értesítést kap a harang ikonnál és egy e-mailt is kap, az irányítópulton pedig egy szalagot lát."

@@ -36574,3 +36574,8 @@ msgstr "Bản cập nhật ClientFence Pro sẵn sàng để cài đặt"
 #: src/modules/Clientfence/Notifications.php
 msgid "ClientFence update ready to install"
 msgstr "Bản cập nhật ClientFence sẵn sàng để cài đặt"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "Lệnh gọi duy nhất ClientFence thực hiện đến clientfence.com: đọc danh sách bản phát hành và không gửi bất kỳ thông tin nào về website này. Khi tìm thấy bản phát hành mới, những nhân viên có quyền cập nhật sẽ nhận được thông báo ở biểu tượng chuông và một email, đồng thời thấy biểu ngữ trên bảng điều khiển."

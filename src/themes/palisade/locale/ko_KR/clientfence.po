@@ -40172,3 +40172,8 @@ msgstr "ClientFence Pro 업데이트 설치 가능"
 #: src/modules/Clientfence/Notifications.php
 msgid "ClientFence update ready to install"
 msgstr "ClientFence 업데이트 설치 가능"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "ClientFence가 clientfence.com에 하는 유일한 호출입니다. 릴리스 목록을 읽기만 하며 이 사이트에 관한 정보는 보내지 않습니다. 릴리스를 찾으면 업데이트 권한이 있는 직원은 알림 벨에서 알림을 확인하고 이메일을 한 통 받으며 대시보드에서 배너를 볼 수 있습니다."

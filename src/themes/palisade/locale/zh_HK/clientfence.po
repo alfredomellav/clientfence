@@ -40172,3 +40172,8 @@ msgstr "ClientFence Pro 更新可供安裝"
 #: src/modules/Clientfence/Notifications.php
 msgid "ClientFence update ready to install"
 msgstr "ClientFence 更新可供安裝"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "ClientFence 對 clientfence.com 的唯一連接：它讀取發行版本列表，不會發送任何有關此網站的資料。找到發行版本時，可更新的職員會在通知鈴看到通知，收到一封電郵，並在主控台看到橫額。"

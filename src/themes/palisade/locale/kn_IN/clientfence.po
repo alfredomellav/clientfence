@@ -40180,3 +40180,8 @@ msgstr "ClientFence Pro ಅಪ್‌ಡೇಟ್ ಸ್ಥಾಪನೆಗೆ ಸ
 #: src/modules/Clientfence/Notifications.php
 msgid "ClientFence update ready to install"
 msgstr "ClientFence ಅಪ್‌ಡೇಟ್ ಸ್ಥಾಪನೆಗೆ ಸಿದ್ಧವಾಗಿದೆ"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "ClientFence clientfence.com ಗೆ ಮಾಡುವ ಏಕೈಕ ಕರೆ: ಅದು ಬಿಡುಗಡೆ ಪಟ್ಟಿಯನ್ನು ಓದುತ್ತದೆ ಮತ್ತು ಈ ಸೈಟ್ ಬಗ್ಗೆ ಏನನ್ನೂ ಕಳುಹಿಸುವುದಿಲ್ಲ. ಬಿಡುಗಡೆ ಕಂಡುಬಂದಾಗ, ಅಪ್‌ಡೇಟ್ ಮಾಡಬಹುದಾದ ಸಿಬ್ಬಂದಿಗೆ ಗಂಟೆಯ ಐಕಾನ್‌ನಲ್ಲಿ ಅಧಿಸೂಚನೆ ಮತ್ತು ಒಂದು ಇಮೇಲ್ ಬರುತ್ತವೆ. ಅವರಿಗೆ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಬ್ಯಾನರ್ ಕೂಡ ಕಾಣಿಸುತ್ತದೆ."

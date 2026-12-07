@@ -37018,3 +37018,8 @@ msgstr "Актуализацията на ClientFence Pro е готова за �
 #: src/modules/Clientfence/Notifications.php
 msgid "ClientFence update ready to install"
 msgstr "Актуализацията на ClientFence е готова за инсталиране"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "Единственото извикване на ClientFence към clientfence.com: чете списъка с версии и не изпраща нищо за този сайт. Когато намери версия, персоналът с право да актуализира получава известие под иконата с камбанка и един имейл и вижда банер в таблото."

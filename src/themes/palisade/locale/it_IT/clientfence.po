@@ -35554,3 +35554,8 @@ msgstr "Aggiornamento di ClientFence Pro pronto per l’installazione"
 #: src/modules/Clientfence/Notifications.php
 msgid "ClientFence update ready to install"
 msgstr "Aggiornamento di ClientFence pronto per l’installazione"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "L'unica chiamata che ClientFence fa a clientfence.com: legge l'elenco delle versioni e non invia nulla su questo sito. Quando trova una versione, lo staff autorizzato ad aggiornare riceve una notifica sulla campanella e un'email e vede un banner nella dashboard."

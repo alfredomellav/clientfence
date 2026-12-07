@@ -30372,7 +30372,7 @@ msgid "The old key stops working at once. Programs that use it need the new key.
 msgstr ""
 
 #: src/modules/System/templates/admin/mod_system_update.html.twig
-msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, staff see a dashboard notice and the staff who may update get one email."
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr ""
 
 #: src/modules/Order/Upgrades.php
