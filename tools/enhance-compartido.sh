@@ -40,7 +40,7 @@ echo "Carpeta compartida: $SHARED"
 mkdir -p "$SHARED/data/cache" "$SHARED/data/log" "$SHARED/data/uploads"
 chmod 750 "$SHARED"
 # Los archivos de protección de data/ que vienen con ClientFence (.htaccess, index.html), sin pisar nada.
-( cd "$ROOT/src/data" && find . -type f \( -name '.htaccess' -o -name 'index.html' -o -name '.gitkeep' \) -print0 \
+[ ! -d "$ROOT/src/data" ] || [ -L "$ROOT/src/data" ] || ( cd "$ROOT/src/data" && find . -type f \( -name '.htaccess' -o -name 'index.html' -o -name '.gitkeep' \) -print0 \
     | while IFS= read -r -d '' f; do [ -e "$SHARED/data/$f" ] || cp "$f" "$SHARED/data/$f"; done )
 
 # El despliegue que estaba activo antes de este: el destino de deploys/current, o si no, el más
@@ -144,4 +144,18 @@ if [ -f "$SHARED/config.php" ]; then
 fi
 
 echo "Configuración compartida lista. Este despliegue ($SELF) queda activo cuando Enhance lo publique."
-echo "Cron (no cambia entre despliegues): php $DEPLOYS/current/src/cron.php"
+# El cron de Enhance ejecuta siempre clientfence-compartido/cron.sh, que busca el despliegue activo.
+if [ ! -f "$SHARED/cron.sh" ]; then
+  cat > "$SHARED/cron.sh" <<'CRON'
+#!/usr/bin/env bash
+# Ejecuta el cron de ClientFence en el despliegue activo de Enhance (deploys/current), sea cual sea.
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd -P)"
+deploys="$(dirname "$here")/deploys"
+if [ -L "$deploys/current" ]; then active="$(basename "$(readlink "$deploys/current")")"; else active="$(tr -d '[:space:]' < "$deploys/current")"; fi
+cd "$deploys/$active/src"
+exec php cron.php
+CRON
+  chmod 750 "$SHARED/cron.sh"
+fi
+echo "Cron de Enhance (no cambia entre despliegues): bash $SHARED/cron.sh"
