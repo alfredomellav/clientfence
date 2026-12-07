@@ -28,6 +28,10 @@ echo "== Assets del tema Palisade (del que hereda el tema Datandes)"
 ( cd src/themes/palisade && npm ci --no-audit --no-fund && NODE_ENV=production npm run build )
 cp src/themes/palisade/assets/src/fonts/*OFL.txt src/themes/palisade/assets/build/css/ 2>/dev/null || true
 
+echo "== Herramientas de compilación fuera (el sitio no las usa; la versión oficial tampoco las trae)"
+# Unos 330 MB por despliegue; la de Palisade además quedaba dentro de la carpeta pública (src).
+rm -rf node_modules src/themes/palisade/node_modules
+
 echo "== Versión de assets del tema de administración"
 cat src/themes/admin_default/assets/clientfence/clientfence-admin.css \
     src/themes/admin_default/assets/clientfence/clientfence-admin.js \
