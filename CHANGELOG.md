@@ -30,6 +30,7 @@ The Pro tools are in a new Pro Tools admin menu.
 ### Changed
 
 - The help desk Email no longer gets the staff ticket emails.
+- **Ticket emails from the help desk, as WHMCS:** a help desk that imports a mailbox sends its ticket emails from its own Email, named with your sender name and the help desk name, and clients' replies go back to it. The mailbox sign-in is never shown to clients. Your mail server must allow sending from that address. Help desks that do not import a mailbox keep the sender of the email settings. Guide: [Help desks](https://clientfence.com/docs/support/helpdesks/#the-help-desk-email).
 - Staff email history, email details and the email queue show the time, and Date is the first column of Email history and the client's Emails tab.
 - The welcome email after sign-up is listed in the client's Emails history, as in WHMCS, and the Emails page says which emails are not listed ([#100](https://github.com/cPFence/clientfence/issues/100)).
 - A client made by staff gets the "Please confirm your email address" email when email confirmation is required, as in WHMCS.
