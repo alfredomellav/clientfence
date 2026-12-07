@@ -94,6 +94,8 @@ enhance_enlazar() {
   while IFS='|' read -r here there; do
     [ -n "$here" ] || continue
     mkdir -p "$shared/$there"
+    # Comprobantes, adjuntos, archivos de clientes y copias: solo el usuario del sitio (Salud del sistema pide 700).
+    case "$there" in clientfence-*) chmod 700 "$shared/$there" ;; esac
     if [ -d "$deploy/$here" ] && [ ! -L "$deploy/$here" ]; then rm -rf "${deploy:?}/$here"; fi
     mkdir -p "$(dirname "$deploy/$here")"
     ln -sfn "$shared/$there" "$deploy/$here"
@@ -136,13 +138,15 @@ enhance_config() {
     $file = $argv[1]; $data = $argv[2];
     $c = require $file;
     if (!is_array($c)) { fwrite(STDERR, "config.php no es válido\n"); exit(1); }
-    if (($c["path_data"] ?? null) !== $data || ($c["twig"]["cache"] ?? null) !== $data . "/cache") {
+    // update_branch: el sitio se actualiza solo desde Git (el instalador pone "preview" en una copia de Git).
+    if (($c["path_data"] ?? null) !== $data || ($c["twig"]["cache"] ?? null) !== $data . "/cache" || ($c["update_branch"] ?? null) !== "release") {
       $c["path_data"] = $data;
       $c["twig"]["cache"] = $data . "/cache";
+      $c["update_branch"] = "release";
       $tmp = $file . ".nuevo";
       file_put_contents($tmp, "<?php\nreturn " . var_export($c, true) . ";\n");
       rename($tmp, $file);
-      echo "  config.php apunta a los datos compartidos\n";
+      echo "  config.php apunta a los datos compartidos y a las versiones estables\n";
     }
   ' "$shared/config.php" "$shared/data"
   chmod 600 "$shared/config.php"
