@@ -1,0 +1,198 @@
+# Funciones para que ClientFence conserve sus archivos entre despliegues de Enhance.
+# Las usan tools/enhance-compartido.sh (en cada despliegue) y tools/reparar-enhance.sh (que las
+# lleva copiadas dentro, entre las marcas «enhance-lib», para no descargar nada más).
+#
+# Enhance despliega cada commit en <sitio>/deploys/<commit>/. Todo lo que ClientFence escribe mientras
+# funciona vive en <sitio>/clientfence-compartido/, y cada despliegue tiene accesos directos a ello:
+#
+#   en el despliegue                        en clientfence-compartido/
+#   src/config.php                          config.php
+#   src/data/                               data/                (subidos, registros, caché)
+#   src/public/uploads/                     public-uploads/      (logos, ícono, color de marca)
+#   src/themes/<tema>/config/settings_data.json   themes/<tema>/settings_data.json
+#   .clientfence-receipts/ y demás          clientfence-receipts/ y demás (comprobantes, adjuntos de
+#                                           tickets, archivos y documentos de clientes, respaldos)
+#
+# Las rutas salen del código: Branding::DIR, Theme::getPathSettingsDataFile(), Receipts::dir(),
+# TicketFiles::dir(), Client\Files::dir(), IdDocuments::dir() y Backups::localDir().
+
+# carpeta en el despliegue | carpeta en clientfence-compartido
+ENHANCE_DIRS="src/data|data
+src/public/uploads|public-uploads
+.clientfence-receipts|clientfence-receipts
+.clientfence-ticket-files|clientfence-ticket-files
+.clientfence-client-files|clientfence-client-files
+.clientfence-id-documents|clientfence-id-documents
+.clientfence-backups|clientfence-backups"
+
+# Copia los archivos de una carpeta a otra sin pisar los que ya están.
+enhance_copy_missing() {
+  local from="$1" to="$2" f
+  [ -d "$from" ] && [ ! -L "$from" ] || return 0
+  mkdir -p "$to"
+  ( cd "$from" && find . -type f -print0 | while IFS= read -r -d '' f; do
+      [ -e "$to/$f" ] || { mkdir -p "$(dirname "$to/$f")"; cp -p "$f" "$to/$f"; }
+    done )
+}
+
+# Rescata de una carpeta de despliegue todo lo que ClientFence guardó en ella (sin pisar nada).
+enhance_rescatar() {
+  local deploy="$1" shared="$2" pair here there theme name
+  [ -d "$deploy" ] && [ ! -L "$deploy" ] || return 0
+  while IFS='|' read -r here there; do
+    [ -n "$here" ] || continue
+    enhance_copy_missing "$deploy/$here" "$shared/$there"
+  done <<LISTA
+$ENHANCE_DIRS
+LISTA
+  for theme in "$deploy"/src/themes/*/config/settings_data.json; do
+    [ -f "$theme" ] && [ ! -L "$theme" ] || continue
+    name="$(basename "$(dirname "$(dirname "$theme")")")"
+    mkdir -p "$shared/themes/$name"
+    [ -e "$shared/themes/$name/settings_data.json" ] || cp -p "$theme" "$shared/themes/$name/settings_data.json"
+  done
+  if [ -f "$deploy/src/config.php" ] && [ ! -L "$deploy/src/config.php" ] && [ ! -e "$shared/config.php" ]; then
+    cp -p "$deploy/src/config.php" "$shared/config.php"
+  fi
+}
+
+# Pone en una carpeta de despliegue los accesos directos a clientfence-compartido (rescatando antes
+# lo que tuviera). Sin config.php compartido deja el de config.php apuntando a donde lo escribirá el
+# instalador.
+enhance_enlazar() {
+  local deploy="$1" shared="$2" here there dir name
+  enhance_rescatar "$deploy" "$shared"
+  while IFS='|' read -r here there; do
+    [ -n "$here" ] || continue
+    mkdir -p "$shared/$there"
+    if [ -d "$deploy/$here" ] && [ ! -L "$deploy/$here" ]; then rm -rf "${deploy:?}/$here"; fi
+    mkdir -p "$(dirname "$deploy/$here")"
+    ln -sfn "$shared/$there" "$deploy/$here"
+  done <<LISTA
+$ENHANCE_DIRS
+LISTA
+  for dir in "$deploy"/src/themes/*/config; do
+    [ -d "$dir" ] && [ ! -L "$dir" ] || continue
+    name="$(basename "$(dirname "$dir")")"
+    mkdir -p "$shared/themes/$name"
+    if [ -e "$dir/settings_data.json" ] && [ ! -L "$dir/settings_data.json" ]; then rm -f "$dir/settings_data.json"; fi
+    ln -sfn "$shared/themes/$name/settings_data.json" "$dir/settings_data.json"
+  done
+  if [ -e "$deploy/src/config.php" ] && [ ! -L "$deploy/src/config.php" ]; then rm -f "$deploy/src/config.php"; fi
+  ln -sfn "$shared/config.php" "$deploy/src/config.php"
+  # Los idiomas desactivados en el admin son marcas dentro de src/locale: se copian del despliegue activo.
+  if [ -n "${ENHANCE_ACTIVO:-}" ] && [ "$ENHANCE_ACTIVO" != "$deploy" ]; then
+    for dir in "$ENHANCE_ACTIVO"/src/locale/*/; do
+      name="$(basename "$dir")"
+      [ -f "$dir.disabled" ] && [ -d "$deploy/src/locale/$name" ] && touch "$deploy/src/locale/$name/.disabled"
+    done
+  fi
+  return 0
+}
+
+# config.php: datos en la carpeta compartida y solo legible por el dueño (Salud del sistema pide 600).
+enhance_config() {
+  local shared="$1"
+  [ -f "$shared/config.php" ] || return 0
+  php -r '
+    $file = $argv[1]; $data = $argv[2];
+    $c = require $file;
+    if (!is_array($c)) { fwrite(STDERR, "config.php no es válido\n"); exit(1); }
+    if (($c["path_data"] ?? null) !== $data || ($c["twig"]["cache"] ?? null) !== $data . "/cache") {
+      $c["path_data"] = $data;
+      $c["twig"]["cache"] = $data . "/cache";
+      $tmp = $file . ".nuevo";
+      file_put_contents($tmp, "<?php\nreturn " . var_export($c, true) . ";\n");
+      rename($tmp, $file);
+      echo "  config.php apunta a los datos compartidos\n";
+    }
+  ' "$shared/config.php" "$shared/data"
+  chmod 600 "$shared/config.php"
+}
+
+# El cron de Enhance ejecuta siempre clientfence-compartido/cron.sh, que busca el despliegue activo.
+enhance_cron() {
+  local shared="$1"
+  cat > "$shared/cron.sh" <<'CRON'
+#!/usr/bin/env bash
+# Ejecuta el cron de ClientFence en el despliegue activo de Enhance (deploys/current), sea cual sea.
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd -P)"
+deploys="$(dirname "$here")/deploys"
+if [ -L "$deploys/current" ]; then active="$(basename "$(readlink "$deploys/current")")"; else active="$(tr -d '[:space:]' < "$deploys/current")"; fi
+cd "$deploys/$active/src"
+exec php cron.php
+CRON
+  chmod 750 "$shared/cron.sh"
+}
+
+# El despliegue activo según deploys/current (enlace o archivo con el nombre), o vacío.
+enhance_activo() {
+  local deploys="$1"
+  if [ -L "$deploys/current" ]; then basename "$(readlink "$deploys/current")"
+  elif [ -f "$deploys/current" ]; then basename "$(tr -d '[:space:]' < "$deploys/current")"; fi
+}
+
+# Las carpetas de despliegue (no los enlaces), de la más nueva a la más vieja.
+enhance_carpetas() {
+  local deploys="$1" d
+  for d in $(ls -1dt "$deploys"/*/ 2>/dev/null); do
+    d="${d%/}"
+    [ -L "$d" ] && continue
+    [ -d "$d/src" ] || continue
+    echo "$d"
+  done
+}
+
+enhance_describe() {
+  local dir="$1" when what
+  when="$(date -r "$dir" '+%Y-%m-%d %H:%M' 2>/dev/null || echo '?')"
+  what="$(git -C "$dir" log -1 --format='%s' 2>/dev/null || true)"
+  [ -n "$what" ] || what="$(cat "$dir/.despliegue" 2>/dev/null || true)"
+  echo "$when  ${what:-commit $(basename "$dir")}"
+}
+
+# Deja en deploys/ solo la carpeta nueva (o activa) y la anterior, rescatando antes lo que tuvieran
+# las que se borran, y escribe deploys/LEEME.txt.
+enhance_ordenar_despliegues() {
+  local deploys="$1" shared="$2" keep_new="$3" keep_prev d n
+  keep_prev="$(enhance_activo "$deploys")"
+  [ "$keep_prev" = "$keep_new" ] && keep_prev=""
+  if [ -z "$keep_prev" ]; then
+    while IFS= read -r d; do
+      [ -n "$d" ] || continue
+      n="$(basename "$d")"; [ "$n" != "$keep_new" ] && keep_prev="$n" && break
+    done <<LISTA
+$(enhance_carpetas "$deploys")
+LISTA
+  fi
+  while IFS= read -r d; do
+    [ -n "$d" ] || continue
+    n="$(basename "$d")"
+    if [ "$n" = "$keep_new" ] || [ "$n" = "$keep_prev" ]; then continue; fi
+    enhance_rescatar "$d" "$shared"
+    if [ -f "$d/src/config.php" ] && [ ! -L "$d/src/config.php" ]; then
+      mkdir -p "$shared/respaldos"; cp -p "$d/src/config.php" "$shared/respaldos/config.php.$n"; chmod 600 "$shared/respaldos/config.php.$n"
+    fi
+    rm -rf "${d:?}"
+    echo "  carpeta vieja borrada (antes se rescató lo que tenía): $n"
+  done <<LISTA
+$(enhance_carpetas "$deploys")
+LISTA
+
+  {
+    echo "Despliegues de ClientFence (lo escribe cada despliegue; no hace falta tocar esta carpeta)"
+    echo
+    echo "$keep_new  <- ESTE ES EL NUEVO / ACTIVO"
+    echo "    $(enhance_describe "$deploys/$keep_new")"
+    if [ -n "$keep_prev" ] && [ -d "$deploys/$keep_prev" ]; then
+      echo "$keep_prev  <- el anterior (se guarda para volver atrás; el próximo despliegue lo borra)"
+      echo "    $(enhance_describe "$deploys/$keep_prev")"
+    fi
+    echo
+    echo "Lo que ClientFence guarda (configuración, logos, archivos, ajustes de temas) NO está aquí:"
+    echo "está en $shared"
+    echo "Las carpetas de despliegue se pueden borrar sin perder nada; los despliegues lo hacen solos."
+  } > "$deploys/LEEME.txt"
+  echo "  deploys/LEEME.txt actualizado"
+}
