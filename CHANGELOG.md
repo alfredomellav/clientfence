@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.0.67 (2026-12-08)
+
+Sell DNS hosting at Bunny DNS with ClientFence Pro, and a cookie notice with a Reject button. Guide: [DNS Providers](https://clientfence.com/docs/pro/dns-providers/).
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.15 comes out with this release. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- **DNS Providers:** sell DNS hosting at Bunny DNS. Each activated order creates its zone at Bunny DNS, and clients manage its records and turn DNSSEC on or off. Guide: [DNS Providers](https://clientfence.com/docs/pro/dns-providers/).
+- **Multi-Brand:** a brand that offers only its own copy of Stripe or PayPal now saves its clients' payment methods on that copy and charges them there automatically. Guide: [Multi-Brand](https://clientfence.com/docs/pro/multi-brand/#offered-catalogue).
+
+### Added in the free version
+
+- **Cookie Consent:** the notice has a Reject button next to Accept, and a Cookie settings link in the footer lets visitors change their choice. The built-in notice text no longer says that using the site means consent. While the extension is on, the theme's footer JavaScript runs only after a visitor accepts. Guide: [Cookie Consent](https://clientfence.com/docs/extensions/cookie-consent/).
+
+### Fixed
+
+- The dashboard's "Domains expiring within 30 days" link opens only those domains, not every active domain. ([#101](https://github.com/cPFence/clientfence/issues/101))
+- The HostFact import reads clients, products, hosting and domains on every HostFact install; on some it found none and stopped at the invoices.
+- The Pro install checks the ionCube Loader version before downloading and names the version needed, instead of failing when the modules are switched on.
+- The update settings help text names the bell notification, email and dashboard banner.
+
 ## 1.0.66 (2026-12-07)
 
 Update notices in the bell, on the dashboard and by email, for ClientFence and ClientFence Pro releases. Guide: [Update ClientFence](https://clientfence.com/docs/maintenance/update/).
