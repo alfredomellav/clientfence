@@ -36756,3 +36756,53 @@ msgstr "Dostawcy DNS"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
 msgstr "Mogą Państwo sprzedawać hosting DNS u większej liczby dostawców, począwszy od Bunny DNS. Państwa klienci mogą zamówić strefę, zarządzać jej rekordami i włączać lub wyłączać DNSSEC."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "Sprawdza podpis pobranych modułów."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "Jak to naprawić"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "Brak"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "Wymagane tylko przez moduł „Rozliczanie według zużycia”."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "Nie załadowano. PHP :php wymaga wersji :min lub nowszej."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "Rozszerzenie bcmath dla PHP"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "Rozszerzenie sodium dla PHP"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "Wymagania"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "Załadowano wersję :version. PHP :php wymaga wersji :min lub nowszej."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "Zainstaluj rozszerzenie bcmath dla PHP i spróbuj ponownie."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "Wymagane przez moduł „Rozliczanie według zużycia”, który instalator włącza wraz z pozostałymi modułami."

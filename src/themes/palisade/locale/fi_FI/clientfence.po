@@ -37022,3 +37022,53 @@ msgstr "DNS-palveluntarjoajat"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
 msgstr "Myy DNS-isännöintiä useamman DNS-palveluntarjoajan kautta. Ensimmäisenä on Bunny DNS. Asiakkaasi voivat tilata DNS-vyöhykkeen, hallita sen tietueita ja ottaa DNSSEC-toiminnon käyttöön tai poistaa sen käytöstä."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "Tarkistaa ladattujen moduulien allekirjoituksen."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "Korjausohje"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "Puuttuu"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "Tarvitaan vain Käyttöperusteinen laskutus -moduulissa."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "Ei ladattu. PHP :php vaatii version :min tai uudemman."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "PHP-laajennus bcmath"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "PHP-laajennus sodium"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "Vaatimukset"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "Versio :version on ladattu. PHP :php vaatii version :min tai uudemman."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "Asenna PHP:n bcmath-laajennus ja yritä uudelleen."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "Käyttöperusteinen laskutus -moduuli tarvitsee tätä laajennusta. Asennus ottaa moduulin käyttöön muiden moduulien kanssa."

@@ -36354,3 +36354,53 @@ msgstr "Poskytovatelé DNS"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
 msgstr "Prodávejte hosting DNS u více poskytovatelů DNS, počínaje službou Bunny DNS. Vaši klienti si mohou objednat zónu, spravovat její záznamy a zapnout nebo vypnout DNSSEC."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "Ověřuje podpis stažených modulů."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "Jak problém vyřešit"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "Chybí"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "Vyžaduje pouze modul „Účtování podle využití“."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "Není načten. Pro PHP :php je potřeba verze :min nebo novější."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "Rozšíření bcmath pro PHP"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "Rozšíření sodium pro PHP"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "Požadavky"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "Je načtena verze :version. Pro PHP :php je potřeba verze :min nebo novější."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "Nainstalujte rozšíření bcmath pro PHP a zkuste to znovu."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "Rozšíření potřebuje modul „Účtování podle využití“, který se při instalaci aktivuje spolu s ostatními moduly."

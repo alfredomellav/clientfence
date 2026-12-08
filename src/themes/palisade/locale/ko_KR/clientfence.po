@@ -40241,3 +40241,53 @@ msgstr "DNS 제공업체"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
 msgstr "Bunny DNS를 시작으로 더 많은 DNS 제공업체에서 DNS 호스팅을 판매하세요. 고객은 DNS 영역을 주문하고 해당 영역의 레코드를 관리하며 DNSSEC를 켜거나 끌 수 있습니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "다운로드한 모듈의 서명을 확인합니다."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "해결 방법"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "없음"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "‘사용량 기반 청구’ 모듈에만 필요합니다."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "로드되지 않았습니다. PHP :php에는 :min 이상이 필요합니다."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "PHP bcmath 확장"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "PHP sodium 확장"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "요구 사항"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "버전 :version 로드됨. PHP :php에는 :min 이상이 필요합니다."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "PHP용 bcmath 확장 기능을 설치한 후 다시 시도하세요."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "‘사용량 기반 청구’ 모듈에 필요합니다. 설치 시 이 모듈은 다른 모듈과 함께 활성화됩니다."

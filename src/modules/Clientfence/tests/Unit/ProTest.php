@@ -341,6 +341,17 @@ test('an install writes only the modules pro.json names and switches each on', f
         ->and(array_column($world->pro->view()['modules'], 'version', 'name'))->toBe(['Foo' => '1.0.3', 'Bar' => '1.0.3']);
 });
 
+test('the page shows whether the ionCube Loader meets the minimum before the install', function (?string $loader, bool $ok, string $detail): void {
+    $world = $this->world;
+    $world->pro->loader = $loader;
+
+    expect($world->pro->view()['requirements'][1])->toMatchArray(['name' => 'ionCube Loader', 'ok' => $ok, 'detail' => $detail]);
+})->with([
+    'older' => ['14.0', false, 'Version 14.0 loaded; 15.0 or newer is needed for PHP ' . PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . '.'],
+    'none' => [null, false, 'Not loaded; 15.0 or newer is needed for PHP ' . PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . '.'],
+    'minimum' => ['15.0', true, 'Version 15.0 loaded; 15.0 or newer is needed for PHP ' . PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . '.'],
+]);
+
 test('each installed module links to the staff page its manifest names, else to its settings page, else to its guide', function (string $manifest, bool $settings, ?string $page, bool $open, ?string $guide = null, bool $off = false): void {
     $world = $this->world;
     $world->di['mod_service']('extension')->off = $off ? ['foo'] : [];

@@ -40249,3 +40249,53 @@ msgstr "DNS provayderləri"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
 msgstr "Bunny DNS-dən başlayaraq daha çox DNS provayderində DNS hostinq satın. Müştəriləriniz zona sifariş edə, onun qeydlərini idarə edə və DNSSEC-i aktiv və ya deaktiv edə bilərlər."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "Endirilmiş modulların imzasını yoxlayır."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "Necə düzəltmək olar"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "Yoxdur"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "Yalnız “İstifadəyə görə hesablaşma” modulu üçün lazımdır."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "Yüklənməyib. PHP :php üçün :min və ya daha yeni versiya lazımdır."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "PHP üçün bcmath genişlənməsi"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "PHP üçün sodium genişlənməsi"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "Tələblər"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr ":version versiyası yüklənib. PHP :php üçün :min və ya daha yeni versiya lazımdır."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "PHP üçün bcmath genişlənməsini quraşdırın və yenidən cəhd edin."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "“İstifadəyə görə hesablaşma” modulu üçün lazımdır. Bu modul quraşdırma zamanı digər modullarla birlikdə aktivləşdirilir."

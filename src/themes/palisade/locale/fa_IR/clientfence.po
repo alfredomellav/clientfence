@@ -36076,3 +36076,53 @@ msgstr "ارائه‌دهندگان DNS"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
 msgstr "هاستینگ DNS را با ارائه‌دهندگان DNS بیشتری عرضه کنید و از Bunny DNS شروع کنید. مشتریان شما می‌توانند یک منطقه سفارش دهند، رکوردهای آن را مدیریت کنند و DNSSEC را فعال یا غیرفعال کنند."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "امضای ماژول‌های دانلودشده را بررسی می‌کند."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "روش رفع مشکل"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "موجود نیست"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "فقط برای ماژول «صدور صورت‌حساب بر اساس مصرف» لازم است."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "بارگذاری نشده است. برای PHP :php نسخهٔ :min یا جدیدتر لازم است."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "افزونهٔ bcmath برای PHP"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "افزونهٔ sodium برای PHP"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "الزامات"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "نسخهٔ :version بارگذاری شده است. برای PHP :php نسخهٔ :min یا جدیدتر لازم است."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "افزونهٔ bcmath را برای PHP نصب کنید و دوباره تلاش کنید."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "برای ماژول «صدور صورت‌حساب بر اساس مصرف» لازم است. این ماژول هنگام نصب همراه با ماژول‌های دیگر فعال می‌شود."

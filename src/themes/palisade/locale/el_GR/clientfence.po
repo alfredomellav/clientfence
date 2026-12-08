@@ -36679,3 +36679,53 @@ msgstr "Πάροχοι DNS"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
 msgstr "Πουλήστε hosting DNS μέσω περισσότερων παρόχων DNS, ξεκινώντας με το Bunny DNS. Οι πελάτες σας μπορούν να παραγγείλουν μια ζώνη, να διαχειριστούν τις εγγραφές της και να ενεργοποιήσουν ή να απενεργοποιήσουν το DNSSEC."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "Επαληθεύει την υπογραφή των ενοτήτων που λήφθηκαν."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "Πώς να το διορθώσετε"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "Λείπει"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "Απαιτείται μόνο για την ενότητα «Χρέωση βάσει χρήσης»."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "Δεν φορτώθηκε. Για την PHP :php απαιτείται η έκδοση :min ή νεότερη."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "Επέκταση bcmath για PHP"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "Επέκταση sodium για PHP"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "Απαιτήσεις"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "Φορτώθηκε η έκδοση :version. Για την PHP :php απαιτείται η έκδοση :min ή νεότερη."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "Εγκαταστήστε την επέκταση bcmath για PHP και δοκιμάστε ξανά."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "Απαιτείται για την ενότητα «Χρέωση βάσει χρήσης», η οποία ενεργοποιείται κατά την εγκατάσταση μαζί με τις υπόλοιπες ενότητες."

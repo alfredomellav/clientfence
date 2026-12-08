@@ -34232,3 +34232,53 @@ msgstr "DNS sağlayıcıları"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
 msgstr "Bunny DNS ile başlayarak daha fazla DNS sağlayıcısı üzerinden DNS hosting satın. Müşterileriniz bir DNS bölgesi sipariş edebilir, bölgenin kayıtlarını yönetebilir ve DNSSEC'i etkinleştirebilir veya devre dışı bırakabilir."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "İndirilen modüllerin imzasını doğrular."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "Nasıl düzeltilir?"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "Eksik"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "Yalnızca “Kullanım bazlı faturalandırma” modülü için gereklidir."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "Yüklenmedi. PHP :php için :min veya daha yeni bir sürüm gerekir."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "PHP bcmath uzantısı"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "PHP sodium uzantısı"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "Gereksinimler"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "Sürüm :version yüklendi. PHP :php için :min veya daha yeni bir sürüm gerekir."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "PHP için bcmath uzantısını kurun ve tekrar deneyin."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "Kurulum sırasında diğer modüllerle birlikte etkinleştirilen “Kullanım bazlı faturalandırma” modülü için gereklidir."

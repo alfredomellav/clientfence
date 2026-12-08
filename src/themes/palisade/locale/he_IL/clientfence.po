@@ -41096,3 +41096,53 @@ msgstr "ספקי DNS"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
 msgstr "מכרו אחסון DNS אצל ספקי DNS נוספים, החל מ־Bunny DNS. הלקוחות שלכם יכולים להזמין אזור, לנהל את הרשומות שלו ולהפעיל או להשבית את DNSSEC."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "מאמת את החתימה של המודולים שהורדו."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "איך לתקן"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "חסר"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "נדרש רק למודול „חיוב לפי שימוש”."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "לא נטען. עבור PHP :php נדרשת גרסה :min ומעלה."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "הרחבת bcmath עבור PHP"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "הרחבת sodium עבור PHP"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "דרישות"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "גרסה :version נטענה. עבור PHP :php נדרשת גרסה :min ומעלה."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "יש להתקין את ההרחבה bcmath עבור PHP ולנסות שוב."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "נדרש למודול „חיוב לפי שימוש”, שמופעל במהלך ההתקנה יחד עם שאר המודולים."

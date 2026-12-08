@@ -36578,3 +36578,53 @@ msgstr "DNS-szolgáltatók"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
 msgstr "Értékesítsen DNS-tárhelyet több DNS-szolgáltatónál, elsőként a Bunny DNS-nél. Ügyfelei zónát rendelhetnek, kezelhetik a rekordjait, és be- vagy kikapcsolhatják a DNSSEC-et."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "Ellenőrzi a letöltött modulok aláírását."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "Javítási útmutató"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "Hiányzik"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "Csak a Használatalapú számlázás modulhoz szükséges."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "Nincs betöltve. A PHP :php használatához legalább :min verzió szükséges."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "bcmath PHP-bővítmény"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "sodium PHP-bővítmény"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "Követelmények"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "Betöltött verzió: :version. A PHP :php használatához legalább :min verzió szükséges."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "Telepítse a PHP bcmath bővítményét, majd próbálja újra."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "A Használatalapú számlázás modulhoz szükséges, amelyet a telepítő a többi modullal együtt bekapcsol."

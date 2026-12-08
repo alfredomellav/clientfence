@@ -40249,3 +40249,53 @@ msgstr "DNS प्रदाता"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
 msgstr "Bunny DNS से शुरुआत करें और अधिक DNS प्रदाताओं के ज़रिए DNS होस्टिंग बेचें। आपके ग्राहक ज़ोन ऑर्डर कर सकते हैं, उसके रिकॉर्ड प्रबंधित कर सकते हैं और DNSSEC को चालू या बंद कर सकते हैं।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "डाउनलोड किए गए मॉड्यूल के हस्ताक्षर की पुष्टि करता है।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "कैसे ठीक करें"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "गायब"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "केवल “उपयोग के आधार पर बिलिंग” मॉड्यूल के लिए आवश्यक है।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "लोड नहीं है। PHP :php के लिए संस्करण :min या उससे नया आवश्यक है।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "PHP का bcmath एक्सटेंशन"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "PHP का sodium एक्सटेंशन"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "आवश्यकताएँ"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "संस्करण :version लोड है। PHP :php के लिए संस्करण :min या उससे नया आवश्यक है।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "PHP का bcmath एक्सटेंशन इंस्टॉल करें और फिर से कोशिश करें।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "“उपयोग के आधार पर बिलिंग” मॉड्यूल के लिए आवश्यक है। इंस्टॉलेशन के दौरान यह मॉड्यूल बाकी मॉड्यूल के साथ चालू होता है।"

@@ -286,6 +286,8 @@ class Pro
         $at = static fn (?int $time): ?string => $time !== null ? date('Y-m-d H:i:s', $time) : null;
         $stops = $this->stopsAt();
         $stopped = $stops === null || $stops <= time();
+        $loader = $this->loaderVersion();
+        $php = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
 
         return [
             'has_key' => $hasKey,
@@ -308,6 +310,14 @@ class Pro
             'update' => array_filter($modules, static fn (array $m): bool => $m['available'] !== null) !== [],
             'buy_urls' => self::BUY_URLS,
             'sales_url' => self::SALES_URL,
+            // The checks install() makes at step 2.
+            'requirements' => [
+                ['name' => __trans('PHP sodium extension'), 'ok' => extension_loaded('sodium'), 'detail' => __trans('Checks the signature of the downloaded modules.')],
+                ['name' => __trans('ionCube Loader'), 'ok' => version_compare($loader ?? '0', self::LOADER_MIN, '>='), 'detail' => $loader !== null
+                    ? __trans('Version :version loaded; :min or newer is needed for PHP :php.', [':version' => $loader, ':min' => self::LOADER_MIN, ':php' => $php])
+                    : __trans('Not loaded; :min or newer is needed for PHP :php.', [':min' => self::LOADER_MIN, ':php' => $php])],
+                ['name' => __trans('PHP bcmath extension'), 'ok' => extension_loaded('bcmath'), 'detail' => __trans('Needed by Usage billing, which the install switches on with the other modules.')],
+            ],
         ];
     }
 
@@ -451,6 +461,10 @@ class Pro
         $this->progress(2);
         if (!extension_loaded('sodium')) {
             throw new InformationException('Install the PHP sodium extension, then try again.');
+        }
+        // Step 5 switches on every module, and Usage billing refuses to without bcmath, which rolled the whole install back.
+        if (!extension_loaded('bcmath')) {
+            throw new InformationException('Install the PHP bcmath extension, then try again.');
         }
         $info = $this->info($key);
         if (version_compare(Version::CLIENTFENCE, $info['min_core'], '<')) {

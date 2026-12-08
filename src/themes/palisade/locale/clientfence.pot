@@ -6018,6 +6018,10 @@ msgstr ""
 msgid "Checks in the last :days days"
 msgstr ""
 
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr ""
+
 #: src/modules/Security/Checks/dangerousFunctions.php
 msgid "Checks to see if potentially dangerous PHP functions are enabled."
 msgstr ""
@@ -14142,6 +14146,10 @@ msgstr ""
 msgid "How to check a key"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr ""
+
 #: src/modules/Support/templates/admin/mod_support_ticket.html.twig
 msgid "How we can improve"
 msgstr ""
@@ -14812,6 +14820,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Preflight.php
 msgid "Install or enable PHP's zlib extension."
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
 msgstr ""
 
 #: src/modules/Clientfence/Pro.php
@@ -17646,6 +17658,10 @@ msgstr ""
 msgid "Minimum registration period must be a positive integer"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr ""
+
 #: src/modules/Email/templates/admin/mod_email_settings.html.twig
 msgid "Missing Default"
 msgstr ""
@@ -18100,6 +18116,10 @@ msgstr ""
 
 #: src/themes/palisade/html/mod_page_login.html.twig
 msgid "Need help? Email"
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
 msgstr ""
 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_index.html.twig src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
@@ -19430,6 +19450,10 @@ msgstr ""
 msgid "Not linked"
 msgstr ""
 
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig src/themes/admin_default/html_custom/partial_clientfence_passkey_offer.html.twig src/themes/palisade/html/partials/passkey_offer.html.twig
 msgid "Not now"
 msgstr ""
@@ -19678,7 +19702,7 @@ msgstr ""
 msgid "Numeric or custom ID"
 msgstr ""
 
-#: src/modules/Activity/templates/admin/mod_activity_api_log.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+#: src/modules/Activity/templates/admin/mod_activity_api_log.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig …
 msgid "OK"
 msgstr ""
 
@@ -21062,6 +21086,10 @@ msgstr ""
 msgid "PHP Version Check"
 msgstr ""
 
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr ""
+
 #: src/modules/Clientfence/Health.php
 msgid "PHP display_errors is on."
 msgstr ""
@@ -21080,6 +21108,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Health.php src/modules/Clientfence/Whmcs/Preflight.php
 msgid "PHP memory limit"
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
 msgstr ""
 
 #: src/modules/Clientfence/Health.php src/modules/System/templates/admin/mod_system_settings.html.twig
@@ -24896,6 +24928,10 @@ msgstr ""
 
 #: src/modules/System/templates/admin/mod_system_settings.html.twig
 msgid "Required whenever a password is set above and the host isn't a loopback address (127.0.0.1, ::1, localhost) - otherwise the password and cached data would be sent in plain text."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
 msgstr ""
 
 #: src/modules/System/templates/admin/mod_system_settings.html.twig
@@ -34443,6 +34479,10 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "Very good"
 msgstr ""
@@ -36877,6 +36917,10 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings.html.twig
 msgid "in this many days"
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
 msgstr ""
 
 #: src/modules/System/templates/admin/mod_system_update.html.twig

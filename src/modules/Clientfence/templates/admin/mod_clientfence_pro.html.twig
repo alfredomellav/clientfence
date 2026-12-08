@@ -123,6 +123,25 @@
         </div>
     </div>
 
+    {# What the install needs on this site's PHP (Pro::view(): the checks Pro::install() makes). #}
+    <div class="card">
+        <div class="card-header"><h3 class="card-title">{{ 'Requirements'|trans }}</h3></div>
+        <ul class="list-group list-group-flush">
+            {% for r in pro.requirements %}
+                <li class="list-group-item d-flex align-items-center gap-3">
+                    <div class="flex-fill min-w-0">
+                        <div class="fw-semibold">{{ r.name }}</div>
+                        <div class="text-secondary small">{{ r.detail }}</div>
+                    </div>
+                    <span class="bf-chip {{ r.ok ? 'bf-tone-ok' : 'bf-tone-bad' }}">{{ r.ok ? 'OK'|trans : 'Missing'|trans }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+        {% if pro.requirements|filter(r => not r.ok) is not empty %}
+            <div class="card-footer"><a href="https://clientfence.com/docs/pro/clientfence-pro/#requirements" target="_blank" rel="noopener">{{ 'How to fix'|trans }}</a></div>
+        {% endif %}
+    </div>
+
     {% if not pro.has_key %}
         <div class="row row-cards">
             <div class="col-lg-5">

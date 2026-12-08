@@ -40249,3 +40249,53 @@ msgstr "DNS ಒದಗಿಸುವವರು"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
 msgstr "Bunny DNS ಮೂಲಕ ಪ್ರಾರಂಭಿಸಿ ಮತ್ತು ಇನ್ನಷ್ಟು DNS ಒದಗಿಸುವವರ ಮೂಲಕ DNS ಹೋಸ್ಟಿಂಗ್ ಮಾರಾಟ ಮಾಡಿ. ನಿಮ್ಮ ಗ್ರಾಹಕರು ವಲಯವನ್ನು ಆರ್ಡರ್ ಮಾಡಬಹುದು, ಅದರ ದಾಖಲೆಗಳನ್ನು ನಿರ್ವಹಿಸಬಹುದು ಮತ್ತು DNSSEC ಅನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡಬಹುದು."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಮಾಡ್ಯೂಲ್‌ಗಳ ಸಹಿಯನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "ಸರಿಪಡಿಸುವ ವಿಧಾನ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "ಕಾಣೆಯಾಗಿದೆ"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "“ಬಳಕೆಯ ಆಧಾರದ ಬಿಲ್ಲಿಂಗ್” ಮಾಡ್ಯೂಲ್‌ಗೆ ಮಾತ್ರ ಅಗತ್ಯವಿದೆ."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "ಲೋಡ್ ಆಗಿಲ್ಲ. PHP :php ಬಳಸಲು ಆವೃತ್ತಿ :min ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೊಸ ಆವೃತ್ತಿ ಅಗತ್ಯವಿದೆ."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "PHP ಗಾಗಿ bcmath ವಿಸ್ತರಣೆ"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "PHP ಗಾಗಿ sodium ವಿಸ್ತರಣೆ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "ಅವಶ್ಯಕತೆಗಳು"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "ಆವೃತ್ತಿ :version ಲೋಡ್ ಆಗಿದೆ. PHP :php ಬಳಸಲು ಆವೃತ್ತಿ :min ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೊಸ ಆವೃತ್ತಿ ಅಗತ್ಯವಿದೆ."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "PHP ಗಾಗಿ bcmath ವಿಸ್ತರಣೆಯನ್ನು ಸ್ಥಾಪಿಸಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "“ಬಳಕೆಯ ಆಧಾರದ ಬಿಲ್ಲಿಂಗ್” ಮಾಡ್ಯೂಲ್‌ಗೆ ಅಗತ್ಯವಿದೆ. ಸ್ಥಾಪನೆಯ ಸಮಯದಲ್ಲಿ ಈ ಮಾಡ್ಯೂಲ್ ಇತರ ಮಾಡ್ಯೂಲ್‌ಗಳೊಂದಿಗೆ ಸಕ್ರಿಯಗೊಳ್ಳುತ್ತದೆ."

@@ -40249,3 +40249,53 @@ msgstr "DNS প্রোভাইডার"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
 msgstr "Bunny DNS দিয়ে শুরু করে আরও DNS প্রোভাইডারের মাধ্যমে DNS হোস্টিং বিক্রি করুন। আপনার গ্রাহকেরা জোন অর্ডার করতে, সেটির রেকর্ড পরিচালনা করতে এবং DNSSEC চালু বা বন্ধ করতে পারবেন।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "ডাউনলোড করা মডিউলগুলোর স্বাক্ষর যাচাই করে।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "সমাধানের উপায়"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "অনুপস্থিত"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "শুধু “ব্যবহার অনুযায়ী বিলিং” মডিউলের জন্য প্রয়োজন।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "লোড হয়নি। PHP :php এর জন্য :min বা আরও নতুন সংস্করণ প্রয়োজন।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "PHP-এর bcmath এক্সটেনশন"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "PHP-এর sodium এক্সটেনশন"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "প্রয়োজনীয় শর্ত"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "সংস্করণ :version লোড হয়েছে। PHP :php এর জন্য :min বা আরও নতুন সংস্করণ প্রয়োজন।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "PHP-এর bcmath এক্সটেনশন ইনস্টল করে আবার চেষ্টা করুন।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "“ব্যবহার অনুযায়ী বিলিং” মডিউলের জন্য প্রয়োজন। ইনস্টল করার সময় অন্য মডিউলগুলোর সঙ্গে এই মডিউলটিও চালু হয়।"

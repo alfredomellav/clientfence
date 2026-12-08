@@ -40249,3 +40249,53 @@ msgstr "DNS-i pakkujad"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
 msgstr "Müüge DNS-majutust rohkemate DNS-i pakkujate kaudu, alustades teenusest Bunny DNS. Teie kliendid saavad tellida tsooni, hallata selle kirjeid ning lülitada DNSSEC-i sisse või välja."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "Kontrollib allalaaditud moodulite allkirja."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "Kuidas probleemi lahendada"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "Puudub"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "Vajalik ainult mooduli „Kasutuspõhine arveldamine“ jaoks."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "Laadimata. PHP :php jaoks on vaja versiooni :min või uuemat."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "PHP laiendus bcmath"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "PHP laiendus sodium"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "Nõuded"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "Versioon :version on laaditud. PHP :php jaoks on vaja versiooni :min või uuemat."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "Paigaldage PHP laiendus bcmath ja proovige uuesti."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "Vajalik mooduli „Kasutuspõhine arveldamine“ jaoks. Paigaldamisel lülitatakse see sisse koos teiste moodulitega."

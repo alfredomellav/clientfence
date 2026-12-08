@@ -10,6 +10,7 @@ ClientFence Pro 1.0.15 comes out with this release. See the [Pro plans](https://
 
 - **DNS Providers:** sell DNS hosting at Bunny DNS. Each activated order creates its zone at Bunny DNS, and clients manage its records and turn DNSSEC on or off. Guide: [DNS Providers](https://clientfence.com/docs/pro/dns-providers/).
 - **Multi-Brand:** a brand that offers only its own copy of Stripe or PayPal now saves its clients' payment methods on that copy and charges them there automatically. Guide: [Multi-Brand](https://clientfence.com/docs/pro/multi-brand/#offered-catalogue).
+- **Requirements before you install:** the ClientFence Pro page shows whether your website's PHP loads sodium, the ionCube Loader 15.0 or newer and bcmath, each OK or Missing. Guide: [Requirements](https://clientfence.com/docs/pro/clientfence-pro/#requirements).
 
 ### Added in the free version
 

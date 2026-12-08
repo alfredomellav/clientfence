@@ -36735,3 +36735,53 @@ msgstr "Penyedia DNS"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
 msgstr "Jual hosting DNS melalui lebih banyak penyedia DNS, mulai dari Bunny DNS. Klien Anda dapat memesan zona, mengelola catatannya, serta mengaktifkan atau menonaktifkan DNSSEC."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "Memverifikasi tanda tangan modul yang diunduh."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "Cara memperbaiki"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "Tidak ada"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "Hanya diperlukan oleh modul Penagihan berdasarkan penggunaan."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "Belum dimuat. PHP :php memerlukan versi :min atau yang lebih baru."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "Ekstensi bcmath untuk PHP"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "Ekstensi sodium untuk PHP"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "Persyaratan"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "Versi :version sudah dimuat. PHP :php memerlukan versi :min atau yang lebih baru."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "Pasang ekstensi bcmath untuk PHP, lalu coba lagi."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "Diperlukan oleh modul Penagihan berdasarkan penggunaan. Modul ini diaktifkan bersama modul lain saat pemasangan."

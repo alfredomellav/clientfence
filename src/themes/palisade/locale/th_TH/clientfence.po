@@ -34300,3 +34300,53 @@ msgstr "ผู้ให้บริการ DNS"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
 msgstr "ขายโฮสติ้ง DNS ผ่านผู้ให้บริการ DNS ได้มากขึ้น โดยเริ่มจาก Bunny DNS ลูกค้าของคุณสามารถสั่งซื้อโซน DNS จัดการระเบียนในโซน และเปิดหรือปิด DNSSEC ได้"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "ตรวจสอบลายเซ็นของโมดูลที่ดาวน์โหลดมา"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "วิธีแก้ไข"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "ไม่พบ"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "จำเป็นเฉพาะกับโมดูลการเรียกเก็บเงินตามการใช้งาน"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "ยังไม่ได้โหลด PHP :php ต้องใช้เวอร์ชัน :min ขึ้นไป"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "ส่วนขยาย bcmath ของ PHP"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "ส่วนขยาย sodium ของ PHP"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "ข้อกำหนด"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "โหลดเวอร์ชัน :version แล้ว PHP :php ต้องใช้เวอร์ชัน :min ขึ้นไป"
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "ติดตั้งส่วนขยาย bcmath สำหรับ PHP แล้วลองอีกครั้ง"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "จำเป็นสำหรับโมดูลการเรียกเก็บเงินตามการใช้งาน ซึ่งจะเปิดใช้งานพร้อมกับโมดูลอื่น ๆ ระหว่างการติดตั้ง"
