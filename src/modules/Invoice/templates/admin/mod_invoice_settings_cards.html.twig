@@ -40,12 +40,21 @@
 			<button type="submit" class="btn btn-primary">{{ 'Save'|trans }}</button>
 		</div>
 	</form>
+	{# ClientFence (CF-344): with several enabled Stripe gateways, staff choose which Stripe account to look in. #}
+	{% set stripe_gateways = has_permission('invoice', 'manage_settings') ? admin.invoice_card_find_gateways() : [] %}
 	<div class="clientfence-setting clientfence-setting-row" data-cf-card-find data-done-text="{{ 'Checked :checked clients, found :found saved cards.'|trans }}">
 		<div class="clientfence-setting-label">
 			<span class="form-label">{{ 'Find saved cards in Stripe'|trans }}</span>
-			<div class="clientfence-setting-hint">{{ 'After a move from WHMCS with the same Stripe account: for each client without a saved card, takes the default card (or the newest card) of the Stripe customer with the client\'s email.'|trans }}</div>
+			<div class="clientfence-setting-hint">{{ 'After a move from WHMCS with the same Stripe account: for each client without a saved card, takes the default card (or the newest card) of the Stripe customer with the client\'s email.'|trans }}{% if stripe_gateways|length > 1 %} {{ 'It looks in the Stripe account of the chosen gateway.'|trans }}{% endif %}</div>
 		</div>
 		<div class="clientfence-setting-control">
+			{% if stripe_gateways|length > 1 %}
+			<select class="form-select mb-2" aria-label="{{ 'Stripe gateway'|trans }}" data-cf-card-find-gateway>
+				{% for gateway in stripe_gateways %}
+				<option value="{{ gateway.id }}">{{ gateway.title }}</option>
+				{% endfor %}
+			</select>
+			{% endif %}
 			<button type="button" class="btn btn-outline-primary">{{ 'Find saved cards'|trans }}</button>
 			<div class="form-text" role="status" data-cf-card-find-status></div>
 		</div>
@@ -57,11 +66,13 @@
 		const button = event.currentTarget;
 		const box = document.querySelector('[data-cf-card-find]');
 		const status = box.querySelector('[data-cf-card-find-status]');
+		const gateway = box.querySelector('[data-cf-card-find-gateway]');
 		button.disabled = true;
+		if (gateway) gateway.disabled = true;
 		let after = 0, checked = 0, found = 0;
 		try {
 			while (after !== null) {
-				const result = await new Promise((resolve, reject) => ClientFence.api.admin.post('invoice/card_find', { after_id: after }, resolve, reject));
+				const result = await new Promise((resolve, reject) => ClientFence.api.admin.post('invoice/card_find', gateway ? { after_id: after, gateway_id: gateway.value } : { after_id: after }, resolve, reject));
 				checked += result.checked;
 				found += result.found;
 				after = result.next;
@@ -71,5 +82,6 @@
 			ClientFence.message(error?.message || String(error), 'error');
 		}
 		button.disabled = false;
+		if (gateway) gateway.disabled = false;
 	});
 </script>

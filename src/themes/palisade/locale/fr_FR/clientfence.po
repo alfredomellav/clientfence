@@ -35975,3 +35975,12 @@ msgstr "Lorsque cette extension est activée, le code JavaScript du pied de page
 #: src/modules/Clientfence/Pro.php
 msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
 msgstr "Installez ionCube Loader en version :min ou ultérieure pour PHP :php, puis réessayez."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "La recherche se fait dans le compte Stripe de la passerelle sélectionnée."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Passerelle de paiement Stripe"

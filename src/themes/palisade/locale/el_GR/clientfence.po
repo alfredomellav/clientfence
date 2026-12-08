@@ -36657,3 +36657,12 @@ msgstr "Όσο αυτή η επέκταση είναι ενεργή, ο κώδι
 #: src/modules/Clientfence/Pro.php
 msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
 msgstr "Εγκαταστήστε το ionCube Loader έκδοσης :min ή νεότερης για PHP :php και δοκιμάστε ξανά."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "Η αναζήτηση γίνεται στον λογαριασμό Stripe της επιλεγμένης πύλης πληρωμών."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Πύλη πληρωμών Stripe"

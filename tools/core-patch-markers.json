@@ -4553,7 +4553,7 @@
     },
     {
         "file": "modules/Invoice/Api/Admin.php",
-        "done": "$method = SavedCards::method($di, (int) $invoice->client_id)"
+        "done": "$method = SavedCards::method($di, (int) $invoice->client_id, \\ClientFence\\Site::forRecord($di, 'invoice', (int) $invoice->id))"
     },
     {
         "file": "modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig",

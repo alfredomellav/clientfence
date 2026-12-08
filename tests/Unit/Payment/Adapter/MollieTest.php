@@ -76,6 +76,8 @@ function mollieWorld(array $replies, array $config = []): object
     $services->allows('getParamValue')->andReturn('Example Co');
     $services->allows('getCompany')->andReturn(['name' => 'Example Co']);
     $services->allows('getConfig')->andReturn([]);
+    // No site module: SavedCards takes the first enabled gateway (ClientFence\Site::visible()).
+    $services->allows('getCoreAndActiveModules')->andReturn([]);
     $services->allows('withBillingRecipient')->andReturnUsing(fn (array $email): array => $email);
     $services->allows('sendTemplate')->andReturnUsing(function (array $email) use ($world): bool {
         $world->emails[] = $email;

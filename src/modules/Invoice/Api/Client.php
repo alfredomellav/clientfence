@@ -366,15 +366,15 @@ class Client extends \ClientFence\Api\AbstractApi
     public function paypal_pay($data): array
     {
         $di = $this->getDi();
-        $adapter = $this->paypalAdapter();
         $clientId = (int) $this->getIdentity()->id;
+        // ClientFence core patch: these payments take only an issued invoice (approved = 1): a draft is not the client's yet.
+        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
+            ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
+        $adapter = $this->paypalAdapter(\ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id));
         $user = \ClientFence\Mod\Client\Users::context($di);
         if (($user !== null && !$user['owner']) || $adapter->savedCard($clientId) === null) {
             throw new \ClientFence\InformationException('You cannot pay this invoice with a saved PayPal account.');
         }
-        // ClientFence core patch: these payments take only an issued invoice (approved = 1): a draft is not the client's yet.
-        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
-            ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
         $result = SavedCards::charge($di, $invoice, $adapter, true, true);
 
         return ['paid' => $result['paid'], 'message' => (string) ($result['error'] ?? '')];
@@ -408,14 +408,14 @@ class Client extends \ClientFence\Api\AbstractApi
     public function autopay_pay($data): array
     {
         $di = $this->getDi();
-        $adapter = $this->autopayAdapter();
         $clientId = (int) $this->getIdentity()->id;
+        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
+            ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
+        $adapter = $this->autopayAdapter(\ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id));
         $user = \ClientFence\Mod\Client\Users::context($di);
         if (($user !== null && !$user['owner']) || !$adapter->option('pay_saved') || $adapter->savedCard($clientId) === null) {
             throw new \ClientFence\InformationException('You cannot pay this invoice with a saved PayPal account.');
         }
-        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
-            ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
         $result = SavedCards::charge($di, $invoice, $adapter, true, true);
 
         return ['paid' => $result['paid'], 'message' => (string) ($result['error'] ?? '')];
@@ -446,14 +446,14 @@ class Client extends \ClientFence\Api\AbstractApi
     public function paytabs_pay($data): array
     {
         $di = $this->getDi();
-        $adapter = $this->paytabsAdapter();
         $clientId = (int) $this->getIdentity()->id;
+        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
+            ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
+        $adapter = $this->paytabsAdapter(\ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id));
         $user = \ClientFence\Mod\Client\Users::context($di);
         if (($user !== null && !$user['owner']) || !$adapter->option('pay_saved') || $adapter->savedCard($clientId) === null) {
             throw new \ClientFence\InformationException('You cannot pay this invoice with a saved card.');
         }
-        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
-            ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
         $result = SavedCards::charge($di, $invoice, $adapter, true, true);
 
         return ['paid' => $result['paid'], 'message' => (string) ($result['error'] ?? '')];
@@ -484,14 +484,14 @@ class Client extends \ClientFence\Api\AbstractApi
     public function eway_pay($data): array
     {
         $di = $this->getDi();
-        $adapter = $this->ewayAdapter();
         $clientId = (int) $this->getIdentity()->id;
+        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
+            ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
+        $adapter = $this->ewayAdapter(\ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id));
         $user = \ClientFence\Mod\Client\Users::context($di);
         if (($user !== null && !$user['owner']) || !$adapter->option('pay_saved') || $adapter->savedCard($clientId) === null) {
             throw new \ClientFence\InformationException('You cannot pay this invoice with a saved card.');
         }
-        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
-            ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
         $result = SavedCards::charge($di, $invoice, $adapter, true, true);
 
         return ['paid' => $result['paid'], 'message' => (string) ($result['error'] ?? '')];
@@ -522,14 +522,14 @@ class Client extends \ClientFence\Api\AbstractApi
     public function gocardless_pay($data): array
     {
         $di = $this->getDi();
-        $adapter = $this->gocardlessAdapter();
         $clientId = (int) $this->getIdentity()->id;
+        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
+            ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
+        $adapter = $this->gocardlessAdapter(\ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id));
         $user = \ClientFence\Mod\Client\Users::context($di);
         if (($user !== null && !$user['owner']) || !$adapter->option('pay_saved') || $adapter->savedCard($clientId) === null) {
             throw new \ClientFence\InformationException('You cannot pay this invoice by Direct Debit.');
         }
-        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
-            ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
         $result = SavedCards::charge($di, $invoice, $adapter, true, true);
 
         return ['paid' => $result['paid'], 'message' => (string) ($result['error'] ?? '')];
@@ -560,14 +560,14 @@ class Client extends \ClientFence\Api\AbstractApi
     public function mollie_pay($data): array
     {
         $di = $this->getDi();
-        $adapter = $this->mollieAdapter();
         $clientId = (int) $this->getIdentity()->id;
+        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
+            ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
+        $adapter = $this->mollieAdapter(\ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id));
         $user = \ClientFence\Mod\Client\Users::context($di);
         if (($user !== null && !$user['owner']) || !$adapter->option('pay_saved') || $adapter->savedCard($clientId) === null) {
             throw new \ClientFence\InformationException('You cannot pay this invoice with a saved card.');
         }
-        $invoice = $this->inScope($di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $data['hash'], $clientId, \Model_Invoice::STATUS_UNPAID]))
-            ?? throw new \ClientFence\InformationException('This invoice is already paid or cancelled.');
         $result = SavedCards::charge($di, $invoice, $adapter, true, true);
 
         return ['paid' => $result['paid'], 'message' => (string) ($result['error'] ?? '')];
@@ -628,34 +628,34 @@ class Client extends \ClientFence\Api\AbstractApi
         return true;
     }
 
-    private function paypalAdapter(): \Payment_Adapter_PayPalEmail
+    private function paypalAdapter(?\ClientFence\Site $site = null): \Payment_Adapter_PayPalEmail
     {
-        return SavedCards::paypal($this->getDi()) ?? throw new \ClientFence\InformationException('Saved PayPal accounts are not available.');
+        return SavedCards::paypal($this->getDi(), $site) ?? throw new \ClientFence\InformationException('Saved PayPal accounts are not available.');
     }
 
-    private function autopayAdapter(): \Payment_Adapter_PayPalAutoPay
+    private function autopayAdapter(?\ClientFence\Site $site = null): \Payment_Adapter_PayPalAutoPay
     {
-        return SavedCards::autopay($this->getDi()) ?? throw new \ClientFence\InformationException('Automatic payments with PayPal are not available.');
+        return SavedCards::autopay($this->getDi(), $site) ?? throw new \ClientFence\InformationException('Automatic payments with PayPal are not available.');
     }
 
-    private function paytabsAdapter(): \Payment_Adapter_PayTabs
+    private function paytabsAdapter(?\ClientFence\Site $site = null): \Payment_Adapter_PayTabs
     {
-        return SavedCards::paytabs($this->getDi()) ?? throw new \ClientFence\InformationException('PayTabs is not available.');
+        return SavedCards::paytabs($this->getDi(), $site) ?? throw new \ClientFence\InformationException('PayTabs is not available.');
     }
 
-    private function ewayAdapter(): \Payment_Adapter_Eway
+    private function ewayAdapter(?\ClientFence\Site $site = null): \Payment_Adapter_Eway
     {
-        return SavedCards::eway($this->getDi()) ?? throw new \ClientFence\InformationException('eWAY is not available.');
+        return SavedCards::eway($this->getDi(), $site) ?? throw new \ClientFence\InformationException('eWAY is not available.');
     }
 
-    private function gocardlessAdapter(): \Payment_Adapter_GoCardless
+    private function gocardlessAdapter(?\ClientFence\Site $site = null): \Payment_Adapter_GoCardless
     {
-        return SavedCards::gocardless($this->getDi()) ?? throw new \ClientFence\InformationException('GoCardless is not available.');
+        return SavedCards::gocardless($this->getDi(), $site) ?? throw new \ClientFence\InformationException('GoCardless is not available.');
     }
 
-    private function mollieAdapter(): \Payment_Adapter_Mollie
+    private function mollieAdapter(?\ClientFence\Site $site = null): \Payment_Adapter_Mollie
     {
-        return SavedCards::mollie($this->getDi()) ?? throw new \ClientFence\InformationException('Mollie is not available.');
+        return SavedCards::mollie($this->getDi(), true, $site) ?? throw new \ClientFence\InformationException('Mollie is not available.');
     }
 
     private function cardAdapter(): \Payment_Adapter_Stripe

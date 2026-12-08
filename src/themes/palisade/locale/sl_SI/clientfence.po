@@ -40243,3 +40243,12 @@ msgstr "Ko je ta razširitev vklopljena, se koda JavaScript v nogi teme izvede �
 #: src/modules/Clientfence/Pro.php
 msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
 msgstr "Namestite ionCube Loader različice :min ali novejše za PHP :php in poskusite znova."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "Iskanje poteka v računu Stripe izbranega plačilnega prehoda."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Plačilni prehod Stripe"

@@ -20,6 +20,8 @@ function savedCardsWorld(): object
     $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, approved INTEGER, due_at TEXT, gateway_id INTEGER, updated_at TEXT)');
     $db->executeStatement('CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, rel_id INTEGER, task TEXT, unit TEXT, price REAL, quantity REAL)');
     $db->executeStatement('CREATE TABLE subscription (id INTEGER PRIMARY KEY, client_id INTEGER, pay_gateway_id INTEGER, sid TEXT, rel_type TEXT, rel_id INTEGER, status TEXT, updated_at TEXT)');
+    $db->executeStatement('CREATE TABLE pay_gateway (id INTEGER PRIMARY KEY, gateway TEXT, enabled INTEGER)');
+    $db->insert('pay_gateway', ['id' => 1, 'gateway' => 'Stripe', 'enabled' => 1]);
     $db->executeStatement('CREATE TABLE pay_gateway_customer (id INTEGER PRIMARY KEY, pay_gateway_id INTEGER, client_id INTEGER, test_mode INTEGER, external_customer_id TEXT, saved_cards INTEGER DEFAULT 0, default_payment_method TEXT, default_card TEXT, auto_pay_at TEXT, created_at TEXT, updated_at TEXT)');
     $db->executeStatement('CREATE TABLE invoice_card_charge (invoice_id INTEGER PRIMARY KEY, attempts INTEGER NOT NULL DEFAULT 0, last_attempt_at TEXT, last_error TEXT)');
     $db->executeStatement('CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, invoice_id INTEGER, status TEXT, txn_status TEXT, amount TEXT, currency TEXT, created_at TEXT)');
@@ -42,9 +44,6 @@ function savedCardsWorld(): object
 
         return (int) $invoice->id === 7 ? throw new InformationException('The card was declined: insufficient funds') : 'pi_' . $invoice->id;
     })->byDefault();
-    $gateway = new Model_PayGateway();
-    $gateway->loadBean(new Tests\Helpers\DummyBean());
-
     $di = Tests\Helpers\container();
     $di['dbal'] = $db;
     $di['logger'] = new class {
@@ -53,8 +52,16 @@ function savedCardsWorld(): object
             return $this;
         }
     };
+    $gateway = new Model_PayGateway();
+    $gateway->loadBean(new Tests\Helpers\DummyBean());
     $redbean = Mockery::mock();
-    $redbean->allows('findOne')->andReturn($gateway)->byDefault();
+    // Gateway lookups read the pay_gateway table; any other lookup keeps the one dummy model it always had.
+    $redbean->allows('find')->andReturnUsing(fn (string $type, string $where, array $values = []): array => $type !== 'PayGateway' ? [] : array_map(
+        fn (array $row): Model_PayGateway => Tests\Helpers\model(Model_PayGateway::class, $row),
+        $db->fetchAllAssociative('SELECT * FROM pay_gateway WHERE ' . $where, $values),
+    ));
+    $redbean->allows('findOne')->andReturnUsing(fn (string $type, string $where, array $values): ?Model_PayGateway => $type !== 'PayGateway' ? $gateway : ($redbean->find($type, $where, $values)[0] ?? null))->byDefault();
+    $redbean->allows('load')->with('PayGateway', Mockery::any())->andReturnUsing(fn (string $type, int $id): ?Model_PayGateway => $redbean->findOne($type, 'id = ?', [$id]));
     $redbean->allows('load')->andReturnUsing(function (string $type, int $id) use ($db): Model_Invoice {
         $invoice = new Model_Invoice();
         $invoice->loadBean(new Tests\Helpers\DummyBean());
@@ -67,7 +74,7 @@ function savedCardsWorld(): object
     $di['db'] = $redbean;
     $payGateway = Mockery::mock();
     // A new adapter per lookup, as ServicePayGateway::getPaymentAdapter() builds one.
-    $payGateway->allows('getPaymentAdapter')->andReturnUsing(fn (): object => clone $adapter);
+    $payGateway->allows('getPaymentAdapter')->andReturnUsing(fn (): object => clone $adapter)->byDefault();
     $transactions = Mockery::mock();
     $transactions->allows('createAndProcess')->andReturnUsing(function (array $data) use ($world, $db): int {
         $world->recorded[] = $data;
@@ -199,6 +206,181 @@ test('a staff charge does not count as a try and emails nobody', function (): vo
         ->and($world->charged[0][1])->toStartWith('staff_')
         ->and($world->db->fetchOne('SELECT attempts FROM invoice_card_charge WHERE invoice_id = 7'))->toBeFalse()
         ->and($world->emails)->toBe([]);
+});
+
+test('cron leaves an invoice on a second gateway copy unpaid when no site offers that copy for saved methods', function (): void {
+    $world = savedCardsWorld();
+    $di = $world->di;
+    $db = $world->db;
+    $db->insert('pay_gateway', ['id' => 2, 'gateway' => 'Stripe', 'enabled' => 1]);
+    $db->insert('pay_gateway_customer', ['pay_gateway_id' => 2, 'client_id' => 7, 'test_mode' => 0, 'saved_cards' => 1, 'default_payment_method' => 'pm_second']);
+    $db->insert('invoice', ['id' => 10, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d'), 'gateway_id' => 2]);
+    $second = Mockery::mock(Payment_Adapter_Stripe::class);
+    $second->allows(['gatewayId' => 2, 'testMode' => false, 'savedCard' => ['card' => 'Second card'], 'chargeSavedCard' => 'pi_second']);
+    $di['mod_service']('Invoice', 'PayGateway')->allows('getPaymentAdapter')
+        ->with(Mockery::on(fn (Model_PayGateway $gateway): bool => (int) $gateway->id === 2))->andReturn($second);
+
+    SavedCards::runDue($di);
+
+    expect($db->fetchOne('SELECT attempts FROM invoice_card_charge WHERE invoice_id = 10'))->toBeFalse();
+});
+
+describe('saved methods on sites with separate gateways', function (): void {
+    beforeEach(function (): void {
+        $this->world = savedCardsWorld();
+        $di = $this->world->di;
+        $this->world->db->executeStatement('ALTER TABLE client ADD COLUMN site TEXT');
+        $shop = new class {
+            public function siteByKey(string $key): ClientFence\Site
+            {
+                return new ClientFence\Site("https://{$key}.example.test/", "{$key}.example.test", $key);
+            }
+
+            public function siteNames(): array
+            {
+                return ['b' => 'Brand'];
+            }
+
+            public function visibility(string $resource, ClientFence\Site $site): array
+            {
+                return $site->key === null ? [1, 2] : [2];
+            }
+        };
+        $module = Mockery::mock(ClientFence\Module::class);
+        $module->allows(['hasManifest' => true, 'getManifest' => ['sites' => true], 'cannotRun' => null]);
+        $di['mod'] = $di->protect(fn () => $module);
+        $services = $di['mod_service'];
+        $services('extension')->allows('getCoreAndActiveModules')->andReturn(['shop']);
+        $di['mod_service'] = $di->protect(fn (string $name, string $sub = '') => $name === 'shop' ? $shop : $services($name, $sub));
+        $di['site'] = ClientFence\Site::byKey($di, 'shop/b');
+    });
+
+    test('a site uses its own gateway copy for its saved card and a due invoice without a gateway', function (string $invoiceSite, ?int $invoiceGateway, array $charged): void {
+        $world = $this->world;
+        $di = $world->di;
+        $db = $world->db;
+        $db->insert('pay_gateway', ['id' => 2, 'gateway' => 'Stripe', 'enabled' => 1]);
+        $db->insert('pay_gateway_customer', ['pay_gateway_id' => 2, 'client_id' => 7, 'test_mode' => 0, 'saved_cards' => 1, 'default_payment_method' => 'pm_second', 'default_card' => 'Second card']);
+        $db->executeStatement('ALTER TABLE invoice ADD COLUMN site TEXT');
+        $db->insert('invoice', ['id' => 10, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d'), 'site' => $invoiceSite, 'gateway_id' => $invoiceGateway]);
+
+        $second = Mockery::mock(Payment_Adapter_Stripe::class);
+        $second->allows(['gatewayId' => 2, 'testMode' => false]);
+        $second->allows('savedCard')->andReturnUsing(fn (int $clientId): ?array => SavedCards::saved($di, 2, false, $clientId));
+        $second->expects('chargeSavedCard')->times(count($charged))->andReturn('pi_10');
+        $di['mod_service']('Invoice', 'PayGateway')->allows('getPaymentAdapter')
+            ->with(Mockery::on(fn (Model_PayGateway $gateway): bool => (int) $gateway->id === 2))->andReturn($second);
+        $site = $di['site'];
+        unset($di['site']);
+        $di['request'] = Symfony\Component\HttpFoundation\Request::create(SYSTEM_URL . 'api/admin/invoice/card_get');
+
+        expect(SavedCards::stripe($di, $site)?->gatewayId())->toBe(2)
+            ->and(SavedCards::method($di, 7, $site)['card'])->toBe('Second card');
+
+        SavedCards::runDue($di);
+
+        expect(array_column($world->recorded, 'gateway_id'))->toBe($charged);
+    })->with([
+        'the brand\'s invoice without a gateway' => ['shop/b', null, [2]],
+        // The main site saves cards on gateway 1 only: its Payment methods page would not show the card on 2.
+        'a main-site invoice on the copy the brand uses' => ['', 2, []],
+    ]);
+
+    test('a client on the brand pays a main-site invoice with the main-site account', function (): void {
+        $di = $this->world->di;
+        $db = $this->world->db;
+        $db->update('pay_gateway', ['gateway' => 'PayPalEmail'], ['id' => 1]);
+        $db->insert('pay_gateway', ['id' => 2, 'gateway' => 'PayPalEmail', 'enabled' => 1]);
+        $db->executeStatement('ALTER TABLE invoice ADD COLUMN site TEXT');
+        $db->insert('invoice', ['id' => 10, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'gateway_id' => 1, 'site' => '']);
+        $di['db']->allows('findOne')->with('Invoice', Mockery::any(), ['main-invoice', 7, 'unpaid'])->andReturn($di['db']->load('Invoice', 10));
+        $di['mod_service']('Invoice', 'PayGateway')->allows('getPaymentAdapter')->andReturnUsing(function (Model_PayGateway $gateway): Payment_Adapter_PayPalEmail {
+            $adapter = Mockery::mock(Payment_Adapter_PayPalEmail::class);
+            $adapter->allows(['gatewayId' => (int) $gateway->id, 'canVault' => true, 'savedCard' => ['card' => 'Saved account'], 'chargeSavedCard' => 'capture-10']);
+
+            return $adapter;
+        });
+        $api = new ClientFence\Mod\Invoice\Api\Client();
+        $api->setDi($di);
+        $api->setIdentity(Tests\Helpers\client(['id' => 7]));
+
+        expect($api->paypal_pay(['hash' => 'main-invoice'])['paid'])->toBeTrue()
+            ->and(array_column($this->world->recorded, 'gateway_id'))->toBe([1]);
+    });
+
+    test('checkout from the brand starts and captures a main-site invoice on the main gateway', function (): void {
+        $di = $this->world->di;
+        $db = $this->world->db;
+        $db->update('pay_gateway', ['gateway' => 'PayPalEmail'], ['id' => 1]);
+        $db->insert('pay_gateway', ['id' => 2, 'gateway' => 'PayPalEmail', 'enabled' => 1]);
+        $db->executeStatement('ALTER TABLE invoice ADD COLUMN site TEXT');
+        $db->insert('invoice', ['id' => 10, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'gateway_id' => 1, 'site' => '']);
+        $invoice = $di['db']->load('Invoice', 10);
+        $invoice->hash = 'maininvoice';
+        $di['db']->allows('findOne')->with('Invoice', Mockery::any(), ['maininvoice', 7, 'unpaid'])->andReturn($invoice);
+        $di['db']->allows('getExistingModelById')->with('Invoice', 10, 'Invoice not found')->andReturn($invoice);
+        $di['mod_service']('Invoice', 'PayGateway')->allows('getPaymentAdapter')->andReturnUsing(function (Model_PayGateway $gateway): Payment_Adapter_PayPalEmail {
+            $adapter = Mockery::mock(Payment_Adapter_PayPalEmail::class);
+            $adapter->allows(['gatewayId' => (int) $gateway->id, 'canVault' => true,
+                'vaultOrder' => ['id' => 'order-10', 'url' => 'https://payments.example.test/' . $gateway->id], 'vaultCapture' => 'capture-' . $gateway->id]);
+
+            return $adapter;
+        });
+        $di['request'] = Symfony\Component\HttpFoundation\Request::create($di['site']->url, cookies: [session_name() => 'owner']);
+        $di['is_client_logged'] = true;
+        $di['session']->allows('get')->with('client_id')->andReturn(7);
+        $di['cache'] = new Symfony\Component\Cache\Adapter\ArrayAdapter();
+        $di['url'] = new ClientFence\Url();
+        $di['url']->setDi($di);
+        $controller = new ClientFence\Mod\Invoice\Controller\Client();
+        $controller->setDi($di);
+        $app = new ClientFence\App();
+        $app->setDi($di);
+
+        $start = $controller->get_invoice_paypal_save($app, $invoice->hash);
+        expect($start->headers->get('Location'))->toBe('https://payments.example.test/1');
+        $di['cookie_queue']->applyToResponse($start);
+        $cookie = $start->headers->getCookies()[0];
+        $di['request']->cookies->set($cookie->getName(), $cookie->getValue());
+        $di['request']->query->set('token', 'order-10');
+        $controller->get_invoice_paypal_paid($app);
+
+        expect($this->world->recorded[0])->toMatchArray(['gateway_id' => 1, 'get' => ['paypal_capture' => 'capture-1', 'invoice_id' => 10]]);
+    });
+
+    test('finding cards on the brand links a shared email only to the client on that site', function (bool $linkedOnMain, array $saved): void {
+        $di = $this->world->di;
+        $db = $this->world->db;
+        $db->insert('pay_gateway', ['id' => 2, 'gateway' => 'Stripe', 'enabled' => 1]);
+        $db->executeStatement('ALTER TABLE client ADD COLUMN email TEXT');
+        foreach ([19 => null, 20 => 'shop/b'] as $clientId => $site) {
+            $db->insert('client', ['id' => $clientId, 'site' => $site, 'email' => 'shared@example.test']);
+            $db->insert('pay_gateway_customer', ['pay_gateway_id' => 2, 'test_mode' => 1, 'client_id' => $clientId, 'external_customer_id' => 'old_' . $clientId]);
+        }
+        if ($linkedOnMain) {
+            $db->insert('pay_gateway_customer', ['pay_gateway_id' => 1, 'test_mode' => 1, 'client_id' => 19, 'external_customer_id' => 'cus_brand']);
+        }
+        $brand = new Payment_Adapter_Stripe(['gateway_id' => 2, 'test_mode' => true, 'test_api_key' => 'sk_test_dummy', 'test_pub_key' => 'pk_test_dummy']);
+        $brand->setDi($di);
+        $di['mod_service']('Invoice', 'PayGateway')->allows('getPaymentAdapter')
+            ->with(Mockery::on(fn (Model_PayGateway $gateway): bool => (int) $gateway->id === 2))->andReturn($brand);
+        $remote = Mockery::mock(Stripe\StripeClient::class);
+        $remote->customers = Mockery::mock();
+        $remote->customers->allows('search')->with(['query' => "email:'shared@example.test'", 'limit' => 1])->andReturn((object) ['data' => [(object) ['id' => 'cus_brand']]]);
+        $remote->customers->allows('retrieve')->with('cus_brand', [])->andReturn((object) ['invoice_settings' => (object) ['default_payment_method' => 'pm_brand']]);
+        $remote->paymentMethods = Mockery::mock();
+        $remote->paymentMethods->allows('retrieve')->with('pm_brand', [])->andReturn((object) ['id' => 'pm_brand', 'customer' => 'cus_brand', 'type' => 'card']);
+        Tests\Helpers\accessPrivate($brand, 'stripe', $remote);
+
+        $page = $brand->findCards(12, 1);
+        expect($page)->toBe(['checked' => 1, 'found' => 0, 'next' => 19]);
+        $brand->findCards($page['next'], 1);
+        expect($db->fetchAllKeyValue('SELECT client_id, default_payment_method FROM pay_gateway_customer WHERE pay_gateway_id = 2 AND saved_cards = 1'))->toBe($saved);
+    })->with([
+        'a customer no client here uses' => [false, [20 => 'pm_brand']],
+        // A copy that kept the main account's keys: the customer is the main-site client's.
+        'a customer the main-site client uses on another gateway' => [true, []],
+    ]);
 });
 
 test('a saved method charged by cron or staff is on the invoice\'s site; the client\'s own Pay now stays where the client is', function (): void {
@@ -443,14 +625,7 @@ function savedCardsPaypal(object $world): Mockery\MockInterface
     });
     $stripe = SavedCards::stripe($world->di);
     $stripe->allows('savedCard')->andReturnUsing(fn (int $clientId): ?array => SavedCards::saved($world->di, 1, false, $clientId));
-    $gateways = ['Stripe' => 1, 'PayPalEmail' => 2];
-    $world->di['db']->allows('findOne')->andReturnUsing(function (string $type, string $where, array $values) use ($gateways): Model_PayGateway {
-        $gateway = new Model_PayGateway();
-        $gateway->loadBean(new Tests\Helpers\DummyBean());
-        $gateway->id = $gateways[$values[0]];
-
-        return $gateway;
-    });
+    $world->db->insert('pay_gateway', ['id' => 2, 'gateway' => 'PayPalEmail', 'enabled' => 1]);
     $payGateway = Mockery::mock();
     $payGateway->allows('getPaymentAdapter')->andReturnUsing(fn (Model_PayGateway $gateway): object => (int) $gateway->id === 2 ? $paypal : $stripe);
     $services = $world->di['mod_service'];

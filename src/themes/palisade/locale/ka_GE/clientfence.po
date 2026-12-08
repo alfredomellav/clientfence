@@ -40227,3 +40227,12 @@ msgstr "როცა ეს გაფართოება ჩართული
 #: src/modules/Clientfence/Pro.php
 msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
 msgstr "დააინსტალირეთ ionCube Loader :min ან უფრო ახალი ვერსია PHP :php-ისთვის და სცადეთ ხელახლა."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "ბარათების ძიება ხდება არჩეული გადახდის სისტემის Stripe-ის ანგარიშზე."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Stripe-ის გადახდის სისტემა"

@@ -40219,3 +40219,12 @@ msgstr "이 확장 기능이 켜져 있으면 방문자가 쿠키를 수락한 �
 #: src/modules/Clientfence/Pro.php
 msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
 msgstr "PHP :php용 ionCube Loader :min 이상 버전을 설치한 후 다시 시도하세요."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "선택한 결제 게이트웨이의 Stripe 계정에서 저장된 카드를 찾습니다."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Stripe 결제 게이트웨이"

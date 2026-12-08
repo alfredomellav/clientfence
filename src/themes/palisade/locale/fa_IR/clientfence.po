@@ -36054,3 +36054,12 @@ msgstr "تا زمانی که این افزونه فعال است، کد JavaScri
 #: src/modules/Clientfence/Pro.php
 msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
 msgstr "ionCube Loader نسخهٔ :min یا جدیدتر را برای PHP :php نصب کنید و دوباره تلاش کنید."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "جستجو در حساب Stripe مربوط به درگاه پرداخت انتخاب‌شده انجام می‌شود."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "درگاه پرداخت Stripe"

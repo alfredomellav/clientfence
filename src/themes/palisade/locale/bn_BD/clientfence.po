@@ -40227,3 +40227,12 @@ msgstr "এই এক্সটেনশন চালু থাকলে দর�
 #: src/modules/Clientfence/Pro.php
 msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
 msgstr "PHP :php-এর জন্য ionCube Loader :min বা তার পরের সংস্করণ ইনস্টল করে আবার চেষ্টা করুন।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "নির্বাচিত গেটওয়ের Stripe অ্যাকাউন্টে সংরক্ষিত কার্ড খোঁজা হয়।"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Stripe পেমেন্ট গেটওয়ে"

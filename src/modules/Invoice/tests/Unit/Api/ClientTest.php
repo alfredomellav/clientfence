@@ -491,13 +491,13 @@ test('the client menu offers saved cards only with an enabled Stripe, PayPal Ema
     $api = apiEndpoint(new Client());
     $di = container();
     $db = Mockery::mock(ClientFence\Database::class);
-    $db->shouldReceive('findOne')->with('PayGateway', 'gateway = ? AND enabled = 1', ['Stripe'])->once()->andReturnNull();
-    $db->shouldReceive('findOne')->with('PayGateway', 'gateway = ? AND enabled = 1', ['PayPalEmail'])->once()->andReturnNull();
-    $db->shouldReceive('findOne')->with('PayGateway', 'gateway = ? AND enabled = 1', ['PayPalAutoPay'])->once()->andReturnNull();
-    $db->shouldReceive('findOne')->with('PayGateway', 'gateway = ? AND enabled = 1', ['PayTabs'])->once()->andReturnNull();
-    $db->shouldReceive('findOne')->with('PayGateway', 'gateway = ? AND enabled = 1', ['Eway'])->once()->andReturnNull();
-    $db->shouldReceive('findOne')->with('PayGateway', 'gateway = ? AND enabled = 1', ['GoCardless'])->once()->andReturnNull();
-    $db->shouldReceive('findOne')->with('PayGateway', 'gateway = ? AND enabled = 1', ['Mollie'])->once()->andReturnNull();
+    $db->shouldReceive('findOne')->with('PayGateway', 'gateway = ? AND enabled = 1 ORDER BY id', ['Stripe'])->once()->andReturnNull();
+    $db->shouldReceive('findOne')->with('PayGateway', 'gateway = ? AND enabled = 1 ORDER BY id', ['PayPalEmail'])->once()->andReturnNull();
+    $db->shouldReceive('findOne')->with('PayGateway', 'gateway = ? AND enabled = 1 ORDER BY id', ['PayPalAutoPay'])->once()->andReturnNull();
+    $db->shouldReceive('findOne')->with('PayGateway', 'gateway = ? AND enabled = 1 ORDER BY id', ['PayTabs'])->once()->andReturnNull();
+    $db->shouldReceive('findOne')->with('PayGateway', 'gateway = ? AND enabled = 1 ORDER BY id', ['Eway'])->once()->andReturnNull();
+    $db->shouldReceive('findOne')->with('PayGateway', 'gateway = ? AND enabled = 1 ORDER BY id', ['GoCardless'])->once()->andReturnNull();
+    $db->shouldReceive('findOne')->with('PayGateway', 'gateway = ? AND enabled = 1 ORDER BY id', ['Mollie'])->once()->andReturnNull();
     $di['db'] = $db;
     $api->setDi($di);
 

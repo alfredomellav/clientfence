@@ -37307,3 +37307,12 @@ msgstr "Enquanto esta extensão estiver ativa, o código JavaScript do rodapé d
 #: src/modules/Clientfence/Pro.php
 msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
 msgstr "Instale o ionCube Loader :min ou superior para PHP :php e volte a tentar."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "A pesquisa é feita na conta Stripe do gateway selecionado."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Gateway de pagamento Stripe"

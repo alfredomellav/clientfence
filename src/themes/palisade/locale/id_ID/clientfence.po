@@ -36713,3 +36713,12 @@ msgstr "Saat ekstensi ini aktif, JavaScript pada footer tema hanya berjalan sete
 #: src/modules/Clientfence/Pro.php
 msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
 msgstr "Pasang ionCube Loader versi :min atau yang lebih baru untuk PHP :php, lalu coba lagi."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "Kartu tersimpan dicari di akun Stripe yang terhubung ke gateway pembayaran yang dipilih."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Gateway pembayaran Stripe"

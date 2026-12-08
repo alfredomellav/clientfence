@@ -2141,12 +2141,16 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
         $found = 0;
         foreach ($rows as $row) {
             $clientId = (int) $row['id'];
+            $site = ClientFence\Site::forRecord($this->di, 'client', $clientId);
+            if (ClientFence\Mod\Invoice\SavedCards::stripe($this->di, $site)?->gatewayId() !== $this->gatewayId()) {
+                continue;
+            }
             $customerId = $this->ownedCustomer($clientId);
             if ($customerId === null) {
                 $email = filter_var((string) $this->di['dbal']->fetchOne('SELECT email FROM client WHERE id = ?', [$clientId]), FILTER_VALIDATE_EMAIL);
                 $match = $email === false ? [] : $this->stripe->customers->search(['query' => "email:'" . $this->escapeStripeSearchValue($email) . "'", 'limit' => 1])->data;
-                // A customer another client here already uses is theirs, whatever its email says now.
-                if (count($match) === 0 || $this->di['dbal']->fetchOne('SELECT 1 FROM pay_gateway_customer WHERE pay_gateway_id = ? AND test_mode = ? AND external_customer_id = ? AND client_id <> ?', [(int) $this->config['gateway_id'], (int) (bool) $this->config['test_mode'], $match[0]->id, $clientId]) !== false) {
+                // A customer another client here already uses (on any Stripe gateway: a copy may share the account) is theirs, whatever its email says now.
+                if (count($match) === 0 || $this->di['dbal']->fetchOne('SELECT 1 FROM pay_gateway_customer WHERE test_mode = ? AND external_customer_id = ? AND client_id <> ?', [(int) (bool) $this->config['test_mode'], $match[0]->id, $clientId]) !== false) {
                     continue;
                 }
                 $customerId = $match[0]->id;

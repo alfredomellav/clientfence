@@ -15470,6 +15470,10 @@ msgstr ""
 msgid "It is returned to you by the payment method you paid with."
 msgstr ""
 
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr ""
+
 #: src/themes/palisade/html/mod_order_product.html.twig
 msgid "It was paid from your balance."
 msgstr ""
@@ -27928,6 +27932,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Health.php
 msgid "Strict security mode"
+msgstr ""
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
 msgstr ""
 
 #: src/library/Payment/Adapter/Stripe.php

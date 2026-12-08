@@ -36621,3 +36621,12 @@ msgstr "Khi tiện ích mở rộng này được bật, mã JavaScript ở châ
 #: src/modules/Clientfence/Pro.php
 msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
 msgstr "Cài đặt ionCube Loader phiên bản :min trở lên cho PHP :php rồi thử lại."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "Hệ thống tìm thẻ đã lưu trong tài khoản Stripe của cổng thanh toán đã chọn."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Cổng thanh toán Stripe"

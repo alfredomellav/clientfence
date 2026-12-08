@@ -40235,3 +40235,12 @@ msgstr "Keď je toto rozšírenie zapnuté, kód JavaScript v päte témy sa spu
 #: src/modules/Clientfence/Pro.php
 msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
 msgstr "Nainštalujte ionCube Loader vo verzii :min alebo novšej pre PHP :php a skúste to znova."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "Uložené karty sa hľadajú v účte Stripe priradenom k vybranej platobnej bráne."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Platobná brána Stripe"

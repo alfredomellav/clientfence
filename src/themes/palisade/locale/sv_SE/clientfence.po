@@ -40227,3 +40227,12 @@ msgstr "När tillägget är aktiverat körs JavaScript i temats sidfot först n�
 #: src/modules/Clientfence/Pro.php
 msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
 msgstr "Installera ionCube Loader version :min eller senare för PHP :php och försök igen."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "Sökningen görs i det Stripe-konto som är kopplat till vald betalningsgateway."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Stripe-gateway"
