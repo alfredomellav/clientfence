@@ -1474,6 +1474,11 @@ dataset('searchQueryData', fn (): array => [
         'co.group_master = 1',
         [],
     ],
+    'expiring' => [
+        ['expiring' => 1],
+        "co.service_type = 'domain' AND co.service_id IN (SELECT id FROM service_domain WHERE expires_at BETWEEN NOW() AND NOW() + INTERVAL 30 DAY)",
+        [],
+    ],
     'hide_domains' => [
         ['hide_domains' => true],
         "(co.service_type IS NULL OR co.service_type <> 'domain')",

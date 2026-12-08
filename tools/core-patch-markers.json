@@ -65,6 +65,14 @@
     },
     {
         "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch: domains expiring within 30 days, as the admin dashboard counts them."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_index.html.twig",
+        "done": "ClientFence core patch: the dashboard's expiring-domains filter stays when other filters are applied."
+    },
+    {
+        "file": "modules/Order/Service.php",
         "done": "ClientFence core patch: a paid renewal waiting for its task protects the service (a failed or activation line does not)."
     },
     {

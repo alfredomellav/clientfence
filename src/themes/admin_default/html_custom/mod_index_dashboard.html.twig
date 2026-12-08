@@ -121,7 +121,7 @@
     {% endif %}
     {% if extra.domains_expiring is not null %}
         {% if extra.domains_expiring > 0 %}
-            {% set items = items|merge([{ 'tone': 'warn', 'icon': 'bf-world', 'title': 'Domains expiring within 30 days'|trans, 'detail': extra.domains_expiring == 1 ? '1 domain'|trans : ':count domains'|trans({ ':count': extra.domains_expiring }), 'url': 'order'|url(query: { 'type': 'domain', 'status': 'active' }), 'action': 'Open'|trans }]) %}
+            {% set items = items|merge([{ 'tone': 'warn', 'icon': 'bf-world', 'title': 'Domains expiring within 30 days'|trans, 'detail': extra.domains_expiring == 1 ? '1 domain'|trans : ':count domains'|trans({ ':count': extra.domains_expiring }), 'url': 'order'|url(query: { 'type': 'domain', 'status': 'active', 'expiring': 1 }), 'action': 'Open'|trans }]) %}
         {% else %}
             {% set clear = clear|merge(['no domains expiring in 30 days'|trans]) %}
         {% endif %}

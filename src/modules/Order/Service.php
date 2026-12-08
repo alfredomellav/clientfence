@@ -1053,6 +1053,10 @@ class Service implements InjectionAwareInterface
             $where[] = 'co.service_type = :service_type';
             $bindings['service_type'] = $type;
         }
+        // ClientFence core patch: domains expiring within 30 days, as the admin dashboard counts them.
+        if (!empty($data['expiring'])) {
+            $where[] = "co.service_type = 'domain' AND co.service_id IN (SELECT id FROM service_domain WHERE expires_at BETWEEN NOW() AND NOW() + INTERVAL 30 DAY)";
+        }
         // ClientFence core patch: domains have their own client page when the theme enables it.
         if (!empty($data['hide_domains'])) {
             $where[] = "(co.service_type IS NULL OR co.service_type <> 'domain')";
