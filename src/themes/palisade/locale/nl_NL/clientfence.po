@@ -36038,3 +36038,16 @@ msgstr "Er wordt gezocht in het Stripe-account van de gekozen betaalgateway."
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Stripe gateway"
 msgstr "Stripe-betaalgateway"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "DNS-providers"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Verkoop DNS-hosting bij meer DNS-providers, te beginnen met Bunny DNS. Uw klanten kunnen een zone bestellen, de records ervan beheren en DNSSEC in- of uitschakelen."

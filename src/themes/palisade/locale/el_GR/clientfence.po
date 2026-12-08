@@ -36666,3 +36666,16 @@ msgstr "Η αναζήτηση γίνεται στον λογαριασμό Strip
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Stripe gateway"
 msgstr "Πύλη πληρωμών Stripe"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "Πάροχοι DNS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Πουλήστε hosting DNS μέσω περισσότερων παρόχων DNS, ξεκινώντας με το Bunny DNS. Οι πελάτες σας μπορούν να παραγγείλουν μια ζώνη, να διαχειριστούν τις εγγραφές της και να ενεργοποιήσουν ή να απενεργοποιήσουν το DNSSEC."

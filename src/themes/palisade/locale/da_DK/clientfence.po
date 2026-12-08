@@ -40236,3 +40236,16 @@ msgstr "Der søges på den Stripe-konto, der er knyttet til den valgte betalings
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Stripe gateway"
 msgstr "Stripe-gateway"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "DNS-udbydere"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Sælg DNS-hosting hos flere DNS-udbydere med Bunny DNS som den første. Dine kunder kan bestille en DNS-zone, administrere zonens poster og slå DNSSEC til eller fra."

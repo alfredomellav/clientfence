@@ -40244,3 +40244,16 @@ msgstr "Pretraga koristi Stripe račun odabranog platnog prolaza."
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Stripe gateway"
 msgstr "Stripe platni prolaz"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "DNS pružaoci"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Prodajte DNS hosting kod više DNS pružalaca, počevši od Bunny DNS. Vaši klijenti mogu naručiti zonu, upravljati njenim zapisima i uključiti ili isključiti DNSSEC."

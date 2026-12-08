@@ -36565,3 +36565,16 @@ msgstr "A mentett kártyákat a kiválasztott fizetési átjáró Stripe-fiókj�
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Stripe gateway"
 msgstr "Stripe fizetési átjáró"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "DNS-szolgáltatók"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Értékesítsen DNS-tárhelyet több DNS-szolgáltatónál, elsőként a Bunny DNS-nél. Ügyfelei zónát rendelhetnek, kezelhetik a rekordjait, és be- vagy kikapcsolhatják a DNSSEC-et."

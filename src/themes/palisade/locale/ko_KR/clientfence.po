@@ -40228,3 +40228,16 @@ msgstr "선택한 결제 게이트웨이의 Stripe 계정에서 저장된 카드
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Stripe gateway"
 msgstr "Stripe 결제 게이트웨이"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "DNS 제공업체"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Bunny DNS를 시작으로 더 많은 DNS 제공업체에서 DNS 호스팅을 판매하세요. 고객은 DNS 영역을 주문하고 해당 영역의 레코드를 관리하며 DNSSEC를 켜거나 끌 수 있습니다."

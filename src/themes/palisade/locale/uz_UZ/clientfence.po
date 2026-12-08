@@ -34592,3 +34592,16 @@ msgstr "Saqlangan kartalar tanlangan to'lov shlyuziga ulangan Stripe hisobidan q
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Stripe gateway"
 msgstr "Stripe to'lov shlyuzi"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "DNS provayderlari"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Bunny DNS dan boshlab, ko‘proq DNS provayderlari orqali DNS xosting soting. Mijozlaringiz DNS zonasiga buyurtma berishi, uning yozuvlarini boshqarishi va DNSSEC ni yoqishi yoki o‘chirishi mumkin."

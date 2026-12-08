@@ -36063,3 +36063,16 @@ msgstr "جستجو در حساب Stripe مربوط به درگاه پرداخت 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Stripe gateway"
 msgstr "درگاه پرداخت Stripe"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "ارائه‌دهندگان DNS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "هاستینگ DNS را با ارائه‌دهندگان DNS بیشتری عرضه کنید و از Bunny DNS شروع کنید. مشتریان شما می‌توانند یک منطقه سفارش دهند، رکوردهای آن را مدیریت کنند و DNSSEC را فعال یا غیرفعال کنند."

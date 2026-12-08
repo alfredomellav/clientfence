@@ -35487,3 +35487,16 @@ msgstr "يجري البحث عن البطاقات المحفوظة في حساب
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Stripe gateway"
 msgstr "بوابة دفع Stripe"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "مزوّدو DNS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "بِع استضافة DNS لدى مزيد من مزوّدي DNS، بدءًا من Bunny DNS. يمكن لعملائك طلب منطقة وإدارة سجلاتها وتفعيل DNSSEC أو تعطيله."

@@ -40228,3 +40228,16 @@ msgstr "系統會在所選付款網關的 Stripe 帳戶中尋找已儲存的信�
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Stripe gateway"
 msgstr "Stripe 付款網關"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "DNS 供應商"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "透過更多 DNS 供應商銷售 DNS 寄存服務，首個新增的供應商是 Bunny DNS。您的客戶可以訂購 DNS 區域、管理區域內的記錄，以及開啟或關閉 DNSSEC。"

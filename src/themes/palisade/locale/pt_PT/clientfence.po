@@ -37316,3 +37316,16 @@ msgstr "A pesquisa é feita na conta Stripe do gateway selecionado."
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Stripe gateway"
 msgstr "Gateway de pagamento Stripe"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "Fornecedores de DNS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Venda alojamento de DNS em mais fornecedores, a começar pelo Bunny DNS. Os seus clientes podem encomendar uma zona, gerir os respetivos registos e ativar ou desativar o DNSSEC."

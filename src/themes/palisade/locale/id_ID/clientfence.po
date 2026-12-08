@@ -36722,3 +36722,16 @@ msgstr "Kartu tersimpan dicari di akun Stripe yang terhubung ke gateway pembayar
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Stripe gateway"
 msgstr "Gateway pembayaran Stripe"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "Penyedia DNS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Jual hosting DNS melalui lebih banyak penyedia DNS, mulai dari Bunny DNS. Klien Anda dapat memesan zona, mengelola catatannya, serta mengaktifkan atau menonaktifkan DNSSEC."

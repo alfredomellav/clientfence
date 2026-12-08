@@ -40236,3 +40236,16 @@ msgstr "चुने गए भुगतान गेटवे के Stripe ख
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Stripe gateway"
 msgstr "Stripe भुगतान गेटवे"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "DNS प्रदाता"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Bunny DNS से शुरुआत करें और अधिक DNS प्रदाताओं के ज़रिए DNS होस्टिंग बेचें। आपके ग्राहक ज़ोन ऑर्डर कर सकते हैं, उसके रिकॉर्ड प्रबंधित कर सकते हैं और DNSSEC को चालू या बंद कर सकते हैं।"

@@ -36630,3 +36630,16 @@ msgstr "Hệ thống tìm thẻ đã lưu trong tài khoản Stripe của cổng
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Stripe gateway"
 msgstr "Cổng thanh toán Stripe"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "Nhà cung cấp DNS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Bán dịch vụ hosting DNS qua nhiều nhà cung cấp DNS hơn, bắt đầu với Bunny DNS. Khách hàng của quý vị có thể đặt mua vùng DNS, quản lý các bản ghi của vùng và bật hoặc tắt DNSSEC."

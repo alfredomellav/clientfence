@@ -36066,3 +36066,16 @@ msgstr "Căutarea se face în contul Stripe al gateway-ului de plată selectat."
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Stripe gateway"
 msgstr "Gateway de plată Stripe"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "Furnizori DNS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Vindeți hosting DNS prin mai mulți furnizori DNS, începând cu Bunny DNS. Clienții dumneavoastră pot comanda o zonă, îi pot gestiona înregistrările și pot activa sau dezactiva DNSSEC."

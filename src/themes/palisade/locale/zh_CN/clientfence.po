@@ -36007,3 +36007,16 @@ msgstr "在所选支付网关的 Stripe 账户中查找已保存的卡。"
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Stripe gateway"
 msgstr "Stripe 支付网关"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "DNS 提供商"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "通过更多 DNS 提供商销售 DNS 托管服务，首个新增的提供商是 Bunny DNS。您的客户可以订购 DNS 区域，管理其中的记录，并开启或关闭 DNSSEC。"
