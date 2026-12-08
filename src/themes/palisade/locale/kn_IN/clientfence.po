@@ -40222,3 +40222,8 @@ msgstr "ಈ ವೆಬ್‌ಸೈಟ್ ಕಾರ್ಯನಿರ್ವಹಿಸ�
 #: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
 msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
 msgstr "ಈ ಎಕ್ಸ್‌ಟೆನ್ಶನ್ ಸಕ್ರಿಯವಾಗಿರುವಾಗ, ಸಂದರ್ಶಕರು ಕುಕೀಗಳನ್ನು ಒಪ್ಪಿಕೊಂಡ ನಂತರವೇ ಥೀಮ್‌ನ ಅಡಿಟಿಪ್ಪಣಿಯಲ್ಲಿರುವ JavaScript ಕೋಡ್ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "PHP :php ಗಾಗಿ ionCube Loader ಆವೃತ್ತಿ :min ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೊಸ ಆವೃತ್ತಿಯನ್ನು ಸ್ಥಾಪಿಸಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."

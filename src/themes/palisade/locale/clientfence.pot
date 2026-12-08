@@ -14811,7 +14811,7 @@ msgid "Install the PHP sodium extension, then try again."
 msgstr ""
 
 #: src/modules/Clientfence/Pro.php
-msgid "Install the ionCube Loader for PHP :php, then try again."
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig

@@ -40238,3 +40238,8 @@ msgstr "Za delovanje tega spletnega mesta uporabljamo nujne piškotke. Z vašim 
 #: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
 msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
 msgstr "Ko je ta razširitev vklopljena, se koda JavaScript v nogi teme izvede šele po tem, ko obiskovalec sprejme piškotke."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "Namestite ionCube Loader različice :min ali novejše za PHP :php in poskusite znova."

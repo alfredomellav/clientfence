@@ -19,12 +19,12 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 /** Pro with the server-bound parts replaced: the Loader, the signing key, the database dump and the extension manager. */
 final class ProTestInstaller extends Pro
 {
-    public bool $loader = true;
+    public ?string $loader = Pro::LOADER_MIN;
     public string $publicKey = '';
     public ?string $failOn = null;
     public array $calls = [];
 
-    protected function loaderInstalled(): bool
+    protected function loaderVersion(): ?string
     {
         return $this->loader;
     }
@@ -308,8 +308,11 @@ test('the install refuses and changes nothing', function (Closure $break, string
         $w->info['signature'] = base64_encode(sodium_crypto_sign_detached($w->info['sha256'], $w->secret));
     }, 'checksum'],
     'missing Loader' => [function (ProTestWorld $w): void {
-        $w->pro->loader = false;
-    }, 'Install the ionCube Loader for PHP ' . PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION],
+        $w->pro->loader = null;
+    }, 'Install the ionCube Loader 15.0 or newer for PHP ' . PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION],
+    'older Loader' => [function (ProTestWorld $w): void {
+        $w->pro->loader = '14.4';
+    }, 'Install the ionCube Loader 15.0 or newer'],
     'min_core newer' => [function (ProTestWorld $w): void {
         $w->info['min_core'] = '999.0.0';
     }, '999.0.0'],

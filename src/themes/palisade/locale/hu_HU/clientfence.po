@@ -36551,3 +36551,8 @@ msgstr "A webhely működéséhez elengedhetetlen sütiket használunk. Az Ön h
 #: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
 msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
 msgstr "Ha ez a bővítmény be van kapcsolva, a téma láblécében lévő JavaScript kód csak akkor fut le, ha a látogató már elfogadta a sütiket."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "Telepítse az ionCube Loader betöltő :min vagy újabb verzióját a PHP :php verziójához, majd próbálja újra."

@@ -40222,3 +40222,8 @@ msgstr "Vi bruger nødvendige cookies for at få hjemmesiden til at fungere. Med
 #: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
 msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
 msgstr "Når denne udvidelse er aktiveret, kører JavaScript i temaets sidefod først, når en besøgende har accepteret cookies."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "Installér ionCube Loader version :min eller nyere til PHP :php, og prøv igen."

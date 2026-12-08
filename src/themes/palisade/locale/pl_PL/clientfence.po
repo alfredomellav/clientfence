@@ -36729,3 +36729,8 @@ msgstr "Używamy plików cookie niezbędnych do działania tej witryny. Po uzysk
 #: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
 msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
 msgstr "Gdy to rozszerzenie jest włączone, kod JavaScript w stopce motywu uruchamia się dopiero po zaakceptowaniu plików cookie przez odwiedzającego."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "Zainstaluj ionCube Loader w wersji :min lub nowszej dla PHP :php i spróbuj ponownie."

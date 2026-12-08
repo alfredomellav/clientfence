@@ -36708,3 +36708,8 @@ msgstr "Kami menggunakan cookie yang diperlukan agar situs ini berfungsi. Dengan
 #: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
 msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
 msgstr "Saat ekstensi ini aktif, JavaScript pada footer tema hanya berjalan setelah pengunjung menerima cookie."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "Pasang ionCube Loader versi :min atau yang lebih baru untuk PHP :php, lalu coba lagi."

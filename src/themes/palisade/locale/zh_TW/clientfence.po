@@ -37100,3 +37100,8 @@ msgstr "我們使用必要的 Cookie，讓網站正常運作。經您同意後�
 #: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
 msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
 msgstr "啟用此擴充功能時，佈景主題頁尾的 JavaScript 只會在訪客接受 Cookie 後執行。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "請為 PHP :php 安裝 ionCube Loader :min 或更新版本，然後再試一次。"

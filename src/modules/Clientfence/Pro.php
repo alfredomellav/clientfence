@@ -50,6 +50,8 @@ class Pro
     public const STATUSES = ['Active', 'Invalid', 'Expired', 'Suspended'];
     /** The install steps the page lists, 1 to 5; 6 is done. */
     public const STEPS = 5;
+    /** The paid modules are encoded with ionCube Encoder 15, which needs Loader 15 or newer. */
+    public const LOADER_MIN = '15.0';
     private const MAX_ANSWER = 65536;
     private const MAX_ARCHIVE = 104857600;
     private const MODULE_NAME = '/\A[A-Z][a-z0-9]{1,63}\z/';
@@ -392,9 +394,10 @@ class Pro
         return in_array($payload['status'] ?? null, self::STATUSES, true) && ($payload['token'] ?? null) === $token ? [$blob, $payload] : null;
     }
 
-    protected function loaderInstalled(): bool
+    /** The ionCube Loader's version, or null without one. */
+    protected function loaderVersion(): ?string
     {
-        return extension_loaded('ionCube Loader');
+        return function_exists('ioncube_loader_version') ? ioncube_loader_version() : null;
     }
 
     protected function publicKey(): string
@@ -453,8 +456,9 @@ class Pro
         if (version_compare(Version::CLIENTFENCE, $info['min_core'], '<')) {
             throw new InformationException('This release of the paid modules needs ClientFence :min or later; this site runs :version. Update ClientFence first.', [':min' => $info['min_core'], ':version' => Version::CLIENTFENCE]);
         }
-        if (!$this->loaderInstalled()) {
-            throw new InformationException('Install the ionCube Loader for PHP :php, then try again.', [':php' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION]);
+        // An older Loader passes here but cannot run the encoded files, so the install failed at step 5.
+        if (version_compare($this->loaderVersion() ?? '0', self::LOADER_MIN, '<')) {
+            throw new InformationException('Install the ionCube Loader :min or newer for PHP :php, then try again.', [':min' => self::LOADER_MIN, ':php' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION]);
         }
         $this->write('download.zip', $this->call(['action' => 'download', 'licensekey' => $key, 'version' => $info['version']], 120));
         $file = $this->dir . '/download.zip';

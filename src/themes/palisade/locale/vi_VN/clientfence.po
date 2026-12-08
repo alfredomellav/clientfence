@@ -36616,3 +36616,8 @@ msgstr "Chúng tôi dùng cookie thiết yếu để trang web này hoạt độ
 #: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
 msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
 msgstr "Khi tiện ích mở rộng này được bật, mã JavaScript ở chân trang của giao diện chỉ chạy sau khi khách truy cập chấp nhận cookie."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "Cài đặt ionCube Loader phiên bản :min trở lên cho PHP :php rồi thử lại."
