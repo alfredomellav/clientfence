@@ -12,7 +12,6 @@ use Symfony\Contracts\HttpClient\Exception\TimeoutExceptionInterface;
 final class Api
 {
     public const DEBTOR_NOT_FOUND = 404;
-    public const SORT_REFUSED = 400;
 
     private const ENDPOINT = '/Pro/apiv2/api.php';
     private const LISTS = ['debtor' => 'debtors', 'product' => 'products', 'hosting' => 'hosting', 'domain' => 'domains', 'subscription' => 'subscriptions', 'invoice' => 'invoices'];
@@ -33,25 +32,18 @@ final class Api
     /** @return array{0: list<array<string, mixed>>, 1: int} the rows and total */
     public function page(string $controller, int $offset = 0, int $limit = 1000): array
     {
-        $params = ['offset' => $offset, 'limit' => min($limit, 1000)];
-        try {
-            $reply = $this->call($controller, 'list', $params + ['sort' => 'Identifier', 'order' => 'ASC']);
-        } catch (InformationException $e) {
-            if ($e->getCode() !== self::SORT_REFUSED) {
-                throw $e;
-            }
-            // Some lists (subscription) refuse this sort and their own order has ties, so pages could skip rows: read the list in one call.
-            $reply = $this->call($controller, 'list', $params);
-            $total = (int) $reply['totalresults'];
-            if ($total > count($reply[self::LISTS[$controller]] ?? [])) {
-                $reply = $this->call($controller, 'list', ['offset' => 0, 'limit' => $total]);
-            }
-            if (count($reply[self::LISTS[$controller]] ?? []) < $total) {
-                throw new InformationException('HostFact returned :count of the :total :controller rows in one list call.', [':count' => count($reply[self::LISTS[$controller]] ?? []), ':total' => $total, ':controller' => $controller]);
-            }
-        }
+        $reply = $this->call($controller, 'list', ['offset' => $offset, 'limit' => min($limit, 1000)]);
         $rows = array_values($reply[self::LISTS[$controller]] ?? []);
         $total = (int) $reply['totalresults'];
+        if ($limit >= 1000 && $offset + count($rows) < $total) {
+            // HostFact has no sort these lists all accept (an unknown one answers an empty list) and its default order
+            // has ties, so pages could skip rows: read the whole list in one call.
+            $rows = array_values($this->call($controller, 'list', ['offset' => 0, 'limit' => $total])[self::LISTS[$controller]] ?? []);
+            if (count($rows) < $total) {
+                throw new InformationException('HostFact returned :count of the :total :controller rows in one list call.', [':count' => count($rows), ':total' => $total, ':controller' => $controller]);
+            }
+            $rows = array_slice($rows, $offset);
+        }
         if ($rows === [] && $offset < $total) {
             throw new InformationException('HostFact returned no rows for :controller at offset :offset before the end of the list.', [':controller' => $controller, ':offset' => $offset]);
         }
@@ -108,11 +100,10 @@ final class Api
                 $error = (string) ($reply['errors'][0] ?? '');
                 $missingDebtor = $status === 200 && ($reply['status'] ?? '') === 'error' && $controller === 'debtor' && $action === 'show'
                     && in_array(strtolower(rtrim(trim($error), '.')), ['debtor not found', 'debtor does not exist', 'debiteur niet gevonden', 'debiteur bestaat niet'], true);
-                $sortRefused = $status === 200 && $action === 'list' && isset($params['sort']) && str_contains(strtolower($error), "'sort'");
                 throw new InformationException('HostFact answered :status for :call. :error :hint', [
                     ':status' => $status, ':call' => $controller . '/' . $action,
                     ':error' => mb_substr($error, 0, 300), ':hint' => $hint,
-                ], code: $missingDebtor ? self::DEBTOR_NOT_FOUND : ($sortRefused ? self::SORT_REFUSED : 0), protected: true);
+                ], code: $missingDebtor ? self::DEBTOR_NOT_FOUND : 0, protected: true);
             }
 
             return $reply;

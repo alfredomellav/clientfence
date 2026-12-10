@@ -37037,3 +37037,143 @@ msgstr "這些地址的收件者會收到服務單開立通知及我們的回覆
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "此地址屬於服務台或員工，無法新增為副本收件者。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "ClientFence Pro 模組的新版本已發布。請在 ClientFence Pro 頁面按一下「更新模組」以安裝新版本。"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "ClientFence :version 現可安裝"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "ClientFence Pro :version 現可安裝"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "ClientFence Pro 更新可供安裝"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "ClientFence 更新可供安裝"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "這是 ClientFence 對 clientfence.com 發出的唯一請求：僅讀取版本清單，不會傳送任何有關本站的資訊。發現新版本時，有權更新的員工會在通知鈴看到通知，收到一封郵件，並在儀表板上看到橫幅。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "向客戶區訪客顯示 Cookie 通知。訪客接受或拒絕 Cookie 後，該瀏覽器就不會再顯示通知。點選頁面底部的「Cookie 設定」連結，即可再次開啟通知。"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "「接受」按鈕文字"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Cookie 設定"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "拒絕"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "「拒絕」按鈕文字"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "向客戶區訪客顯示含有「接受」和「拒絕」按鈕的 Cookie 通知。"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "「拒絕」按鈕的文字最多可有 40 個字元。"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "我們使用必要的 Cookie，讓網站正常運作。經您同意後，我們也會使用其他 Cookie，例如用於分析或聊天的 Cookie。"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "啟用此擴充功能時，佈景主題頁尾的 JavaScript 只會在訪客接受 Cookie 後執行。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "請為 PHP :php 安裝 ionCube Loader :min 或更新版本，然後再試一次。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "系統會在所選付款閘道的 Stripe 帳戶中尋找已儲存的卡片。"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Stripe 付款閘道"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "DNS 提供者"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "透過更多 DNS 提供者銷售 DNS 主機代管服務，首家新增的提供者是 Bunny DNS。您的客戶可以訂購 DNS 區域、管理區域內的記錄，以及開啟或關閉 DNSSEC。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "驗證已下載模組的簽章。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "修正方式"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "缺少"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "只有「按用量計費」模組需要此擴充功能。"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "未載入。PHP :php 需要 :min 或更新版本。"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "PHP bcmath 擴充功能"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "PHP sodium 擴充功能"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "系統需求"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "已載入版本 :version。PHP :php 需要 :min 或更新版本。"
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "請安裝 PHP 的 bcmath 擴充套件，然後再試一次。"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "「按用量計費」模組需要此擴充套件。安裝時會一併啟用此模組和其他模組。"

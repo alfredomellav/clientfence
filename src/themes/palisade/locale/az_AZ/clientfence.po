@@ -40159,3 +40159,143 @@ msgstr "Bu ünvanların sahibləri müraciətin açılması barədə e-poçt bil
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "Bu ünvan dəstək şöbəsinə və ya əməkdaşa məxsusdur və surət alanlara əlavə edilə bilməz."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "ClientFence Pro modullarının yeni versiyası çıxıb. Quraşdırmaq üçün ClientFence Pro səhifəsində «Modulları yeniləyin» düyməsinə klikləyin."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "ClientFence :version quraşdırılmağa hazırdır"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "ClientFence Pro :version quraşdırılmağa hazırdır"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "ClientFence Pro üçün yeniləmə quraşdırılmağa hazırdır"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "ClientFence üçün yeniləmə quraşdırılmağa hazırdır"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "ClientFence-in clientfence.com-a etdiyi yeganə çağırış: o, buraxılışlar siyahısını oxuyur və bu sayt haqqında heç nə göndərmir. Buraxılış tapdıqda yeniləməyə icazəsi olan heyət zəng işarəsində bildiriş və bir e-poçt alır, idarə panelində isə banner görür."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Müştəri panelinin ziyarətçiləri üçün kukilər haqqında bildiriş. Ziyarətçi kukiləri qəbul və ya rədd etdikdən sonra bildiriş həmin brauzerdə bir daha göstərilmir. Səhifənin aşağısındakı «Kuki ayarları» keçidi bildirişi yenidən açır."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "«Qəbul et» düyməsinin mətni"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Kuki ayarları"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Rədd et"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "«Rədd et» düyməsinin mətni"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Müştəri panelinin ziyarətçilərinə «Qəbul et» və «Rədd et» düymələri olan kuki bildirişi göstərir."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "«Rədd et» düyməsinin mətni ən çox 40 simvoldan ibarət ola bilər."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Bu saytın işləməsi üçün zəruri kukilərdən istifadə edirik. Razılığınızla təhlil və ya çat üçün də digər kukilərdən istifadə edirik."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Bu genişlənmə aktiv olduqda, mövzunun altbilgisindəki JavaScript kodu yalnız ziyarətçi kukiləri qəbul etdikdən sonra işləyir."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "PHP :php üçün ionCube Loader proqramının :min və ya daha yeni versiyasını quraşdırın və yenidən cəhd edin."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "Yadda saxlanmış kartlar seçilmiş ödəniş sisteminin Stripe hesabında axtarılır."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Stripe ödəniş sistemi"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "DNS provayderləri"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Bunny DNS-dən başlayaraq daha çox DNS provayderində DNS hostinq satın. Müştəriləriniz zona sifariş edə, onun qeydlərini idarə edə və DNSSEC-i aktiv və ya deaktiv edə bilərlər."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "Endirilmiş modulların imzasını yoxlayır."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "Necə düzəltmək olar"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "Yoxdur"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "Yalnız “İstifadəyə görə hesablaşma” modulu üçün lazımdır."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "Yüklənməyib. PHP :php üçün :min və ya daha yeni versiya lazımdır."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "PHP üçün bcmath genişlənməsi"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "PHP üçün sodium genişlənməsi"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "Tələblər"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr ":version versiyası yüklənib. PHP :php üçün :min və ya daha yeni versiya lazımdır."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "PHP üçün bcmath genişlənməsini quraşdırın və yenidən cəhd edin."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "“İstifadəyə görə hesablaşma” modulu üçün lazımdır. Bu modul quraşdırma zamanı digər modullarla birlikdə aktivləşdirilir."

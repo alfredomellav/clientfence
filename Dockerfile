@@ -22,7 +22,7 @@ RUN set -eux; \
     unzip \
     zlib1g-dev; \
   docker-php-ext-configure gd --with-freetype --with-jpeg; \
-  docker-php-ext-install -j"$(nproc)" bz2 gd intl pdo_mysql zip; \
+  docker-php-ext-install -j"$(nproc)" bcmath bz2 gd intl pdo_mysql zip; \
   # The PHP 8.6 images no longer build mbstring in (8.5 and older do); hosts ship it.
   php -m | grep -qx mbstring || docker-php-ext-install -j"$(nproc)" mbstring; \
   a2enmod rewrite headers; \

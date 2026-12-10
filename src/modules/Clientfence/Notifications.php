@@ -235,6 +235,9 @@ final class Notifications
             'mail_import_failed' => __trans('Email import cannot read the mailbox of :helpdesk', $v),
             'backup_failed' => __trans('The database backup failed', $v),
             'health_bad' => __trans('System health: a check needs attention', $v),
+            // ClientFence: updates ready to install (Updates.php, Pro.php).
+            'update_ready' => __trans('ClientFence :version is ready to install', $v),
+            'pro_update_ready' => __trans('ClientFence Pro :version is ready to install', $v),
             'domain_expiring' => __trans('Domain :domain expires on :date', $v),
             // ClientFence: the daily domain sync and tracked transfers (Servicedomain/DomainSync.php).
             'domain_expires_early' => __trans('Domain :domain expires at the registrar on :date, before its next due date :due', $v),
@@ -310,6 +313,8 @@ final class Notifications
                 'email_failed' => __trans('Emails could not be sent'),
                 'backup_failed' => __trans('Database backup failed'),
                 'health_bad' => __trans('System health needs attention'),
+                'update_ready' => __trans('ClientFence update ready to install'),
+                'pro_update_ready' => __trans('ClientFence Pro update ready to install'),
             ],
         ];
     }

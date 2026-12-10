@@ -21,8 +21,9 @@ function cookieconsentService(array $config, ?object $extension = null): Service
 
 test('an empty saved message shows the default message, not an empty banner', function (): void {
     expect(cookieconsentService(['message' => '  '])->getSettings())->toBe([
-        'message' => 'This website uses cookies. By continuing to use this website, you consent to our use of these cookies.',
+        'message' => 'We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat.',
         'button' => 'Accept',
+        'reject' => 'Reject',
         'privacy_url' => '',
         'position' => 'bar',
     ]);
@@ -38,24 +39,33 @@ test('the settings are saved', function (): void {
         'ext' => 'mod_cookieconsent',
         'message' => 'We use cookies.',
         'button' => 'Got it',
+        'reject' => 'No thanks',
         'privacy_url' => 'https://example.com/privacy',
         'position' => 'card',
-        'translations' => ['de_DE' => ['message' => 'Wir verwenden Cookies.', 'button' => '']],
+        'translations' => [
+            'de_DE' => ['message' => 'Wir verwenden Cookies.', 'button' => '', 'reject' => ''],
+            'nl_NL' => ['message' => '', 'button' => '', 'reject' => 'Weigeren'],
+        ],
     ]);
 
     cookieconsentService([], $extension)->saveSettings([
         'message' => ' We use cookies. ',
         'button' => 'Got it',
+        'reject' => ' No thanks ',
         'privacy_url' => 'https://example.com/privacy',
         'position' => 'card',
-        // A language left blank is dropped: it shows the default texts.
-        'translations' => ['de_DE' => ['message' => ' Wir verwenden Cookies. ', 'button' => ' '], 'fr_FR' => ['message' => '', 'button' => '']],
+        // A language left blank is dropped: it shows the default texts. A language with only its own Reject text is kept.
+        'translations' => [
+            'de_DE' => ['message' => ' Wir verwenden Cookies. ', 'button' => ' '],
+            'fr_FR' => ['message' => '', 'button' => '', 'reject' => ''],
+            'nl_NL' => ['reject' => 'Weigeren'],
+        ],
     ]);
 });
 
 test('each language shows its own text, else the default one, else the built-in one', function (): void {
     $previous = Locale::getDefault();
-    $service = cookieconsentService(['message' => 'We use cookies.', 'button' => '', 'translations' => ['de_DE' => ['message' => 'Wir verwenden Cookies.', 'button' => '']]]);
+    $service = cookieconsentService(['message' => 'We use cookies.', 'button' => '', 'reject' => 'No thanks', 'translations' => ['de_DE' => ['message' => 'Wir verwenden Cookies.', 'button' => '', 'reject' => 'Ablehnen']]]);
     try {
         Locale::setDefault('de_DE');
         $german = $service->getSettings();
@@ -65,16 +75,28 @@ test('each language shows its own text, else the default one, else the built-in 
         Locale::setDefault($previous);
     }
 
-    expect([$german['message'], $german['button']])->toBe(['Wir verwenden Cookies.', 'Accept'])
-        ->and([$french['message'], $french['button']])->toBe(['We use cookies.', 'Accept']);
+    expect([$german['message'], $german['button'], $german['reject']])->toBe(['Wir verwenden Cookies.', 'Accept', 'Ablehnen'])
+        ->and([$french['message'], $french['button'], $french['reject']])->toBe(['We use cookies.', 'Accept', 'No thanks']);
 });
 
 test('the built-in texts the form used to save count as blank, own texts stay', function (): void {
-    $legacy = cookieconsentService(['message' => 'This website uses cookies. By continuing to use this website, you consent to our use of these cookies.', 'button' => 'Accept'])->getConfig();
-    $own = cookieconsentService(['message' => 'We use cookies.', 'button' => 'Got it'])->getConfig();
+    $legacy = cookieconsentService(['message' => 'This website uses cookies. By continuing to use this website, you consent to our use of these cookies.', 'button' => 'Accept', 'reject' => 'Reject'])->getConfig();
+    $current = cookieconsentService(['message' => 'We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat.'])->getConfig();
+    $own = cookieconsentService(['message' => 'We use cookies.', 'button' => 'Got it', 'reject' => 'No thanks'])->getConfig();
 
-    expect([$legacy['message'], $legacy['button']])->toBe(['', ''])
-        ->and([$own['message'], $own['button']])->toBe(['We use cookies.', 'Got it']);
+    expect([$legacy['message'], $legacy['button'], $legacy['reject']])->toBe(['', '', ''])
+        ->and($current['message'])->toBe('')
+        ->and([$own['message'], $own['button'], $own['reject']])->toBe(['We use cookies.', 'Got it', 'No thanks']);
+
+    // A language version that the form filled with the old built-in message shows the current one.
+    $previous = Locale::getDefault();
+    try {
+        Locale::setDefault('de_DE');
+        $german = cookieconsentService(['message' => '', 'translations' => ['de_DE' => ['message' => 'This website uses cookies. By continuing to use this website, you consent to our use of these cookies.', 'button' => 'Akzeptieren']]])->getSettings();
+    } finally {
+        Locale::setDefault($previous);
+    }
+    expect([$german['message'], $german['button']])->toBe(['We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat.', 'Akzeptieren']);
 });
 
 test('invalid settings are refused', function (array $data): void {
@@ -82,6 +104,8 @@ test('invalid settings are refused', function (array $data): void {
         ->toThrow(ClientFence\InformationException::class);
 })->with([
     'message too long' => [['message' => str_repeat('a', 1001)]],
+    'reject text too long' => [['reject' => str_repeat('a', 41)]],
+    'language reject text too long' => [['translations' => ['de_DE' => ['reject' => str_repeat('a', 41)]]]],
     'unknown language' => [['translations' => ['xx_XX' => ['message' => 'Hi']]]],
     'javascript link' => [['privacy_url' => 'javascript:alert(1)']],
     'ftp link' => [['privacy_url' => 'ftp://example.com/privacy']],
@@ -89,11 +113,11 @@ test('invalid settings are refused', function (array $data): void {
     'unknown position' => [['position' => 'top']],
 ]);
 
-test('the banner renders hidden with an accept button and the privacy link only when set', function (): void {
+test('the banner renders hidden with accept and reject buttons alike and the privacy link only when set', function (): void {
     $twig = new Environment(new FilesystemLoader(PATH_MODS . '/Cookieconsent/templates/client'), ['autoescape' => 'html']);
     $twig->addFilter(new TwigFilter('trans', static fn (string $text): string => $text));
     $render = fn (array $settings): string => $twig->render('mod_cookieconsent_index.html.twig', [
-        'guest' => ['cookieconsent_settings' => $settings + ['message' => 'We use <cookies>.', 'button' => 'Got it', 'position' => 'card']],
+        'guest' => ['cookieconsent_settings' => $settings + ['message' => 'We use <cookies>.', 'button' => 'Got it', 'reject' => 'No thanks', 'position' => 'card']],
         'csp_nonce' => 'n0nce',
     ]);
 
@@ -101,7 +125,8 @@ test('the banner renders hidden with an accept button and the privacy link only 
     expect($html)->toContain('class="cf-cookie cf-cookie-card" role="region" aria-label="Cookie notice" hidden>')
         ->toContain('We use &lt;cookies&gt;.')
         ->toContain('<a href="https://example.com/privacy">Privacy Policy</a>')
-        ->toContain('>Got it</button>')
+        ->toContain('<button id="cookie-consent-accept" type="button" class="btn btn-primary btn-sm">Got it</button>')
+        ->toContain('<button id="cookie-consent-reject" type="button" class="btn btn-primary btn-sm">No thanks</button>')
         ->toContain('<script nonce="n0nce">')
         ->not->toContain('btn-close')
         ->and($render(['privacy_url' => '']))->not->toContain('Privacy Policy');

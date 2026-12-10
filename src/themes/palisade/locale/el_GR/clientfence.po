@@ -36589,3 +36589,143 @@ msgstr "Οι παραλήπτες σε αυτές τις διευθύνσεις 
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "Αυτή η διεύθυνση ανήκει στο τμήμα υποστήριξης ή σε μέλος του προσωπικού και δεν μπορεί να προστεθεί στους παραλήπτες κοινοποίησης."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "Κυκλοφόρησε νέα έκδοση των ενοτήτων του ClientFence Pro. Για να την εγκαταστήσετε, επιλέξτε «Ενημέρωση ενοτήτων» στη σελίδα του ClientFence Pro."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "Η έκδοση :version του ClientFence είναι έτοιμη για εγκατάσταση"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "Η έκδοση :version του ClientFence Pro είναι έτοιμη για εγκατάσταση"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "Ενημέρωση του ClientFence Pro έτοιμη για εγκατάσταση"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "Ενημέρωση του ClientFence έτοιμη για εγκατάσταση"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "Η μόνη κλήση που κάνει το ClientFence στο clientfence.com: διαβάζει τη λίστα εκδόσεων και δεν στέλνει τίποτα για αυτόν τον ιστότοπο. Όταν βρει νέα έκδοση, το προσωπικό που μπορεί να ενημερώνει λαμβάνει μια ειδοποίηση στο καμπανάκι και ένα email και βλέπει ένα banner στον πίνακα ελέγχου."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Ειδοποίηση για τα cookies για όσους επισκέπτονται τον χώρο πελατών. Μόλις ο επισκέπτης αποδεχτεί ή απορρίψει τα cookies, η ειδοποίηση παύει να εμφανίζεται σε αυτό το πρόγραμμα περιήγησης. Ο σύνδεσμος «Ρυθμίσεις cookies» στο κάτω μέρος της σελίδας την ανοίγει ξανά."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "Κείμενο κουμπιού «Αποδοχή»"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Ρυθμίσεις cookies"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Απόρριψη"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "Κείμενο κουμπιού «Απόρριψη»"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Εμφανίζει στους επισκέπτες του χώρου πελατών μια ειδοποίηση για τα cookies με τα κουμπιά «Αποδοχή» και «Απόρριψη»."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "Το κείμενο του κουμπιού «Απόρριψη» μπορεί να έχει έως 40 χαρακτήρες."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Χρησιμοποιούμε τα απαραίτητα cookies για τη λειτουργία αυτού του ιστότοπου. Με τη συγκατάθεσή σας χρησιμοποιούμε και άλλα cookies, για παράδειγμα για στατιστικά επισκεψιμότητας ή για συνομιλία."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Όσο αυτή η επέκταση είναι ενεργή, ο κώδικας JavaScript στο υποσέλιδο του θέματος εκτελείται μόνο αφού ο επισκέπτης αποδεχτεί τα cookies."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "Εγκαταστήστε το ionCube Loader έκδοσης :min ή νεότερης για PHP :php και δοκιμάστε ξανά."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "Η αναζήτηση γίνεται στον λογαριασμό Stripe της επιλεγμένης πύλης πληρωμών."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Πύλη πληρωμών Stripe"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "Πάροχοι DNS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Πουλήστε hosting DNS μέσω περισσότερων παρόχων DNS, ξεκινώντας με το Bunny DNS. Οι πελάτες σας μπορούν να παραγγείλουν μια ζώνη, να διαχειριστούν τις εγγραφές της και να ενεργοποιήσουν ή να απενεργοποιήσουν το DNSSEC."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "Επαληθεύει την υπογραφή των ενοτήτων που λήφθηκαν."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "Πώς να το διορθώσετε"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "Λείπει"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "Απαιτείται μόνο για την ενότητα «Χρέωση βάσει χρήσης»."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "Δεν φορτώθηκε. Για την PHP :php απαιτείται η έκδοση :min ή νεότερη."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "Επέκταση bcmath για PHP"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "Επέκταση sodium για PHP"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "Απαιτήσεις"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "Φορτώθηκε η έκδοση :version. Για την PHP :php απαιτείται η έκδοση :min ή νεότερη."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "Εγκαταστήστε την επέκταση bcmath για PHP και δοκιμάστε ξανά."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "Απαιτείται για την ενότητα «Χρέωση βάσει χρήσης», η οποία ενεργοποιείται κατά την εγκατάσταση μαζί με τις υπόλοιπες ενότητες."

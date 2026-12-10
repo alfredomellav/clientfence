@@ -127,6 +127,10 @@
                         {% if request.search %}
                             <input type="hidden" name="search" value="{{ request.search }}">
                         {% endif %}
+                        {# ClientFence core patch: the dashboard's expiring-domains filter stays when other filters are applied. #}
+                        {% if request.expiring %}
+                            <input type="hidden" name="expiring" value="1">
+                        {% endif %}
                         <div class="row g-3">
                             <div class="col-md-6 col-xl-3">
                                 <div>

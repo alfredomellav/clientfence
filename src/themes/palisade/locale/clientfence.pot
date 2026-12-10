@@ -1486,6 +1486,10 @@ msgstr ""
 msgid "A new period starts today and renews on %date%: %charge%, less %credit% unused."
 msgstr ""
 
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr ""
+
 #: src/modules/Support/templates/email/mod_support_helpdesk_ticket_open.html.twig
 msgid "A new support ticket was opened in %helpdesk%: %subject%."
 msgstr ""
@@ -1503,7 +1507,7 @@ msgid "A note is required."
 msgstr ""
 
 #: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
-msgid "A notice about cookies for visitors of the client area. Once a visitor accepts it, it does not show again in that browser."
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
 msgstr ""
 
 #: src/modules/Invoice/Service.php
@@ -1876,6 +1880,10 @@ msgstr ""
 
 #: src/modules/Cookieconsent/Service.php src/modules/Order/templates/admin/mod_order_cancel_request_notice.html.twig src/modules/Order/templates/admin/mod_order_index.html.twig
 msgid "Accept"
+msgstr ""
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_quote.html.twig
@@ -5118,6 +5126,10 @@ msgstr ""
 msgid "Bundles (not imported)"
 msgstr ""
 
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Business email"
 msgstr ""
@@ -5132,10 +5144,6 @@ msgstr ""
 
 #: src/library/Registrar/Adapter/Synergywholesale.php
 msgid "Business registration number"
-msgstr ""
-
-#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
-msgid "Button text"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
@@ -6010,6 +6018,10 @@ msgstr ""
 msgid "Checks in the last :days days"
 msgstr ""
 
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr ""
+
 #: src/modules/Security/Checks/dangerousFunctions.php
 msgid "Checks to see if potentially dangerous PHP functions are enabled."
 msgstr ""
@@ -6870,8 +6882,8 @@ msgstr ""
 msgid "ClientFence %version% was installed successfully."
 msgstr ""
 
-#: src/modules/System/Service.php
-msgid "ClientFence :version is available for download."
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
 msgstr ""
 
 #: src/modules/Clientfence/Health.php
@@ -6890,6 +6902,10 @@ msgstr ""
 msgid "ClientFence ID"
 msgstr ""
 
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "ClientFence Pro is installed. The page reloads in a moment."
 msgstr ""
@@ -6900,6 +6916,10 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
 msgid "ClientFence Pro licence problem"
+msgstr ""
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
 msgstr ""
 
 #: src/modules/System/templates/admin/mod_system_update.html.twig
@@ -6992,6 +7012,10 @@ msgstr ""
 
 #: src/modules/Api/Controller/Client.php
 msgid "ClientFence update finalization is pending. Complete finalization before using the admin API."
+msgstr ""
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
 msgstr ""
 
 #: src/modules/Clientfence/Health.php src/modules/System/templates/admin/mod_system_settings.html.twig
@@ -7270,7 +7294,7 @@ msgstr ""
 msgid "Closing balance"
 msgstr ""
 
-#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+#: src/modules/Servicednshosting/Service.php
 msgid "ClouDNS"
 msgstr ""
 
@@ -7310,7 +7334,7 @@ msgstr ""
 msgid "Cloud storage"
 msgstr ""
 
-#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+#: src/modules/Servicednshosting/Service.php
 msgid "Cloudflare"
 msgstr ""
 
@@ -7896,6 +7920,10 @@ msgstr ""
 
 #: src/modules/Cookieconsent/templates/client/mod_cookieconsent_index.html.twig
 msgid "Cookie notice"
+msgstr ""
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
 msgstr ""
 
 #: src/modules/Client/templates/client/mod_client_affiliates_page.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_health_panel.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_settings_store.html.twig …
@@ -8806,6 +8834,10 @@ msgstr ""
 msgid "Cyprus"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr ""
+
 #: src/modules/Servicednshosting/manifest.json
 msgid "DNS hosting"
 msgstr ""
@@ -9550,7 +9582,7 @@ msgstr ""
 msgid "Difference"
 msgstr ""
 
-#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+#: src/modules/Servicednshosting/Service.php
 msgid "DigitalOcean"
 msgstr ""
 
@@ -13622,7 +13654,7 @@ msgstr ""
 msgid "Hestia Control Panel"
 msgstr ""
 
-#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+#: src/modules/Servicednshosting/Service.php
 msgid "Hetzner DNS"
 msgstr ""
 
@@ -14112,6 +14144,10 @@ msgstr ""
 
 #: src/modules/Serviceapikey/templates/client/mod_serviceapikey_manage.html.twig src/themes/palisade/html/mod_serviceapikey_manage.html.twig
 msgid "How to check a key"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_ticket.html.twig
@@ -14787,11 +14823,15 @@ msgid "Install or enable PHP's zlib extension."
 msgstr ""
 
 #: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
 msgid "Install the PHP sodium extension, then try again."
 msgstr ""
 
 #: src/modules/Clientfence/Pro.php
-msgid "Install the ionCube Loader for PHP :php, then try again."
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
@@ -15448,6 +15488,10 @@ msgstr ""
 
 #: src/modules/Invoice/templates/email/mod_invoice_refunded.html.twig
 msgid "It is returned to you by the payment method you paid with."
+msgstr ""
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
 msgstr ""
 
 #: src/themes/palisade/html/mod_order_product.html.twig
@@ -17614,6 +17658,10 @@ msgstr ""
 msgid "Minimum registration period must be a positive integer"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr ""
+
 #: src/modules/Email/templates/admin/mod_email_settings.html.twig
 msgid "Missing Default"
 msgstr ""
@@ -18068,6 +18116,10 @@ msgstr ""
 
 #: src/themes/palisade/html/mod_page_login.html.twig
 msgid "Need help? Email"
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
 msgstr ""
 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_index.html.twig src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
@@ -19398,6 +19450,10 @@ msgstr ""
 msgid "Not linked"
 msgstr ""
 
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig src/themes/admin_default/html_custom/partial_clientfence_passkey_offer.html.twig src/themes/palisade/html/partials/passkey_offer.html.twig
 msgid "Not now"
 msgstr ""
@@ -19646,7 +19702,7 @@ msgstr ""
 msgid "Numeric or custom ID"
 msgstr ""
 
-#: src/modules/Activity/templates/admin/mod_activity_api_log.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+#: src/modules/Activity/templates/admin/mod_activity_api_log.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig …
 msgid "OK"
 msgstr ""
 
@@ -20314,7 +20370,7 @@ msgstr ""
 msgid "Open the Articles tab to load data"
 msgstr ""
 
-#: src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig
+#: src/modules/Clientfence/Updates.php src/modules/Clientfence/templates/email/mod_clientfence_pro_licence.html.twig src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
 msgid "Open the Pro page"
 msgstr ""
 
@@ -21030,6 +21086,10 @@ msgstr ""
 msgid "PHP Version Check"
 msgstr ""
 
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr ""
+
 #: src/modules/Clientfence/Health.php
 msgid "PHP display_errors is on."
 msgstr ""
@@ -21048,6 +21108,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Health.php src/modules/Clientfence/Whmcs/Preflight.php
 msgid "PHP memory limit"
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
 msgstr ""
 
 #: src/modules/Clientfence/Health.php src/modules/System/templates/admin/mod_system_settings.html.twig
@@ -22678,7 +22742,7 @@ msgstr ""
 msgid "Posts clients read at /news and on their dashboard. Pinned posts come first."
 msgstr ""
 
-#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+#: src/modules/Servicednshosting/Service.php
 msgid "PowerDNS"
 msgstr ""
 
@@ -24362,6 +24426,14 @@ msgstr ""
 msgid "Registration/Renewal Years"
 msgstr ""
 
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr ""
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr ""
+
 #: src/modules/Support/templates/admin/mod_support_ticket.html.twig src/modules/Support/templates/client/mod_support_ticket.html.twig src/themes/palisade/html/mod_support_ticket.html.twig
 msgid "Related To"
 msgstr ""
@@ -24858,6 +24930,10 @@ msgstr ""
 msgid "Required whenever a password is set above and the host isn't a loopback address (127.0.0.1, ::1, localhost) - otherwise the password and cached data would be sent in plain text."
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr ""
+
 #: src/modules/System/templates/admin/mod_system_settings.html.twig
 msgid "Requires the PHP memcached extension."
 msgstr ""
@@ -25136,10 +25212,6 @@ msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_transaction.html.twig
 msgid "Review POST values captured with the payment callback request."
-msgstr ""
-
-#: src/modules/System/Service.php
-msgid "Review Update"
 msgstr ""
 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_hp.html.twig
@@ -25942,7 +26014,7 @@ msgstr ""
 msgid "See the network status"
 msgstr ""
 
-#: src/modules/Staff/templates/email/mod_staff_clientfence_update.html.twig
+#: src/modules/Clientfence/Updates.php src/modules/Staff/templates/email/mod_staff_clientfence_update.html.twig
 msgid "See the update"
 msgstr ""
 
@@ -26088,6 +26160,10 @@ msgstr ""
 
 #: src/modules/Serviceapikey/manifest.json
 msgid "Sell API keys: each order gets a key that your application can check, with allowed IPs and usage."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
@@ -27171,7 +27247,7 @@ msgid "Shown under the field."
 msgstr ""
 
 #: src/modules/Cookieconsent/manifest.json
-msgid "Shows a cookie notice with an Accept button to visitors of the client area."
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
 msgstr ""
 
 #: src/themes/palisade/config/settings.html.twig
@@ -27904,6 +27980,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Health.php
 msgid "Strict security mode"
+msgstr ""
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
 msgstr ""
 
 #: src/library/Payment/Adapter/Stripe.php
@@ -29182,6 +29262,10 @@ msgstr ""
 msgid "The Registrant of a domain is always the client. These settings choose the Admin, Billing and Technical contacts."
 msgstr ""
 
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr ""
+
 #: src/modules/Clientfence/Setup.php
 msgid "The Stripe publishable key starts with pk_."
 msgstr ""
@@ -30360,7 +30444,7 @@ msgid "The old key stops working at once. Programs that use it need the new key.
 msgstr ""
 
 #: src/modules/System/templates/admin/mod_system_update.html.twig
-msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, staff see a dashboard notice and the staff who may update get one email."
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
 msgstr ""
 
 #: src/modules/Order/Upgrades.php
@@ -33587,10 +33671,6 @@ msgstr ""
 msgid "Update %version% available"
 msgstr ""
 
-#: src/modules/System/Service.php
-msgid "Update Available"
-msgstr ""
-
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "Update Client Details"
 msgstr ""
@@ -34399,6 +34479,10 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "Very good"
 msgstr ""
@@ -34951,6 +35035,10 @@ msgstr ""
 msgid "We sent your affiliate payout using the payout details you gave us."
 msgstr ""
 
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr ""
+
 #: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
 msgid "We will try it again on %date%."
 msgstr ""
@@ -35193,6 +35281,10 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_helpdesk_mail.html.twig
 msgid "While on, ticket emails of this help desk ask clients to reply to %address%, the address this mailbox receives."
+msgstr ""
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
 msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
@@ -36687,7 +36779,7 @@ msgstr ""
 msgid "days"
 msgstr ""
 
-#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+#: src/modules/Servicednshosting/Service.php
 msgid "deSEC"
 msgstr ""
 
@@ -36825,6 +36917,10 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings.html.twig
 msgid "in this many days"
+msgstr ""
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
 msgstr ""
 
 #: src/modules/System/templates/admin/mod_system_update.html.twig

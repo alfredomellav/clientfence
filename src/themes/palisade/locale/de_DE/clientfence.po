@@ -35952,3 +35952,143 @@ msgstr "Die Empfänger unter diesen Adressen erhalten die E-Mail zur Eröffnung 
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "Diese Adresse gehört zum Helpdesk oder zu einem Mitarbeiter und kann nicht als CC-Empfänger hinzugefügt werden."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "Eine neue Version der Module für ClientFence Pro ist verfügbar. Klicken Sie auf der Seite „ClientFence Pro“ auf „Module aktualisieren“, um sie zu installieren."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "ClientFence :version steht zur Installation bereit"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "ClientFence Pro :version steht zur Installation bereit"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "Update für ClientFence Pro zur Installation bereit"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "Update für ClientFence zur Installation bereit"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "Der einzige Aufruf, den ClientFence an clientfence.com richtet: Er liest die Versionsliste und sendet nichts über diese Website. Findet er eine Version, erhalten die Mitarbeiter, die aktualisieren dürfen, eine Benachrichtigung über das Glockensymbol und eine E-Mail. Im Dashboard sehen sie ein Banner."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Ein Cookie-Hinweis für Besucher des Kundenbereichs. Sobald ein Besucher Cookies akzeptiert oder ablehnt, erscheint der Hinweis in diesem Browser nicht erneut. Über den Link „Cookie-Einstellungen“ am Seitenende lässt er sich wieder öffnen."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "Text der Schaltfläche „Akzeptieren“"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Cookie-Einstellungen"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Ablehnen"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "Text der Schaltfläche „Ablehnen“"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Zeigt Besuchern des Kundenbereichs einen Cookie-Hinweis mit den Schaltflächen „Akzeptieren“ und „Ablehnen“ an."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "Der Text der Schaltfläche „Ablehnen“ darf höchstens 40 Zeichen lang sein."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Wir verwenden notwendige Cookies, damit diese Website funktioniert. Mit Ihrer Einwilligung verwenden wir auch andere Cookies, etwa für Analysen oder den Chat."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Solange diese Erweiterung aktiviert ist, wird der JavaScript-Code in der Fußzeile des Themes erst ausgeführt, wenn ein Besucher Cookies akzeptiert hat."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "Installieren Sie ionCube Loader :min oder neuer für PHP :php und versuchen Sie es erneut."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "Die Suche erfolgt im Stripe-Konto des ausgewählten Zahlungsgateways."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Stripe-Zahlungsgateway"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "DNS-Anbieter"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Verkaufen Sie DNS-Hosting bei weiteren DNS-Anbietern, beginnend mit Bunny DNS. Ihre Kunden können eine Zone bestellen, deren Einträge verwalten und DNSSEC aktivieren oder deaktivieren."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "Prüft die Signatur der heruntergeladenen Module."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "So beheben Sie das Problem"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "Fehlt"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "Nur für das Modul „Nutzungsbasierte Abrechnung“ erforderlich."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "Nicht geladen. Für PHP :php ist Version :min oder neuer erforderlich."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "PHP-Erweiterung bcmath"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "PHP-Erweiterung sodium"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "Anforderungen"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "Version :version geladen. Für PHP :php ist Version :min oder neuer erforderlich."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "Installieren Sie die PHP-Erweiterung bcmath und versuchen Sie es erneut."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "Erforderlich für das Modul „Nutzungsbasierte Abrechnung“, das bei der Installation zusammen mit den anderen Modulen aktiviert wird."

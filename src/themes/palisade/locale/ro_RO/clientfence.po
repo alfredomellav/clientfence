@@ -35989,3 +35989,143 @@ msgstr "Destinatarii de la aceste adrese primesc e-mailul de deschidere a tichet
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "Această adresă aparține helpdeskului sau unui membru al personalului și nu poate fi adăugată ca destinatar în copie."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "Este disponibilă o nouă versiune a modulelor ClientFence Pro. Pentru a o instala, apăsați pe „Actualizați modulele” în pagina ClientFence Pro."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "Versiunea :version a ClientFence este gata de instalare"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "Versiunea :version a ClientFence Pro este gata de instalare"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "Actualizare ClientFence Pro gata de instalare"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "Actualizare ClientFence gata de instalare"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "Singurul apel pe care ClientFence îl face către clientfence.com: citește lista de versiuni și nu trimite nimic despre acest site. Când găsește o versiune, staff-ul care poate actualiza primește o notificare la pictograma clopoțel și un e-mail, iar în panou vede un banner."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "O notificare despre cookie-uri pentru vizitatorii din zona clientului. După ce un vizitator acceptă sau respinge cookie-urile, notificarea nu mai apare în acel browser. Vizitatorul o poate redeschide folosind linkul „Setări cookie-uri” din partea de jos a paginii."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "Textul butonului „Acceptă”"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Setări cookie-uri"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Respinge"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "Textul butonului „Respinge”"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Afișează vizitatorilor din zona clientului o notificare despre cookie-uri cu butoanele „Acceptă” și „Respinge”."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "Textul butonului „Respinge” poate avea cel mult 40 de caractere."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Folosim cookie-uri esențiale pentru funcționarea acestui site. Cu acordul dumneavoastră, folosim și alte cookie-uri, de exemplu pentru analiza traficului sau pentru chat."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Cât timp această extensie este activă, codul JavaScript din subsolul temei rulează numai după ce vizitatorul acceptă cookie-urile."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "Instalați ionCube Loader versiunea :min sau mai recentă pentru PHP :php, apoi încercați din nou."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "Căutarea se face în contul Stripe al gateway-ului de plată selectat."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Gateway de plată Stripe"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "Furnizori DNS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Vindeți hosting DNS prin mai mulți furnizori DNS, începând cu Bunny DNS. Clienții dumneavoastră pot comanda o zonă, îi pot gestiona înregistrările și pot activa sau dezactiva DNSSEC."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "Verifică semnătura modulelor descărcate."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "Cum se remediază"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "Lipsește"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "Necesară doar pentru modulul „Facturare în funcție de consum”."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "Nu este încărcat. PHP :php necesită versiunea :min sau mai recentă."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "Extensia PHP bcmath"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "Extensia PHP sodium"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "Cerințe"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "Versiunea :version este încărcată. PHP :php necesită versiunea :min sau mai recentă."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "Instalați extensia bcmath pentru PHP, apoi încercați din nou."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "Necesară pentru modulul „Facturare în funcție de consum”, care se activează împreună cu celelalte module în timpul instalării."

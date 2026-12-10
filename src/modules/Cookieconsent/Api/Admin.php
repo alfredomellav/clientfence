@@ -36,8 +36,8 @@ class Admin extends \ClientFence\Api\AbstractApi
     /**
      * Save the banner settings.
      *
-     * @param array $data message and button (blank: the built-in text), privacy_url (http or https, empty: no link),
-     *                    position (bar or card) and translations (lang => message, button)
+     * @param array $data message, button and reject (blank: the built-in text), privacy_url (http or https, empty:
+     *                    no link), position (bar or card) and translations (lang => message, button, reject)
      */
     public function save_settings($data): bool
     {

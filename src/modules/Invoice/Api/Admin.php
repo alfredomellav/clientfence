@@ -1649,16 +1649,36 @@ class Admin extends \ClientFence\Api\AbstractApi
     /**
      * ClientFence: finds saved cards at Stripe for clients without one (a move from WHMCS), 25 clients
      * after `after_id` per call: {checked, found, next} (SavedCards.php).
+     *
+     * @optional int $gateway_id - ID of the enabled gateway to search. Defaults to the first of this kind offered on the current site.
      */
     public function card_find($data): array
     {
         $di = $this->getDi();
         $di['mod_service']('extension')->hasManagePermission('mod_invoice');
-        $adapter = SavedCards::stripe($di) ?? throw new InformationException('Saved cards are not available.');
+        if (isset($data['gateway_id'])) {
+            $gatewayId = filter_var($data['gateway_id'], FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE);
+            $gateway = $di['db']->findOne('PayGateway', 'id = ? AND gateway = ? AND enabled = 1', [$gatewayId, 'Stripe']);
+            $adapter = $gateway === null ? null : $di['mod_service']('Invoice', 'PayGateway')->getPaymentAdapter($gateway);
+        } else {
+            $adapter = SavedCards::stripe($di);
+        }
+        if (!$adapter instanceof \Payment_Adapter_Stripe) {
+            throw new InformationException('Saved cards are not available.');
+        }
         $result = $adapter->findCards((int) ($data['after_id'] ?? 0), 25);
         $di['logger']->info('Invoice: looked for saved cards at Stripe for %s clients, found %s', $result['checked'], $result['found']);
 
         return $result;
+    }
+
+    /** ClientFence: the enabled Stripe gateways Find saved cards can look in (card_find `gateway_id`): [{id, title}]. */
+    public function card_find_gateways(): array
+    {
+        $di = $this->getDi();
+        $di['mod_service']('extension')->hasManagePermission('mod_invoice');
+
+        return array_map(static fn (\Model_PayGateway $gateway): array => ['id' => (int) $gateway->id, 'title' => (string) $gateway->name], array_values($di['db']->find('PayGateway', "gateway = 'Stripe' AND enabled = 1 ORDER BY id")));
     }
 
     /** ClientFence: the saved method an invoice's client is charged to ("Visa •••• 4242 (12/2028)", "PayPal name@example.com"), or null. */
@@ -1666,24 +1686,28 @@ class Admin extends \ClientFence\Api\AbstractApi
     public function card_get($data): ?string
     {
         $this->checkPermissions('invoice', 'view');
-        $invoice = $this->getDi()['db']->getExistingModelById('Invoice', $data['id'], 'Invoice not found');
+        $di = $this->getDi();
+        $invoice = $di['db']->getExistingModelById('Invoice', $data['id'], 'Invoice not found');
 
-        return SavedCards::card($this->getDi(), (int) $invoice->client_id)['card'] ?? null;
+        return SavedCards::method($di, (int) $invoice->client_id, \ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id))['card'] ?? null;
     }
 
-    /** ClientFence core patch: the client's (`client_id`) saved cards and PayPal accounts, one per gateway: [{card, pays}]; `pays`: the one charged (SavedCards::method()). */
+    /** ClientFence core patch: lists each saved method and marks the one that pays on the client's site. */
     #[RequiredParams(['client_id' => 'Client ID was not passed'])]
     public function card_list($data): array
     {
         $this->checkPermissions('invoice', 'view');
         $di = $this->getDi();
         $clientId = (int) $data['client_id'];
-        $pays = SavedCards::method($di, $clientId)['adapter'] ?? null;
+        $pays = SavedCards::method($di, $clientId, \ClientFence\Site::forRecord($di, 'client', $clientId))['adapter'] ?? null;
         $list = [];
-        foreach (SavedCards::adapters($di) as $adapter) {
+        foreach (SavedCards::all($di) as $adapter) {
             $saved = $adapter->savedCard($clientId);
             if ($saved !== null) {
-                $list[] = ['card' => $saved['card'], 'pays' => $adapter->gatewayId() === $pays?->gatewayId()];
+                $gatewayId = $adapter->gatewayId();
+                $gateway = $di['db']->load('PayGateway', $gatewayId);
+                $name = (string) $gateway->name === $gateway->gateway ? (('Payment_Adapter_' . $gateway->gateway)::getConfig()['title'] ?? $gateway->gateway) : (string) $gateway->name;
+                $list[] = ['card' => $saved['card'], 'pays' => $gatewayId === $pays?->gatewayId(), 'gateway' => $name, 'gateway_id' => $gatewayId];
             }
         }
 
@@ -1727,7 +1751,7 @@ class Admin extends \ClientFence\Api\AbstractApi
         $this->checkPermissions('invoice', 'manage_transactions');
         $di = $this->getDi();
         $invoice = $di['db']->getExistingModelById('Invoice', $data['id'], 'Invoice not found');
-        $method = SavedCards::method($di, (int) $invoice->client_id) ?? throw new \ClientFence\InformationException('The client has no saved payment method.');
+        $method = SavedCards::method($di, (int) $invoice->client_id, \ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id)) ?? throw new \ClientFence\InformationException('The client has no saved payment method.');
 
         $result = SavedCards::charge($di, $invoice, $method['adapter'], true);
         if (!$result['paid']) {

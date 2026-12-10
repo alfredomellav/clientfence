@@ -36553,3 +36553,143 @@ msgstr "Người nhận tại các địa chỉ này sẽ nhận được email 
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "Địa chỉ này thuộc về bộ phận hỗ trợ hoặc một nhân viên nên không thể thêm vào danh sách người nhận bản sao."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "Các mô-đun ClientFence Pro đã có phiên bản mới. Để cài đặt, hãy nhấn “Cập nhật mô-đun” trên trang ClientFence Pro."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "ClientFence :version đã sẵn sàng để cài đặt"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "ClientFence Pro :version đã sẵn sàng để cài đặt"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "Bản cập nhật ClientFence Pro sẵn sàng để cài đặt"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "Bản cập nhật ClientFence sẵn sàng để cài đặt"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "Lệnh gọi duy nhất ClientFence thực hiện đến clientfence.com: đọc danh sách bản phát hành và không gửi bất kỳ thông tin nào về website này. Khi tìm thấy bản phát hành mới, những nhân viên có quyền cập nhật sẽ nhận được thông báo ở biểu tượng chuông và một email, đồng thời thấy biểu ngữ trên bảng điều khiển."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Thông báo cookie dành cho khách truy cập khu vực khách hàng. Sau khi khách chấp nhận hoặc từ chối cookie, thông báo sẽ không xuất hiện lại trong trình duyệt đó. Khách có thể mở lại thông báo qua liên kết “Cài đặt cookie” ở cuối trang."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "Nhãn nút “Chấp nhận”"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Cài đặt cookie"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Từ chối"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "Nhãn nút “Từ chối”"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Hiển thị thông báo cookie với hai nút “Chấp nhận” và “Từ chối” cho khách truy cập khu vực khách hàng."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "Nhãn nút “Từ chối” có thể dài tối đa 40 ký tự."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Chúng tôi dùng cookie thiết yếu để trang web này hoạt động. Nếu quý khách đồng ý, chúng tôi cũng dùng các cookie khác, chẳng hạn để phân tích lượt truy cập hoặc hỗ trợ trò chuyện."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Khi tiện ích mở rộng này được bật, mã JavaScript ở chân trang của giao diện chỉ chạy sau khi khách truy cập chấp nhận cookie."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "Cài đặt ionCube Loader phiên bản :min trở lên cho PHP :php rồi thử lại."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "Hệ thống tìm thẻ đã lưu trong tài khoản Stripe của cổng thanh toán đã chọn."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Cổng thanh toán Stripe"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "Nhà cung cấp DNS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Bán dịch vụ hosting DNS qua nhiều nhà cung cấp DNS hơn, bắt đầu với Bunny DNS. Khách hàng của quý vị có thể đặt mua vùng DNS, quản lý các bản ghi của vùng và bật hoặc tắt DNSSEC."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "Xác minh chữ ký của các mô-đun đã tải xuống."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "Cách khắc phục"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "Thiếu"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "Chỉ cần cho mô-đun “Tính phí theo mức sử dụng”."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "Chưa nạp. PHP :php yêu cầu phiên bản :min trở lên."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "Tiện ích mở rộng bcmath của PHP"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "Tiện ích mở rộng sodium của PHP"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "Yêu cầu"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "Đã nạp phiên bản :version. PHP :php yêu cầu phiên bản :min trở lên."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "Cài đặt phần mở rộng bcmath cho PHP rồi thử lại."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "Cần cho mô-đun “Tính phí theo mức sử dụng”. Mô-đun này được bật cùng các mô-đun khác khi cài đặt."

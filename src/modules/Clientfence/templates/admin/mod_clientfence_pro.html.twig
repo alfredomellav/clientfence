@@ -123,6 +123,25 @@
         </div>
     </div>
 
+    {# What the install needs on this site's PHP (Pro::view(): the checks Pro::install() makes). #}
+    <div class="card">
+        <div class="card-header"><h3 class="card-title">{{ 'Requirements'|trans }}</h3></div>
+        <ul class="list-group list-group-flush">
+            {% for r in pro.requirements %}
+                <li class="list-group-item d-flex align-items-center gap-3">
+                    <div class="flex-fill min-w-0">
+                        <div class="fw-semibold">{{ r.name }}</div>
+                        <div class="text-secondary small">{{ r.detail }}</div>
+                    </div>
+                    <span class="bf-chip {{ r.ok ? 'bf-tone-ok' : 'bf-tone-bad' }}">{{ r.ok ? 'OK'|trans : 'Missing'|trans }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+        {% if pro.requirements|filter(r => not r.ok) is not empty %}
+            <div class="card-footer"><a href="https://clientfence.com/docs/pro/clientfence-pro/#requirements" target="_blank" rel="noopener">{{ 'How to fix'|trans }}</a></div>
+        {% endif %}
+    </div>
+
     {% if not pro.has_key %}
         <div class="row row-cards">
             <div class="col-lg-5">
@@ -156,6 +175,7 @@
                                 <tr><th scope="row"><a class="cf-pro-feature" href="{{ pro.sales_url }}#to-do-tasks" target="_blank" rel="noopener">{{ tools.tasks.name }}</a>{{ _self.tip(tools.tasks.text) }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
                                 <tr><th scope="row"><a class="cf-pro-feature" href="{{ pro.sales_url }}#reminders" target="_blank" rel="noopener">{{ tools.reminders.name }}</a>{{ _self.tip(tools.reminders.text) }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
                                 <tr><th scope="row"><a class="cf-pro-feature" href="{{ pro.sales_url }}#bulk-domain-editor" target="_blank" rel="noopener">{{ tools.bulkdomains.name }}</a>{{ _self.tip(tools.bulkdomains.text) }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
+                                <tr><th scope="row"><a class="cf-pro-feature" href="{{ pro.sales_url }}#dns-providers" target="_blank" rel="noopener">{{ 'DNS Providers'|trans }}</a>{{ _self.tip('Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off.'|trans) }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
                                 <tr><th scope="row"><a class="cf-pro-feature" href="{{ pro.sales_url }}#no-powered-by" target="_blank" rel="noopener">{{ 'No “Powered by” link'|trans }}</a>{{ _self.tip('Free installs show “Powered by ClientFence” at the bottom of the client area, store and sign-in pages. With a paid plan it is gone, so your portal shows only your brand.'|trans) }}</th><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td><td><svg class="icon text-success" role="img" aria-label="{{ 'Included'|trans }}"><use href="#check" /></svg></td></tr>
                             </tbody>
                             <tfoot>

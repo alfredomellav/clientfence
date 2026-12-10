@@ -55,6 +55,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      *
      * @optional string $date_from - show only order places after this date
      * @optional string $date_to - show only order places till this date
+     * @optional bool $expiring - show only domains that expire within 30 days
      *
      * @return array
      */

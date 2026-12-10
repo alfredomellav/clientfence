@@ -541,6 +541,7 @@
                                 <div class="list-group-item d-flex flex-wrap align-items-center gap-2">
                                     <span class="cf-avatar cf-avatar-sm cf-tile" aria-hidden="true"><svg class="icon"><use href="#credit-card" /></svg></span>
                                     <span class="fw-medium" dir="auto">{{ card.card }}</span>
+                                    {% if card.gateway|default('') %}<span class="text-secondary small" dir="auto">{{ card.gateway }}</span>{% endif %}
                                     {% if card.pays %}<span class="badge bg-green-lt">{{ 'Charged for unpaid invoices'|trans }}</span>{% endif %}
                                 </div>
                                 {% else %}

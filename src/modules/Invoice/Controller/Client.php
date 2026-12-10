@@ -115,7 +115,6 @@ class Client implements \ClientFence\InjectionAwareInterface
     /** ClientFence: sets up a Direct Debit on GoCardless' page for the signed-in owner of an unpaid invoice, which it then pays. */
     public function get_invoice_gocardless(\ClientFence\App $app, $hash): Response
     {
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::gocardless($this->di) ?? throw new InformationException('GoCardless is not available.');
         $clientId = $this->ownerSignedIn();
         // ClientFence core patch: these payment pages take only an issued invoice (approved = 1): a draft is not the client's yet.
         // ClientFence core patch: and on a site that keeps its records apart, that site's invoices only (ClientFence\Site::recordScope()).
@@ -123,6 +122,7 @@ class Client implements \ClientFence\InjectionAwareInterface
         if (!$invoice instanceof \Model_Invoice || !\ClientFence\Site::recordInScope($this->di, 'invoice', (int) $invoice->id)) {
             return $app->redirect('invoice');
         }
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::gocardless($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id)) ?? throw new InformationException('GoCardless is not available.');
         // A payment still clearing: a new one would pay twice.
         if (\ClientFence\Mod\Invoice\PendingPayments::forInvoice($this->di, (int) $invoice->id) !== null) {
             return $app->redirect('invoice/' . $invoice->hash);
@@ -141,11 +141,14 @@ class Client implements \ClientFence\InjectionAwareInterface
     public function get_invoice_gocardless_paid(\ClientFence\App $app): Response
     {
         $this->keepSessionCookie();
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::gocardless($this->di) ?? throw new InformationException('Your Direct Debit was not set up. Please try again.');
+        $invoice = $this->di['db']->findOne('Invoice', 'hash = ?', [(string) $app->getRequest()->query->get('hash', '')]);
+        if (!$invoice instanceof \Model_Invoice) {
+            return $this->movesOn('payment-methods');
+        }
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::gocardless($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id)) ?? throw new InformationException('Your Direct Debit was not set up. Please try again.');
         [, $invoiceId] = $adapter->mandateSaved((string) $app->getRequest()->query->get('br', ''));
         // The invoice's hash came with the return address: a set-up naming another invoice is never answered with its link.
-        $invoice = $this->di['db']->findOne('Invoice', 'id = ? AND hash = ?', [$invoiceId, (string) $app->getRequest()->query->get('hash', '')]);
-        if (!$invoice instanceof \Model_Invoice) {
+        if ($invoiceId !== (int) $invoice->id) {
             return $this->movesOn('payment-methods');
         }
         // As the client's "Pay now": no automatic try is counted, and a payment already clearing is not doubled.
@@ -182,15 +185,17 @@ class Client implements \ClientFence\InjectionAwareInterface
     /** ClientFence: pays an unpaid invoice on Mollie's page: saving the method for its signed-in owner, or once (?once=1, always with saved methods off). */
     public function get_invoice_mollie(\ClientFence\App $app, $hash): Response
     {
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::mollie($this->di, false) ?? throw new InformationException('Mollie is not available.');
+        $invoice = $this->di['db']->findOne('Invoice', 'hash = ? AND approved = 1 AND status = ?', [(string) $hash, \Model_Invoice::STATUS_UNPAID]);
+        if (!$invoice instanceof \Model_Invoice || !\ClientFence\Site::recordInScope($this->di, 'invoice', (int) $invoice->id)) {
+            return $app->redirect('invoice');
+        }
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::mollie($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id)) ?? throw new InformationException('Mollie is not available.');
         $saving = $adapter->option('saved_methods');
         $once = !$saving || (string) $app->getRequest()->query->get('once', '') === '1';
         if ($once && $saving && !$adapter->option('pay_once')) {
             throw new InformationException('Mollie is not available.');
         }
-        $clientId = $once ? null : $this->ownerSignedIn();
-        $invoice = $this->di['db']->findOne('Invoice', 'hash = ? AND approved = 1 AND status = ?', [(string) $hash, \Model_Invoice::STATUS_UNPAID]);
-        if (!$invoice instanceof \Model_Invoice || ($clientId !== null && (int) $invoice->client_id !== $clientId) || !\ClientFence\Site::recordInScope($this->di, 'invoice', (int) $invoice->id)) {
+        if (!$once && (int) $invoice->client_id !== $this->ownerSignedIn()) {
             return $app->redirect('invoice');
         }
         // A payment still clearing (a SEPA Direct Debit of the saved method): a new payment would pay twice.
@@ -211,10 +216,12 @@ class Client implements \ClientFence\InjectionAwareInterface
     public function get_invoice_mollie_paid(\ClientFence\App $app): Response
     {
         $this->keepSessionCookie();
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::mollie($this->di, false);
         $invoice = $this->di['db']->findOne('Invoice', 'hash = ?', [(string) $app->getRequest()->query->get('hash', '')]);
-        $paymentId = $adapter?->paymentOf((string) $app->getRequest()->query->get('ref', '')) ?? '';
-        if ($adapter === null || $paymentId === '' || !$invoice instanceof \Model_Invoice) {
+        if (!$invoice instanceof \Model_Invoice) {
+            return $this->movesOn('invoice');
+        }
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::mollie($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id));
+        if ($adapter === null || ($paymentId = $adapter->paymentOf((string) $app->getRequest()->query->get('ref', ''))) === '') {
             return $this->movesOn('invoice');
         }
         try {
@@ -260,15 +267,15 @@ class Client implements \ClientFence\InjectionAwareInterface
     /** ClientFence: pays an unpaid invoice on eWAY's page: saving the card for its signed-in owner, or once (?once=1). */
     public function get_invoice_eway(\ClientFence\App $app, $hash): Response
     {
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::eway($this->di) ?? throw new InformationException('eWAY is not available.');
         $once = (string) $app->getRequest()->query->get('once', '') === '1';
-        if ($once && !$adapter->option('pay_once')) {
-            throw new InformationException('eWAY is not available.');
-        }
         $clientId = $once ? null : $this->ownerSignedIn();
         $invoice = $this->di['db']->findOne('Invoice', 'hash = ? AND approved = 1 AND status = ?', [(string) $hash, \Model_Invoice::STATUS_UNPAID]);
         if (!$invoice instanceof \Model_Invoice || ($clientId !== null && (int) $invoice->client_id !== $clientId) || !\ClientFence\Site::recordInScope($this->di, 'invoice', (int) $invoice->id)) {
             return $app->redirect('invoice');
+        }
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::eway($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id)) ?? throw new InformationException('eWAY is not available.');
+        if ($once && !$adapter->option('pay_once')) {
+            throw new InformationException('eWAY is not available.');
         }
         // A charge of the saved card not recorded yet: a new payment would pay twice.
         if (\ClientFence\Mod\Invoice\PendingPayments::forInvoice($this->di, (int) $invoice->id) !== null) {
@@ -288,9 +295,12 @@ class Client implements \ClientFence\InjectionAwareInterface
     public function get_invoice_eway_paid(\ClientFence\App $app): Response
     {
         $this->keepSessionCookie();
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::eway($this->di);
         $invoice = $this->di['db']->findOne('Invoice', 'hash = ?', [(string) $app->getRequest()->query->get('hash', '')]);
-        if ($adapter === null || !$invoice instanceof \Model_Invoice) {
+        if (!$invoice instanceof \Model_Invoice) {
+            return $this->movesOn('invoice');
+        }
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::eway($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id));
+        if ($adapter === null) {
             return $this->movesOn('invoice');
         }
         try {
@@ -336,15 +346,15 @@ class Client implements \ClientFence\InjectionAwareInterface
     /** ClientFence: pays an unpaid invoice on PayTabs' page: saving the card for its signed-in owner, or once (?once=1). */
     public function get_invoice_paytabs(\ClientFence\App $app, $hash): Response
     {
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::paytabs($this->di) ?? throw new InformationException('PayTabs is not available.');
         $once = (string) $app->getRequest()->query->get('once', '') === '1';
-        if ($once && !$adapter->option('pay_once')) {
-            throw new InformationException('PayTabs is not available.');
-        }
         $clientId = $once ? null : $this->ownerSignedIn();
         $invoice = $this->di['db']->findOne('Invoice', 'hash = ? AND approved = 1 AND status = ?', [(string) $hash, \Model_Invoice::STATUS_UNPAID]);
         if (!$invoice instanceof \Model_Invoice || ($clientId !== null && (int) $invoice->client_id !== $clientId) || !\ClientFence\Site::recordInScope($this->di, 'invoice', (int) $invoice->id)) {
             return $app->redirect('invoice');
+        }
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::paytabs($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id)) ?? throw new InformationException('PayTabs is not available.');
+        if ($once && !$adapter->option('pay_once')) {
+            throw new InformationException('PayTabs is not available.');
         }
         // A payment still clearing (PayTabs holding a charge of the saved card): a new payment would pay twice.
         if (\ClientFence\Mod\Invoice\PendingPayments::forInvoice($this->di, (int) $invoice->id) !== null) {
@@ -364,13 +374,16 @@ class Client implements \ClientFence\InjectionAwareInterface
     public function get_invoice_paytabs_paid(\ClientFence\App $app): Response
     {
         $this->keepSessionCookie();
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::paytabs($this->di);
         $cart = (string) $app->getRequest()->query->get('cart', '');
         // The invoice's hash came with the return address: a cart naming another invoice is never answered with its link.
         $invoice = preg_match('/^cf-invoice-(\d+)-/', $cart, $match) === 1
             ? $this->di['db']->findOne('Invoice', 'id = ? AND hash = ?', [(int) $match[1], (string) $app->getRequest()->query->get('hash', '')])
             : null;
-        if ($adapter === null || !$invoice instanceof \Model_Invoice) {
+        if (!$invoice instanceof \Model_Invoice) {
+            return $this->movesOn('invoice');
+        }
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::paytabs($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id));
+        if ($adapter === null) {
             return $this->movesOn('invoice');
         }
         try {
@@ -456,15 +469,15 @@ class Client implements \ClientFence\InjectionAwareInterface
     /** ClientFence: pays an unpaid invoice at PayPal: with a billing agreement for its signed-in owner, or once (?once=1). */
     public function get_invoice_autopay(\ClientFence\App $app, $hash): Response
     {
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::autopay($this->di) ?? throw new InformationException('PayPal is not available.');
         $once = (string) $app->getRequest()->query->get('once', '') === '1';
-        if ($once && !$adapter->option('pay_once')) {
-            throw new InformationException('PayPal is not available.');
-        }
         $clientId = $once ? null : $this->ownerSignedIn();
         $invoice = $this->di['db']->findOne('Invoice', 'hash = ? AND approved = 1 AND status = ?', [(string) $hash, \Model_Invoice::STATUS_UNPAID]);
         if (!$invoice instanceof \Model_Invoice || ($clientId !== null && (int) $invoice->client_id !== $clientId) || !\ClientFence\Site::recordInScope($this->di, 'invoice', (int) $invoice->id)) {
             return $app->redirect('invoice');
+        }
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::autopay($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id)) ?? throw new InformationException('PayPal is not available.');
+        if ($once && !$adapter->option('pay_once')) {
+            throw new InformationException('PayPal is not available.');
         }
         // ClientFence core patch: a method the invoice's site offers only (offered()).
         if (!$this->offered($invoice, $adapter->gatewayId())) {
@@ -484,11 +497,14 @@ class Client implements \ClientFence\InjectionAwareInterface
         $this->keepSessionCookie();
         $token = (string) $app->getRequest()->query->get('token');
         $flow = $this->paypalFlow($token);
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::autopay($this->di);
-        if ($flow === null || $adapter === null) {
+        if ($flow === null) {
             return $this->movesOn('invoice');
         }
         $invoice = $this->di['db']->getExistingModelById('Invoice', (int) $flow['invoice'], 'Invoice not found');
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::autopay($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id));
+        if ($adapter === null) {
+            return $this->movesOn('invoice');
+        }
         // Paid another way meanwhile: the approved checkout is left to expire, never taken as well.
         if ($invoice->status !== \Model_Invoice::STATUS_UNPAID) {
             $this->di['cache']->deleteItem(self::paypalKey($token));
@@ -573,11 +589,12 @@ class Client implements \ClientFence\InjectionAwareInterface
     /** ClientFence: "Pay and save my PayPal account" on the client's own unpaid invoice. */
     public function get_invoice_paypal_save(\ClientFence\App $app, $hash): Response
     {
-        $adapter = $this->paypalForClient();
-        $invoice = $this->di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $hash, (int) $this->di['session']->get('client_id'), \Model_Invoice::STATUS_UNPAID]);
+        $clientId = $this->ownerSignedIn();
+        $invoice = $this->di['db']->findOne('Invoice', 'hash = ? AND client_id = ? AND approved = 1 AND status = ?', [(string) $hash, $clientId, \Model_Invoice::STATUS_UNPAID]);
         if (!$invoice instanceof \Model_Invoice || !\ClientFence\Site::recordInScope($this->di, 'invoice', (int) $invoice->id)) {
             return $app->redirect('invoice');
         }
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::paypal($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id)) ?? throw new InformationException('Saved PayPal accounts are not available.');
         // ClientFence core patch: a method the invoice's site offers only (offered()).
         if (!$this->offered($invoice, $adapter->gatewayId())) {
             return $app->redirect('invoice/' . $invoice->hash);
@@ -596,11 +613,14 @@ class Client implements \ClientFence\InjectionAwareInterface
         $this->keepSessionCookie();
         $orderId = (string) $app->getRequest()->query->get('token');
         $flow = $this->paypalFlow($orderId);
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::paypal($this->di);
-        if ($flow === null || $adapter === null) {
+        if ($flow === null) {
             return $this->movesOn('invoice');
         }
         $invoice = $this->di['db']->getExistingModelById('Invoice', (int) $flow['invoice'], 'Invoice not found');
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::paypal($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id));
+        if ($adapter === null) {
+            return $this->movesOn('invoice');
+        }
         // Paid another way meanwhile: the approved order is left to expire, never taken as well.
         if ($invoice->status !== \Model_Invoice::STATUS_UNPAID) {
             $this->di['cache']->deleteItem(self::paypalKey($orderId));

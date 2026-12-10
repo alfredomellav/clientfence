@@ -294,7 +294,7 @@
                                     <input class="form-check-input" type="checkbox" name="enabled" value="1"{% if (update_info['check_enabled'] ?? true) %} checked{% endif %} data-cf-submit-on-change>
                                     <span class="form-check-label">{{ 'Check for new ClientFence releases every day'|trans }}</span>
                                 </label>
-                                <div class="form-hint">{{ 'The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, staff see a dashboard notice and the staff who may update get one email.'|trans }}</div>
+                                <div class="form-hint">{{ 'The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner.'|trans }}</div>
                             </form>
                             {# ClientFence: the beta channel (Updates::setChannel), opt in. #}
                             <form method="post" action="{{ 'clientfence/update_channel_save'|api_url }}" {{ fb_api_form({ message: 'Settings saved'|trans, reload: true }) }} class="mt-3">

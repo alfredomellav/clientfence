@@ -44,8 +44,10 @@ class Service implements InjectionAwareInterface
         $url = (string) ($config['privacy_url'] ?? '');
 
         return [
-            'message' => ($own['message'] ?? '') ?: ($config['message'] ?: $builtin['message']),
+            // A language version added before this text changed holds a copy of the old built-in message: it counts as blank.
+            'message' => (($own['message'] ?? '') !== $builtin['old_message'] ? ($own['message'] ?? '') : '') ?: ($config['message'] ?: $builtin['message']),
             'button' => ($own['button'] ?? '') ?: ($config['button'] ?: $builtin['button']),
+            'reject' => ($own['reject'] ?? '') ?: ($config['reject'] ?: $builtin['reject']),
             // ClientFence core patch (ext cookieconsent): extension/config_save can store any value, so only a web address becomes a link.
             'privacy_url' => $this->isWebAddress($url) ? $url : '',
             'position' => ($config['position'] ?? '') === 'card' ? 'card' : 'bar',
@@ -53,33 +55,37 @@ class Service implements InjectionAwareInterface
     }
 
     /**
-     * The saved settings for the admin form: message and button blank for the built-in text, and `translations`
-     * (lang => message, button) for the languages with their own.
+     * The saved settings for the admin form: message, button and reject blank for the built-in text, and
+     * `translations` (lang => message, button, reject) for the languages with their own.
      */
     public function getConfig(): array
     {
         $config = $this->di['mod_config']('cookieconsent');
         $message = trim((string) ($config['message'] ?? ''));
         $button = trim((string) ($config['button'] ?? ''));
+        $reject = trim((string) ($config['reject'] ?? ''));
         // ClientFence core patch (ext cookieconsent): before 1.0.45 the form saved the built-in texts in the admin's
         // language, which then showed in every language: they count as blank. Cached, as every client page reads this.
-        [$builtinMessage, $builtinButton] = $this->di['cache']->get('cookieconsent_builtin_' . hash('sha256', $message . "\0" . $button), function (ItemInterface $item) use ($message, $button): array {
+        [$builtinMessage, $builtinButton, $builtinReject] = $this->di['cache']->get('cookieconsent_builtin_' . hash('sha256', $message . "\0" . $button . "\0" . $reject), function (ItemInterface $item) use ($message, $button, $reject): array {
             $item->expiresAfter(86400);
             $texts = $this->builtinTexts();
+            // The earlier built-in message counts too, so sites that saved it get the current one.
+            $messages = [...array_column($texts, 'message'), ...array_column($texts, 'old_message')];
 
-            return [in_array($message, array_column($texts, 'message'), true), in_array($button, array_column($texts, 'button'), true)];
+            return [in_array($message, $messages, true), in_array($button, array_column($texts, 'button'), true), in_array($reject, array_column($texts, 'reject'), true)];
         });
 
         return [
             'message' => $builtinMessage ? '' : $message,
             'button' => $builtinButton ? '' : $button,
+            'reject' => $builtinReject ? '' : $reject,
             'privacy_url' => (string) ($config['privacy_url'] ?? ''),
             'position' => (string) ($config['position'] ?? ''),
             'translations' => is_array($config['translations'] ?? null) ? $config['translations'] : [],
         ];
     }
 
-    /** The built-in message and button in each turned-on language, for the admin form's language versions. */
+    /** The built-in message and buttons in each turned-on language, for the admin form's language versions. */
     public function builtinTexts(): array
     {
         $texts = [];
@@ -94,23 +100,26 @@ class Service implements InjectionAwareInterface
     private static function builtin(): array
     {
         return [
-            'message' => __trans('This website uses cookies. By continuing to use this website, you consent to our use of these cookies.'),
+            'message' => __trans('We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat.'),
             'button' => __trans('Accept'),
+            'reject' => __trans('Reject'),
+            // Kept translated so a saved copy in any language is still recognised as built-in (getConfig()).
+            'old_message' => __trans('This website uses cookies. By continuing to use this website, you consent to our use of these cookies.'),
         ];
     }
 
     public function saveSettings(array $data): void
     {
-        [$message, $button] = $this->texts($data);
+        [$message, $button, $reject] = $this->texts($data);
         $translations = [];
         $installed = array_merge(\ClientFence\i18n::getLocales(), \ClientFence\i18n::getLocales(false, true));
         foreach (is_array($data['translations'] ?? null) ? $data['translations'] : [] as $lang => $texts) {
             if (!in_array((string) $lang, $installed, true)) {
                 throw new \ClientFence\InformationException('Invalid locale code: :code', [':code' => (string) $lang]);
             }
-            [$langMessage, $langButton] = $this->texts(is_array($texts) ? $texts : []);
-            if ($langMessage !== '' || $langButton !== '') {
-                $translations[(string) $lang] = ['message' => $langMessage, 'button' => $langButton];
+            [$langMessage, $langButton, $langReject] = $this->texts(is_array($texts) ? $texts : []);
+            if ($langMessage !== '' || $langButton !== '' || $langReject !== '') {
+                $translations[(string) $lang] = ['message' => $langMessage, 'button' => $langButton, 'reject' => $langReject];
             }
         }
         $url = trim((string) ($data['privacy_url'] ?? ''));
@@ -126,13 +135,14 @@ class Service implements InjectionAwareInterface
             'ext' => 'mod_cookieconsent',
             'message' => $message,
             'button' => $button,
+            'reject' => $reject,
             'privacy_url' => $url,
             'position' => $position,
             'translations' => $translations,
         ]);
     }
 
-    /** A message and button text checked for length; blank for the built-in text. */
+    /** A message and button texts checked for length; blank for the built-in text. */
     private function texts(array $data): array
     {
         $message = trim((string) ($data['message'] ?? ''));
@@ -143,8 +153,12 @@ class Service implements InjectionAwareInterface
         if (mb_strlen($button) > 40) {
             throw new \ClientFence\InformationException('The button text can be up to 40 characters.');
         }
+        $reject = trim((string) ($data['reject'] ?? ''));
+        if (mb_strlen($reject) > 40) {
+            throw new \ClientFence\InformationException('The Reject button text can be up to 40 characters.');
+        }
 
-        return [$message, $button];
+        return [$message, $button, $reject];
     }
 
     private function isWebAddress(string $url): bool

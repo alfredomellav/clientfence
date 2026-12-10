@@ -5,7 +5,7 @@
 {% set active_menu = 'extensions' %}
 
 {% block content %}
-    {# ClientFence core patch (ext cookieconsent): the message and button per language (blank: the built-in text). #}
+    {# ClientFence core patch (ext cookieconsent): the message and buttons per language (blank: the built-in text). #}
     {% set notice = admin.cookieconsent_get_config %}
     {% set language_names = {} %}
     {% for l in guest.extension_languages(true) %}
@@ -16,7 +16,7 @@
         <div class="card-header">
             <div>
                 <h3 class="card-title">{{ 'Cookie Consent'|trans }}</h3>
-                <p class="card-subtitle">{{ 'A notice about cookies for visitors of the client area. Once a visitor accepts it, it does not show again in that browser.'|trans }}</p>
+                <p class="card-subtitle">{{ 'A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again.'|trans }}</p>
             </div>
         </div>
         <form method="post" action="{{ 'cookieconsent/save_settings'|api_url }}" id="cookie-form" {{ fb_api_form({ message: 'Saved.'|trans }) }}>
@@ -44,8 +44,12 @@
                                 <div class="form-hint">{{ 'Leave blank to show the built-in text in each visitor\'s language.'|trans }}</div>
                             </div>
                             <div class="mb-3">
-                                <label class="form-label" for="cookie-button">{{ 'Button text'|trans }}</label>
+                                <label class="form-label" for="cookie-button">{{ 'Accept button text'|trans }}</label>
                                 <input class="form-control" type="text" maxlength="40" name="button" id="cookie-button" value="{{ notice.button }}" placeholder="{{ builtin.button }}" data-cf-field="button">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="cookie-reject">{{ 'Reject button text'|trans }}</label>
+                                <input class="form-control" type="text" maxlength="40" name="reject" id="cookie-reject" value="{{ notice.reject }}" placeholder="{{ builtin.reject }}" data-cf-field="reject">
                             </div>
                         </div>
                         {% for lang, title in language_names|filter((t, l) => l != notice.default_locale) %}
@@ -57,14 +61,17 @@
                                     <button class="btn btn-sm btn-outline-danger" type="button" data-cf-remove-lang>{{ 'Remove'|trans }}</button>
                                 </div>
                                 <textarea class="form-control mb-3" rows="4" maxlength="1000" name="translations[{{ lang }}][message]" id="cookie-message-{{ lang }}" placeholder="{{ notice.builtin[lang].message }}" lang="{{ lang[:2] }}"{% if rtl %} dir="rtl"{% endif %} data-cf-field="message">{{ own.message ?? '' }}</textarea>
-                                <label class="form-label" for="cookie-button-{{ lang }}">{{ 'Button text'|trans }} <span class="badge bg-blue-lt ms-1">{{ title }}</span></label>
+                                <label class="form-label" for="cookie-button-{{ lang }}">{{ 'Accept button text'|trans }} <span class="badge bg-blue-lt ms-1">{{ title }}</span></label>
                                 <input class="form-control mb-3" type="text" maxlength="40" name="translations[{{ lang }}][button]" id="cookie-button-{{ lang }}" value="{{ own.button ?? '' }}" placeholder="{{ notice.builtin[lang].button }}" lang="{{ lang[:2] }}"{% if rtl %} dir="rtl"{% endif %} data-cf-field="button">
+                                <label class="form-label" for="cookie-reject-{{ lang }}">{{ 'Reject button text'|trans }} <span class="badge bg-blue-lt ms-1">{{ title }}</span></label>
+                                <input class="form-control mb-3" type="text" maxlength="40" name="translations[{{ lang }}][reject]" id="cookie-reject-{{ lang }}" value="{{ own.reject ?? '' }}" placeholder="{{ notice.builtin[lang].reject }}" lang="{{ lang[:2] }}"{% if rtl %} dir="rtl"{% endif %} data-cf-field="reject">
                             </div>
                         {% endfor %}
                         {# A turned-off language keeps its texts. #}
                         {% for lang, own in notice.translations|filter((o, l) => language_names[l] is not defined) %}
                             <input type="hidden" name="translations[{{ lang }}][message]" value="{{ own.message }}">
                             <input type="hidden" name="translations[{{ lang }}][button]" value="{{ own.button }}">
+                            <input type="hidden" name="translations[{{ lang }}][reject]" value="{{ own.reject ?? '' }}">
                         {% endfor %}
                         <div class="mb-3">
                             <label class="form-label" for="cookie-privacy-url">{{ 'Privacy Policy'|trans }}</label>
@@ -78,6 +85,7 @@
                                 <option value="card"{% if notice.position == 'card' %} selected{% endif %}>{{ 'Card in the bottom corner'|trans }}</option>
                             </select>
                         </div>
+                        <div class="form-hint mt-3">{{ 'While this extension is on, the theme\'s footer JavaScript runs only after a visitor accepts cookies.'|trans }}</div>
                     </div>
                     <div class="col-lg-6">
                         <span class="form-label">{{ 'Preview'|trans }}</span>
@@ -89,6 +97,7 @@
                                         <span class="link-primary text-decoration-underline" id="cookie-preview-link">{{ 'Privacy Policy'|trans }}</span>
                                     </p>
                                     <span class="btn btn-primary btn-sm" id="cookie-preview-button"></span>
+                                    <span class="btn btn-primary btn-sm" id="cookie-preview-reject"></span>
                                 </div>
                             </div>
                         </div>
@@ -112,6 +121,7 @@
                 const card = fields.position.value === 'card';
                 document.getElementById('cookie-preview-message').textContent = field('message').value.trim() || field('message').placeholder;
                 document.getElementById('cookie-preview-button').textContent = field('button').value.trim() || field('button').placeholder;
+                document.getElementById('cookie-preview-reject').textContent = field('reject').value.trim() || field('reject').placeholder;
                 document.getElementById('cookie-preview-link').hidden = fields.privacy_url.value.trim() === '';
                 preview.classList.toggle('end-0', !card);
                 preview.classList.toggle('border-top', !card);

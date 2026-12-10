@@ -134,10 +134,12 @@ test('HostFact pages and details become a WHMCS snapshot with the original billi
         $controller = $params['controller'];
         $reply = ['status' => 'success'];
         if ($params['action'] === 'list') {
-            expect($params)->toMatchArray(['sort' => 'Identifier', 'order' => 'ASC', 'limit' => '1000']);
+            // HostFact answers an empty list for a sort it does not know.
+            expect($params)->not->toHaveKey('sort');
             $offset = (int) $params['offset'];
-            $requests[] = "$controller/list/$offset";
-            $rows = array_slice($lists[$controller], $offset, 2);
+            $requests[] = "$controller/list/$offset/{$params['limit']}";
+            // HostFact's default page holds fewer rows than asked for.
+            $rows = array_slice($lists[$controller], $offset, $params['limit'] === '1000' ? 2 : (int) $params['limit']);
             $reply += [$plurals[$controller] => $rows, 'totalresults' => count($lists[$controller]), 'currentresults' => count($rows), 'offset' => $offset];
         } else {
             expect($params['action'])->toBe('show');
@@ -180,10 +182,10 @@ test('HostFact pages and details become a WHMCS snapshot with the original billi
         expect($state['finished_at'])->not->toBeNull();
         expect($call)->toBeGreaterThan(0);
         expect($requests)->toBe([
-            'product/list/0', 'product/list/2', 'debtor/list/0', 'debtor/show/11', 'debtor/show/27',
-            'subscription/list/0', 'subscription/list/2', 'debtor/show/35', 'subscription/list/4', 'hosting/list/0', 'debtor/show/37', 'hosting/list/2',
-            'hosting/list/4', 'debtor/show/36', 'hosting/list/4', 'debtor/show/36', 'domain/list/0', 'debtor/show/38', 'domain/list/2',
-            'invoice/list/0', 'invoice/show/72', 'invoice/list/2', 'invoice/list/4', 'invoice/list/6', 'invoice/list/8',
+            'product/list/0/1000', 'product/list/0/3', 'debtor/list/0/1000', 'debtor/show/11', 'debtor/show/27',
+            'subscription/list/0/1000', 'subscription/list/0/6', 'debtor/show/35', 'hosting/list/0/1000', 'hosting/list/0/5', 'debtor/show/37',
+            'debtor/show/36', 'hosting/list/0/1000', 'hosting/list/0/5', 'debtor/show/37', 'debtor/show/36', 'domain/list/0/1000', 'domain/list/0/3',
+            'debtor/show/38', 'invoice/list/0/1000', 'invoice/list/0/9', 'invoice/show/72',
         ]);
         $source = Source::open($di, ['hostfact' => 1]);
         $db = $source->connection();
@@ -342,16 +344,13 @@ test('HostFact shows the first error message truncated and the connection hint',
         ->toThrow(InformationException::class, $error . ' Check the URL, the API key');
 });
 
-test('a HostFact list that refuses the Identifier sort is read whole in one call without it', function (): void {
+test('a HostFact list longer than its default page is read whole in one call', function (): void {
     $requests = [];
     $rows = [['Identifier' => 3], ['Identifier' => 78], ['Identifier' => 2213]];
     $di = new Pimple\Container();
     $di['http_client'] = new MockHttpClient(function (string $method, string $url, array $options) use (&$requests, $rows): MockResponse {
         parse_str($options['body'], $params);
         $requests[] = array_diff_key($params, ['api_key' => 1, 'controller' => 1, 'action' => 1]);
-        if (isset($params['sort'])) {
-            return new MockResponse(json_encode(['status' => 'error', 'errors' => ["Invalid filter 'sort'. Please enter valid columns or remove filter"]], JSON_THROW_ON_ERROR));
-        }
 
         // HostFact's default page holds fewer rows than the list has.
         return new MockResponse(json_encode(['status' => 'success', 'totalresults' => 3, 'subscriptions' => array_slice($rows, 0, $params['limit'] === '1000' ? 2 : 3)], JSON_THROW_ON_ERROR));
@@ -359,7 +358,6 @@ test('a HostFact list that refuses the Identifier sort is read whole in one call
 
     expect((new Api($di, 'https://billing.example.test', 'test-key'))->page('subscription'))->toBe([$rows, 3])
         ->and($requests)->toBe([
-            ['offset' => '0', 'limit' => '1000', 'sort' => 'Identifier', 'order' => 'ASC'],
             ['offset' => '0', 'limit' => '1000'],
             ['offset' => '0', 'limit' => '3'],
         ]);

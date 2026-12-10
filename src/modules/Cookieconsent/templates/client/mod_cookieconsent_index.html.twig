@@ -1,26 +1,93 @@
 {% set cookie_notice = guest.cookieconsent_settings %}
-{# ClientFence core patch (ext cookieconsent): hidden until the script finds it not yet accepted, so it never flashes once accepted. #}
+{# ClientFence core patch (ext cookieconsent): hidden until the script finds no choice stored, so it never flashes once chosen. #}
 <div id="cookie-consent-block" class="cf-cookie cf-cookie-{{ cookie_notice.position }}" role="region" aria-label="{{ 'Cookie notice'|trans }}" hidden>
     <p class="cf-cookie-text">
         {{ cookie_notice.message }}
         {% if cookie_notice.privacy_url %}<a href="{{ cookie_notice.privacy_url }}">{{ 'Privacy Policy'|trans }}</a>{% endif %}
     </p>
+    {# Accept and Reject look the same, so neither choice is pushed. #}
     <button id="cookie-consent-accept" type="button" class="btn btn-primary btn-sm">{{ cookie_notice.button }}</button>
+    <button id="cookie-consent-reject" type="button" class="btn btn-primary btn-sm">{{ cookie_notice.reject }}</button>
 </div>
 <script nonce="{{ csp_nonce }}">
     (() => {
-        if (localStorage.getItem('cookie-consent') === '1') {
-            return;
-        }
+        const nonce = document.currentScript.nonce;
         const banner = document.getElementById('cookie-consent-block');
+        let opener = null;
+        let ran = false;
+        // ClientFence core patch (ext cookieconsent): the theme's footer JavaScript waits in a template element (partials/page_end)
+        // until the visitor accepts; scripts from a template never run, so each is re-created, in order.
+        // shortcut: only top-level script elements run; a script nested in another element stays inert.
+        const runScripts = (nodes) => {
+            for (let i = 0; i < nodes.length; i++) {
+                if (nodes[i].nodeName !== 'SCRIPT') {
+                    document.body.append(nodes[i]);
+                    continue;
+                }
+                const script = document.createElement('script');
+                for (const attr of nodes[i].attributes) {
+                    script.setAttribute(attr.name, attr.value);
+                }
+                script.nonce = nonce;
+                script.text = nodes[i].text;
+                document.body.append(script);
+                if (script.src) {
+                    // The next scripts may need this one: they wait until it has loaded.
+                    const next = () => runScripts(nodes.slice(i + 1));
+                    script.addEventListener('load', next);
+                    script.addEventListener('error', next);
+                    return;
+                }
+            }
+        };
+        const consented = () => {
+            const scripts = document.getElementById('cookie-consent-scripts');
+            if (scripts) {
+                scripts.remove();
+                ran = true;
+                runScripts([...scripts.content.childNodes]);
+            }
+        };
+        const choose = (choice) => {
+            banner.hidden = true;
+            // A browser that blocks site storage still gets this page's choice.
+            try {
+                localStorage.setItem('cookie-consent', choice);
+            } catch {}
+            if (choice === '1') {
+                consented();
+            } else if (ran) {
+                // Scripts that already ran cannot be stopped: a fresh page load leaves them out.
+                location.reload();
+                return;
+            }
+            opener?.focus();
+            opener = null;
+        };
         // ClientFence core patch (ext cookieconsent): room below the page, so the banner never hides its last controls.
         new ResizeObserver(() => {
             document.body.style.paddingBottom = banner.offsetHeight ? banner.offsetHeight + 'px' : '';
         }).observe(banner);
-        banner.hidden = false;
-        document.getElementById('cookie-consent-accept').addEventListener('click', () => {
-            banner.hidden = true;
-            localStorage.setItem('cookie-consent', '1');
+        document.getElementById('cookie-consent-accept').addEventListener('click', () => choose('1'));
+        document.getElementById('cookie-consent-reject').addEventListener('click', () => choose('0'));
+        // The "Cookie settings" link (partials/powered_by) shows the banner again to change the choice.
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('[data-cookie-settings]');
+            if (link) {
+                e.preventDefault();
+                opener = link;
+                banner.hidden = false;
+                document.getElementById('cookie-consent-accept').focus();
+            }
         });
+        let stored = null;
+        try {
+            stored = localStorage.getItem('cookie-consent');
+        } catch {}
+        if (stored === '1') {
+            consented();
+        } else if (stored !== '0') {
+            banner.hidden = false;
+        }
     })();
 </script>

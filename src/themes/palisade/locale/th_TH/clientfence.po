@@ -34210,3 +34210,143 @@ msgstr "ผู้รับตามที่อยู่เหล่านี้
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "ที่อยู่นี้เป็นของศูนย์ช่วยเหลือหรือพนักงาน จึงเพิ่มเป็นผู้รับสำเนาไม่ได้"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "โมดูล ClientFence Pro เวอร์ชันใหม่พร้อมให้ติดตั้งแล้ว คลิก “อัปเดตโมดูล” บนหน้า ClientFence Pro เพื่อติดตั้ง"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "ClientFence :version พร้อมติดตั้งแล้ว"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "ClientFence Pro :version พร้อมติดตั้งแล้ว"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "อัปเดต ClientFence Pro พร้อมติดตั้ง"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "อัปเดต ClientFence พร้อมติดตั้ง"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "การเรียกเพียงอย่างเดียวที่ ClientFence ทำไปยัง clientfence.com: อ่านรายการรุ่นที่เผยแพร่และไม่ส่งข้อมูลใด ๆ เกี่ยวกับไซต์นี้ เมื่อพบรุ่นใหม่ พนักงานที่อัปเดตได้จะได้รับการแจ้งเตือนที่ไอคอนกระดิ่งและอีเมลหนึ่งฉบับ และจะเห็นแบนเนอร์บนแดชบอร์ด"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "ประกาศเกี่ยวกับคุกกี้สำหรับผู้เยี่ยมชมพื้นที่ลูกค้า เมื่อผู้เยี่ยมชมยอมรับหรือปฏิเสธคุกกี้แล้ว ประกาศจะไม่แสดงอีกในเบราว์เซอร์นั้น ผู้เยี่ยมชมเปิดประกาศได้อีกครั้งจากลิงก์ “การตั้งค่าคุกกี้” ที่ด้านล่างของหน้า"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "ข้อความบนปุ่ม “ยอมรับ”"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "การตั้งค่าคุกกี้"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "ปฏิเสธ"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "ข้อความบนปุ่ม “ปฏิเสธ”"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "แสดงประกาศเกี่ยวกับคุกกี้พร้อมปุ่ม “ยอมรับ” และ “ปฏิเสธ” ให้ผู้เยี่ยมชมพื้นที่ลูกค้าเห็น"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "ข้อความบนปุ่ม “ปฏิเสธ” ยาวได้ไม่เกิน 40 อักขระ"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "เราใช้คุกกี้ที่จำเป็นเพื่อให้เว็บไซต์นี้ทำงานได้ หากคุณยินยอม เราจะใช้คุกกี้อื่นด้วย เช่น คุกกี้สำหรับการวิเคราะห์การใช้งานหรือการแชท"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "เมื่อเปิดใช้ส่วนขยายนี้ โค้ด JavaScript ในส่วนท้ายของธีมจะทำงานหลังจากผู้เยี่ยมชมยอมรับคุกกี้แล้วเท่านั้น"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "ติดตั้ง ionCube Loader เวอร์ชัน :min หรือใหม่กว่าสำหรับ PHP :php แล้วลองอีกครั้ง"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "ระบบจะค้นหาบัตรที่บันทึกไว้ในบัญชี Stripe ของเกตเวย์การชำระเงินที่เลือก"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "เกตเวย์การชำระเงิน Stripe"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "ผู้ให้บริการ DNS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "ขายโฮสติ้ง DNS ผ่านผู้ให้บริการ DNS ได้มากขึ้น โดยเริ่มจาก Bunny DNS ลูกค้าของคุณสามารถสั่งซื้อโซน DNS จัดการระเบียนในโซน และเปิดหรือปิด DNSSEC ได้"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "ตรวจสอบลายเซ็นของโมดูลที่ดาวน์โหลดมา"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "วิธีแก้ไข"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "ไม่พบ"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "จำเป็นเฉพาะกับโมดูลการเรียกเก็บเงินตามการใช้งาน"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "ยังไม่ได้โหลด PHP :php ต้องใช้เวอร์ชัน :min ขึ้นไป"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "ส่วนขยาย bcmath ของ PHP"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "ส่วนขยาย sodium ของ PHP"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "ข้อกำหนด"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "โหลดเวอร์ชัน :version แล้ว PHP :php ต้องใช้เวอร์ชัน :min ขึ้นไป"
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "ติดตั้งส่วนขยาย bcmath สำหรับ PHP แล้วลองอีกครั้ง"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "จำเป็นสำหรับโมดูลการเรียกเก็บเงินตามการใช้งาน ซึ่งจะเปิดใช้งานพร้อมกับโมดูลอื่น ๆ ระหว่างการติดตั้ง"

@@ -9,9 +9,11 @@ use ClientFence\Version;
 
 /**
  * ClientFence release notices: the release feed on clientfence.com, checked once a day by the cron
- * (on by default; System → Update turns it off), a dashboard banner and one email per new release
- * to the staff who may update the system. System → Update installs the release with
- * \ClientFence\Update::performUpdate(), which downloads the archive the feed names and checks its SHA-256.
+ * (on by default; System → Update turns it off), and for each new release one email and one bell
+ * notice to the staff who may update the system, who also see a dashboard banner until it is
+ * installed (banners(), with the ClientFence Pro modules' own, Pro::pendingVersion()). System → Update
+ * installs the release with \ClientFence\Update::performUpdate(), which downloads the archive the
+ * feed names and checks its SHA-256.
  *
  * The feed is a JSON object:
  *   {"version": "1.1.0", "release_date": "2026-11-01", "minimum_php_version": "8.3",
@@ -255,7 +257,7 @@ final class Updates
         return $release !== null && self::isNewer((string) ($release['version'] ?? '')) ? $release : null;
     }
 
-    /** Cron: checks once a day and emails staff once about each new release. */
+    /** Cron: checks once a day and tells staff once about each new release (an email and the bell). */
     public static function runIfDue(\Pimple\Container $di): void
     {
         if (!self::enabled($di)) {
@@ -272,28 +274,82 @@ final class Updates
         }
         // Recorded first: a failing mail server must not send the same notice every day.
         self::saveState($di, self::NOTIFIED, ['version' => $release['version'], 'at' => date('Y-m-d H:i:s')]);
-        $staff = $di['mod_service']('staff');
-        $ids = $di['em']->getConnection()->fetchFirstColumn("SELECT id FROM admin WHERE status = 'active' AND (system_name IS NULL OR system_name <> 'cron')");
-        foreach ($ids as $id) {
-            // The staff who may install it (System → Update); Super Administrators always.
-            if (!$staff->hasPermission($di['db']->getExistingModelById('Admin', (int) $id), 'system', 'system_update')) {
+        self::tellStaff($di, 'mod_staff_clientfence_update', 'update_ready', (string) $release['version'], 'system/update', [
+            'release' => ['version' => $release['version'], 'release_date' => $release['release_date'], 'notes' => $release['notes']],
+            'current_version' => Version::CLIENTFENCE,
+        ]);
+    }
+
+    /**
+     * An email (template $code) and a bell notice ($kind, once per $version) about an update ready to install, to the
+     * staff who may update the system ($superAdmins: Super Administrators only); both link to the admin page $path.
+     *
+     * @param array<string, mixed> $vars
+     */
+    public static function tellStaff(\Pimple\Container $di, string $code, string $kind, string $version, string $path, array $vars = [], bool $superAdmins = false): void
+    {
+        // Staff emails link to the primary site, where staff sign in (ClientFence\Site).
+        $url = \ClientFence\Site::within($di, \ClientFence\Site::primary(), static fn (): string => (string) $di['url']->adminLink($path));
+        $ids = [];
+        foreach ($di['em']->getConnection()->fetchFirstColumn("SELECT id FROM admin WHERE status = 'active' AND (system_name IS NULL OR system_name <> 'cron')") as $id) {
+            if ($superAdmins ? !$di['mod_service']('staff')->isSuperAdministrator((int) $id) : !self::mayUpdate($di, $di['db']->getExistingModelById('Admin', (int) $id))) {
                 continue;
             }
+            $ids[] = (int) $id;
             try {
                 $di['mod_service']('email')->sendTemplate([
-                    'code' => 'mod_staff_clientfence_update',
+                    ...$vars,
+                    'code' => $code,
                     'to_admin' => (int) $id,
-                    'release' => ['version' => $release['version'], 'release_date' => $release['release_date'], 'notes' => $release['notes']],
-                    'current_version' => Version::CLIENTFENCE,
-                    // Staff emails link to the primary site, where staff sign in (ClientFence\Site).
-                    'update_url' => \ClientFence\Site::within($di, \ClientFence\Site::primary(), static fn (): string => (string) $di['url']->adminLink('system/update')),
-                    // Not left for the next cron run: staff may install the release before then.
+                    'update_url' => $url,
+                    // Not left for the next cron run: staff may install the update before then.
                     'send_now' => true,
                 ]);
             } catch (\Throwable $e) {
-                $di['logger']->error('ClientFence: the release notice to staff #%s failed: %s', $id, $e->getMessage());
+                $di['logger']->error('ClientFence: the update notice to staff #%s failed: %s', $id, $e->getMessage());
             }
         }
+        if ($ids !== []) {
+            Notifications::staff($di, $kind, ['version' => $version], $path, 'system', $ids, $kind . ':' . $version);
+        }
+    }
+
+    /** The staff who may install updates (System → Update); Super Administrators always. $admin: a \Model_Admin. */
+    public static function mayUpdate(\Pimple\Container $di, ?object $admin): bool
+    {
+        return $admin !== null && $di['mod_service']('staff')->hasPermission($admin, 'system', 'system_update');
+    }
+
+    /**
+     * The dashboard banners: one per update ready to install, for the staff who may update the system (the ClientFence
+     * Pro modules: Super Administrators only). Local state only; each goes once its update is installed.
+     *
+     * @return list<array{type: string, title: string, message: string, buttons: list<array{link: string, text: string, type: string}>, dismissible: bool}>
+     */
+    public static function banners(\Pimple\Container $di, ?\Model_Admin $admin): array
+    {
+        if (!self::mayUpdate($di, $admin)) {
+            return [];
+        }
+        $banner = static fn (string $kind, string $version, string $path, string $button): array => [
+            'type' => 'info',
+            'title' => '',
+            'message' => Notifications::text($kind, ['version' => $version]),
+            'buttons' => [['link' => (string) $di['url']->adminLink($path), 'text' => $button, 'type' => 'primary']],
+            'dismissible' => true,
+        ];
+        $out = [];
+        $core = self::available($di)['version'] ?? null;
+        if (is_string($core)) {
+            $out[] = $banner('update_ready', $core, 'system/update', __trans('See the update'));
+        }
+        $pro = (new Pro($di))->pendingVersion();
+        // Only Super Administrators may open the Pro page.
+        if ($pro !== null && $di['mod_service']('staff')->isSuperAdministrator((int) $admin->id)) {
+            $out[] = $banner('pro_update_ready', $pro, 'clientfence/pro', __trans('Open the Pro page'));
+        }
+
+        return $out;
     }
 
     /** @return array<string, mixed>|null */

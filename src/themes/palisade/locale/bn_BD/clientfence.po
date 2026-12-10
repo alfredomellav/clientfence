@@ -40159,3 +40159,143 @@ msgstr "এই ঠিকানার প্রাপকরা টিকিট �
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "এই ঠিকানাটি হেল্প ডেস্ক বা কোনো স্টাফ সদস্যের, তাই এটি সিসি প্রাপক হিসেবে যোগ করা যাবে না।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "ClientFence Pro মডিউলগুলোর নতুন সংস্করণ প্রকাশিত হয়েছে। এটি ইনস্টল করতে ClientFence Pro পৃষ্ঠায় “মডিউল আপডেট করুন” বোতামে ক্লিক করুন।"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "ClientFence :version ইনস্টল করার জন্য প্রস্তুত"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "ClientFence Pro :version ইনস্টল করার জন্য প্রস্তুত"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "ClientFence Pro হালনাগাদ ইনস্টল করার জন্য প্রস্তুত"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "ClientFence হালনাগাদ ইনস্টল করার জন্য প্রস্তুত"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "ClientFence clientfence.com-এ শুধু এই একটি কল করে: এটি রিলিজের তালিকা পড়ে এবং এই সাইট সম্পর্কে কিছুই পাঠায় না। একটি রিলিজ পেলে যে স্টাফরা হালনাগাদ করতে পারেন, তাঁরা ঘণ্টা আইকনে একটি বিজ্ঞপ্তি ও একটি ইমেইল পান এবং ড্যাশবোর্ডে একটি ব্যানার দেখেন।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "ক্লায়েন্ট এরিয়ার দর্শকদের জন্য কুকি নোটিশ। দর্শক কুকি গ্রহণ বা প্রত্যাখ্যান করলে সেই ব্রাউজারে নোটিশটি আর দেখানো হয় না। পৃষ্ঠার নিচে “কুকি সেটিংস” লিঙ্ক থেকে এটি আবার খোলা যায়।"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "“গ্রহণ করুন” বোতামের লেখা"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "কুকি সেটিংস"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "প্রত্যাখ্যান করুন"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "“প্রত্যাখ্যান করুন” বোতামের লেখা"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "ক্লায়েন্ট এরিয়ার দর্শকদের “গ্রহণ করুন” ও “প্রত্যাখ্যান করুন” বোতামসহ একটি কুকি নোটিশ দেখায়।"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "“প্রত্যাখ্যান করুন” বোতামের লেখা সর্বোচ্চ 40 অক্ষরের হতে পারে।"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "এই ওয়েবসাইটটি চালাতে আমরা প্রয়োজনীয় কুকি ব্যবহার করি। আপনার সম্মতি পেলে আমরা অন্যান্য কুকিও ব্যবহার করি, যেমন ব্যবহার বিশ্লেষণ বা চ্যাটের জন্য।"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "এই এক্সটেনশন চালু থাকলে দর্শক কুকি গ্রহণ করার পরেই থিমের ফুটারের JavaScript চলে।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "PHP :php-এর জন্য ionCube Loader :min বা তার পরের সংস্করণ ইনস্টল করে আবার চেষ্টা করুন।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "নির্বাচিত গেটওয়ের Stripe অ্যাকাউন্টে সংরক্ষিত কার্ড খোঁজা হয়।"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Stripe পেমেন্ট গেটওয়ে"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "DNS প্রোভাইডার"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Bunny DNS দিয়ে শুরু করে আরও DNS প্রোভাইডারের মাধ্যমে DNS হোস্টিং বিক্রি করুন। আপনার গ্রাহকেরা জোন অর্ডার করতে, সেটির রেকর্ড পরিচালনা করতে এবং DNSSEC চালু বা বন্ধ করতে পারবেন।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "ডাউনলোড করা মডিউলগুলোর স্বাক্ষর যাচাই করে।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "সমাধানের উপায়"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "অনুপস্থিত"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "শুধু “ব্যবহার অনুযায়ী বিলিং” মডিউলের জন্য প্রয়োজন।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "লোড হয়নি। PHP :php এর জন্য :min বা আরও নতুন সংস্করণ প্রয়োজন।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "PHP-এর bcmath এক্সটেনশন"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "PHP-এর sodium এক্সটেনশন"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "প্রয়োজনীয় শর্ত"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "সংস্করণ :version লোড হয়েছে। PHP :php এর জন্য :min বা আরও নতুন সংস্করণ প্রয়োজন।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "PHP-এর bcmath এক্সটেনশন ইনস্টল করে আবার চেষ্টা করুন।"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "“ব্যবহার অনুযায়ী বিলিং” মডিউলের জন্য প্রয়োজন। ইনস্টল করার সময় অন্য মডিউলগুলোর সঙ্গে এই মডিউলটিও চালু হয়।"

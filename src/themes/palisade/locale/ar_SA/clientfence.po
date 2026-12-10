@@ -35410,3 +35410,143 @@ msgstr "يتلقى أصحاب هذه العناوين رسالة فتح التذ
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "هذا العنوان يخص مكتب المساعدة أو أحد الموظفين ولا يمكن إضافته إلى مستلمي النسخة."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "يتوفر إصدار جديد من وحدات ClientFence Pro. لتثبيته، اضغط على «تحديث الوحدات» في صفحة ClientFence Pro."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "الإصدار :version من ClientFence جاهز للتثبيت"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "الإصدار :version من ClientFence Pro جاهز للتثبيت"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "تحديث ClientFence Pro جاهز للتثبيت"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "تحديث ClientFence جاهز للتثبيت"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "هذا هو الاتصال الوحيد الذي يجريه ClientFence بموقع clientfence.com: يقرأ قائمة الإصدارات ولا يرسل أي شيء عن هذا الموقع. عند العثور على إصدار جديد، يتلقى الموظفون المسموح لهم بالتحديث إشعارًا عبر جرس التنبيهات ورسالة بريد إلكتروني واحدة، وتظهر لهم لافتة على لوحة التحكم."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "إشعار بملفات تعريف الارتباط لزوار منطقة العملاء. بعد قبول الزائر ملفات تعريف الارتباط أو رفضها، يتوقف الإشعار عن الظهور في ذلك المتصفح. ويمكن فتحه مجددًا من رابط «إعدادات ملفات تعريف الارتباط» أسفل الصفحة."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "نص زر «قبول»"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "إعدادات ملفات تعريف الارتباط"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "رفض"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "نص زر «رفض»"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "يعرض لزوار منطقة العملاء إشعارًا بملفات تعريف الارتباط مع زري «قبول» و«رفض»."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "الحد الأقصى لنص زر «رفض» هو 40 حرفًا."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "نستخدم ملفات تعريف الارتباط الضرورية لتشغيل هذا الموقع. وبموافقتكم، نستخدم أيضًا ملفات تعريف ارتباط أخرى، مثل تلك المستخدمة للتحليلات أو الدردشة."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "عند تفعيل هذه الإضافة، لا يعمل كود JavaScript في تذييل المظهر إلا بعد قبول الزائر ملفات تعريف الارتباط."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "ثبّت ionCube Loader بالإصدار :min أو أحدث لـ PHP :php، ثم حاول مجددًا."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "يجري البحث عن البطاقات المحفوظة في حساب Stripe المرتبط ببوابة الدفع المختارة."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "بوابة دفع Stripe"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "مزوّدو DNS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "بِع استضافة DNS لدى مزيد من مزوّدي DNS، بدءًا من Bunny DNS. يمكن لعملائك طلب منطقة وإدارة سجلاتها وتفعيل DNSSEC أو تعطيله."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "يتحقق من توقيع الوحدات التي تم تنزيلها."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "طريقة الإصلاح"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "مفقود"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "تحتاج إليه وحدة «الفوترة حسب الاستخدام» فقط."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "لم يُحمّل. يتطلب PHP :php الإصدار :min أو أحدث."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "امتداد bcmath لـ PHP"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "امتداد sodium لـ PHP"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "المتطلبات"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "تم تحميل الإصدار :version. يتطلب PHP :php الإصدار :min أو أحدث."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "ثبّت إضافة bcmath لـ PHP، ثم حاول مجددًا."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "تحتاج إليه وحدة «الفوترة حسب الاستخدام»، التي تُفعّل أثناء التثبيت مع الوحدات الأخرى."

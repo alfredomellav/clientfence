@@ -36932,3 +36932,143 @@ msgstr "Näiden osoitteiden haltijat saavat sähköpostitse ilmoituksen tukipyyn
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "Tämä osoite kuuluu tukipalvelulle tai henkilöstön jäsenelle, eikä sitä voi lisätä kopion saajaksi."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "ClientFence Pro -moduuleista on julkaistu uusi versio. Asenna se valitsemalla ClientFence Pro -sivulla ”Päivitä moduulit”."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "ClientFence :version on valmis asennettavaksi"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "ClientFence Pro :version on valmis asennettavaksi"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "ClientFence Pro -päivitys valmis asennettavaksi"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "ClientFence-päivitys valmis asennettavaksi"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "Ainoa kutsu, jonka ClientFence tekee osoitteeseen clientfence.com: se lukee julkaisuluettelon eikä lähetä mitään tästä sivustosta. Kun se löytää julkaisun, päivitysoikeuden omaava henkilöstö saa ilmoituksen ilmoituskelloon ja yhden sähköpostin sekä näkee bannerin hallintapaneelissa."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Evästeilmoitus asiakasalueen kävijöille. Kun kävijä hyväksyy tai hylkää evästeet, ilmoitus ei enää näy kyseisessä selaimessa. Sen voi avata uudelleen sivun alareunan Evästeasetukset-linkistä."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "Hyväksy-painikkeen teksti"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Evästeasetukset"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Hylkää"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "Hylkää-painikkeen teksti"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Näyttää asiakasalueen kävijöille evästeilmoituksen, jossa on Hyväksy- ja Hylkää-painikkeet."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "Hylkää-painikkeen tekstissä voi olla enintään 40 merkkiä."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Käytämme välttämättömiä evästeitä, jotta sivusto toimii. Suostumuksellanne käytämme myös muita evästeitä esimerkiksi kävijäseurantaan tai chat-keskusteluun."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Kun tämä laajennus on käytössä, teeman alatunnisteen JavaScript-koodi suoritetaan vasta, kun kävijä on hyväksynyt evästeet."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "Asenna ionCube Loader :min tai uudempi versiolle PHP :php ja yritä uudelleen."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "Haku etsii tallennettuja kortteja valitun maksuyhdyskäytävän Stripe-tililtä."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Stripe-maksuyhdyskäytävä"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "DNS-palveluntarjoajat"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Myy DNS-isännöintiä useamman DNS-palveluntarjoajan kautta. Ensimmäisenä on Bunny DNS. Asiakkaasi voivat tilata DNS-vyöhykkeen, hallita sen tietueita ja ottaa DNSSEC-toiminnon käyttöön tai poistaa sen käytöstä."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "Tarkistaa ladattujen moduulien allekirjoituksen."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "Korjausohje"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "Puuttuu"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "Tarvitaan vain Käyttöperusteinen laskutus -moduulissa."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "Ei ladattu. PHP :php vaatii version :min tai uudemman."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "PHP-laajennus bcmath"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "PHP-laajennus sodium"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "Vaatimukset"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "Versio :version on ladattu. PHP :php vaatii version :min tai uudemman."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "Asenna PHP:n bcmath-laajennus ja yritä uudelleen."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "Käyttöperusteinen laskutus -moduuli tarvitsee tätä laajennusta. Asennus ottaa moduulin käyttöön muiden moduulien kanssa."

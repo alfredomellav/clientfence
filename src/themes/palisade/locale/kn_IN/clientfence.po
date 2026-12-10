@@ -40159,3 +40159,143 @@ msgstr "ಈ ವಿಳಾಸಗಳಿಗೆ ಟಿಕೆಟ್ ತೆರೆಯಲ
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "ಈ ವಿಳಾಸವು ಹೆಲ್ಪ್ ಡೆಸ್ಕ್ ಅಥವಾ ಸಿಬ್ಬಂದಿ ಸದಸ್ಯರಿಗೆ ಸೇರಿರುವುದರಿಂದ ಇದನ್ನು ಸಿಸಿ ಸ್ವೀಕರಿಸುವವರ ಪಟ್ಟಿಗೆ ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "ClientFence Pro ಮಾಡ್ಯೂಲ್‌ಗಳ ಹೊಸ ಆವೃತ್ತಿ ಬಿಡುಗಡೆಯಾಗಿದೆ. ಅದನ್ನು ಸ್ಥಾಪಿಸಲು ClientFence Pro ಪುಟದಲ್ಲಿ “ಮಾಡ್ಯೂಲ್‌ಗಳನ್ನು ನವೀಕರಿಸಿ” ಬಟನ್ ಕ್ಲಿಕ್ ಮಾಡಿ."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "ClientFence :version ಸ್ಥಾಪನೆಗೆ ಸಿದ್ಧವಾಗಿದೆ"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "ClientFence Pro :version ಸ್ಥಾಪನೆಗೆ ಸಿದ್ಧವಾಗಿದೆ"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "ClientFence Pro ಅಪ್‌ಡೇಟ್ ಸ್ಥಾಪನೆಗೆ ಸಿದ್ಧವಾಗಿದೆ"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "ClientFence ಅಪ್‌ಡೇಟ್ ಸ್ಥಾಪನೆಗೆ ಸಿದ್ಧವಾಗಿದೆ"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "ClientFence clientfence.com ಗೆ ಮಾಡುವ ಏಕೈಕ ಕರೆ: ಅದು ಬಿಡುಗಡೆ ಪಟ್ಟಿಯನ್ನು ಓದುತ್ತದೆ ಮತ್ತು ಈ ಸೈಟ್ ಬಗ್ಗೆ ಏನನ್ನೂ ಕಳುಹಿಸುವುದಿಲ್ಲ. ಬಿಡುಗಡೆ ಕಂಡುಬಂದಾಗ, ಅಪ್‌ಡೇಟ್ ಮಾಡಬಹುದಾದ ಸಿಬ್ಬಂದಿಗೆ ಗಂಟೆಯ ಐಕಾನ್‌ನಲ್ಲಿ ಅಧಿಸೂಚನೆ ಮತ್ತು ಒಂದು ಇಮೇಲ್ ಬರುತ್ತವೆ. ಅವರಿಗೆ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಬ್ಯಾನರ್ ಕೂಡ ಕಾಣಿಸುತ್ತದೆ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "ಕ್ಲೈಂಟ್ ಪ್ರದೇಶದ ಸಂದರ್ಶಕರಿಗೆ ಕುಕೀಗಳ ಕುರಿತ ಸೂಚನೆ. ಸಂದರ್ಶಕರು ಕುಕೀಗಳನ್ನು ಒಪ್ಪಿಕೊಂಡರೆ ಅಥವಾ ತಿರಸ್ಕರಿಸಿದರೆ ಆ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಸೂಚನೆ ಮತ್ತೆ ಕಾಣಿಸುವುದಿಲ್ಲ. ಪುಟದ ಕೆಳಭಾಗದಲ್ಲಿರುವ “ಕುಕೀ ಸೆಟ್ಟಿಂಗ್‌ಗಳು” ಲಿಂಕ್ ಮೂಲಕ ಅದನ್ನು ಮತ್ತೆ ತೆರೆಯಬಹುದು."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "“ಒಪ್ಪಿಕೊಳ್ಳಿ” ಬಟನ್‌ನ ಪಠ್ಯ"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "ಕುಕೀ ಸೆಟ್ಟಿಂಗ್‌ಗಳು"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "ತಿರಸ್ಕರಿಸಿ"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "“ತಿರಸ್ಕರಿಸಿ” ಬಟನ್‌ನ ಪಠ್ಯ"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "ಕ್ಲೈಂಟ್ ಪ್ರದೇಶದ ಸಂದರ್ಶಕರಿಗೆ “ಒಪ್ಪಿಕೊಳ್ಳಿ” ಮತ್ತು “ತಿರಸ್ಕರಿಸಿ” ಬಟನ್‌ಗಳಿರುವ ಕುಕೀ ಸೂಚನೆಯನ್ನು ತೋರಿಸುತ್ತದೆ."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "“ತಿರಸ್ಕರಿಸಿ” ಬಟನ್‌ನ ಪಠ್ಯವು ಗರಿಷ್ಠ 40 ಅಕ್ಷರಗಳನ್ನು ಹೊಂದಿರಬಹುದು."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "ಈ ವೆಬ್‌ಸೈಟ್ ಕಾರ್ಯನಿರ್ವಹಿಸಲು ಅಗತ್ಯವಾದ ಕುಕೀಗಳನ್ನು ಬಳಸುತ್ತೇವೆ. ನಿಮ್ಮ ಒಪ್ಪಿಗೆಯೊಂದಿಗೆ ಇತರ ಕುಕೀಗಳನ್ನೂ ಬಳಸುತ್ತೇವೆ, ಉದಾಹರಣೆಗೆ ವಿಶ್ಲೇಷಣೆ ಅಥವಾ ಚಾಟ್‌ಗಾಗಿ."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "ಈ ಎಕ್ಸ್‌ಟೆನ್ಶನ್ ಸಕ್ರಿಯವಾಗಿರುವಾಗ, ಸಂದರ್ಶಕರು ಕುಕೀಗಳನ್ನು ಒಪ್ಪಿಕೊಂಡ ನಂತರವೇ ಥೀಮ್‌ನ ಅಡಿಟಿಪ್ಪಣಿಯಲ್ಲಿರುವ JavaScript ಕೋಡ್ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "PHP :php ಗಾಗಿ ionCube Loader ಆವೃತ್ತಿ :min ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೊಸ ಆವೃತ್ತಿಯನ್ನು ಸ್ಥಾಪಿಸಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "ಆಯ್ಕೆಮಾಡಿದ ಪಾವತಿ ಗೇಟ್‌ವೇಯ Stripe ಖಾತೆಯಲ್ಲಿ ಉಳಿಸಿದ ಕಾರ್ಡ್‌ಗಳನ್ನು ಹುಡುಕುತ್ತದೆ."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Stripe ಪಾವತಿ ಗೇಟ್‌ವೇ"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "DNS ಒದಗಿಸುವವರು"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Bunny DNS ಮೂಲಕ ಪ್ರಾರಂಭಿಸಿ ಮತ್ತು ಇನ್ನಷ್ಟು DNS ಒದಗಿಸುವವರ ಮೂಲಕ DNS ಹೋಸ್ಟಿಂಗ್ ಮಾರಾಟ ಮಾಡಿ. ನಿಮ್ಮ ಗ್ರಾಹಕರು ವಲಯವನ್ನು ಆರ್ಡರ್ ಮಾಡಬಹುದು, ಅದರ ದಾಖಲೆಗಳನ್ನು ನಿರ್ವಹಿಸಬಹುದು ಮತ್ತು DNSSEC ಅನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡಬಹುದು."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಮಾಡ್ಯೂಲ್‌ಗಳ ಸಹಿಯನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "ಸರಿಪಡಿಸುವ ವಿಧಾನ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "ಕಾಣೆಯಾಗಿದೆ"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "“ಬಳಕೆಯ ಆಧಾರದ ಬಿಲ್ಲಿಂಗ್” ಮಾಡ್ಯೂಲ್‌ಗೆ ಮಾತ್ರ ಅಗತ್ಯವಿದೆ."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "ಲೋಡ್ ಆಗಿಲ್ಲ. PHP :php ಬಳಸಲು ಆವೃತ್ತಿ :min ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೊಸ ಆವೃತ್ತಿ ಅಗತ್ಯವಿದೆ."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "PHP ಗಾಗಿ bcmath ವಿಸ್ತರಣೆ"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "PHP ಗಾಗಿ sodium ವಿಸ್ತರಣೆ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "ಅವಶ್ಯಕತೆಗಳು"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "ಆವೃತ್ತಿ :version ಲೋಡ್ ಆಗಿದೆ. PHP :php ಬಳಸಲು ಆವೃತ್ತಿ :min ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೊಸ ಆವೃತ್ತಿ ಅಗತ್ಯವಿದೆ."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "PHP ಗಾಗಿ bcmath ವಿಸ್ತರಣೆಯನ್ನು ಸ್ಥಾಪಿಸಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "“ಬಳಕೆಯ ಆಧಾರದ ಬಿಲ್ಲಿಂಗ್” ಮಾಡ್ಯೂಲ್‌ಗೆ ಅಗತ್ಯವಿದೆ. ಸ್ಥಾಪನೆಯ ಸಮಯದಲ್ಲಿ ಈ ಮಾಡ್ಯೂಲ್ ಇತರ ಮಾಡ್ಯೂಲ್‌ಗಳೊಂದಿಗೆ ಸಕ್ರಿಯಗೊಳ್ಳುತ್ತದೆ."

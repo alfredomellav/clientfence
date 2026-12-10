@@ -1335,6 +1335,14 @@ class Admin extends \ClientFence\Api\AbstractApi
         return (new Pro($this->getDi()))->view();
     }
 
+    /** The dashboard banners about updates ready to install; none for staff who may not update the system. */
+    public function update_banners(): array
+    {
+        $admin = $this->getIdentity();
+
+        return Updates::banners($this->getDi(), $admin instanceof \Model_Admin ? $admin : null);
+    }
+
     /** The installed Pro release while the licence runs, or null, for every staff member (the footer); no remote call. */
     public function pro_version(): ?string
     {

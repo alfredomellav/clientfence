@@ -36469,3 +36469,143 @@ msgstr "Primaoci na ovim adresama dobijaju obaveštenje o otvaranju tiketa i na�
 #: src/modules/Support/TicketCc.php
 msgid "This address belongs to the help desk or a staff member and cannot be a CC recipient."
 msgstr "Ova adresa pripada službi podrške ili članu osoblja i ne može se dodati među primaoce kopije."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "A new release of the ClientFence Pro modules is out. Install it from the ClientFence Pro page with Update modules."
+msgstr "Dostupna je nova verzija modula za ClientFence Pro. Instalirajte je klikom na „Ažurirajte module“ na stranici ClientFence Pro."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence :version is ready to install"
+msgstr "ClientFence :version je spreman za instalaciju"
+
+#: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
+msgid "ClientFence Pro :version is ready to install"
+msgstr "ClientFence Pro :version je spreman za instalaciju"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence Pro update ready to install"
+msgstr "Ažuriranje za ClientFence Pro je spremno za instalaciju"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "ClientFence update ready to install"
+msgstr "Ažuriranje za ClientFence je spremno za instalaciju"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_update.html.twig
+msgid "The only call ClientFence makes to clientfence.com: it reads the release list and sends nothing about this site. When it finds a release, the staff who may update get a notification in the bell, one email and a dashboard banner."
+msgstr "Jedini poziv koji ClientFence upućuje clientfence.com-u: čita listu izdanja i ne šalje ništa o ovom sajtu. Kada pronađe izdanje, osoblje koje sme da ažurira dobija obaveštenje na ikoni zvona i jednu e-poruku, a na kontrolnoj tabli vidi baner."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "A notice about cookies for visitors of the client area. Once a visitor accepts or rejects cookies, it does not show again in that browser; the Cookie settings link at the page bottom opens it again."
+msgstr "Obaveštenje o kolačićima za posetioce klijentske oblasti. Kada posetilac prihvati ili odbije kolačiće, obaveštenje se više ne prikazuje u tom pregledaču. Može se ponovo otvoriti preko veze „Podešavanja kolačića“ na dnu stranice."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Accept button text"
+msgstr "Tekst dugmeta „Prihvati“"
+
+#: src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Cookie settings"
+msgstr "Podešavanja kolačića"
+
+#: src/modules/Cookieconsent/Service.php
+msgid "Reject"
+msgstr "Odbij"
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "Reject button text"
+msgstr "Tekst dugmeta „Odbij“"
+
+#: src/modules/Cookieconsent/manifest.json
+msgid "Shows a cookie notice with Accept and Reject buttons to visitors of the client area."
+msgstr "Posetiocima klijentske oblasti prikazuje obaveštenje o kolačićima sa dugmadima „Prihvati“ i „Odbij“."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "The Reject button text can be up to 40 characters."
+msgstr "Tekst dugmeta „Odbij“ može imati najviše 40 znakova."
+
+#: src/modules/Cookieconsent/Service.php
+msgid "We use essential cookies to make this website work. With your consent, we also use other cookies, such as for analytics or chat."
+msgstr "Koristimo neophodne kolačiće kako bi ovaj sajt radio. Uz vašu saglasnost koristimo i druge kolačiće, na primer za analizu posećenosti ili ćaskanje."
+
+#: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
+msgid "While this extension is on, the theme's footer JavaScript runs only after a visitor accepts cookies."
+msgstr "Dok je ovo proširenje uključeno, JavaScript kod u podnožju teme izvršava se tek kada posetilac prihvati kolačiće."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the ionCube Loader :min or newer for PHP :php, then try again."
+msgstr "Instalirajte ionCube Loader verzije :min ili novije za PHP :php pa pokušajte ponovo."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "It looks in the Stripe account of the chosen gateway."
+msgstr "Pretraga se vrši na Stripe nalogu izabranog gejtveja za plaćanje."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Stripe gateway"
+msgstr "Stripe gejtvej za plaćanje"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Bunny DNS (Pro)"
+msgstr "Bunny DNS (Pro)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "DNS Providers"
+msgstr "DNS provajderi"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at more DNS providers, starting with Bunny DNS: your clients order a zone, manage its records and turn DNSSEC on or off."
+msgstr "Prodajte DNS hosting kod više DNS provajdera, počev od Bunny DNS. Vaši klijenti mogu da naruče DNS zonu, upravljaju njenim zapisima i uključe ili isključe DNSSEC."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Checks the signature of the downloaded modules."
+msgstr "Proverava potpis preuzetih modula."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "How to fix"
+msgstr "Kako rešiti problem"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Missing"
+msgstr "Nedostaje"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing only."
+msgstr "Potrebno samo za modul „Naplata prema potrošnji“."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Not loaded; :min or newer is needed for PHP :php."
+msgstr "Nije učitan. Za PHP :php potrebna je verzija :min ili novija."
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP bcmath extension"
+msgstr "PHP proširenje bcmath"
+
+#: src/modules/Clientfence/Pro.php
+msgid "PHP sodium extension"
+msgstr "PHP proširenje sodium"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Requirements"
+msgstr "Zahtevi"
+
+#: src/modules/Clientfence/Pro.php
+msgid "Version :version loaded; :min or newer is needed for PHP :php."
+msgstr "Učitana je verzija :version. Za PHP :php potrebna je verzija :min ili novija."
+
+#: src/modules/Clientfence/Pro.php
+msgid "ionCube Loader"
+msgstr "ionCube Loader"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Pro.php
+msgid "Install the PHP bcmath extension, then try again."
+msgstr "Instalirajte ekstenziju bcmath za PHP pa pokušajte ponovo."
+
+#: src/modules/Clientfence/Pro.php
+msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgstr "Potrebno za modul „Naplata prema potrošnji“, koji se pri instalaciji uključuje zajedno sa ostalim modulima."
