@@ -154,17 +154,35 @@ enhance_config() {
 
 # El cron de Enhance ejecuta siempre clientfence-compartido/cron.sh, que busca el despliegue activo.
 enhance_cron() {
-  local shared="$1"
-  cat > "$shared/cron.sh" <<'CRON'
-#!/usr/bin/env bash
-# Ejecuta el cron de ClientFence en el despliegue activo de Enhance (deploys/current), sea cual sea.
-set -euo pipefail
+  local shared="$1" php_bin
+  # La ruta completa de PHP: el cron de Enhance corre con menos PATH que la consola.
+  php_bin="$(command -v php 2>/dev/null || true)"
+  [ -n "$php_bin" ] || php_bin=php
+  {
+    printf '#!/usr/bin/env bash\n'
+    printf '# Ejecuta el cron de ClientFence en el despliegue activo de Enhance (deploys/current), sea cual sea.\n'
+    printf '# Cada ejecución queda en cron.log (las últimas 500 líneas), junto a este archivo.\n'
+    printf 'PHP_BIN=%q\n' "$php_bin"
+    cat <<'CRON'
+export PATH="/usr/local/bin:/usr/bin:/bin:${PATH:-}"
 here="$(cd "$(dirname "$0")" && pwd -P)"
-deploys="$(dirname "$here")/deploys"
-if [ -L "$deploys/current" ]; then active="$(basename "$(readlink "$deploys/current")")"; else active="$(tr -d '[:space:]' < "$deploys/current")"; fi
-cd "$deploys/$active/src"
-exec php cron.php
+log="$here/cron.log"
+{
+  echo "== $(date '+%Y-%m-%d %H:%M:%S') inicio"
+  deploys="$(dirname "$here")/deploys"
+  if [ -L "$deploys/current" ]; then active="$(basename "$(readlink "$deploys/current")")"; else active="$(tr -d '[:space:]' < "$deploys/current")"; fi
+  [ -x "$PHP_BIN" ] || PHP_BIN="$(command -v php || echo php)"
+  rc=0
+  cd "$deploys/$active/src" && "$PHP_BIN" cron.php || rc=$?
+  echo
+  echo "== $(date '+%Y-%m-%d %H:%M:%S') fin (salida $rc)"
+  echo "$rc" > "$here/.cron-salida"
+} >> "$log" 2>&1
+code="$(cat "$here/.cron-salida" 2>/dev/null || echo 1)"
+tail -n 500 "$log" > "$log.tmp" 2>/dev/null && mv "$log.tmp" "$log"
+exit $code
 CRON
+  } > "$shared/cron.sh"
   chmod 750 "$shared/cron.sh"
 }
 
