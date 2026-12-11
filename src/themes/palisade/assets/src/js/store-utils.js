@@ -19,7 +19,8 @@ function pageLocale() {
 export function moneyFormatter(currency) {
   let format = null;
   try {
-    format = new Intl.NumberFormat(pageLocale(), { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    // Datandes: 'always' groups four digits too (Spanish "2.990" next to "16.990"), as Currency\Service::groupFourDigits().
+    format = new Intl.NumberFormat(pageLocale(), { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' });
   } catch {
     format = null;
   }

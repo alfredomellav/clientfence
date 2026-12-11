@@ -209,6 +209,13 @@
                             <button type="button" class="bf-seg-item{{ code == period ? ' is-on' : '' }}" aria-pressed="{{ code == period ? 'true' : 'false' }}" data-cycle="{{ code }}">
                                 <span>{{ sm.cycle_label(code) }}</span>
                                 <span class="bf-seg-sub" data-cycle-total></span>
+                                {# Datandes: the saving of a longer cycle against paying monthly, as the store's cycle switch shows it (store.js saveUpTo). #}
+                                {% set months = { '3M': 3, '6M': 6, '1Y': 12, '2Y': 24, '3Y': 36 }[code]|default(0) %}
+                                {% set monthly = prices['1M'].price|default(0) %}
+                                {% if months and monthly > 0 and prices[code].price > 0 %}
+                                    {% set save = ((1 - prices[code].price / (monthly * months)) * 100)|round %}
+                                    {% if save > 0 %}<span class="bf-save">{{ 'Save up to :percent%'|trans({ ':percent': save }) }}</span>{% endif %}
+                                {% endif %}
                             </button>
                         {% endfor %}
                     </div>

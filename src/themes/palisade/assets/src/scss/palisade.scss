@@ -4628,6 +4628,11 @@ body::before {
   .bf-save { padding: 0; background: none; color: var(--bs-success-text-emphasis); font-size: .8rem; font-weight: 700; }
   .bf-seg-item.is-on .bf-save { color: rgba(255, 255, 255, .85); }
 }
+// Datandes: the same saving under a longer cycle on the order page.
+[data-bf-cycles] {
+  .bf-save { display: block; padding: 0; background: none; color: var(--bs-success-text-emphasis); font-size: .8rem; font-weight: 700; }
+  .bf-seg-item.is-on .bf-save { color: rgba(255, 255, 255, .85); }
+}
 .bf-tab.is-on { background: linear-gradient(135deg, var(--pal-brand), color-mix(in srgb, var(--pal-accent) 80%, var(--pal-brand))); border-color: transparent; color: #fff; }
 // The checkout's billing cycles match the store's: the chosen one in the brand gradient.
 [data-bf-cycles] .bf-seg-item.is-on { background: linear-gradient(135deg, var(--pal-brand), color-mix(in srgb, var(--pal-accent) 80%, var(--pal-brand))); color: #fff; box-shadow: 0 6px 16px -8px var(--pal-brand); }

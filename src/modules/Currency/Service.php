@@ -446,13 +446,30 @@ class Service implements InjectionAwareInterface
         if ($formatting['format_pattern'] === null) {
             $attributes = $this->applyFractionDigits($attributes, $formatting['fraction_digits']);
 
-            return $intl->formatCurrency($amount, $currencyCode, $attributes, $locale);
+            return self::groupFourDigits($intl->formatCurrency($amount, $currencyCode, $attributes, $locale), $locale);
         }
 
         $attributes = $this->applyFractionDigits($attributes, $this->resolveFractionDigits($currencyCode, $formatting['fraction_digits']));
-        $formattedAmount = $intl->formatNumber($amount, $attributes, 'decimal', 'default', $locale);
+        $formattedAmount = self::groupFourDigits($intl->formatNumber($amount, $attributes, 'decimal', 'default', $locale), $locale);
 
         return str_replace(self::AMOUNT_PLACEHOLDER, $formattedAmount, $formatting['format_pattern']);
+    }
+
+    /**
+     * Datandes: Spanish groups only from five digits ("2990", "16.990"); prices side by side then look different.
+     * Whole parts of four digits get the separator too ("2.990"), as store-utils.js does (useGrouping "always").
+     */
+    public static function groupFourDigits(string $formatted, string $locale): string
+    {
+        if (\Locale::getPrimaryLanguage($locale) !== 'es') {
+            return $formatted;
+        }
+        $numbers = new \NumberFormatter($locale, \NumberFormatter::DECIMAL);
+        $group = $numbers->getSymbol(\NumberFormatter::GROUPING_SEPARATOR_SYMBOL);
+        $decimal = $numbers->getSymbol(\NumberFormatter::DECIMAL_SEPARATOR_SYMBOL);
+        $edge = preg_quote($group . $decimal, '/');
+
+        return preg_replace('/(?<![\d' . $edge . '])(\d)(\d{3})(?!\d)/u', '$1' . $group . '$2', $formatted) ?? $formatted;
     }
 
     /**
