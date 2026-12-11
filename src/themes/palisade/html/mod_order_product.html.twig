@@ -196,7 +196,8 @@
                 </div>
                 {# ClientFence core patch (forum #180): the plan's full description, folded under its name, as its store card shows it. #}
                 {% if product.description|default('')|trim %}
-                    <details class="cf-order-desc">
+                    {# Datandes: the description starts open (the client sees what the plan includes before paying). #}
+                    <details class="cf-order-desc" open>
                         <summary>{{ 'Details'|trans }}</summary>
                         <div class="bf-product-intro">{{ product.description|markdown_to_html }}</div>
                     </details>
@@ -377,7 +378,7 @@
                 <span class="bf-hint" data-bf-then></span>
                 {# ClientFence core patch: the domain's own renewal amount under the plan's (checkout.js, CF-165). #}
                 <span class="bf-hint" data-bf-domain-renew hidden></span>
-                {% if not client and guest.clientfence_tax_enabled %}<span class="bf-hint bf-small">{{ 'Tax for your country, if any, is added on the invoice.'|trans }}</span>{% endif %}
+                {% if not client and guest.clientfence_tax_enabled %}<span class="bf-hint bf-small">{% if guest.clientfence_tax_inclusive %}{{ 'Prices include tax'|trans }}.{% else %}{{ 'Tax for your country, if any, is added on the invoice.'|trans }}{% endif %}</span>{% endif %}
                 <div class="bf-promo" data-bf-promo>
                     <label class="bf-label" for="bf-promo">{{ 'Promo code'|trans }}</label>
                     <div class="bf-promo-row">

@@ -78,6 +78,12 @@ class Guest extends \ClientFence\Api\AbstractApi
         return (bool) (\ClientFence\Mod\Invoice\ServiceTax::siteSettings($di, 0)['enabled'] ?? $di['mod_service']('system')->getParamValue('tax_enabled', false));
     }
 
+    /** Datandes: whether catalog prices already include tax (the checkout then says so instead of "tax is added"). */
+    public function tax_inclusive(): bool
+    {
+        return $this->getDi()['mod_service']('invoice')->pricesIncludeTax(0);
+    }
+
     /** Whether EU VAT numbers are checked (sign-up forms then ask for one, Invoice/EuVat.php). */
     public function eu_vat(): bool
     {

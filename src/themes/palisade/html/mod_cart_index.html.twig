@@ -132,7 +132,7 @@
                 {% set dues = {} %}
                 {% for m in methods %}{% set dues = dues|merge({ ('m' ~ m.id): (m.total ?? due)|format_currency(cur.code) }) %}{% endfor %}
                 <div class="bf-total"><span>{{ 'Due today'|trans }}</span><strong data-bf-cart-due data-dues="{{ dues|json_encode }}">{{ methods ? dues|first : due|format_currency(cur.code) }}</strong></div>
-                {% if not client and guest.clientfence_tax_enabled %}<span class="bf-hint bf-small">{{ 'Tax for your country, if any, is added on the invoice.'|trans }}</span>{% endif %}
+                {% if not client and guest.clientfence_tax_enabled %}<span class="bf-hint bf-small">{% if guest.clientfence_tax_inclusive %}{{ 'Prices include tax'|trans }}.{% else %}{{ 'Tax for your country, if any, is added on the invoice.'|trans }}{% endif %}</span>{% endif %}
 
                 {% if cart.promocode %}
                     <div class="bf-row-between bf-small">
