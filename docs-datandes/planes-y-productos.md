@@ -2,7 +2,7 @@
 
 Manual paso a paso para dejar a la venta los planes de correo de Datandes. Primero los planes en
 Enhance (lo que técnicamente recibe el cliente), después la conexión y los productos en ClientFence
-(lo que el cliente ve y paga). Última actualización: 2026-12-02 (productos solo correo).
+(lo que el cliente ve y paga). Última actualización: 2026-12-11 (planes y precios de datandes.cl/correo).
 
 ## 1. Planes en Enhance
 
@@ -16,12 +16,12 @@ correo necesita al menos 1 sitio.
 |---|---|---|---|---|---|---|
 | **Correo Individual** | 1 | 1 | 10 GB | la que te dé Infofractal, o ilimitada | 0 | 1 cuenta de 10 GB |
 | **Correo Equipo** | 1 | 15 | 150 GB | ídem | 0 | 15 cuentas de 10 GB |
-| **Correo Empresa** | 1 | 40 | 1000 GB | ídem | 0 | 40 cuentas de 25 GB (precio por definir) |
+| **Correo Empresa** | 1 | 30 | 300 GB | ídem | 0 | 30 cuentas de 10 GB |
 | **Sitio web** | 1 | 0 o los que incluya | 10 GB | ídem | 1 | el sitio con mantención (cuando esté) |
 
 Notas:
 - El disco del plan es el total de la suscripción. La cuota **por buzón** no se define en el plan:
-  la pone ClientFence al crear cada buzón (10 GB o 25 GB). Por eso el disco total es buzones × cuota.
+  la pone ClientFence al crear cada buzón (10 GB en los tres planes de correo). Por eso el disco total es buzones × cuota.
 - En Enhance desactiva en los planes de correo lo que no corresponde: acceso SSH, cron, Node, etc.
   Deja activo el correo, el webmail y las copias de seguridad.
 - Usa nombres idénticos en Enhance y en ClientFence: si un plan de ClientFence no tiene `plan_id`,
@@ -54,9 +54,9 @@ Admin → **Productos → Nuevo producto**, tipo **Hosting**. Un producto por pl
 
 | Producto | Plan de hosting | Precio mensual | Email only | Mailbox size (GB) | Descripción corta |
 |---|---|---|---|---|---|
-| Correo Individual | Correo Individual | $3.990 | Yes | 10 | Una cuenta con tu dominio, 10 GB, filtro de spam y copias de seguridad. |
+| Correo Individual | Correo Individual | $2.990 | Yes | 10 | Una cuenta con tu dominio, 10 GB, filtro de spam y copias de seguridad. |
 | Correo Equipo | Correo Equipo | $9.990 | Yes | 10 | 15 cuentas con tu dominio, 10 GB cada una. |
-| Correo Empresa | Correo Empresa | por definir | Yes | 25 | 40 cuentas de 25 GB. |
+| Correo Empresa | Correo Empresa | $16.990 | Yes | 10 | 30 cuentas con tu dominio, 10 GB cada una. |
 
 En cada producto:
 - **Configuración general:** nombre, categoría (crea una categoría "Correo"), descripción, precio

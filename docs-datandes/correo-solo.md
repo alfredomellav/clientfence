@@ -32,8 +32,8 @@ Antes: el plan existe en Enhance y está importado como plan de hosting en Clien
    - **Clients can restore backups**: Sí si quieres que el cliente pueda restaurar sus propias copias
      (la pestaña Respaldos igual no se muestra en un producto solo correo; déjalo en No).
    - **Email only**: **Yes**.
-   - **Mailbox size (GB)**: el espacio de cada casilla: `10` para Correo Individual y Correo Equipo,
-     `25` para Correo Empresa. Número entero de GB, de 1 a 1000.
+   - **Mailbox size (GB)**: el espacio de cada casilla: `10` en los tres planes
+     (Individual, Equipo y Empresa). Número entero de GB, de 1 a 1000.
    - Las opciones de dominio como en cualquier hosting: «Allow Using Own Domain» Sí; registro y
      transferencia según lo que ofrezcas.
 3. **Update**.
@@ -48,7 +48,7 @@ Valores para los tres planes:
 |---|---|---|---|
 | Correo Individual | Yes | 10 | Correo Individual (1) |
 | Correo Equipo | Yes | 10 | Correo Equipo (15) |
-| Correo Empresa | Yes | 25 | Correo Empresa (40) |
+| Correo Empresa | Yes | 10 | Correo Empresa (30) |
 
 ## Qué pasa si falta el espacio por casilla
 
