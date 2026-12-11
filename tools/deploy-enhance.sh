@@ -16,7 +16,11 @@ done
 echo "== Dependencias PHP (src/vendor)"
 # COMPOSER_DISCARD_CHANGES: el compresor de symfony/intl modifica archivos de vendor tras instalar; sin esto,
 # la segunda compilación se niega a actualizar paquetes "con cambios sin confirmar".
-COMPOSER_DISCARD_CHANGES=true COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
+# --no-scripts: Composer lanza sus scripts con proc_open, que está deshabilitado en el PHP del sitio
+# (disable_functions, alerta de funciones peligrosas). El único script (comprimir symfony/intl) se corre
+# aquí con PHP directo, que no lo necesita.
+COMPOSER_DISCARD_CHANGES=true COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress --no-scripts
+php src/vendor/symfony/intl/Resources/bin/compress || echo "AVISO: no se pudieron comprimir los datos de symfony/intl (el sitio funciona igual)"
 
 echo "== Assets del núcleo y del tema de administración"
 # npm ci sin NODE_ENV: las herramientas de compilación son devDependencies.
