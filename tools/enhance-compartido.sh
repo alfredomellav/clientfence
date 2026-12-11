@@ -83,5 +83,11 @@ if [ -f "$SHARED/config.php" ]; then
   enhance_ordenar_despliegues "$DEPLOYS" "$SHARED" "$SELF"
 fi
 
+# Plantillas compiladas: cada despliegue usa su propia carpeta cache/twig-<código> (TwigFactory). Las de
+# despliegues que ya no se usan desde hace 3 días se borran; se vuelven a crear solas si hicieran falta.
+if [ -d "$SHARED/data/cache" ]; then
+  find "$SHARED/data/cache" -mindepth 1 -maxdepth 1 -type d -name 'twig-*' -mtime +3 -exec rm -rf {} + 2>/dev/null || true
+fi
+
 echo "Listo. Este despliegue ($SELF) queda activo cuando Enhance lo publique."
 echo "Cron de Enhance (no cambia entre despliegues): bash $SHARED/cron.sh"

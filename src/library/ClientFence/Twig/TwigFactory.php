@@ -55,7 +55,14 @@ class TwigFactory
 
     public function __construct(private \Pimple\Container $di)
     {
-        $this->baseConfig = Config::getProperty('twig', []);
+        $config = Config::getProperty('twig', []);
+        // Datandes: compiled templates per install folder. Enhance deploys each commit to its own folder but keeps
+        // the cache in a shared one, and Twig keys templates by their path inside the folder: the old site, still
+        // serving during a build, wrote templates the new one then took as fresh (old pages after a deploy).
+        if (is_array($config) && is_string($config['cache'] ?? null) && $config['cache'] !== '') {
+            $config['cache'] = rtrim($config['cache'], '/\\') . DIRECTORY_SEPARATOR . 'twig-' . substr(hash('sha256', PATH_ROOT), 0, 12);
+        }
+        $this->baseConfig = $config;
     }
 
     /**
