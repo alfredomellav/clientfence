@@ -7,16 +7,16 @@
 
 {% import "macro_functions.html.twig" as mf %}
 
-{% block meta_title %}{{ 'Hosting accounts'|trans }}{% endblock %}
-{% block page_header %}{{ 'Hosting accounts'|trans }}{% endblock %}
+{% block meta_title %}{{ client.servicehosting_section == 'mail' ? 'Email accounts'|trans : 'Hosting accounts'|trans }}{% endblock %}
+{% block page_header %}{{ client.servicehosting_section == 'mail' ? 'Email accounts'|trans : 'Hosting accounts'|trans }}{% endblock %}
 
 {% block body_class %}clientfence-hosting{% endblock %}
-{% block breadcrumb %}<li class="breadcrumb-item active" aria-current="page">{{ 'Hosting accounts'|trans }}</li>{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active" aria-current="page">{{ client.servicehosting_section == 'mail' ? 'Email accounts'|trans : 'Hosting accounts'|trans }}</li>{% endblock %}
 
 {% block content %}
 {# ClientFence core patch: no filler subtitle; an empty list says how to get an account; the cards glow on hover (CF-135 redesign). #}
 <div class="page-heading">
-    <h1>{{ 'Hosting accounts'|trans }}</h1>
+    <h1>{{ client.servicehosting_section == 'mail' ? 'Email accounts'|trans : 'Hosting accounts'|trans }}</h1>
 </div>
 
 {% if accounts is empty %}

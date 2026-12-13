@@ -18,7 +18,7 @@
 
 {% block body_class %}clientfence-hosting{% endblock %}
 {% block breadcrumb %}
-    <li class="breadcrumb-item"><a href="{{ 'hosting'|url }}">{{ 'Hosting accounts'|trans }}</a></li>
+    <li class="breadcrumb-item"><a href="{{ 'hosting'|url }}">{{ client.servicehosting_section == 'mail' ? 'Email accounts'|trans : 'Hosting accounts'|trans }}</a></li>
     <li class="breadcrumb-item active" aria-current="page"><bdi>{{ name }}</bdi></li>
 {% endblock %}
 
@@ -71,6 +71,14 @@
     </div>
 </div>
 
+{% if mail_only and 'dns' in tabs %}
+<div class="alert alert-warning" id="cf-mail-pending" role="status" hidden>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="me-auto">{{ 'Your email is not active yet: your domain needs the mail records.'|trans }}</span>
+        <button type="button" class="btn btn-sm btn-warning">{{ 'See the records'|trans }}</button>
+    </div>
+</div>
+{% endif %}
 <ul class="nav nav-pills clientfence-hosting-tabs mb-3" role="tablist">
     {% if 'usage' in tabs %}
     <li class="nav-item" role="presentation">
@@ -225,11 +233,24 @@
             if (domainsTab.classList.contains('active')) {
                 showDomains();
             }
+            // Datandes: a mail-only account checks its mail records at once; while one is missing, a notice above the
+            // tabs leads to the DNS tab (the mailboxes receive nothing until the domain points here).
+            const pendingNotice = document.getElementById('cf-mail-pending');
+            if (pendingNotice) {
+                new MutationObserver(() => { pendingNotice.hidden = !domains.querySelector('[data-mail-pending]'); }).observe(domains, { childList: true, subtree: true });
+                pendingNotice.querySelector('button')?.addEventListener('click', () => bootstrap.Tab.getOrCreateInstance(domainsTab).show());
+                showDomains();
+            }
             // An account with several websites: the picker shows another one; "Check again" keeps it.
             let domainsWebsite = '';
             domains.addEventListener('click', (event) => {
                 if (event.target.closest('[data-domains-refresh]')) {
                     loadDomains(`refresh=1&website=${encodeURIComponent(domainsWebsite)}`);
+                }
+                // Datandes: the copy buttons of the mail records (their text in data-bf-copy).
+                const copy = event.target.closest('[data-bf-copy]');
+                if (copy) {
+                    navigator.clipboard?.writeText(copy.dataset.bfCopy).then(() => ClientFence.message({{ 'Copied'|trans|json_encode|raw }}, 'success'), (error) => ClientFence.message(error.message, 'error'));
                 }
             });
             domains.addEventListener('change', (event) => {

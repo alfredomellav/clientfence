@@ -600,10 +600,14 @@ final class Panel
         $website = $this->api->get($base);
         $website = is_array($website) ? $website : [];
         $domains = [];
+        $primaryId = '';
         $answer = $this->api->get("{$base}/domains");
         foreach (is_array($answer) ? ($answer['items'] ?? []) : [] as $domain) {
             if (is_array($domain) && !empty($domain['domain']) && in_array($domain['mappingKind'] ?? '', Mail::DOMAIN_KINDS, true)) {
                 $domains[] = ['domain' => strtolower((string) $domain['domain']), 'kind' => (string) $domain['mappingKind']];
+                if (($domain['mappingKind'] ?? '') === 'primary' && $primaryId === '') {
+                    $primaryId = (string) ($domain['domainId'] ?? '');
+                }
             }
         }
         usort($domains, static fn (array $a, array $b): int => [(int) ($b['kind'] === 'primary'), $a['domain']] <=> [(int) ($a['kind'] === 'primary'), $b['domain']]);
@@ -626,7 +630,58 @@ final class Panel
             'web_ips' => $ips($website['serverIps'] ?? [], $website['appServerIpv6'] ?? null),
             'mail_ips' => $ips($website['emailServerIps'] ?? [], $website['emailServerIpv6'] ?? null),
             'mail_host' => (string) ($website['emailServerName'] ?? ''),
+            'mail_records' => $primaryId === '' ? [] : $this->mailRecords($base . '/domains/' . rawurlencode($primaryId) . '/dns-zone'),
         ];
+    }
+
+    /**
+     * Datandes: the records of the primary domain's zone on the panel that mail needs (MX, SPF, DKIM, DMARC), so a
+     * client whose DNS is elsewhere (a .cl at NIC Chile, the website's host) can copy them there. Names are relative
+     * to the domain ('@' for the domain itself). None when the panel has no zone for it.
+     *
+     * @return list<array{type: string, name: string, value: string, priority: ?int}>
+     */
+    private function mailRecords(string $zonePath): array
+    {
+        try {
+            $zone = $this->api->get($zonePath);
+        } catch (\Throwable) {
+            return [];
+        }
+        $origin = rtrim(strtolower((string) (is_array($zone) ? ($zone['origin'] ?? '') : '')), '.');
+        $records = [];
+        foreach (is_array($zone) ? ($zone['records'] ?? []) : [] as $record) {
+            if (!is_array($record)) {
+                continue;
+            }
+            $type = strtoupper((string) ($record['kind'] ?? ''));
+            $name = rtrim(strtolower(trim((string) ($record['name'] ?? ''))), '.');
+            if ($origin !== '' && ($name === $origin || str_ends_with($name, '.' . $origin))) {
+                $name = $name === $origin ? '@' : substr($name, 0, -strlen('.' . $origin));
+            }
+            $name = $name === '' ? '@' : $name;
+            $value = trim((string) ($record['value'] ?? ''));
+            $text = trim($value, '"');
+            $priority = null;
+            $keep = match (true) {
+                $type === 'MX' && $name === '@' => true,
+                in_array($type, ['TXT', 'SPF'], true) && $name === '@' && str_starts_with(strtolower($text), 'v=spf1') => true,
+                $type === 'TXT' && str_contains($name, '_domainkey') => true,
+                $type === 'TXT' && $name === '_dmarc' => true,
+                default => false,
+            };
+            if (!$keep) {
+                continue;
+            }
+            if ($type === 'MX' && preg_match('/^(\d+)\s+(\S+)$/', $value, $m)) {
+                [$priority, $value] = [(int) $m[1], $m[2]];
+            }
+            $records[] = ['type' => $type === 'SPF' ? 'TXT' : $type, 'name' => $name, 'value' => $type === 'MX' ? rtrim($value, '.') : $text, 'priority' => $type === 'MX' ? ($priority ?? 10) : null];
+        }
+        $order = ['MX' => 0, 'TXT' => 1];
+        usort($records, static fn (array $a, array $b): int => [$order[$a['type']] ?? 2, (int) str_contains($a['name'], '_'), $a['name']] <=> [$order[$b['type']] ?? 2, (int) str_contains($b['name'], '_'), $b['name']]);
+
+        return $records;
     }
 
     /**

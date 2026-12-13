@@ -110,6 +110,15 @@ export default function initHostingDomain(root, money, rate, texts, onChange) {
     }
   });
   root.addEventListener('change', (event) => {
+    // Datandes: an own domain typed whole ("empresa.cl", "https://www.empresa.com/") goes to its two fields.
+    if (event.target.name === 'domain[owndomain_sld]') {
+      const typed = event.target.value.trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/[/?#].*$/, '').replace(/^www\./, '');
+      const dot = typed.indexOf('.');
+      if (dot > 0 && dot < typed.length - 1) {
+        event.target.value = typed.slice(0, dot);
+        field('owndomain_tld').value = typed.slice(dot);
+      }
+    }
     const name = /^domain\[(register|transfer)_tld\]$/.exec(event.target.name ?? '')?.[1];
     if (name) {
       reset(name);

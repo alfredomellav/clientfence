@@ -139,6 +139,17 @@ class Client extends \ClientFence\Api\AbstractApi
     }
 
     /**
+     * Datandes: what the client's hosting accounts are, for the menu and page names: `mail` when every one is a
+     * mail-only plan ("Email accounts"), else `hosting` ("Hosting accounts"). No panel calls.
+     */
+    public function section(): string
+    {
+        $accounts = $this->accounts();
+
+        return $accounts !== [] && array_filter($accounts, static fn (array $a): bool => in_array('usage', $a['features'] ?? [], true)) === [] ? 'mail' : 'hosting';
+    }
+
+    /**
      * What one of the client's hosting accounts uses, read live from its panel. Never fails: when the
      * panel cannot answer it returns `['error' => true]` (the reason goes to the log).
      */
@@ -249,6 +260,8 @@ class Client extends \ClientFence\Api\AbstractApi
                     'websites' => $m->clientfenceWebsites($a),
                     'domains' => Dns::check($site),
                     'expected' => ['web_ips' => $site['web_ips'], 'mail_ips' => $site['mail_ips'], 'mail_host' => $site['mail_host']],
+                    // Datandes: the mail records to copy to the DNS provider, each with its public DNS status.
+                    'mail_records' => ($site['domains'][0]['domain'] ?? '') === '' ? [] : Dns::records($site['domains'][0]['domain'], $site['mail_records'] ?? [], $site['mail_ips']),
                 ];
             });
         });

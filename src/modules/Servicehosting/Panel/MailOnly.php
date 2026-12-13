@@ -24,8 +24,9 @@ final class MailOnly
     public const CONFIG_MAIL_ONLY = 'mail_only';
     public const CONFIG_QUOTA_GB = 'mailbox_quota_gb';
 
-    /** The client features a mail-only order keeps (Panels::PANELS[...]['features'] and `login`). */
-    public const FEATURES = ['email'];
+    /** The client features a mail-only order keeps (Panels::PANELS[...]['features'] and `login`): its mailboxes and the
+     * "Mail DNS" tab (the records to add at the client's DNS provider and whether they are there). */
+    public const FEATURES = ['email', 'dns'];
 
     /** Enhance\Mail speaks decimal MB (1 MB = 1 000 000 bytes), so 1 GB = 1 000 MB. */
     public const MB_PER_GB = 1000;

@@ -35880,3 +35880,149 @@ msgstr "Instale la extensión bcmath de PHP y vuelva a intentarlo."
 #: src/modules/Clientfence/Pro.php
 msgid "Needed by Usage billing, which the install switches on with the other modules."
 msgstr "Se necesita para el módulo «Facturación por uso», que se activa durante la instalación junto con los demás módulos."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where your domain's DNS is managed (your web host, Cloudflare or the registrar). Keep your nameservers and your website as they are."
+msgstr "Agregue estos registros donde se administra el DNS de su dominio (su proveedor de sitio web, Cloudflare o el registrador). Mantenga sus nameservers y su sitio web como están."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "Valor distinto"
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_config.html.twig src/modules/Servicehosting/templates/admin/mod_servicehosting_manage.html.twig
+msgid "Email only"
+msgstr "Solo correo"
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_config.html.twig
+msgid "Email only products. Every mailbox a client makes gets this size, and the client cannot set more. How many mailboxes the account takes is the hosting plan's limit."
+msgstr "Productos de solo correo. Cada buzón que crea el cliente recibe este tamaño, y el cliente no puede fijar más. Cuántos buzones admite la cuenta lo define el límite del plan de alojamiento."
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_config.html.twig
+msgid "Enhance only. Clients see the Email tab of the account (mailboxes, passwords, forwarders, automatic replies, webmail) and no usage, server, DNS, backups or control panel sign-in. The website with the domain is still made on the panel: the mailboxes live on it."
+msgstr "Solo Enhance. Los clientes ven la pestaña Correo de la cuenta (buzones, contraseñas, reenvíos, respuestas automáticas, webmail) y no ven uso, servidor, DNS, copias de seguridad ni el acceso al panel de control. El sitio web con el dominio se crea igual en el panel: los buzones viven en él."
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_manage.html.twig
+msgid "Mailbox size"
+msgstr "Tamaño del buzón"
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_config.html.twig
+msgid "Mailbox size (GB)"
+msgstr "Tamaño del buzón (GB)"
+
+#: src/modules/Servicehosting/Panel/MailOnly.php
+msgid "Mailboxes on your plan are up to :size GB each."
+msgstr "Los buzones de su plan son de hasta :size GB cada uno."
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Mercado Pago did not answer :path: :error"
+msgstr "Mercado Pago no respondió :path: :error"
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Mercado Pago did not make the refund: :error"
+msgstr "Mercado Pago no hizo el reembolso: :error"
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Mercado Pago did not start the payment: :error"
+msgstr "Mercado Pago no inició el pago: :error"
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Mercado Pago does not take payments in :currency."
+msgstr "Mercado Pago no acepta pagos en :currency."
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Mercado Pago is not available right now. Please try again later."
+msgstr "Mercado Pago no está disponible en este momento. Inténtelo de nuevo más tarde."
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Mercado Pago notice is not signed with this secret signature"
+msgstr "El aviso de Mercado Pago no está firmado con esta firma secreta"
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Mercado Pago notice names no payment"
+msgstr "El aviso de Mercado Pago no indica ningún pago"
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Mercado Pago payment :id is in :currency, the invoice in :invoice"
+msgstr "El pago :id de Mercado Pago está en :currency y la factura en :invoice"
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Mercado Pago payment :id is not for a ClientFence invoice"
+msgstr "El pago :id de Mercado Pago no corresponde a una factura de ClientFence"
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Mercado Pago payment :id was not found: :error"
+msgstr "No se encontró el pago :id de Mercado Pago: :error"
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Mercado Pago refunds only its own payments."
+msgstr "Mercado Pago solo reembolsa sus propios pagos."
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Mercado Pago refused the access token: :error"
+msgstr "Mercado Pago rechazó el access token: :error"
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Mercado Pago: Your integrations, your application, Production credentials, Access Token (it starts with APP_USR-)."
+msgstr "Mercado Pago: Tus integraciones, tu aplicación, Credenciales de producción, Access Token (empieza con APP_USR-)."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Name \"@\" means the domain itself; some providers want it blank or the full domain."
+msgstr "El nombre \"@\" es el dominio mismo; algunos proveedores lo piden vacío o con el dominio completo."
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_manage.html.twig
+msgid "Not set: the client chooses"
+msgstr "Sin definir: el cliente elige"
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Pay with Mercado Pago"
+msgstr "Pagar con Mercado Pago"
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Payments on Mercado Pago's payment page (Checkout Pro), with the payment methods turned on for your Mercado Pago account: cards, bank transfer and others. The invoice must be in the currency of your Mercado Pago account (CLP for Chile)."
+msgstr "Pagos en la página de pago de Mercado Pago (Checkout Pro), con los medios de pago activos en su cuenta de Mercado Pago: tarjetas, transferencia bancaria y otros. La factura debe estar en la moneda de su cuenta de Mercado Pago (CLP para Chile)."
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Recommended. Mercado Pago: Your integrations, your application, Webhooks (not IPN), Secret signature. When set, notifications Mercado Pago sends without a valid signature are refused. Payments are always read back from Mercado Pago either way. Each payment page names its own notification address, so no URL needs to be set in the Webhooks form; if you set one there, add ?gateway_id=<the ID of this gateway> to it."
+msgstr "Recomendado. Mercado Pago: Tus integraciones, tu aplicación, Webhooks (no IPN), Firma secreta. Si se configura, se rechazan los avisos que Mercado Pago envíe sin una firma válida. De todos modos, los pagos siempre se vuelven a consultar en Mercado Pago. Cada página de pago indica su propia dirección de aviso, así que no hace falta poner una URL en el formulario de Webhooks; si pone una ahí, agréguele ?gateway_id=<el ID de esta pasarela>."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "See the records"
+msgstr "Ver los registros"
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Test access token:"
+msgstr "Access token de prueba:"
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "The access token of the test credentials of your application, or of a test seller account."
+msgstr "El access token de las credenciales de prueba de su aplicación, o de una cuenta de vendedor de prueba."
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Webhook secret signature:"
+msgstr "Firma secreta del webhook:"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Your domain has every mail record. Your email is ready."
+msgstr "Su dominio tiene todos los registros de correo. Su correo está listo."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Your email is not active yet."
+msgstr "Su correo aún no está activo."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
+msgid "Your email is not active yet: your domain needs the mail records."
+msgstr "Su correo aún no está activo: su dominio necesita los registros de correo."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "Your plan gives every mailbox :size; you can choose less."
+msgstr "Su plan da :size a cada buzón; puede elegir menos."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_order_form.html.twig
+msgid "Your website and nameservers stay as they are. After the order, your account shows the mail records to add where your DNS is managed."
+msgstr "Su sitio web y sus nameservers quedan como están. Después del pedido, su cuenta muestra los registros de correo que debe agregar donde se administra su DNS."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_config.html.twig
+msgid "Enhance only. Clients see the Email tab of the account (mailboxes, passwords, forwarders, automatic replies, webmail) and the Mail DNS tab (the records to add where their DNS is managed, and whether they are there), and no usage, server, backups or control panel sign-in. The website with the domain is still made on the panel: the mailboxes live on it."
+msgstr "Solo Enhance. Los clientes ven la pestaña Correo de la cuenta (buzones, contraseñas, reenvíos, respuestas automáticas, webmail) y la pestaña DNS de correo (los registros que deben agregar donde se administra su DNS, y si ya están), y no ven uso, servidor, copias de seguridad ni el acceso al panel de control. El sitio web con el dominio se crea igual en el panel: los buzones viven en él."

@@ -98,6 +98,45 @@ final class Dns
     }
 
     /**
+     * Datandes: whether each mail record of the panel's zone (Enhance\Panel::mailRecords()) is in public DNS for the
+     * domain: `ok` (there, as given), `different` (the name has a record of that kind, with another value: an older
+     * SPF, another DKIM key) or `missing`. An MX is `ok` when the domain's mail already reaches the server (mail()).
+     *
+     * @param list<array{type: string, name: string, value: string, priority: ?int}> $records
+     * @param list<string>                                                           $mailIps
+     *
+     * @return list<array{type: string, name: string, host: string, value: string, priority: ?int, status: string}>
+     */
+    public static function records(string $domain, array $records, array $mailIps): array
+    {
+        $mail = null;
+        $out = [];
+        foreach ($records as $record) {
+            $host = $record['name'] === '@' ? $domain : $record['name'] . '.' . $domain;
+            if ($record['type'] === 'MX') {
+                $mail ??= self::mail($domain, $mailIps);
+                $targets = $mail['hosts'];
+                $status = $mail['status'] === 'ok' || in_array(strtolower($record['value']), $targets, true) ? 'ok' : ($targets === [] ? 'missing' : 'different');
+            } else {
+                $want = self::txt($record['value']);
+                $have = array_map(static fn (array $r): string => self::txt(implode('', (array) ($r['entries'] ?? [$r['txt'] ?? '']))), self::lookup($host, DNS_TXT));
+                $prefix = strtolower((string) strtok($want, ' ;'));
+                $same = array_filter($have, static fn (string $t): bool => strtolower((string) strtok($t, ' ;')) === $prefix);
+                $status = in_array($want, $have, true) ? 'ok' : ($same === [] ? 'missing' : 'different');
+            }
+            $out[] = $record + ['host' => $host, 'status' => $status];
+        }
+
+        return $out;
+    }
+
+    /** A TXT value compared without its quotes, the joins of its pieces and repeated spaces. */
+    private static function txt(string $value): string
+    {
+        return trim((string) preg_replace('/\s+/', ' ', str_replace(['" "', '"'], ['', ''], $value)));
+    }
+
+    /**
      * @return list<string> the A and AAAA addresses of a name
      */
     private static function addresses(string $name): array

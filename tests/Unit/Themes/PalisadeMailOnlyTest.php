@@ -25,6 +25,11 @@ function mailOnlyClientApi(array $features): object
             return [['order_id' => 7, 'features' => $this->features]];
         }
 
+        public function servicehosting_section(): string
+        {
+            return in_array('usage', $this->features, true) ? 'hosting' : 'mail';
+        }
+
         public function servicehosting_server(array $data): array
         {
             return ['hostname' => 'live.example.net', 'ip' => '203.0.113.9'];
@@ -37,7 +42,7 @@ function mailOnlyClientApi(array $features): object
     };
 }
 
-const MAIL_ONLY_FEATURES = ['email'];
+const MAIL_ONLY_FEATURES = ['email', 'dns']; // Datandes: and the Mail DNS tab (Panel/MailOnly.php)
 const HOSTING_FEATURES = ['usage', 'server', 'email', 'dns', 'backups', 'login'];
 
 function mailOnlyAccountHtml(array $features): string
@@ -48,18 +53,19 @@ function mailOnlyAccountHtml(array $features): string
     ]);
 }
 
-test('the account page of a mail-only order has the Email tab alone and no control panel or website', function (): void {
+test('the account page of a mail-only order has the Email and Mail DNS tabs and no control panel or website', function (): void {
     $html = mailOnlyAccountHtml(MAIL_ONLY_FEATURES);
 
     expect($html)->toContain('data-bs-target="#clientfence-hosting-email"')
         ->toContain('class="nav-link active" data-bs-toggle="pill" data-bs-target="#clientfence-hosting-email"')
         ->toContain('<bdi class="d-block text-truncate" dir="ltr">example.com</bdi>')
+        ->toContain('aria-controls="clientfence-hosting-domains"')
+        ->toContain('Mail DNS')
+        ->toContain('id="cf-mail-pending" role="status" hidden')
         ->not->toContain('aria-controls="clientfence-hosting-overview"')
-        ->not->toContain('aria-controls="clientfence-hosting-domains"')
         ->not->toContain('aria-controls="clientfence-hosting-backups"')
         ->not->toContain('data-clientfence-panel-login="7"')
-        ->not->toContain('Visit website')
-        ->not->toContain('Mail DNS');
+        ->not->toContain('Visit website');
 });
 
 test('the account page of an ordinary hosting order keeps every tab and the control panel', function (): void {

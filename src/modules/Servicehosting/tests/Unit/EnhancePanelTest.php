@@ -431,3 +431,43 @@ test('a change sends an object, an empty object or a single value as its JSON bo
     'boolean' => [false, 'false'],
     'string' => ['activate', '"activate"'],
 ]);
+
+// Datandes: the primary domain's mail records (MX, SPF, DKIM, DMARC) for a client whose DNS is elsewhere.
+test('dnsSite gives the primary domain mail records from its zone, names relative to the domain', function (): void {
+    $requests = [];
+    $panel = enhancePanelFake([
+        '/api/orgs/O/websites/W' => ['emailServerName' => 'mail.panel.test', 'emailServerIps' => [['ip' => '203.0.113.5']]],
+        '/api/orgs/O/websites/W/domains' => [
+            ['domainId' => 'D2', 'domain' => 'alias.test', 'mappingKind' => 'alias'],
+            ['domainId' => 'D1', 'domain' => 'Empresa.cl', 'mappingKind' => 'primary'],
+        ],
+        '/api/orgs/O/websites/W/domains/D1/dns-zone' => ['origin' => 'empresa.cl.', 'records' => [
+            ['id' => '1', 'kind' => 'A', 'name' => '@', 'value' => '203.0.113.9', 'proxy' => false],
+            ['id' => '2', 'kind' => 'TXT', 'name' => '_dmarc.empresa.cl.', 'value' => '"v=DMARC1; p=none"', 'proxy' => false],
+            ['id' => '3', 'kind' => 'MX', 'name' => 'empresa.cl.', 'value' => '10 mail.panel.test.', 'proxy' => false],
+            ['id' => '4', 'kind' => 'TXT', 'name' => 'default._domainkey', 'value' => 'v=DKIM1; k=rsa; p=ABC', 'proxy' => false],
+            ['id' => '5', 'kind' => 'TXT', 'name' => '@', 'value' => 'v=spf1 a mx ~all', 'proxy' => false],
+            ['id' => '6', 'kind' => 'TXT', 'name' => '@', 'value' => 'google-site-verification=x', 'proxy' => false],
+        ]],
+    ], $requests);
+
+    $site = $panel->dnsSite('O', 'W');
+
+    expect($site['domains'][0]['domain'])->toBe('empresa.cl')
+        ->and($site['mail_records'])->toBe([
+            ['type' => 'MX', 'name' => '@', 'value' => 'mail.panel.test', 'priority' => 10],
+            ['type' => 'TXT', 'name' => '@', 'value' => 'v=spf1 a mx ~all', 'priority' => null],
+            ['type' => 'TXT', 'name' => '_dmarc', 'value' => 'v=DMARC1; p=none', 'priority' => null],
+            ['type' => 'TXT', 'name' => 'default._domainkey', 'value' => 'v=DKIM1; k=rsa; p=ABC', 'priority' => null],
+        ]);
+});
+
+test('dnsSite gives no mail records when the panel has no zone for the domain', function (): void {
+    $requests = [];
+    $panel = enhancePanelFake([
+        '/api/orgs/O/websites/W/domains' => [['domainId' => 'D1', 'domain' => 'empresa.cl', 'mappingKind' => 'primary']],
+        '/api/orgs/O/websites/W/domains/D1/dns-zone' => new MockResponse('{}', ['http_code' => 404]),
+    ], $requests);
+
+    expect($panel->dnsSite('O', 'W')['mail_records'])->toBe([]);
+});

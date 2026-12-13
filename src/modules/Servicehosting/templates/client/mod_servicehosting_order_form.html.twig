@@ -15,8 +15,8 @@
 {% set can_own = allow_own %}
 {% set can_subdomain = allow_subdomain and subdomain_base_domain %}
 
-{# The first available choice is the default one. #}
-{% set choices = {register: can_register ? 'Register'|trans : null, transfer: can_transfer ? 'Transfer'|trans : null, owndomain: can_own ? 'Own domain'|trans : null, subdomain: can_subdomain ? 'Free subdomain'|trans : null}|filter(v => v) %}
+{# The first available choice is the default one. Datandes: the client's own domain first (most already have a .cl). #}
+{% set choices = {owndomain: can_own ? 'Own domain'|trans : null, register: can_register ? 'Register'|trans : null, transfer: can_transfer ? 'Transfer'|trans : null, subdomain: can_subdomain ? 'Free subdomain'|trans : null}|filter(v => v) %}
 {% set default_action = choices|keys|first %}
 
 {% if choices %}
@@ -86,11 +86,20 @@
                     <input class="form-control" type="text" dir="ltr" id="cf-dc-own" name="domain[owndomain_sld]" autocomplete="off"
                            value="{{ request.owndomain_sld }}"
                            placeholder="{{ 'Your existing domain'|trans }}">
+                    {# Datandes: .cl first; the common endings as suggestions, any other can be typed (hosting-domain.js also splits "empresa.cl" typed whole). #}
                     <input class="form-control cf-dc-tld" type="text" name="domain[owndomain_tld]" dir="ltr" autocomplete="off"
-                           value="{{ request.owndomain_tld|default('.com') }}"
-                           placeholder=".com" aria-label="{{ 'Use your existing domain'|trans }}">
+                           value="{{ request.owndomain_tld|default('.cl') }}" list="cf-dc-own-tlds"
+                           placeholder=".cl" aria-label="{{ 'Use your existing domain'|trans }}">
+                    <datalist id="cf-dc-own-tlds">
+                        {% for t in ['.cl', '.com', '.net', '.org', '.info', '.co', '.io', '.lat', '.store', '.online'] %}<option value="{{ t }}"></option>{% endfor %}
+                    </datalist>
                 </div>
-                <p class="fs-7 text-muted mt-2 mb-0">{{ 'You will need to update your nameservers to point to our servers.'|trans }}</p>
+                {# Datandes: a mail-only plan keeps the client's nameservers (and website); only mail records are added. #}
+                {% if product.config.mail_only|default('0') == '1' %}
+                    <p class="fs-7 text-muted mt-2 mb-0">{{ 'Your website and nameservers stay as they are. After the order, your account shows the mail records to add where your DNS is managed.'|trans }}</p>
+                {% else %}
+                    <p class="fs-7 text-muted mt-2 mb-0">{{ 'You will need to update your nameservers to point to our servers.'|trans }}</p>
+                {% endif %}
             </div>
         {% endif %}
 

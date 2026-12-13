@@ -165,7 +165,8 @@ test('a hosting plan is ordered on the checkout with its domain section; a domai
         ->toContain('name="domain[register_years]"')
         ->toContain('name="domain[owndomain_sld]"')
         ->toContain('.example.net</span>')
-        ->toContain('name="domain[action]" value="register"')
+        ->toContain('name="domain[action]" value="owndomain"') // Datandes: the client's own domain first
+        ->toContain('value=".cl" list="cf-dc-own-tlds"')
         ->toContain('window.ClientFenceDomainCaptcha')
         ->not->toContain(' style=')
         ->and($html)->not->toContain('data-redirect=');

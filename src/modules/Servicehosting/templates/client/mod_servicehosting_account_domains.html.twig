@@ -46,6 +46,45 @@
         {% if dns.refresh_refused %}
             <div class="alert alert-warning m-3 mb-0">{{ 'Too many checks in a short time. This is the last result; try again later.'|trans }}</div>
         {% endif %}
+        {# Datandes: a mail-only account's records to add at the domain's DNS provider, from the panel's own zone, each
+           with whether public DNS has it yet (Panel/Dns.php records()). The client keeps their nameservers. #}
+        {% if mail_only and dns.mail_records|default([]) is not empty %}
+            {% set record_states = {
+                'ok': { 'label': 'Done'|trans, 'class': 'text-bg-success' },
+                'different': { 'label': 'Different value'|trans, 'class': 'text-bg-warning' },
+                'missing': { 'label': 'Missing'|trans, 'class': 'text-bg-danger' },
+            } %}
+            {% set pending = dns.mail_records|filter(r => r.status != 'ok')|length %}
+            <div class="clientfence-hosting-site">
+                {% if pending %}
+                    <div class="alert alert-warning mb-3" data-mail-pending>
+                        <strong>{{ 'Your email is not active yet.'|trans }}</strong>
+                        {{ 'Add these records where your domain\'s DNS is managed (your web host, Cloudflare or the registrar). Keep your nameservers and your website as they are.'|trans }}
+                    </div>
+                {% else %}
+                    <div class="alert alert-success mb-3">{{ 'Your domain has every mail record. Your email is ready.'|trans }}</div>
+                {% endif %}
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0 cf-mail-records">
+                        <thead><tr><th>{{ 'Type'|trans }}</th><th>{{ 'Name'|trans }}</th><th>{{ 'Value'|trans }}</th><th>{{ 'Status'|trans }}</th></tr></thead>
+                        <tbody>
+                        {% for r in dns.mail_records %}
+                            {% set st = record_states[r.status] %}
+                            <tr>
+                                <td><span class="badge text-bg-secondary">{{ r.type }}</span>{% if r.priority is not null %}<div class="small text-secondary text-nowrap">{{ 'Priority'|trans }} {{ r.priority }}</div>{% endif %}</td>
+                                <td><code dir="ltr">{{ r.name }}</code>
+                                    <button type="button" class="btn btn-link btn-sm p-0 ms-1" data-bf-copy="{{ r.name }}" aria-label="{{ 'Copy'|trans }} {{ r.name }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg></button></td>
+                                <td class="cf-mail-record-value"><code dir="ltr">{{ r.value }}</code>
+                                    <button type="button" class="btn btn-link btn-sm p-0 ms-1" data-bf-copy="{{ r.value }}" aria-label="{{ 'Copy'|trans }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg></button></td>
+                                <td><span class="badge {{ st.class }}">{{ st.label }}</span></td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="clientfence-dns-note mt-2">{{ 'Name "@" means the domain itself; some providers want it blank or the full domain.'|trans }}</p>
+            </div>
+        {% endif %}
         {% for item in dns.domains %}
             {% set web = web_states[item.web.status] %}
             {% set mail = mail_states[item.mail.status] %}

@@ -173,3 +173,32 @@ h4, h5, h6, .h4, .h5, .h6 { font-weight: 600; }
    Datandes "D" is the same blue and disappears, so the logo is shown in white there. The "Dark" and
    "Light" styles keep the coloured logo. */
 .auth-brand.is-brand img { filter: brightness(0) invert(1); }
+
+/* ---- Phones and tablets */
+/* iOS Safari zooms the whole page into a field whose text is under 16px (Palisade's are 15px): 16px fields keep the
+   page as it is, and pinch zoom still works. */
+@media (max-width: 991.98px) {
+  .form-control, .form-select, input[type="text"], input[type="email"], input[type="password"], input[type="tel"],
+  input[type="number"], input[type="search"], input[type="url"], select, textarea { font-size: 16px; }
+}
+@media (max-width: 575.98px) {
+  /* The domain choices in one row of three (Palisade puts two per row, the third alone under them). */
+  .cf-dc-choice .bf-seg-item { flex: 1 1 0; min-width: 0; padding-inline: .25rem; font-size: .875rem; line-height: 1.2; white-space: normal; text-align: center; }
+  .cf-dc-panel { padding: .75rem; }
+  /* A long placeholder ends in "…" instead of being cut mid-word. */
+  .cf-dc-input .form-control { text-overflow: ellipsis; }
+  /* The bottom pay bar: "Vence hoy" on one line beside the amount. */
+  .bf-paybar-due span { white-space: nowrap; }
+  /* The header: the logo keeps its size; "Registrarse" is on the sign-in page and the checkout itself creates the account. */
+  .bf-topbar-register { display: none; }
+}
+/* Narrow phones (iPhone SE): the header logo shrank to a few pixels beside the buttons; it shows only the "D" mark at
+   full height instead (the mark is the first 0.92 of the logo's height in width, uploaded PNG and theme SVG alike). */
+@media (max-width: 379.98px) {
+  .app-topbar .topbar-logo { flex: 0 0 auto; }
+  .app-topbar .topbar-logo img { height: 30px; width: 28px; max-width: none; object-fit: cover; object-position: left center; }
+}
+
+/* ---- Mail DNS tab of a mail-only account: a long DKIM key wraps instead of widening the table. */
+.cf-mail-records code { word-break: break-all; white-space: normal; }
+.cf-mail-records .cf-mail-record-value { min-width: 12rem; }

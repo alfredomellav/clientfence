@@ -91,11 +91,11 @@ test('the product config says whether it is email only and the mailbox size, in 
 test('a mail-only order offers the email feature only: no usage, server, DNS, backups or control panel sign-in', function (): void {
     $di = mailOnlyDi(MAIL_ONLY_PRODUCT);
 
-    expect(Panels::clientAccounts($di, 1)[0]['features'])->toBe(['email'])
-        ->and(Panels::orderFeatures($di, 7, 'enhance'))->toBe(['email'])
-        ->and(Panels::orderFeatures($di, 7, null))->toBe(['email'])
+    expect(Panels::clientAccounts($di, 1)[0]['features'])->toBe(['email', 'dns'])
+        ->and(Panels::orderFeatures($di, 7, 'enhance'))->toBe(['email', 'dns'])
+        ->and(Panels::orderFeatures($di, 7, null))->toBe(['email', 'dns'])
         ->and(Panels::forClientOrder($di, 7, 1, 'email')['panel'])->toBe('enhance');
-    foreach (['usage', 'server', 'dns', 'backups'] as $feature) {
+    foreach (['usage', 'server', 'backups'] as $feature) {
         expect(fn () => Panels::forClientOrder($di, 7, 1, $feature))->toThrow(InformationException::class, 'This hosting account does not offer this feature.');
     }
 
@@ -116,7 +116,7 @@ test('an extension can still narrow a mail-only order, never widen it', function
     $di = mailOnlyDi(MAIL_ONLY_PRODUCT);
     $di['events_manager'] = Mockery::mock()->shouldReceive('fire')->andReturn(['usage', 'login', 'dns'])->getMock();
 
-    expect(Panels::orderFeatures($di, 7, 'enhance'))->toBe([]);
+    expect(Panels::orderFeatures($di, 7, 'enhance'))->toBe(['dns']);
 });
 
 test('a client mailbox on a mail-only product gets the product size by default and never more', function (): void {
@@ -161,7 +161,7 @@ test('a mail-only product without a size narrows the features and leaves the siz
     $sizes = [];
     $di = mailOnlyDi(['mail_only' => '1'], mailOnlyMailboxes($sizes));
 
-    expect(Panels::orderFeatures($di, 7, 'enhance'))->toBe(['email'])
+    expect(Panels::orderFeatures($di, 7, 'enhance'))->toBe(['email', 'dns'])
         ->and(mailOnlyApi($di)->email_create(['order_id' => 7, 'domain_id' => 'd1', 'username' => 'ana', 'password' => 'Aa1!aaaaaaaa', 'quota_mb' => '50000']))->toBe(['address' => 'ana@example.com'])
         ->and($sizes)->toBe([50_000]);
 });
