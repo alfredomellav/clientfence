@@ -102,6 +102,17 @@
                     </table>
                 </div>
                 <p class="clientfence-dns-note mt-2">{{ 'Name "@" means the domain itself; some providers want it blank or the full domain.'|trans }}</p>
+                {# Datandes: the missing records as one file to import (Cloudflare: DNS, Records, Import and Export). #}
+                {% if dns.zone_file|default('') %}
+                    <div class="mt-3" data-cf-zone-file>
+                        <a class="btn btn-sm btn-outline-primary" download="{{ dns.domains|first.domain|default('dominio') }}-correo.txt" href="data:text/plain;charset=utf-8,{{ dns.zone_file|url_encode }}">
+                            <svg class="icon icon-sm" aria-hidden="true"><use href="#download"/></svg>
+                            {{ 'Download the missing records for Cloudflare'|trans }}
+                        </a>
+                        <p class="clientfence-dns-note mt-2 mb-0">{{ 'In Cloudflare, open your domain, go to DNS, Records, and import this file with Import and Export. Leave the proxy off for the imported records.'|trans }}
+                            {% if dns.mail_records|filter(r => r.status == 'different')|length %}{{ 'Records marked "Different value" are not in the file: edit them in Cloudflare and replace their value with the one shown here.'|trans }}{% endif %}</p>
+                    </div>
+                {% endif %}
             </div>
         {% endif %}
         {% for item in dns.domains %}

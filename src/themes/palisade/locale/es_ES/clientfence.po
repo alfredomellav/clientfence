@@ -36051,3 +36051,15 @@ msgstr "Tu dominio ya usa nuestros nameservers. Los registros pueden tardar unas
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
 msgid "Your website stays where it is. In Cloudflare, leave the proxy off (grey cloud) for the mail record."
 msgstr "Tu sitio web sigue donde está. En Cloudflare, deja el proxy desactivado (nube gris) en el registro mail."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Download the missing records for Cloudflare"
+msgstr "Descargar los registros que faltan para Cloudflare"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "In Cloudflare, open your domain, go to DNS, Records, and import this file with Import and Export. Leave the proxy off for the imported records."
+msgstr "En Cloudflare, abre tu dominio, entra a DNS, Records, e importa este archivo con Import and Export. Deja el proxy desactivado en los registros importados."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Records marked \"Different value\" are not in the file: edit them in Cloudflare and replace their value with the one shown here."
+msgstr "Los registros marcados con \"Valor distinto\" no van en el archivo: edítalos en Cloudflare y reemplaza su valor por el que aparece aquí."

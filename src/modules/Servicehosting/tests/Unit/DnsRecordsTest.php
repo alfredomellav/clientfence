@@ -61,3 +61,23 @@ test('nameservers say whether the domain already uses the panel ones', function 
     'mixed' => [['ns1.panel.test', 'ns.other.test'], false],
     'none' => [[], false],
 ]);
+
+test('the zone file holds only the missing records, with absolute names and a long DKIM split', function (): void {
+    $key = 'v=DKIM1; k=rsa; p=' . str_repeat('A', 380);
+    $zone = Dns::zoneFile('empresa.cl', [
+        ['type' => 'MX', 'name' => '@', 'host' => 'empresa.cl', 'value' => 'mail.panel.test', 'priority' => 10, 'status' => 'missing'],
+        ['type' => 'A', 'name' => 'mail', 'host' => 'mail.empresa.cl', 'value' => '203.0.113.5', 'priority' => null, 'status' => 'missing'],
+        ['type' => 'TXT', 'name' => '@', 'host' => 'empresa.cl', 'value' => 'v=spf1 a mx ~all', 'priority' => null, 'status' => 'different'],
+        ['type' => 'TXT', 'name' => '_dmarc', 'host' => '_dmarc.empresa.cl', 'value' => 'v=DMARC1; p=none', 'priority' => null, 'status' => 'ok'],
+        ['type' => 'TXT', 'name' => 'default._domainkey', 'host' => 'default._domainkey.empresa.cl', 'value' => $key, 'priority' => null, 'status' => 'missing'],
+    ]);
+
+    expect($zone)->toBe("; empresa.cl: mail records\n"
+        . "empresa.cl.\t3600\tIN\tMX\t10 mail.panel.test.\n"
+        . "mail.empresa.cl.\t3600\tIN\tA\t203.0.113.5\n"
+        . "default._domainkey.empresa.cl.\t3600\tIN\tTXT\t\"" . substr($key, 0, 255) . '" "' . substr($key, 255) . "\"\n");
+});
+
+test('no zone file when every record is there or only differs', function (): void {
+    expect(Dns::zoneFile('empresa.cl', [['type' => 'MX', 'name' => '@', 'host' => 'empresa.cl', 'value' => 'mail.panel.test', 'priority' => 10, 'status' => 'ok']]))->toBe('');
+});

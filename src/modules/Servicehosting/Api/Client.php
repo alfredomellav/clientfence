@@ -279,6 +279,11 @@ class Client extends \ClientFence\Api\AbstractApi
             });
         });
 
+        // Datandes: the missing mail records as a zone file to import at the DNS provider (Cloudflare).
+        if (!empty($result['mail_records'])) {
+            $result['zone_file'] = Dns::zoneFile((string) ($result['domains'][0]['domain'] ?? ''), $result['mail_records']);
+        }
+
         return $result + ['refresh_refused' => is_array($data) && !empty($data['refresh']) && !$refreshed];
     }
 

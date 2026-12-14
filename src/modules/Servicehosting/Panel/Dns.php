@@ -98,6 +98,34 @@ final class Dns
     }
 
     /**
+     * Datandes: the records public DNS lacks (records() status `missing`) as a BIND zone file, for a client whose DNS
+     * is elsewhere to import at once (Cloudflare: DNS, Records, Import). Names are absolute, so the file needs no
+     * $ORIGIN. A `different` record is left out: importing it would add a second SPF or DKIM next to the old one,
+     * which breaks both; the client edits those by hand. Empty when nothing is missing.
+     *
+     * @param list<array{type: string, name: string, host: string, value: string, priority: ?int, status: string}> $records
+     */
+    public static function zoneFile(string $domain, array $records): string
+    {
+        $lines = [];
+        foreach ($records as $record) {
+            if (($record['status'] ?? '') !== 'missing') {
+                continue;
+            }
+            $owner = rtrim($record['host'], '.') . '.';
+            $data = match ($record['type']) {
+                'MX' => ($record['priority'] ?? 10) . ' ' . rtrim($record['value'], '.') . '.',
+                // A TXT string holds at most 255 bytes; longer values (a DKIM key) are several strings, joined by DNS.
+                'TXT' => implode(' ', array_map(static fn (string $part): string => '"' . addcslashes($part, '"\\') . '"', str_split($record['value'], 255) ?: [''])),
+                default => $record['value'],
+            };
+            $lines[] = $owner . "\t3600\tIN\t" . $record['type'] . "\t" . $data;
+        }
+
+        return $lines === [] ? '' : '; ' . $domain . ": mail records\n" . implode("\n", $lines) . "\n";
+    }
+
+    /**
      * Datandes: whether each mail record of the panel's zone (Enhance\Panel::mailRecords()) is in public DNS for the
      * domain: `ok` (there, as given), `different` (the name has a record of that kind, with another value: an older
      * SPF, another DKIM key) or `missing`. An MX is `ok` when the domain's mail already reaches the server (mail()).
