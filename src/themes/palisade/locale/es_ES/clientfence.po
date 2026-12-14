@@ -36063,3 +36063,11 @@ msgstr "En Cloudflare, abre tu dominio, entra a DNS, Records, e importa este arc
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
 msgid "Records marked \"Different value\" are not in the file: edit them in Cloudflare and replace their value with the one shown here."
 msgstr "Los registros marcados con \"Valor distinto\" no van en el archivo: edítalos en Cloudflare y reemplaza su valor por el que aparece aquí."
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Payment methods shown to clients:"
+msgstr "Medios de pago que ven los clientes:"
+
+#: src/library/Payment/Adapter/MercadoPago.php
+msgid "Optional. The line under Mercado Pago on the invoice and checkout, e.g. \"Redcompra, credit and debit cards or Mercado Pago balance\". List only the payment methods your Mercado Pago account offers. Empty: \"Pay online with Mercado Pago.\""
+msgstr "Opcional. La línea bajo Mercado Pago en la factura y el carrito, por ejemplo \"Redcompra, tarjetas de crédito y débito o saldo de Mercado Pago\". Indique solo los medios de pago que ofrece su cuenta de Mercado Pago. Vacío: \"Pague en línea con Mercado Pago.\""

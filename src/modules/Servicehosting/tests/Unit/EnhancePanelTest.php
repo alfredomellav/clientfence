@@ -496,3 +496,14 @@ test('dnsSite turns DKIM on for the primary domain when the panel has it off', f
     expect($requests)->toContain('PUT /api/websites/W/domains/empresa.cl/email-auth')
         ->and($site['nameservers'])->toBe(['ns1.panel.test']);
 });
+
+test('every mailbox has webmail: without a one-time link it opens mail.<domain> with the address filled in', function (): void {
+    $http = new MockHttpClient(fn (string $method, string $url): MockResponse => new MockResponse(json_encode(['items' => [
+        ['address' => 'ana@empresa.cl', 'hasMailbox' => true, 'ssoAvailable' => false],
+        ['address' => 'reenvio@empresa.cl', 'hasMailbox' => false],
+    ]])));
+    $mail = new ClientFence\Mod\Servicehosting\Panel\Enhance\Mail(new Api($http, 'https://panel.test', 'token'), 'O', ['id' => 'W']);
+
+    expect(array_column($mail->list(), 'webmail'))->toBe([true, false])
+        ->and($mail->webmailUrl('ana@empresa.cl'))->toBe('https://mail.empresa.cl/?_user=ana%40empresa.cl');
+});

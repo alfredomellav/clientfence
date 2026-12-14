@@ -56,7 +56,8 @@ final class Mail implements Mailboxes
                 'quota_mb' => self::quota($email['quota']['total'] ?? null),
                 'forwarders' => (int) ($email['forwardersCount'] ?? 0),
                 'catch_all' => !empty($email['isCatchAll']),
-                'webmail' => !empty($email['hasMailbox']) && (!empty($email['ssoAvailable']) || $this->globalWebmail),
+                // Datandes: every mailbox has webmail; without a one-time link it opens Enhance's on mail.<domain> (webmailUrl()).
+                'webmail' => !empty($email['hasMailbox']),
                 'sso' => !empty($email['ssoAvailable']),
             ];
         }
@@ -185,11 +186,13 @@ final class Mail implements Mailboxes
             return 'https://' . $global . '/?_user=' . rawurlencode($account['address']);
         }
         // No global webmail domain in the panel: the one-time link, when the mailbox has one.
-        if (!$account['sso']) {
-            throw new \Server_Exception('Webmail is not available for this address.');
+        if ($account['sso']) {
+            return $this->api->location($this->path($account['address']) . '/sso');
         }
 
-        return $this->api->location($this->path($account['address']) . '/sso');
+        // Datandes: else Enhance's webmail of the address's own domain, with the address filled in; the client types
+        // the mailbox password. Enhance serves it on mail.<domain> once that name points to the mail server.
+        return 'https://mail.' . substr((string) strrchr($account['address'], '@'), 1) . '/?_user=' . rawurlencode($account['address']);
     }
 
     /**

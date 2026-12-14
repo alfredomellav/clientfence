@@ -11,7 +11,7 @@
         {% if not m.manual %}
             {% set note = context == 'wallet'
                 ? 'Added to your balance as soon as :name confirms.'|trans({ ':name': m.title|trans })
-                : (m.code == 'PayPalEmail' ? 'Pay online with PayPal or a card.'|trans : 'Pay online with :name.'|trans({ ':name': m.title|trans })) %}
+                : (m.note|default(null) ?: (m.code == 'PayPalEmail' ? 'Pay online with PayPal or a card.'|trans : 'Pay online with :name.'|trans({ ':name': m.title|trans }))) %}
         {% elseif m.converts %}
             {% set note = context == 'wallet'
                 ? 'Converted at today’s rate. Added after we confirm.'|trans

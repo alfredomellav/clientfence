@@ -195,3 +195,9 @@ test('an adapter with its own card icon shows it instead of the letters; others 
     expect(Receipts::markLogo($di, Payment_Adapter_MercadoPago::class))->toEndWith('/public/gateways/mercadopago.svg')
         ->and(Receipts::markLogo($di, Payment_Adapter_Custom::class))->toBeNull();
 });
+
+test('a gateway can name the payment methods clients see under its name, as plain text', function (): void {
+    expect(Receipts::clientNote(json_encode(['client_note' => "  Redcompra, <b>crédito</b>\n y débito "])))->toBe('Redcompra, crédito y débito')
+        ->and(Receipts::clientNote('{}'))->toBeNull()
+        ->and(Receipts::clientNote('not json'))->toBeNull();
+});
