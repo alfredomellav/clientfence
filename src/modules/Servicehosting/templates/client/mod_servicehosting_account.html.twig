@@ -8,7 +8,7 @@
    that it is the client's); a tab and the Control panel button show only when the order offers their feature
    (`account.features`), and the first tab shown opens. #}
 {% extends "layout_default.html.twig" %}
-{% set active_menu = 'hosting' %}
+{% set active_menu = 'usage' in account.features ? 'hosting' : 'hosting-mail' %}
 
 {% import "macro_functions.html.twig" as mf %}
 
@@ -18,7 +18,7 @@
 
 {% block body_class %}clientfence-hosting{% endblock %}
 {% block breadcrumb %}
-    <li class="breadcrumb-item"><a href="{{ 'hosting'|url }}">{{ client.servicehosting_section == 'mail' ? 'Email accounts'|trans : 'Hosting accounts'|trans }}</a></li>
+    <li class="breadcrumb-item"><a href="{{ 'hosting'|url({ kind: 'usage' in account.features ? 'hosting' : 'mail' }) }}">{{ 'usage' in account.features ? 'Hosting accounts'|trans : 'Email accounts'|trans }}</a></li>
     <li class="breadcrumb-item active" aria-current="page"><bdi>{{ name }}</bdi></li>
 {% endblock %}
 
@@ -29,7 +29,7 @@
 
 {% block content %}
 {# ClientFence core patch: a Back link to the list this page belongs to. #}
-<a class="bf-linkbtn" href="{{ 'hosting'|url }}"><span class="flip-rtl d-inline-block" aria-hidden="true">←</span> {{ 'Back'|trans }}</a>
+<a class="bf-linkbtn" href="{{ 'hosting'|url({ kind: 'usage' in account.features ? 'hosting' : 'mail' }) }}"><span class="flip-rtl d-inline-block" aria-hidden="true">←</span> {{ 'Back'|trans }}</a>
 {# ClientFence core patch: the account reads first like the service page: name, status and plan, the next renewal as a pill (amber within 14 days), then the actions (CF-135 redesign). #}
 <div class="clientfence-hosting-hero cf-svc-hero card mb-4">
     <div class="card-body">
@@ -237,7 +237,19 @@
             // tabs leads to the DNS tab (the mailboxes receive nothing until the domain points here).
             const pendingNotice = document.getElementById('cf-mail-pending');
             if (pendingNotice) {
-                new MutationObserver(() => { pendingNotice.hidden = !domains.querySelector('[data-mail-pending]'); }).observe(domains, { childList: true, subtree: true });
+                // While records are missing, the Mail DNS tab opens by itself the first time they are found (not after
+                // the client picked a tab).
+                let tabPicked = false;
+                let opened = false;
+                document.querySelectorAll('.clientfence-hosting-tabs [data-bs-toggle="pill"]').forEach((tab) => tab.addEventListener('click', () => { tabPicked = true; }));
+                new MutationObserver(() => {
+                    const pending = !!domains.querySelector('[data-mail-pending]');
+                    pendingNotice.hidden = !pending;
+                    if (pending && !opened && !tabPicked) {
+                        opened = true;
+                        bootstrap.Tab.getOrCreateInstance(domainsTab).show();
+                    }
+                }).observe(domains, { childList: true, subtree: true });
                 pendingNotice.querySelector('button')?.addEventListener('click', () => bootstrap.Tab.getOrCreateInstance(domainsTab).show());
                 showDomains();
             }

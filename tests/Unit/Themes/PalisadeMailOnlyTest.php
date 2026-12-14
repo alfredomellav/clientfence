@@ -25,9 +25,9 @@ function mailOnlyClientApi(array $features): object
             return [['order_id' => 7, 'features' => $this->features]];
         }
 
-        public function servicehosting_section(): string
+        public function servicehosting_sections(): array
         {
-            return in_array('usage', $this->features, true) ? 'hosting' : 'mail';
+            return ['mail' => !in_array('usage', $this->features, true), 'hosting' => in_array('usage', $this->features, true)];
         }
 
         public function servicehosting_server(array $data): array
@@ -146,4 +146,15 @@ test('the staff order page says the product is email only and the mailbox size',
 
     $hosting = $renderer->renderTemplate($template, ['order' => ['id' => 7, 'status' => 'active'], 'service' => $service + ['mail_only' => false, 'mailbox_quota_mb' => null]]);
     expect($hosting)->not->toContain('Email only')->not->toContain('Mailbox size');
+});
+
+// Datandes: the account list shows one kind at a time; the menu names it.
+test('the account list shows the mail-only accounts under Email accounts', function (): void {
+    $render = fn (array $features): string => (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Servicehosting/templates/client/mod_servicehosting_accounts.html.twig', [
+        'accounts' => [['order_id' => 7, 'title' => 'Correo Equipo', 'domain' => 'example.com', 'plan' => 'Correo Equipo', 'status' => 'active', 'expires_at' => null, 'email' => true, 'features' => $features]],
+        'client' => mailOnlyClientApi($features),
+    ]);
+
+    expect($render(MAIL_ONLY_FEATURES))->toContain('<h1>Email accounts</h1>')->toContain('example.com')
+        ->and($render(HOSTING_FEATURES))->toContain('<h1>Hosting accounts</h1>')->toContain('example.com');
 });

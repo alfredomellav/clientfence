@@ -139,14 +139,25 @@ class Client extends \ClientFence\Api\AbstractApi
     }
 
     /**
-     * Datandes: what the client's hosting accounts are, for the menu and page names: `mail` when every one is a
-     * mail-only plan ("Email accounts"), else `hosting` ("Hosting accounts"). No panel calls.
+     * Datandes: which kinds of account the client has, for the menu (one entry each, only when the client has one):
+     * `mail` mail-only plans ("Email accounts"), `hosting` the others ("Hosting accounts"). No panel calls.
+     *
+     * @return array{mail: bool, hosting: bool}
      */
-    public function section(): string
+    public function sections(): array
     {
-        $accounts = $this->accounts();
+        $kinds = ['mail' => false, 'hosting' => false];
+        foreach ($this->accounts() as $account) {
+            $kinds[self::kindOf($account)] = true;
+        }
 
-        return $accounts !== [] && array_filter($accounts, static fn (array $a): bool => in_array('usage', $a['features'] ?? [], true)) === [] ? 'mail' : 'hosting';
+        return $kinds;
+    }
+
+    /** Datandes: `mail` for a mail-only account (no usage feature, Panel/MailOnly.php), else `hosting`. */
+    public static function kindOf(array $account): string
+    {
+        return in_array('usage', $account['features'] ?? [], true) ? 'hosting' : 'mail';
     }
 
     /**

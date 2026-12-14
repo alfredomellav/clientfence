@@ -3,20 +3,26 @@
    Styles: .clientfence-hosting-* in the Palisade theme (src/themes/palisade/assets/src/scss/palisade.scss);
    other themes show it with Bootstrap's own styles. #}
 {% extends "layout_default.html.twig" %}
-{% set active_menu = 'hosting' %}
+{# Datandes: ?kind=mail lists the mail-only accounts ("Email accounts"), ?kind=hosting the others; without it, the
+   kind the client has (hosting first). #}
+{% set kinds = client.servicehosting_sections %}
+{% set kind = request.kind|default('') in ['mail', 'hosting'] ? request.kind : (kinds.hosting or not kinds.mail ? 'hosting' : 'mail') %}
+{% set accounts = accounts|filter(a => ('usage' in a.features ? 'hosting' : 'mail') == kind) %}
+{% set page_title = kind == 'mail' ? 'Email accounts'|trans : 'Hosting accounts'|trans %}
+{% set active_menu = kind == 'mail' ? 'hosting-mail' : 'hosting' %}
 
 {% import "macro_functions.html.twig" as mf %}
 
-{% block meta_title %}{{ client.servicehosting_section == 'mail' ? 'Email accounts'|trans : 'Hosting accounts'|trans }}{% endblock %}
-{% block page_header %}{{ client.servicehosting_section == 'mail' ? 'Email accounts'|trans : 'Hosting accounts'|trans }}{% endblock %}
+{% block meta_title %}{{ page_title }}{% endblock %}
+{% block page_header %}{{ page_title }}{% endblock %}
 
 {% block body_class %}clientfence-hosting{% endblock %}
-{% block breadcrumb %}<li class="breadcrumb-item active" aria-current="page">{{ client.servicehosting_section == 'mail' ? 'Email accounts'|trans : 'Hosting accounts'|trans }}</li>{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active" aria-current="page">{{ page_title }}</li>{% endblock %}
 
 {% block content %}
 {# ClientFence core patch: no filler subtitle; an empty list says how to get an account; the cards glow on hover (CF-135 redesign). #}
 <div class="page-heading">
-    <h1>{{ client.servicehosting_section == 'mail' ? 'Email accounts'|trans : 'Hosting accounts'|trans }}</h1>
+    <h1>{{ page_title }}</h1>
 </div>
 
 {% if accounts is empty %}

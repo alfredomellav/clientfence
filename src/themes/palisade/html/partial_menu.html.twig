@@ -25,9 +25,15 @@
     {% set guest_tickets = outside_support is not empty %}
 {% endif %}
 {% if guest.servicehosting_panel_on %}
-    {# Datandes: a client whose accounts are all mail-only plans sees "Email accounts" (Servicehosting Api\Client::section()). #}
-    {% set hosting_mail = client and client.servicehosting_section == 'mail' %}
-    {% set menu = menu|merge([{ key: 'hosting', url: 'hosting'|url, icon: hosting_mail ? 'mail' : 'world', label: hosting_mail ? 'Email accounts'|trans : 'Hosting accounts'|trans }]) %}
+    {# Datandes: "Email accounts" for the client's mail-only plans and "Hosting accounts" for the rest, each only when the
+       client has one (Servicehosting Api\Client::sections()); a visitor sees neither. #}
+    {% set hosting_kinds = client ? client.servicehosting_sections : { mail: false, hosting: false } %}
+    {% if hosting_kinds.mail %}
+        {% set menu = menu|merge([{ key: 'hosting-mail', url: 'hosting'|url({ kind: 'mail' }), icon: 'mail', label: 'Email accounts'|trans }]) %}
+    {% endif %}
+    {% if hosting_kinds.hosting %}
+        {% set menu = menu|merge([{ key: 'hosting', url: 'hosting'|url({ kind: 'hosting' }), icon: 'world', label: 'Hosting accounts'|trans }]) %}
+    {% endif %}
 {% endif %}
 {% if guest.clientfence_store_open %}
     {% set menu = menu|merge([{ key: 'order', url: 'order'|url, icon: 'shopping-cart', label: 'Store'|trans, setting: 'side_menu_order' }]) %}
@@ -77,7 +83,7 @@
 {% elseif clientfence_user|default(null) %}
     {# An authorized user (ClientFence) sees only what the user's permissions open. #}
     {# Profile is the user's own (/profile); the account's details are in the top bar menu. #}
-    {% set needs = { services: 'products', domains: 'domains', invoices: 'invoices', support: 'tickets', hosting: 'products', order: 'orders', payments: 'invoices', emails: 'emails', affiliates: 'affiliates' } %}
+    {% set needs = { services: 'products', domains: 'domains', invoices: 'invoices', support: 'tickets', hosting: 'products', 'hosting-mail': 'products', order: 'orders', payments: 'invoices', emails: 'emails', affiliates: 'affiliates' } %}
     {% set menu = menu|filter(item => needs[item.key] is not defined or needs[item.key] in clientfence_user.permissions)|map(item => item.key == 'profile' ? item|merge({ url: 'profile'|url, label: 'My profile'|trans }) : item) %}
 {% endif %}
 {% if guest.extension_is_on({ mod: 'custompages' }) %}
