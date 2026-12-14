@@ -630,8 +630,71 @@ final class Panel
             'web_ips' => $ips($website['serverIps'] ?? [], $website['appServerIpv6'] ?? null),
             'mail_ips' => $ips($website['emailServerIps'] ?? [], $website['emailServerIpv6'] ?? null),
             'mail_host' => (string) ($website['emailServerName'] ?? ''),
-            'mail_records' => $primaryId === '' ? [] : $this->mailRecords($base . '/domains/' . rawurlencode($primaryId) . '/dns-zone'),
-        ];
+        ] + $this->mailZone($base, $websiteId, $primaryId, $domains[0]['domain'] ?? '');
+    }
+
+    /**
+     * Datandes: what a client needs to point the primary domain's mail here, read from the panel (nothing
+     * hardcoded): the zone's nameservers (option 1, move the whole DNS) and the mail records (option 2, copy them
+     * to Cloudflare or the current provider). Turns DKIM on first when the panel has it off for the domain, so the
+     * zone carries its key.
+     *
+     * @return array{mail_records: list<array{type: string, name: string, value: string, priority: ?int}>, nameservers: list<string>}
+     */
+    private function mailZone(string $base, string $websiteId, string $primaryId, string $domain): array
+    {
+        if ($primaryId === '') {
+            return ['mail_records' => [], 'nameservers' => []];
+        }
+        if ($domain !== '') {
+            $this->ensureDkim($websiteId, $domain);
+        }
+        try {
+            $zone = $this->api->get($base . '/domains/' . rawurlencode($primaryId) . '/dns-zone');
+        } catch (\Throwable) {
+            return ['mail_records' => [], 'nameservers' => []];
+        }
+        $zone = is_array($zone) ? $zone : [];
+
+        return ['mail_records' => self::mailRecords($zone), 'nameservers' => self::nameservers($zone)];
+    }
+
+    /** Datandes: Enhance leaves DKIM off per domain; without it the zone has no key and mail lands in spam. */
+    private function ensureDkim(string $websiteId, string $domain): void
+    {
+        $path = '/websites/' . rawurlencode($websiteId) . '/domains/' . rawurlencode($domain) . '/email-auth';
+        try {
+            $auth = $this->api->get($path);
+            if (is_array($auth) && array_key_exists('dkim', $auth) && $auth['dkim'] === false) {
+                $this->api->put($path, ['dkim' => true]);
+            }
+        } catch (\Throwable) {
+            // Not fatal: the records are shown without DKIM.
+        }
+    }
+
+    /**
+     * The zone's own nameservers: its NS records at the apex, else the SOA's primary.
+     *
+     * @return list<string>
+     */
+    public static function nameservers(array $zone): array
+    {
+        $origin = rtrim(strtolower((string) ($zone['origin'] ?? '')), '.');
+        $out = [];
+        foreach ($zone['records'] ?? [] as $record) {
+            $name = rtrim(strtolower(trim((string) (is_array($record) ? ($record['name'] ?? '') : ''))), '.');
+            if (is_array($record) && strtoupper((string) ($record['kind'] ?? '')) === 'NS' && in_array($name, ['', '@', $origin], true)) {
+                $out[] = rtrim(strtolower(trim((string) ($record['value'] ?? ''))), '.');
+            }
+        }
+        if ($out === [] && !empty($zone['soa']['nameServer'])) {
+            $out[] = rtrim(strtolower((string) $zone['soa']['nameServer']), '.');
+        }
+        $out = array_values(array_unique(array_filter($out)));
+        sort($out);
+
+        return $out;
     }
 
     /**
@@ -641,16 +704,17 @@ final class Panel
      *
      * @return list<array{type: string, name: string, value: string, priority: ?int}>
      */
-    private function mailRecords(string $zonePath): array
+    public static function mailRecords(array $zone): array
     {
-        try {
-            $zone = $this->api->get($zonePath);
-        } catch (\Throwable) {
-            return [];
-        }
-        $origin = rtrim(strtolower((string) (is_array($zone) ? ($zone['origin'] ?? '') : '')), '.');
+        $origin = rtrim(strtolower((string) ($zone['origin'] ?? '')), '.');
         $records = [];
-        foreach (is_array($zone) ? ($zone['records'] ?? []) : [] as $record) {
+        $hosts = [];
+        foreach ($zone['records'] ?? [] as $record) {
+            if (is_array($record) && strtoupper((string) ($record['kind'] ?? '')) === 'MX' && preg_match('/(\S+?)\.?$/', trim((string) ($record['value'] ?? '')), $m)) {
+                $hosts[] = strtolower($m[1]);
+            }
+        }
+        foreach ($zone['records'] ?? [] as $record) {
             if (!is_array($record)) {
                 continue;
             }
@@ -668,6 +732,8 @@ final class Panel
                 in_array($type, ['TXT', 'SPF'], true) && $name === '@' && str_starts_with(strtolower($text), 'v=spf1') => true,
                 $type === 'TXT' && str_contains($name, '_domainkey') => true,
                 $type === 'TXT' && $name === '_dmarc' => true,
+                // The mail host inside the domain (mail.example.cl): it must resolve here for its SSL certificate.
+                in_array($type, ['A', 'AAAA'], true) && $name !== '@' && in_array($name . '.' . $origin, $hosts, true) => true,
                 default => false,
             };
             if (!$keep) {
@@ -678,7 +744,7 @@ final class Panel
             }
             $records[] = ['type' => $type === 'SPF' ? 'TXT' : $type, 'name' => $name, 'value' => $type === 'MX' ? rtrim($value, '.') : $text, 'priority' => $type === 'MX' ? ($priority ?? 10) : null];
         }
-        $order = ['MX' => 0, 'TXT' => 1];
+        $order = ['MX' => 0, 'A' => 1, 'AAAA' => 1, 'TXT' => 2];
         usort($records, static fn (array $a, array $b): int => [$order[$a['type']] ?? 2, (int) str_contains($a['name'], '_'), $a['name']] <=> [$order[$b['type']] ?? 2, (int) str_contains($b['name'], '_'), $b['name']]);
 
         return $records;

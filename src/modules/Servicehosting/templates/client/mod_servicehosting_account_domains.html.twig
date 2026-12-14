@@ -55,14 +55,33 @@
                 'missing': { 'label': 'Missing'|trans, 'class': 'text-bg-danger' },
             } %}
             {% set pending = dns.mail_records|filter(r => r.status != 'ok')|length %}
+            {% set ns = dns.nameservers|default(null) %}
             <div class="clientfence-hosting-site">
-                {% if pending %}
+                {% if pending and not (ns and ns.ok) %}
                     <div class="alert alert-warning mb-3" data-mail-pending>
                         <strong>{{ 'Your email is not active yet.'|trans }}</strong>
-                        {{ 'Add these records where your domain\'s DNS is managed (your web host, Cloudflare or the registrar). Keep your nameservers and your website as they are.'|trans }}
+                        {{ ns ? 'Choose one of these two options.'|trans : 'Add these records where your domain\'s DNS is managed (your web host, Cloudflare or the registrar). Keep your nameservers and your website as they are.'|trans }}
                     </div>
+                {% elseif pending %}
+                    <div class="alert alert-info mb-3">{{ 'Your domain already uses our nameservers. The records can take a few hours to show everywhere.'|trans }}</div>
                 {% else %}
                     <div class="alert alert-success mb-3">{{ 'Your domain has every mail record. Your email is ready.'|trans }}</div>
+                {% endif %}
+                {% if ns %}
+                    <h3 class="h6 mb-1">{{ 'Option 1: point your domain to our nameservers'|trans }}</h3>
+                    <p class="clientfence-dns-note mb-2">{{ 'At the registrar (NIC Chile for .cl). Everything is set up for you, but your website\'s records would then be managed here too: use it only if you have no website elsewhere.'|trans }}</p>
+                    <ul class="list-unstyled mb-2" data-cf-nameservers>
+                        {% for host in ns.expected %}
+                            <li><code dir="ltr">{{ host }}</code>
+                                <button type="button" class="btn btn-link btn-sm p-0 ms-1" data-bf-copy="{{ host }}" aria-label="{{ 'Copy'|trans }} {{ host }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg></button></li>
+                        {% endfor %}
+                    </ul>
+                    <p class="clientfence-dns-note">
+                        {% if ns.ok %}<span class="badge text-bg-success">{{ 'Done'|trans }}</span>
+                        {% else %}{{ 'Now:'|trans }} <bdi dir="ltr">{{ ns.current ? ns.current|join(', ') : '—' }}</bdi>{% endif %}
+                    </p>
+                    <h3 class="h6 mt-3 mb-1">{{ 'Option 2: keep your DNS (Cloudflare or another provider) and add these records'|trans }}</h3>
+                    <p class="clientfence-dns-note mb-2">{{ 'Your website stays where it is. In Cloudflare, leave the proxy off (grey cloud) for the mail record.'|trans }}</p>
                 {% endif %}
                 <div class="table-responsive">
                     <table class="table table-sm align-middle mb-0 cf-mail-records">

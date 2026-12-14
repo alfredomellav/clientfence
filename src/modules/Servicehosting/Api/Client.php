@@ -273,6 +273,8 @@ class Client extends \ClientFence\Api\AbstractApi
                     'expected' => ['web_ips' => $site['web_ips'], 'mail_ips' => $site['mail_ips'], 'mail_host' => $site['mail_host']],
                     // Datandes: the mail records to copy to the DNS provider, each with its public DNS status.
                     'mail_records' => ($site['domains'][0]['domain'] ?? '') === '' ? [] : Dns::records($site['domains'][0]['domain'], $site['mail_records'] ?? [], $site['mail_ips']),
+                    // Datandes: the panel zone's nameservers (option 1: point the domain to them) and the ones in use.
+                    'nameservers' => ($site['domains'][0]['domain'] ?? '') === '' || empty($site['nameservers']) ? null : Dns::nameservers($site['domains'][0]['domain'], $site['nameservers']),
                 ];
             });
         });

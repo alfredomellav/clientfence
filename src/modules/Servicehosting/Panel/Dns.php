@@ -117,6 +117,9 @@ final class Dns
                 $mail ??= self::mail($domain, $mailIps);
                 $targets = $mail['hosts'];
                 $status = $mail['status'] === 'ok' || in_array(strtolower($record['value']), $targets, true) ? 'ok' : ($targets === [] ? 'missing' : 'different');
+            } elseif (in_array($record['type'], ['A', 'AAAA'], true)) {
+                $now = self::addresses($host);
+                $status = in_array($record['value'], $now, true) ? 'ok' : ($now === [] ? 'missing' : 'different');
             } else {
                 $want = self::txt($record['value']);
                 $have = array_map(static fn (array $r): string => self::txt(implode('', (array) ($r['entries'] ?? [$r['txt'] ?? '']))), self::lookup($host, DNS_TXT));
@@ -128,6 +131,27 @@ final class Dns
         }
 
         return $out;
+    }
+
+    /**
+     * Datandes: the nameservers a domain uses now in public DNS, and whether they are the panel's own.
+     *
+     * @param list<string> $expected the panel zone's nameservers
+     *
+     * @return array{expected: list<string>, current: list<string>, ok: bool}
+     */
+    public static function nameservers(string $domain, array $expected): array
+    {
+        $current = [];
+        foreach (self::lookup($domain, DNS_NS) as $record) {
+            if (!empty($record['target'])) {
+                $current[] = rtrim(strtolower((string) $record['target']), '.');
+            }
+        }
+        $current = array_values(array_unique($current));
+        sort($current);
+
+        return ['expected' => $expected, 'current' => $current, 'ok' => $expected !== [] && $current !== [] && array_diff($current, $expected) === []];
     }
 
     /** A TXT value compared without its quotes, the joins of its pieces and repeated spaces. */

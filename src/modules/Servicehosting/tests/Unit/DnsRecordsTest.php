@@ -38,3 +38,26 @@ test('an MX is ok when the domain mail already reaches the server', function ():
 
     expect(Dns::records('empresa.cl', [['type' => 'MX', 'name' => '@', 'value' => 'mail.panel.test', 'priority' => 10]], ['203.0.113.5'])[0]['status'])->toBe('ok');
 });
+
+test('the mail host A record is ok, different or missing in public DNS', function (string $now, string $status): void {
+    Dns::$resolver = static fn (string $name, int $type): array => $name === 'mail.empresa.cl' && $type === DNS_A && $now !== '' ? [['ip' => $now]] : [];
+
+    expect(Dns::records('empresa.cl', [['type' => 'A', 'name' => 'mail', 'value' => '203.0.113.5', 'priority' => null]], [])[0]['status'])->toBe($status);
+})->with([
+    'points here' => ['203.0.113.5', 'ok'],
+    'points elsewhere' => ['198.51.100.1', 'different'],
+    'no address' => ['', 'missing'],
+]);
+
+test('nameservers say whether the domain already uses the panel ones', function (array $now, bool $ok): void {
+    Dns::$resolver = static fn (string $name, int $type): array => $type === DNS_NS ? array_map(static fn (string $t): array => ['target' => $t], $now) : [];
+
+    $ns = Dns::nameservers('empresa.cl', ['ns1.panel.test', 'ns2.panel.test']);
+
+    expect($ns['ok'])->toBe($ok)->and($ns['expected'])->toBe(['ns1.panel.test', 'ns2.panel.test']);
+})->with([
+    'the panel ones' => [['NS2.panel.test.', 'ns1.panel.test'], true],
+    'cloudflare' => [['ana.ns.cloudflare.com', 'bob.ns.cloudflare.com'], false],
+    'mixed' => [['ns1.panel.test', 'ns.other.test'], false],
+    'none' => [[], false],
+]);

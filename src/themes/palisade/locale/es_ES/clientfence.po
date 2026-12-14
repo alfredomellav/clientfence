@@ -36026,3 +36026,28 @@ msgstr "Su sitio web y sus nameservers quedan como están. Después del pedido, 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_config.html.twig
 msgid "Enhance only. Clients see the Email tab of the account (mailboxes, passwords, forwarders, automatic replies, webmail) and the Mail DNS tab (the records to add where their DNS is managed, and whether they are there), and no usage, server, backups or control panel sign-in. The website with the domain is still made on the panel: the mailboxes live on it."
 msgstr "Solo Enhance. Los clientes ven la pestaña Correo de la cuenta (buzones, contraseñas, reenvíos, respuestas automáticas, webmail) y la pestaña DNS de correo (los registros que deben agregar donde se administra su DNS, y si ya están), y no ven uso, servidor, copias de seguridad ni el acceso al panel de control. El sitio web con el dominio se crea igual en el panel: los buzones viven en él."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "At the registrar (NIC Chile for .cl). Everything is set up for you, but your website's records would then be managed here too: use it only if you have no website elsewhere."
+msgstr "En el registrador (NIC Chile para .cl). Todo queda configurado automáticamente, pero los registros de tu sitio web también pasarían a administrarse aquí: úsala solo si no tienes un sitio web en otro lugar."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Choose one of these two options."
+msgstr "Elige una de estas dos opciones."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Option 1: point your domain to our nameservers"
+msgstr "Opción 1: apunta tu dominio a nuestros nameservers"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Option 2: keep your DNS (Cloudflare or another provider) and add these records"
+msgstr "Opción 2: mantén tu DNS (Cloudflare u otro proveedor) y agrega estos registros"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Your domain already uses our nameservers. The records can take a few hours to show everywhere."
+msgstr "Tu dominio ya usa nuestros nameservers. Los registros pueden tardar unas horas en verse en todas partes."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Your website stays where it is. In Cloudflare, leave the proxy off (grey cloud) for the mail record."
+msgstr "Tu sitio web sigue donde está. En Cloudflare, deja el proxy desactivado (nube gris) en el registro mail."

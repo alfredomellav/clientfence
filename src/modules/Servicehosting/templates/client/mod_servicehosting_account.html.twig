@@ -88,19 +88,19 @@
         </button>
     </li>
     {% endif %}
-    {% if 'dns' in tabs %}
-    <li class="nav-item" role="presentation">
-        <button type="button" class="nav-link{% if first == 'dns' %} active{% endif %}" data-bs-toggle="pill" data-bs-target="#clientfence-hosting-domains" role="tab" aria-controls="clientfence-hosting-domains" aria-selected="{{ first == 'dns' ? 'true' : 'false' }}">
-            <svg class="icon icon-sm" aria-hidden="true"><use href="#world"/></svg>
-            {{ mail_only ? 'Mail DNS'|trans : 'Domains'|trans }}
-        </button>
-    </li>
-    {% endif %}
     {% if 'email' in tabs %}
     <li class="nav-item" role="presentation">
         <button type="button" class="nav-link{% if first == 'email' %} active{% endif %}" data-bs-toggle="pill" data-bs-target="#clientfence-hosting-email" role="tab" aria-controls="clientfence-hosting-email" aria-selected="{{ first == 'email' ? 'true' : 'false' }}">
             <svg class="icon icon-sm" aria-hidden="true"><use href="#mail"/></svg>
             {{ 'Email'|trans }}
+        </button>
+    </li>
+    {% endif %}
+    {% if 'dns' in tabs %}
+    <li class="nav-item" role="presentation">
+        <button type="button" class="nav-link{% if first == 'dns' %} active{% endif %}" data-bs-toggle="pill" data-bs-target="#clientfence-hosting-domains" role="tab" aria-controls="clientfence-hosting-domains" aria-selected="{{ first == 'dns' ? 'true' : 'false' }}">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#world"/></svg>
+            {{ mail_only ? 'Mail DNS'|trans : 'Domains'|trans }}
         </button>
     </li>
     {% endif %}
@@ -237,18 +237,9 @@
             // tabs leads to the DNS tab (the mailboxes receive nothing until the domain points here).
             const pendingNotice = document.getElementById('cf-mail-pending');
             if (pendingNotice) {
-                // While records are missing, the Mail DNS tab opens by itself the first time they are found (not after
-                // the client picked a tab).
-                let tabPicked = false;
-                let opened = false;
-                document.querySelectorAll('.clientfence-hosting-tabs [data-bs-toggle="pill"]').forEach((tab) => tab.addEventListener('click', () => { tabPicked = true; }));
+                // The mailboxes stay the main tab; the notice only offers the way to the records.
                 new MutationObserver(() => {
-                    const pending = !!domains.querySelector('[data-mail-pending]');
-                    pendingNotice.hidden = !pending;
-                    if (pending && !opened && !tabPicked) {
-                        opened = true;
-                        bootstrap.Tab.getOrCreateInstance(domainsTab).show();
-                    }
+                    pendingNotice.hidden = !domains.querySelector('[data-mail-pending]');
                 }).observe(domains, { childList: true, subtree: true });
                 pendingNotice.querySelector('button')?.addEventListener('click', () => bootstrap.Tab.getOrCreateInstance(domainsTab).show());
                 showDomains();

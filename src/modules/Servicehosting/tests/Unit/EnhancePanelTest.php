@@ -448,14 +448,25 @@ test('dnsSite gives the primary domain mail records from its zone, names relativ
             ['id' => '4', 'kind' => 'TXT', 'name' => 'default._domainkey', 'value' => 'v=DKIM1; k=rsa; p=ABC', 'proxy' => false],
             ['id' => '5', 'kind' => 'TXT', 'name' => '@', 'value' => 'v=spf1 a mx ~all', 'proxy' => false],
             ['id' => '6', 'kind' => 'TXT', 'name' => '@', 'value' => 'google-site-verification=x', 'proxy' => false],
+            ['id' => '7', 'kind' => 'MX', 'name' => '@', 'value' => '20 mail.empresa.cl.', 'proxy' => false],
+            ['id' => '8', 'kind' => 'A', 'name' => 'mail', 'value' => '203.0.113.5', 'proxy' => false],
+            ['id' => '9', 'kind' => 'A', 'name' => 'www', 'value' => '203.0.113.9', 'proxy' => false],
+            ['id' => '10', 'kind' => 'NS', 'name' => '@', 'value' => 'ns2.panel.test.', 'proxy' => false],
+            ['id' => '11', 'kind' => 'NS', 'name' => 'empresa.cl.', 'value' => 'ns1.panel.test.', 'proxy' => false],
+            ['id' => '12', 'kind' => 'NS', 'name' => 'sub', 'value' => 'ns.other.test.', 'proxy' => false],
         ]],
+        '/api/websites/W/domains/empresa.cl/email-auth' => ['dkim' => true, 'dkimPublicKey' => 'ABC'],
     ], $requests);
 
     $site = $panel->dnsSite('O', 'W');
 
     expect($site['domains'][0]['domain'])->toBe('empresa.cl')
+        ->and($site['nameservers'])->toBe(['ns1.panel.test', 'ns2.panel.test'])
+        ->and(array_filter($requests, fn (string $r): bool => !str_starts_with($r, 'GET ')))->toBe([])
         ->and($site['mail_records'])->toBe([
             ['type' => 'MX', 'name' => '@', 'value' => 'mail.panel.test', 'priority' => 10],
+            ['type' => 'MX', 'name' => '@', 'value' => 'mail.empresa.cl', 'priority' => 20],
+            ['type' => 'A', 'name' => 'mail', 'value' => '203.0.113.5', 'priority' => null],
             ['type' => 'TXT', 'name' => '@', 'value' => 'v=spf1 a mx ~all', 'priority' => null],
             ['type' => 'TXT', 'name' => '_dmarc', 'value' => 'v=DMARC1; p=none', 'priority' => null],
             ['type' => 'TXT', 'name' => 'default._domainkey', 'value' => 'v=DKIM1; k=rsa; p=ABC', 'priority' => null],
@@ -470,4 +481,18 @@ test('dnsSite gives no mail records when the panel has no zone for the domain', 
     ], $requests);
 
     expect($panel->dnsSite('O', 'W')['mail_records'])->toBe([]);
+});
+
+test('dnsSite turns DKIM on for the primary domain when the panel has it off', function (): void {
+    $requests = [];
+    $panel = enhancePanelFake([
+        '/api/orgs/O/websites/W/domains' => [['domainId' => 'D1', 'domain' => 'empresa.cl', 'mappingKind' => 'primary']],
+        'GET /api/websites/W/domains/empresa.cl/email-auth' => ['dkim' => false],
+        '/api/orgs/O/websites/W/domains/D1/dns-zone' => ['origin' => 'empresa.cl', 'soa' => ['nameServer' => 'NS1.panel.test.'], 'records' => []],
+    ], $requests);
+
+    $site = $panel->dnsSite('O', 'W');
+
+    expect($requests)->toContain('PUT /api/websites/W/domains/empresa.cl/email-auth')
+        ->and($site['nameservers'])->toBe(['ns1.panel.test']);
 });
