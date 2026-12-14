@@ -104,6 +104,8 @@ class Receipts
                 'converts' => $manual && method_exists($class, 'convertedAmount'),
                 'quote' => $quote,
                 'mark' => self::paymentMark((string) $gateway->name),
+                // ClientFence: an adapter's own square icon (getConfig() 'mark', a file in public/gateways) replaces the letters.
+                'mark_logo' => self::markLogo($di, $class),
                 'single' => (bool) $gateway->allow_single,
                 'recurrent' => $subscribable && (bool) $gateway->allow_recurrent,
                 'fee' => $fee,
@@ -125,6 +127,17 @@ class Receipts
      * letters ("Stripe" gives ST), else the first letters of the first two words ("E-wallet"
      * gives EW).
      */
+    /** The URL of an adapter's square card icon (getConfig()['mark'] in public/gateways), or null for the letters. */
+    public static function markLogo(\Pimple\Container $di, string $class): ?string
+    {
+        $file = method_exists($class, 'getConfig') ? (string) ($class::getConfig()['mark'] ?? '') : '';
+        if (preg_match('/^[a-z0-9_-]+\.(svg|png|webp)$/', $file) !== 1 || !is_file(PATH_ROOT . '/public/gateways/' . $file)) {
+            return null;
+        }
+
+        return $di['tools']->url('/public/gateways/' . $file);
+    }
+
     public static function paymentMark(string $name): string
     {
         if (preg_match('/\(([A-Z]{3})\)/', $name, $m)) {

@@ -6,7 +6,8 @@
    cycle_texts(): all of them as JSON for the page scripts. #}
 {% macro money(amount, currency) -%}
     {%- set value = (amount|default(0))|round(2) -%}
-    {{- value|format_currency(currency, value == value|round ? { fraction_digit: 0 } : { fraction_digit: 2 }) -}}
+    {#- Datandes: with cents, the currency's own decimals (none for CLP: 126,05 shows as 126), not always two. -#}
+    {{- value|format_currency(currency, value == value|round ? { fraction_digit: 0 } : {}) -}}
 {%- endmacro %}
 
 {% macro cycle_label(code) -%}

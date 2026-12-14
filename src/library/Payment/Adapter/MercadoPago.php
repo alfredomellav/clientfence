@@ -40,6 +40,8 @@ class Payment_Adapter_MercadoPago implements ClientFence\InjectionAwareInterface
     {
         return [
             'title' => 'Mercado Pago',
+            // The card icon on the payment method lists (Invoice/Receipts.php markLogo()): Mercado Libre's handshake.
+            'mark' => 'mercadopago.svg',
             'supports_one_time_payments' => true,
             'supports_subscriptions' => false,
             'description' => __trans('Payments on Mercado Pago\'s payment page (Checkout Pro), with the payment methods turned on for your Mercado Pago account: cards, bank transfer and others. The invoice must be in the currency of your Mercado Pago account (CLP for Chile).'),

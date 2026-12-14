@@ -18,14 +18,18 @@ function pageLocale() {
 
 export function moneyFormatter(currency) {
   let format = null;
+  // Datandes: the currency's own decimals (none for CLP, as the server shows it), else 2.
+  let digits = 2;
   try {
+    digits = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits;
     // Datandes: 'always' groups four digits too (Spanish "2.990" next to "16.990"), as Currency\Service::groupFourDigits().
-    format = new Intl.NumberFormat(pageLocale(), { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' });
+    format = new Intl.NumberFormat(pageLocale(), { style: 'currency', currency, minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: 'always' });
   } catch {
     format = null;
   }
+  const scale = 10 ** digits;
   return (value) => {
-    const amount = Math.round((Number(value) || 0) * 100) / 100;
+    const amount = Math.round((Number(value) || 0) * scale) / scale;
     const text = format ? format.format(amount) : `${amount.toFixed(2)} ${currency}`;
     return text.replace(/[.,]00(?!\d)/, '');
   };

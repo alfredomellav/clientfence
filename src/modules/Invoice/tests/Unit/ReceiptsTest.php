@@ -187,3 +187,11 @@ test('a deleted client\'s receipt files are removed, other clients\' stay', func
         @rmdir($dir);
     }
 });
+
+test('an adapter with its own card icon shows it instead of the letters; others keep the letters', function (): void {
+    $di = Tests\Helpers\container();
+    $di['tools'] = new ClientFence\Tools();
+
+    expect(Receipts::markLogo($di, Payment_Adapter_MercadoPago::class))->toEndWith('/public/gateways/mercadopago.svg')
+        ->and(Receipts::markLogo($di, Payment_Adapter_Custom::class))->toBeNull();
+});
