@@ -109,7 +109,8 @@ if ($request->query->has('redirect') && $request->query->has('invoice_hash')) {
     // ClientFence core patch: back only to the invoice the address names and its hash matches, on the site the payer came back to.
     $url = $di['mod_service']('Invoice', 'PayGateway')->invoiceReturnUrl($invoiceID ?: null, is_string($invoiceHash) ? $invoiceHash : '');
     if ($url !== null) {
-        emitResponse((new ResponseFactory())->redirect($url));
+        // ClientFence core patch: from this site's own page, so the SameSite=Strict session survives the return.
+        emitResponse((new ResponseFactory())->sameSiteRedirect($url));
     }
 }
 

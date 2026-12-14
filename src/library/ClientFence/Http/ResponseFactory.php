@@ -48,6 +48,24 @@ final readonly class ResponseFactory
         return new RedirectResponse($location, $statusCode);
     }
 
+    /**
+     * ClientFence: a redirect the browser makes from this site's own page, for a return from a payment page on another
+     * site. A 302 from there is still a cross-site navigation, so the browser leaves out the SameSite=Strict session
+     * cookie and the client lands on the sign-in page; a navigation this page starts is same-site and keeps it.
+     */
+    public function sameSiteRedirect(string $location): Response
+    {
+        $url = htmlspecialchars($location, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $response = new Response('<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex">'
+            . '<meta http-equiv="refresh" content="0;url=' . $url . '"><title>…</title></head>'
+            . '<body><p><a href="' . $url . '">' . $url . '</a></p></body></html>');
+        $response->headers->set('Content-Type', 'text/html; charset=utf-8');
+        $response->headers->set('Cache-Control', 'no-store');
+        $response->headers->set('Referrer-Policy', 'no-referrer');
+
+        return $response;
+    }
+
     public function file(string $filename, string $contentType, mixed $path): BinaryFileResponse
     {
         $response = new BinaryFileResponse($path);

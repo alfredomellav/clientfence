@@ -67,3 +67,13 @@ test('response factory creates binary file and download responses', function ():
         }
     }
 });
+
+test('a same-site redirect is a page of this site that moves on by itself, so a Strict session cookie survives a return from a payment page', function (): void {
+    $response = (new ClientFence\Http\ResponseFactory())->sameSiteRedirect('https://example.com/invoice/a"b?x=1&y=<2>');
+
+    expect($response->getStatusCode())->toBe(200)
+        ->and($response->headers->get('Content-Type'))->toBe('text/html; charset=utf-8')
+        ->and($response->headers->get('Cache-Control'))->toContain('no-store')
+        ->and($response->getContent())->toContain('<meta http-equiv="refresh" content="0;url=https://example.com/invoice/a&quot;b?x=1&amp;y=&lt;2&gt;">')
+        ->and($response->getContent())->not->toContain('<2>');
+});
