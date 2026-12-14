@@ -93,9 +93,9 @@ final class GatewayFees
      * The tax a taxed $fee adds to an invoice whose taxed lines come to $taxed (before tax) at $rate: the store pages'
      * figure before the invoice exists (paymentMethods(), checkout.js). The tax_adjust cents of tax() cancel out.
      */
-    public static function taxOn(float $taxed, float $rate, float $fee): float
+    public static function taxOn(float $taxed, float $rate, float $fee, int $digits = 2): float
     {
-        return round(Service::taxOf($taxed + $fee, $rate, 0) - Service::taxOf($taxed, $rate, 0), 2);
+        return round(Service::taxOf($taxed + $fee, $rate, 0, $digits) - Service::taxOf($taxed, $rate, 0, $digits), 2);
     }
 
     /** The tax a taxed $fee adds to the invoice, rounded once over all its taxed lines as Service::getTax() does. */
@@ -105,7 +105,9 @@ final class GatewayFees
         $rate = (float) $invoice->taxrate;
         $adjust = (float) $invoice->tax_adjust;
 
-        return round(Service::taxOf($taxed + $fee, $rate, $adjust) - Service::taxOf($taxed, $rate, $adjust), 2);
+        $digits = Service::digits($invoice->currency);
+
+        return round(Service::taxOf($taxed + $fee, $rate, $adjust, $digits) - Service::taxOf($taxed, $rate, $adjust, $digits), 2);
     }
 
     /**

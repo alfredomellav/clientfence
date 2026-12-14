@@ -836,14 +836,15 @@ class Admin extends \ClientFence\Api\AbstractApi
         // ClientFence core patch: the invoice's own site's tax policy (Invoice\ServiceTax::siteSettings()).
         // A read for the staff order page: it opens also for a lapsed or retired brand.
         $rate = \ClientFence\Site::on($this->getDi(), 'invoice', (int) $invoiceId, fn (): bool => $this->getDi()['mod_service']('Invoice')->pricesIncludeTax(), false) ? (float) $invoice['taxrate'] : 0.0;
-        $gross = static fn (array $l): float => ($rate > 0 && $l['taxed'] ? round((float) $l['price'] * (100 + $rate) / 100, 2) : (float) $l['price']) * (float) $l['quantity'];
+        $digits = \ClientFence\Mod\Invoice\Service::digits((string) $invoice['currency']);
+        $gross = static fn (array $l): float => ($rate > 0 && $l['taxed'] ? round((float) $l['price'] * (100 + $rate) / 100, $digits) : (float) $l['price']) * (float) $l['quantity'];
         $sum = static fn (array $ls, callable $f): float => array_sum(array_map($f, $ls));
         $amount = $sum($own, $gross);
         if ($rate > 0) {
             $taxed = static fn (array $ls): array => array_filter($ls, static fn (array $l): bool => (bool) $l['taxed']);
             $net = $sum($taxed($lines), static fn (array $l): float => (float) $l['price'] * (float) $l['quantity']);
             $rebuilt = $sum($taxed($lines), $gross);
-            $residual = $net + \ClientFence\Mod\Invoice\Service::taxOf($net, $rate, (float) $invoice['tax_adjust']) - $rebuilt;
+            $residual = $net + \ClientFence\Mod\Invoice\Service::taxOf($net, $rate, (float) $invoice['tax_adjust'], $digits) - $rebuilt;
             $amount += $rebuilt != 0 ? $residual * $sum($taxed($own), $gross) / $rebuilt : 0.0;
         }
 

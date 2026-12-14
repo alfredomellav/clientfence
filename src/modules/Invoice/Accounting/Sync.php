@@ -764,7 +764,7 @@ final class Sync
             $subtotal += $amount;
             $taxable += $item['taxed'] ? $amount : 0.0;
         }
-        $tax = Service::taxOf($taxable, $rate, (float) $invoice['tax_adjust']);
+        $tax = Service::taxOf($taxable, $rate, (float) $invoice['tax_adjust'], Service::digits($invoice['currency'] ?? null));
         $reverse = EuVat::reverseCharge($this->di, $invoice, $tax);
         $map = $this->json('tax_map');
         $program = $this->program()::label();

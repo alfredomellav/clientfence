@@ -275,7 +275,7 @@ class Service implements InjectionAwareInterface
         $subtotal = (float) ($row['list_subtotal'] ?? 0);
         $taxableSubtotal = (float) ($row['list_taxable_subtotal'] ?? 0);
         $taxRate = (float) ($row['taxrate'] ?? 0);
-        $tax = self::taxOf($taxableSubtotal, $taxRate, (float) ($row['tax_adjust'] ?? 0));
+        $tax = self::taxOf($taxableSubtotal, $taxRate, (float) ($row['tax_adjust'] ?? 0), self::digits($row['currency'] ?? null));
         $invoiceNumber = is_numeric($row['nr'] ?? null) ? (int) $row['nr'] : (int) $row['id'];
         $clientId = $row['client_id'] ?? null;
 
@@ -364,7 +364,7 @@ class Service implements InjectionAwareInterface
 
         // taxrate is a varchar column that can hold any admin-supplied value - see getTax().
         $current_invoice_tax_rate = (float) ($row['taxrate'] ?? 0);
-        $tax = self::taxOf((float) $taxable_subtotal, $current_invoice_tax_rate, (float) ($row['tax_adjust'] ?? 0));
+        $tax = self::taxOf((float) $taxable_subtotal, $current_invoice_tax_rate, (float) ($row['tax_adjust'] ?? 0), self::digits($row['currency'] ?? null));
 
         $result = [];
         $result['id'] = $row['id'];
@@ -1462,7 +1462,7 @@ class Service implements InjectionAwareInterface
             foreach ($data['items'] as $d) {
                 // ClientFence core patch (CF-137): lines staff type include the tax when prices do, as on the invoice form.
                 $staff = !empty($data['staff_lines']) && is_array($d) && $this->pricesIncludeTax((int) $client->id);
-                $itemId = $invoiceItemService->addNew($model, $staff ? $this->staffLineNet($d, (float) $model->taxrate) : $d);
+                $itemId = $invoiceItemService->addNew($model, $staff ? $this->staffLineNet($d, (float) $model->taxrate, self::digits($model->currency)) : $d);
                 $typedGross[$itemId] = $staff ? ($d['price'] ?? null) : null;
             }
             if (!empty($data['staff_lines'])) {
@@ -1546,8 +1546,8 @@ class Service implements InjectionAwareInterface
             if ($this->pricesIncludeTax((int) $client->id) && ((float) $rate > 0 || (float) $taxService->getLocationTaxRate($client) <= 0)) {
                 $lines = $this->di['dbal']->fetchAllKeyValue('SELECT id, price FROM invoice_item WHERE invoice_id = ? AND type <> ? AND taxed = 1', [(int) $invoice->id, \Model_InvoiceItem::TYPE_DEPOSIT]);
                 foreach ($lines as $id => $price) {
-                    $gross[$id] = round((float) $price * (100 + (float) $invoice->taxrate) / 100, 2);
-                    $this->di['dbal']->update('invoice_item', ['price' => $this->staffLineNet(['taxed' => 1, 'price' => $gross[$id]], (float) $rate)['price']], ['id' => $id]);
+                    $gross[$id] = round((float) $price * (100 + (float) $invoice->taxrate) / 100, self::digits($invoice->currency));
+                    $this->di['dbal']->update('invoice_item', ['price' => $this->staffLineNet(['taxed' => 1, 'price' => $gross[$id]], (float) $rate, self::digits($invoice->currency))['price']], ['id' => $id]);
                 }
             }
             $invoice->taxname = $name;
@@ -1919,10 +1919,28 @@ class Service implements InjectionAwareInterface
         return $this->getTotal($invoice) + $this->getTax($invoice);
     }
 
-    /** ClientFence core patch: tax once on the taxed subtotal, plus the cents that make a tax-inclusive total the shown price (applyInclusiveTax()). */
-    public static function taxOf(float $taxable, float $rate, float $adjust): float
+    /**
+     * ClientFence core patch: tax once on the taxed subtotal, plus the cents that make a tax-inclusive total the shown price (applyInclusiveTax()).
+     * Datandes: in a currency without decimals ($digits 0, CLP) the tax is what makes the taxed subtotal plus tax a whole
+     * amount: on whole lines that is the tax rounded to whole pesos (126 + 24 = 150), and an older invoice with cents in
+     * its lines (126.05) keeps its whole total (126.05 + 23.95).
+     */
+    public static function taxOf(float $taxable, float $rate, float $adjust, int $digits = 2): float
     {
-        return $rate > 0 && $taxable != 0 ? round(round($taxable * $rate / 100, 2) + $adjust, 2) : 0.0;
+        if ($rate <= 0 || $taxable == 0) {
+            return 0.0;
+        }
+        $tax = round(round($taxable * $rate / 100, 2) + $adjust, 2);
+
+        return $digits === 0 ? round(round($taxable + $tax) - $taxable, 2) : $tax;
+    }
+
+    /** Datandes: the decimals amounts in $currency have (0 for CLP), 2 for an unknown or empty code. */
+    public static function digits(?string $currency): int
+    {
+        $code = strtoupper(trim((string) $currency));
+
+        return $code !== '' && \Symfony\Component\Intl\Currencies::exists($code) ? min(2, \Symfony\Component\Intl\Currencies::getFractionDigits($code)) : 2;
     }
 
     public function getTax(\Model_Invoice $invoice): float
@@ -1947,7 +1965,7 @@ class Service implements InjectionAwareInterface
             }
         }
 
-        return self::taxOf($taxable_subtotal, $taxRate, (float) $invoice->tax_adjust);
+        return self::taxOf($taxable_subtotal, $taxRate, (float) $invoice->tax_adjust, self::digits($invoice->currency));
     }
 
     public function getTotal(\Model_Invoice $invoice): float
@@ -2542,7 +2560,7 @@ class Service implements InjectionAwareInterface
         $item->title = $title;
         $item->quantity = 1;
         $item->charged = 1;
-        $item->price = -round($net, 2);
+        $item->price = -round($net, self::digits($new->currency));
         $item->taxed = $taxed;
         $item->created_at = $item->updated_at = date('Y-m-d H:i:s');
         $this->di['db']->store($item);
@@ -2609,12 +2627,12 @@ class Service implements InjectionAwareInterface
             $rate = (float) ($data['taxrate'] ?? $model->taxrate);
             if (isset($data['new_item']) && is_array($data['new_item'])) {
                 $typedGross['new'] = $data['new_item']['price'] ?? null;
-                $data['new_item'] = $this->staffLineNet($data['new_item'], $rate);
+                $data['new_item'] = $this->staffLineNet($data['new_item'], $rate, self::digits($model->currency));
             }
             foreach ($data['items'] ?? [] as $id => $d) {
                 if (is_array($d)) {
                     $typedGross[$id] = $d['price'] ?? null;
-                    $data['items'][$id] = $this->staffLineNet($d, $rate);
+                    $data['items'][$id] = $this->staffLineNet($d, $rate, self::digits($model->currency));
                 }
             }
         }
@@ -2837,18 +2855,19 @@ class Service implements InjectionAwareInterface
         $taxedSql = 'SELECT COALESCE(SUM(price * quantity), 0) FROM invoice_item WHERE invoice_id = ? AND type <> ? AND taxed = 1';
         $args = [(int) $invoice->id, \Model_InvoiceItem::TYPE_DEPOSIT];
         $gross = round((float) $db->fetchOne($taxedSql, $args), 2);
-        $db->executeStatement('UPDATE invoice_item SET price = ROUND(price * 100 / (100 + ?), 2) WHERE invoice_id = ? AND type <> ?', [$rate, ...$args]);
+        $digits = self::digits($invoice->currency);
+        $db->executeStatement('UPDATE invoice_item SET price = ROUND(price * 100 / (100 + ?), ' . $digits . ') WHERE invoice_id = ? AND type <> ?', [$rate, ...$args]);
         $taxRate = (float) $invoice->taxrate;
         $net = round((float) $db->fetchOne($taxedSql, $args), 2);
-        $invoice->tax_adjust = $taxRate > 0 && $gross != 0 ? round($gross - $net - round($net * $taxRate / 100, 2), 2) : 0.0;
+        $invoice->tax_adjust = $taxRate > 0 && $gross != 0 ? round($gross - $net - self::taxOf($net, $taxRate, 0.0, $digits), 2) : 0.0;
         $db->update('invoice', ['tax_adjust' => $invoice->tax_adjust], ['id' => (int) $invoice->id]);
     }
 
     /** ClientFence (CF-137): the net price of a taxed line staff typed with the tax in it (rate in percent). */
-    private function staffLineNet(array $line, float $rate): array
+    private function staffLineNet(array $line, float $rate, int $digits = 2): array
     {
         if ($rate > 0 && !empty($line['taxed']) && isset($line['price']) && is_numeric($line['price'])) {
-            $line['price'] = round((float) $line['price'] * 100 / (100 + $rate), 2);
+            $line['price'] = round((float) $line['price'] * 100 / (100 + $rate), $digits);
         }
 
         return $line;
@@ -2867,16 +2886,17 @@ class Service implements InjectionAwareInterface
             return 0.0;
         }
         $lines = $this->di['dbal']->fetchAllAssociative('SELECT id, price, quantity FROM invoice_item WHERE invoice_id = ? AND type <> ? AND taxed = 1', [(int) $invoice->id, \Model_InvoiceItem::TYPE_DEPOSIT]);
+        $digits = self::digits($invoice->currency);
         $net = 0.0;
         $gross = 0.0;
         foreach ($lines as $line) {
             $typed = $typedGross[$line['id']] ?? null;
             $net += (float) $line['price'] * (float) $line['quantity'];
-            $gross += (is_numeric($typed) ? round((float) $typed, 2) : round((float) $line['price'] * (100 + $rate) / 100, 2)) * (float) $line['quantity'];
+            $gross += (is_numeric($typed) ? round((float) $typed, $digits) : round((float) $line['price'] * (100 + $rate) / 100, $digits)) * (float) $line['quantity'];
         }
         $net = round($net, 2);
 
-        return $net != 0 ? round(round($gross, 2) - $net - round($net * $rate / 100, 2), 2) : 0.0;
+        return $net != 0 ? round(round($gross, 2) - $net - self::taxOf($net, $rate, 0.0, $digits), 2) : 0.0;
     }
 
     /**
@@ -3215,12 +3235,13 @@ class Service implements InjectionAwareInterface
                 $taxService = $this->di['mod_service']('Invoice', 'Tax');
                 $inclusive = $this->pricesIncludeTax((int) $client->id);
                 if ($inclusive && (float) $taxService->getTaxRateForClient($client) <= 0 && ($rate = (float) $taxService->getLocationTaxRate($client)) > 0) {
-                    [$unit, $off] = [round($unit * 100 / (100 + $rate), 2), round($off * 100 / (100 + $rate), 2)];
+                    $digits = self::digits($order->currency ?: $client->currency);
+                    [$unit, $off] = [round($unit * 100 / (100 + $rate), $digits), round($off * 100 / (100 + $rate), $digits)];
                 }
                 $amount = max(0.0, $unit * $years - $off);
 
                 // Prices without tax: the invoice adds it on the line total (taxOf()).
-                return $inclusive ? $amount : $amount + self::taxOf($amount, (float) $taxService->getTaxRateForClient($client), 0.0);
+                return $inclusive ? $amount : $amount + self::taxOf($amount, (float) $taxService->getTaxRateForClient($client), 0.0, self::digits($order->currency ?: $client->currency));
             });
         } catch (\ClientFence\SiteUnavailableException) {
             return null;

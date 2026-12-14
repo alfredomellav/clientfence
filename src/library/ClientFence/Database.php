@@ -52,6 +52,15 @@ class Database implements InjectionAwareInterface
             $bean = $modelOrBean;
         }
 
+        // Datandes: an invoice line in a currency without decimals (CLP) is stored in whole units: every way a line is
+        // made (orders, renewals, upgrades, fees, promotions, staff) goes through here.
+        if ($this->di !== null && $bean->getMeta('type') === 'invoice_item' && is_numeric($bean->price) && (int) $bean->invoice_id > 0) {
+            $currency = $this->di['dbal']->fetchOne('SELECT currency FROM invoice WHERE id = ?', [(int) $bean->invoice_id]);
+            if (is_string($currency) && \ClientFence\Mod\Invoice\Service::digits($currency) === 0) {
+                $bean->price = round((float) $bean->price);
+            }
+        }
+
         // ClientFence core patch: a new invoice keeps the site it was made for (ClientFence\Site::stamp()).
         $new = !$bean->id;
         $id = $this->orm->store($bean);

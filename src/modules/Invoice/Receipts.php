@@ -82,7 +82,7 @@ class Receipts
             $manual = is_a($class, \Payment_Adapter_Custom::class, true);
             // Add funds invoices carry no fee (GatewayFees::apply()).
             $fee = $deposit ? 0.0 : GatewayFees::fee($di, $gateway, $amount, $currency, $clientId);
-            $feeTax = $fee > 0 && GatewayFees::settings($gateway)['taxable'] ? ($invoice !== null ? GatewayFees::tax($di, $invoice, $fee) : GatewayFees::taxOn((float) $taxed, $rate, $fee)) : 0.0;
+            $feeTax = $fee > 0 && GatewayFees::settings($gateway)['taxable'] ? ($invoice !== null ? GatewayFees::tax($di, $invoice, $fee) : GatewayFees::taxOn((float) $taxed, $rate, $fee, Service::digits($currency))) : 0.0;
             $total = round($amount + $fee + $feeTax, 2);
             $quote = null;
             if ($manual && method_exists($class, 'convertedAmount')) {
