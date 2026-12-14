@@ -18,6 +18,11 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 /* @var Symfony\Component\HttpFoundation\Request $request */
 global $request;
 
+// ClientFence core patch: no session cookie here. A client coming back from a payment page on another site arrives
+// without their SameSite=Strict cookie; the logger then starts a new, empty session, and its cookie replaced theirs, so
+// they landed on the sign-in page. Gateway notices and returns never act as a signed-in user, so none is needed.
+ini_set('session.use_cookies', '0');
+
 $di = include Path::join(PATH_ROOT, 'di.php');
 $di['translate']();
 $apiResponseFactory = new ApiResponseFactory();
