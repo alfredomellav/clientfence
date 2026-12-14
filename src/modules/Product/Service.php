@@ -332,6 +332,7 @@ class Service implements InjectionAwareInterface
             'free_tlds',
             'free_domain_periods',
             'free_domain_renewals', // ClientFence core patch (CF-165): the summary's domain renewal line.
+            'mail_only', // Datandes: the checkout tells a mail-only plan's client that their nameservers stay (Panel/MailOnly.php).
         ];
 
         return array_intersect_key($config, array_flip($publicConfigKeys));
