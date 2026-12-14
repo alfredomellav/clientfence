@@ -143,7 +143,9 @@ class Payment_Adapter_MercadoPago implements ClientFence\InjectionAwareInterface
                 'currency_id' => $currency,
                 'unit_price' => $this->amount($service->getBalanceDue($invoice), $currency),
             ]],
-            'payer' => array_filter([
+            // Not in test mode: the client's address is usually a real Mercado Pago user, and a test payment between a test
+            // seller and a real buyer fails ("Una de las partes con la que intentas hacer el pago es de prueba").
+            'payer' => $this->testMode() ? [] : array_filter([
                 'email' => (string) $client->email,
                 'name' => mb_substr((string) $client->first_name, 0, 100),
                 'surname' => mb_substr((string) $client->last_name, 0, 100),
@@ -153,6 +155,9 @@ class Payment_Adapter_MercadoPago implements ClientFence\InjectionAwareInterface
             'back_urls' => ['success' => $back, 'pending' => $back, 'failure' => $back],
             'statement_descriptor' => mb_substr((string) ($this->di['mod_service']('system')->getParamValue('company_name') ?: 'ClientFence'), 0, 22),
         ];
+        if ($fields['payer'] === []) {
+            unset($fields['payer']);
+        }
         // Mercado Pago sends the client back by itself after an approved payment only to an HTTPS address it can reach.
         if (self::reachable($site) && str_starts_with($site, 'https://')) {
             $fields['auto_return'] = 'approved';

@@ -107,7 +107,9 @@ test('the preference names the invoice and this site, in whole pesos', function 
         ->and(json_encode($fields['items'][0]['unit_price']))->toBe('12500')
         ->and($fields['external_reference'])->toBe('cf5')
         ->and($fields['metadata'])->toBe(['clientfence' => 'pay', 'invoice_id' => 5, 'client_id' => 7, 'site' => INSTANCE_ID])
-        ->and($fields['payer'])->toBe(['email' => 'test@example.com', 'name' => 'Test', 'surname' => 'Client'])
+        // Test mode sends no payer: the client's address is usually a real Mercado Pago user, which a test payment refuses.
+        ->and($fields)->not->toHaveKey('payer')
+        ->and(mpWorld([], 'CLP', ['test_mode' => false, 'access_token' => 'APP_USR-live'])->adapter->preference($world->invoice)['payer'])->toBe(['email' => 'test@example.com', 'name' => 'Test', 'surname' => 'Client'])
         ->and($fields['back_urls']['success'])->toBe(SYSTEM_URL . 'ipn.php?gateway_id=3&invoice_id=5&invoice_hash=abc&redirect=1')
         ->and($fields['back_urls']['failure'])->toBe($fields['back_urls']['success']);
 });
