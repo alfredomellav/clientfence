@@ -36,6 +36,8 @@ final class Mail implements Mailboxes
         private readonly string $orgId,
         private readonly array $website,
         private readonly bool $globalWebmail = false,
+        // Datandes: the address every Webmail button opens ("{email}" = the address), '' for Enhance's own.
+        private readonly string $webmailAddress = '',
     ) {
         $this->base = '/orgs/' . rawurlencode($orgId) . '/websites/' . rawurlencode((string) $website['id']);
     }
@@ -180,6 +182,9 @@ final class Mail implements Mailboxes
         $account = $this->required($address);
         if (!$account['webmail']) {
             throw new \Server_Exception('Webmail is not available for this address.');
+        }
+        if ($this->webmailAddress !== '') {
+            return str_replace('{email}', rawurlencode($account['address']), $this->webmailAddress);
         }
         $global = $this->globalWebmail ? self::globalDomain($this->api, $this->orgId) : null;
         if ($global !== null) {

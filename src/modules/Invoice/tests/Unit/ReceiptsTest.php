@@ -201,3 +201,8 @@ test('a gateway can name the payment methods clients see under its name, as plai
         ->and(Receipts::clientNote('{}'))->toBeNull()
         ->and(Receipts::clientNote('not json'))->toBeNull();
 });
+
+test('Mercado Pago lists its payment methods when the gateway sets no line of its own', function (): void {
+    expect(Receipts::defaultNote(Payment_Adapter_MercadoPago::class))->toBe('Pay with Redcompra, a credit, debit or prepaid card, or your Mercado Pago account.')
+        ->and(Receipts::defaultNote(stdClass::class))->toBeNull();
+});

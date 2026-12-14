@@ -345,7 +345,9 @@ class Server_Manager_Enhance extends Server_Manager implements PanelManager
         $di = $GLOBALS['di'] ?? null;
         $global = $di instanceof Pimple\Container && Panels::option($di, self::PANEL, 'enhance_global_webmail');
 
-        return new Mail($panel->api(), (string) $org['id'], is_array($full) ? $full + $website : $website, $global);
+        $webmail = $di instanceof Pimple\Container ? Panels::text($di, self::PANEL, 'enhance_webmail_url') : '';
+
+        return new Mail($panel->api(), (string) $org['id'], is_array($full) ? $full + $website : $website, $global, $webmail);
     }
 
     /**

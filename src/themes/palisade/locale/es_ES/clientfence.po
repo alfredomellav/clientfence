@@ -36071,3 +36071,18 @@ msgstr "Medios de pago que ven los clientes:"
 #: src/library/Payment/Adapter/MercadoPago.php
 msgid "Optional. The line under Mercado Pago on the invoice and checkout, e.g. \"Redcompra, credit and debit cards or Mercado Pago balance\". List only the payment methods your Mercado Pago account offers. Empty: \"Pay online with Mercado Pago.\""
 msgstr "Opcional. La línea bajo Mercado Pago en la factura y el carrito, por ejemplo \"Redcompra, tarjetas de crédito y débito o saldo de Mercado Pago\". Indique solo los medios de pago que ofrece su cuenta de Mercado Pago. Vacío: \"Pague en línea con Mercado Pago.\""
+
+msgid "Pay with Redcompra, a credit, debit or prepaid card, or your Mercado Pago account."
+msgstr "Pague con Redcompra, tarjeta de crédito, débito o prepago, o con su cuenta Mercado Pago."
+
+msgid "Optional. The line under Mercado Pago on the invoice and checkout, e.g. \"Redcompra, credit and debit cards or Mercado Pago balance\". List only the payment methods your Mercado Pago account offers. Empty: \"Pay with Redcompra, a credit, debit or prepaid card, or your Mercado Pago account.\""
+msgstr "Opcional. La línea bajo Mercado Pago en la factura y el pago, por ejemplo \"Redcompra, tarjetas de crédito y débito o saldo Mercado Pago\". Indique solo los medios de pago que ofrece su cuenta de Mercado Pago. Vacío: \"Pague con Redcompra, tarjeta de crédito, débito o prepago, o con su cuenta Mercado Pago.\""
+
+msgid "Webmail address"
+msgstr "Dirección del webmail"
+
+msgid "Optional. When set, the Webmail button of every email account opens this address, and the option above is not used. {email} in it is replaced by the address, e.g. https://webmail.example.com/?email={email}."
+msgstr "Opcional. Si la indica, el botón Webmail de todas las cuentas de correo abre esta dirección y la opción de arriba no se usa. {email} se reemplaza por la dirección de correo, por ejemplo https://webmail.example.com/?email={email}."
+
+msgid "The webmail address must start with https://"
+msgstr "La dirección del webmail debe comenzar con https://"

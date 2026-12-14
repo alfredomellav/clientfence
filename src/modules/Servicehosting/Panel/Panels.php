@@ -29,6 +29,8 @@ final class Panels
             'setting' => 'panel_enhance',
             'features' => ['usage', 'server', 'email', 'dns', 'backups'],
             'options' => ['enhance_global_webmail'],
+            // Datandes: text settings; enhance_webmail_url is the address every Webmail button opens (Enhance/Mail.php).
+            'texts' => ['enhance_webmail_url'],
         ],
     ];
 
@@ -44,7 +46,7 @@ final class Panels
     {
         $keys = [];
         foreach (self::PANELS as $panel) {
-            $keys = [...$keys, $panel['setting'], ...$panel['options']];
+            $keys = [...$keys, $panel['setting'], ...$panel['options'], ...($panel['texts'] ?? [])];
         }
 
         return $keys;
@@ -73,6 +75,21 @@ final class Panels
     public static function option(\Pimple\Container $di, string $panel, string $setting): bool
     {
         return in_array($setting, self::PANELS[$panel]['options'] ?? [], true) && self::on($di, $panel) && (string) (self::settings($di)[$setting] ?? '0') === '1';
+    }
+
+    /** Datandes: one of a panel's text settings, '' when unset (or the panel is off). */
+    public static function text(\Pimple\Container $di, string $panel, string $setting): string
+    {
+        return in_array($setting, self::PANELS[$panel]['texts'] ?? [], true) && self::on($di, $panel) ? trim((string) (self::settings($di)[$setting] ?? '')) : '';
+    }
+
+    /** Datandes: a webmail address as saved: https://… (with an optional {email}), else ''. */
+    public static function webmailUrl(string $url): string
+    {
+        $url = trim($url);
+        $check = str_replace('{email}', 'x', $url);
+
+        return $url !== '' && str_starts_with(strtolower($url), 'https://') && filter_var($check, FILTER_VALIDATE_URL) !== false ? $url : '';
     }
 
     public static function anyOn(\Pimple\Container $di): bool

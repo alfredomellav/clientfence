@@ -3062,6 +3062,13 @@
     },
     {
         "mod": "servicehosting",
+        "tab": "tab-servers",
+        "kind": "field",
+        "label": "Webmail address",
+        "address": "servicehosting"
+    },
+    {
+        "mod": "servicehosting",
         "tab": "tab-plans",
         "kind": "field",
         "label": "Server",

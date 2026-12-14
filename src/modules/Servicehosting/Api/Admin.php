@@ -567,6 +567,13 @@ class Admin extends \ClientFence\Api\AbstractApi
                     $di['logger']->info('Servicehosting: %s %s switched %s', $panel['label'], $setting === $panel['setting'] ? 'hosting panel' : $setting, $on === '1' ? 'on' : 'off');
                 }
             }
+            foreach ($panel['texts'] ?? [] as $setting) {
+                $value = Panels::webmailUrl((string) ($data[$setting] ?? ''));
+                if (trim((string) ($data[$setting] ?? '')) !== '' && $value === '') {
+                    throw new \ClientFence\InformationException('The webmail address must start with https://');
+                }
+                $changes[$setting] = $value;
+            }
         }
         $extension->setConfig(array_merge($extension->getConfig('mod_servicehosting'), $changes, ['ext' => 'mod_servicehosting']));
 
@@ -594,6 +601,9 @@ class Admin extends \ClientFence\Api\AbstractApi
             $options = [];
             foreach ($panel['options'] as $setting) {
                 $options[$setting] = (string) ($config[$setting] ?? '0') === '1';
+            }
+            foreach ($panel['texts'] ?? [] as $setting) {
+                $options[$setting] = (string) ($config[$setting] ?? '');
             }
             $on = Panels::on($di, $id);
             $list[] = ['id' => $id, 'label' => $panel['label'], 'setting' => $panel['setting'], 'on' => $on, 'servers' => $servers, 'options' => $options, 'webmail_check' => $on && $servers !== []];

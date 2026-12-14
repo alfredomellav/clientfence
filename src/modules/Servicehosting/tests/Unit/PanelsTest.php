@@ -8,7 +8,7 @@ use ClientFence\Mod\Servicehosting\Panel\Panels;
 use function Tests\Helpers\container;
 
 test('the panel settings are each panel switch and its options', function (): void {
-    expect(Panels::settingKeys())->toBe(['panel_enhance', 'enhance_global_webmail']);
+    expect(Panels::settingKeys())->toBe(['panel_enhance', 'enhance_global_webmail', 'enhance_webmail_url']);
 });
 
 test('panels read their switches from the Servicehosting settings', function (array $config, bool $on, bool $webmail): void {

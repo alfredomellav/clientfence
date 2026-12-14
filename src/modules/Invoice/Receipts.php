@@ -107,7 +107,7 @@ class Receipts
                 // ClientFence: an adapter's own square icon (getConfig() 'mark', a file in public/gateways) replaces the letters.
                 'mark_logo' => self::markLogo($di, $class),
                 // Datandes: the gateway's own line for clients (an adapter's "client_note" setting), else the usual one.
-                'note' => self::clientNote((string) $gateway->config),
+                'note' => self::clientNote((string) $gateway->config) ?? self::defaultNote($class),
                 'single' => (bool) $gateway->allow_single,
                 'recurrent' => $subscribable && (bool) $gateway->allow_recurrent,
                 'fee' => $fee,
@@ -140,6 +140,14 @@ class Receipts
     }
 
     /** The URL of an adapter's square card icon (getConfig()['mark'] in public/gateways), or null for the letters. */
+    /** An adapter's own line for clients (getConfig() 'client_note'), translated, when the gateway sets none. */
+    public static function defaultNote(string $class): ?string
+    {
+        $note = method_exists($class, 'getConfig') ? ($class::getConfig()['client_note'] ?? null) : null;
+
+        return is_string($note) && $note !== '' ? __trans($note) : null;
+    }
+
     public static function markLogo(\Pimple\Container $di, string $class): ?string
     {
         $file = method_exists($class, 'getConfig') ? (string) ($class::getConfig()['mark'] ?? '') : '';

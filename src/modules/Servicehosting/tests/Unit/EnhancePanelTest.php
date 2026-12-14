@@ -507,3 +507,18 @@ test('every mailbox has webmail: without a one-time link it opens mail.<domain> 
     expect(array_column($mail->list(), 'webmail'))->toBe([true, false])
         ->and($mail->webmailUrl('ana@empresa.cl'))->toBe('https://mail.empresa.cl/?_user=ana%40empresa.cl');
 });
+
+test('a webmail address set in ClientFence is what every Webmail button opens', function (): void {
+    $http = new MockHttpClient(fn (string $method, string $url): MockResponse => new MockResponse(json_encode(['items' => [
+        ['address' => 'ana@empresa.cl', 'hasMailbox' => true, 'ssoAvailable' => true],
+    ]])));
+    $api = new Api($http, 'https://panel.test', 'token');
+    $plain = new ClientFence\Mod\Servicehosting\Panel\Enhance\Mail($api, 'O', ['id' => 'W'], true, 'https://webmail.datandes.cl');
+    $filled = new ClientFence\Mod\Servicehosting\Panel\Enhance\Mail($api, 'O', ['id' => 'W'], false, 'https://webmail.datandes.cl/?email={email}');
+
+    expect($plain->webmailUrl('ana@empresa.cl'))->toBe('https://webmail.datandes.cl')
+        ->and($filled->webmailUrl('ana@empresa.cl'))->toBe('https://webmail.datandes.cl/?email=ana%40empresa.cl')
+        ->and(ClientFence\Mod\Servicehosting\Panel\Panels::webmailUrl(' https://webmail.datandes.cl '))->toBe('https://webmail.datandes.cl')
+        ->and(ClientFence\Mod\Servicehosting\Panel\Panels::webmailUrl('http://webmail.datandes.cl'))->toBe('')
+        ->and(ClientFence\Mod\Servicehosting\Panel\Panels::webmailUrl('javascript:alert(1)'))->toBe('');
+});

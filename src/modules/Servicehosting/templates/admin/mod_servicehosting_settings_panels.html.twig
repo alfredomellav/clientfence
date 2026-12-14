@@ -48,6 +48,13 @@
 									<li><strong>{{ 'On:'|trans }}</strong> {{ 'the global webmail domain set in Enhance (Settings, Platform, Webmail) opens with the address filled in, and the client types the mailbox password. Enhance’s global webmail cannot sign in with one click. Without a global webmail domain in Enhance, the button works as when off.'|trans }}</li>
 								</ul>
 							</div>
+							{% if panel.options.enhance_webmail_url is defined %}
+								<div class="mt-3">
+									<label class="form-label fw-bold" for="enhance_webmail_url">{{ 'Webmail address'|trans }}</label>
+									<input class="form-control" type="url" id="enhance_webmail_url" name="enhance_webmail_url" value="{{ panel.options.enhance_webmail_url }}" placeholder="https://webmail.example.com" pattern="https://.*">
+									<div class="clientfence-setting-hint">{{ 'Optional. When set, the Webmail button of every email account opens this address, and the option above is not used. {email} in it is replaced by the address, e.g. https://webmail.example.com/?email={email}.'|trans }}</div>
+								</div>
+							{% endif %}
 							<div class="small mt-2">
 								{% if panel.webmail_check %}
 									<span class="text-secondary" data-webmail-domain="{{ panel.id }}">{{ 'Reading the global webmail domain from Enhance…'|trans }}</span>

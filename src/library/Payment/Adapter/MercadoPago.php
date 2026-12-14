@@ -42,6 +42,8 @@ class Payment_Adapter_MercadoPago implements ClientFence\InjectionAwareInterface
             'title' => 'Mercado Pago',
             // The card icon on the payment method lists (Invoice/Receipts.php markLogo()): Mercado Pago's handshake.
             'mark' => 'mercadopago.svg',
+            // Datandes: the line under the method's name when "client_note" is empty (Invoice/Receipts.php).
+            'client_note' => 'Pay with Redcompra, a credit, debit or prepaid card, or your Mercado Pago account.',
             'supports_one_time_payments' => true,
             'supports_subscriptions' => false,
             'description' => __trans('Payments on Mercado Pago\'s payment page (Checkout Pro), with the payment methods turned on for your Mercado Pago account: cards, bank transfer and others. The invoice must be in the currency of your Mercado Pago account (CLP for Chile).'),
@@ -49,7 +51,7 @@ class Payment_Adapter_MercadoPago implements ClientFence\InjectionAwareInterface
                 'access_token' => ['password', ['label' => __trans('Live access token:'), 'secret' => true, 'description' => __trans('Mercado Pago: Your integrations, your application, Production credentials, Access Token (it starts with APP_USR-).')]],
                 'test_access_token' => ['password', ['label' => __trans('Test access token:'), 'secret' => true, 'description' => __trans('The access token of the test credentials of your application, or of a test seller account.')]],
                 // Datandes: the line under the method's name on the payment method lists (Invoice/Receipts.php).
-                'client_note' => ['text', ['label' => __trans('Payment methods shown to clients:'), 'required' => false, 'description' => __trans('Optional. The line under Mercado Pago on the invoice and checkout, e.g. "Redcompra, credit and debit cards or Mercado Pago balance". List only the payment methods your Mercado Pago account offers. Empty: "Pay online with Mercado Pago."')]],
+                'client_note' => ['text', ['label' => __trans('Payment methods shown to clients:'), 'required' => false, 'description' => __trans('Optional. The line under Mercado Pago on the invoice and checkout, e.g. "Redcompra, credit and debit cards or Mercado Pago balance". List only the payment methods your Mercado Pago account offers. Empty: "Pay with Redcompra, a credit, debit or prepaid card, or your Mercado Pago account."')]],
                 'webhook_secret' => ['password', ['label' => __trans('Webhook secret signature:'), 'secret' => true, 'description' => __trans('Recommended. Mercado Pago: Your integrations, your application, Webhooks (not IPN), Secret signature. When set, notifications Mercado Pago sends without a valid signature are refused. Payments are always read back from Mercado Pago either way. Each payment page names its own notification address, so no URL needs to be set in the Webhooks form; if you set one there, add ?gateway_id=<the ID of this gateway> to it.')]],
             ],
         ];
