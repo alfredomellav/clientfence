@@ -1,0 +1,19 @@
+<div class="card-body">
+    <div class="mb-3 cf-section-head border-0 pt-0">
+        <h3 class="card-title mb-1">{{ order.title }} {{ 'Management'|trans }}</h3>
+        <p class="text-secondary mb-0">{{ 'What the site platform was told about this website.'|trans }}</p>
+    </div>
+    <table class="table table-sm">
+        <tr><td>{{ 'Plan'|trans }}</td><td>{{ service.plan }}</td></tr>
+        <tr><td>{{ 'State sent'|trans }}</td><td>{{ service.state }}</td></tr>
+        <tr><td>{{ 'Last event'|trans }}</td><td>{{ service.last_event }}</td></tr>
+        <tr><td>{{ 'Delivery'|trans }}</td><td>{{ service.sync_state }} ({{ service.attempts }})</td></tr>
+        {% if service.last_error %}<tr><td>{{ 'Last error'|trans }}</td><td>{{ service.last_error }}</td></tr>{% endif %}
+    </table>
+    {% if service.sync_state != 'synced' %}
+    <form method="post" action="{{ 'servicesitioweb/retry'|api_url }}" {{ fb_api_form({message: 'Sent'|trans}) }}>
+        <input type="hidden" name="id" value="{{ service.id }}">
+        <button class="btn btn-primary" type="submit">{{ 'Send again'|trans }}</button>
+    </form>
+    {% endif %}
+</div>

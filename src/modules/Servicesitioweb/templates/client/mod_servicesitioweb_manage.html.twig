@@ -1,0 +1,28 @@
+{% if order.status == 'active' %}
+<section class="card mb-4" aria-labelledby="cf-sitioweb-title">
+    <div class="card-body">
+        <h2 class="h5 mb-1" id="cf-sitioweb-title">{{ 'Your website'|trans }}</h2>
+        <p class="text-secondary">{{ order.title }}</p>
+        <button type="button" class="btn btn-primary" id="cf-sitioweb-edit">{{ 'Edit my site'|trans }}</button>
+        <span class="text-secondary small ms-2" id="cf-sitioweb-wait" hidden>{{ 'Opening the editor…'|trans }}</span>
+    </div>
+</section>
+<script nonce="{{ csp_nonce }}">
+    document.addEventListener('DOMContentLoaded', () => {
+        const button = document.getElementById('cf-sitioweb-edit');
+        const wait = document.getElementById('cf-sitioweb-wait');
+        button.addEventListener('click', () => {
+            button.disabled = true;
+            wait.hidden = false;
+            // The link lives 60 seconds and works once: it is asked for at the click, never stored in the page.
+            ClientFence.api.client.post('servicesitioweb/editor_url', { order_id: {{ order.id }} }, (url) => {
+                window.location.assign(url);
+            }, (error) => {
+                button.disabled = false;
+                wait.hidden = true;
+                ClientFence.message(error.message, 'error');
+            });
+        });
+    });
+</script>
+{% endif %}

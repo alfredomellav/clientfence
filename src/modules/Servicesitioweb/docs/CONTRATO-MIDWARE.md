@@ -1,0 +1,5 @@
+# Contrato HTTP con el midware (borrador, lo implementa el simulado `tests/mock/mock-midware.mjs`)
+Todas son `POST` JSON, con cabeceras `X-CF-Timestamp` (segundos), `X-CF-Signature` = `sha256=` + hex(HMAC-SHA256(secreto, `<timestamp>.<cuerpo>`)), `X-CF-Event-Id`. El receptor rechaza firma inválida o timestamp a más de 300 s.
+- `POST {URL}/integraciones/clientfence/eventos` — cuerpo `{event, event_id, service_id, client_id, order_id, plan, state}`; `event` ∈ activated|suspended|unsuspended|canceled|uncanceled|deleted; `state` ∈ active|suspended|canceled. Responde 2xx; un `event_id` repetido (reintento) se responde 2xx sin repetir el efecto. El orden lo da `event_id` = `<service_id>-<n>` creciente.
+- `POST {URL}/integraciones/clientfence/sso` — cuerpo `{service_id, client_id, order_id, ttl:60}`; responde `{"url": "https://<mismo host>/…"}` de un solo uso.
+Diferencia con el plan §5.4: el plan dice `PUT …/ordenes/{id}`; el brief S1 pide POST. Se usó POST con `event_id` para la idempotencia; el midware puede mapearlo a PUT sin cambio de semántica.

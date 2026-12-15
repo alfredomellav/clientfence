@@ -1,0 +1,40 @@
+{% extends request.ajax ? 'layout_blank.html.twig' : 'layout_default.html.twig' %}
+
+{% block meta_title %}{{ 'Managed website settings'|trans }}{% endblock %}
+
+{% set active_menu = 'system' %}
+
+{% block content %}
+    {% set params = admin.extension_config_get({ ext: 'mod_servicesitioweb' }) %}
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">{{ 'Managed website settings'|trans }}</h3>
+        </div>
+        <form method="post" action="{{ 'extension/config_save'|api_url(role: 'admin') }}" {{ fb_api_form({message: 'Configuration Updated'|trans}) }}>
+            <input type="hidden" name="ext" value="mod_servicesitioweb">
+            <div class="card-body">
+                <div class="alert alert-info" role="alert">{{ 'Off by default. While it is off nothing is sent: website events wait and are sent once it is on. The secret is stored encrypted in the database, never in a file.'|trans }}</div>
+                <label class="form-check form-switch mb-3">
+                    <input class="form-check-input" name="enabled" type="checkbox" {% if params.enabled|default(false) %}checked="checked"{% endif %}>
+                    <span class="form-check-label">{{ 'Send website events and offer the editor'|trans }}</span>
+                </label>
+                <div class="mb-3">
+                    <label class="form-label" for="midware_url">{{ 'Site platform URL'|trans }}</label>
+                    <input dir="ltr" class="form-control" id="midware_url" name="midware_url" type="url" placeholder="https://" value="{{ params.midware_url|default('') }}">
+                    <div class="form-text">{{ 'https only.'|trans }}</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="secret">{{ 'Signing secret (HMAC)'|trans }}</label>
+                    <input dir="ltr" class="form-control font-monospace" id="secret" name="secret" type="password" autocomplete="new-password" value="{{ params.secret|default('') }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="timeout">{{ 'Timeout (seconds, 1 to 15)'|trans }}</label>
+                    <input class="form-control" id="timeout" name="timeout" type="number" min="1" max="15" value="{{ params.timeout|default(5) }}">
+                </div>
+            </div>
+            <div class="card-footer text-end">
+                <button type="submit" class="btn btn-primary">{{ 'Update'|trans }}</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

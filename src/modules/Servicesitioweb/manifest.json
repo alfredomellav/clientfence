@@ -1,0 +1,21 @@
+{
+  "id": "servicesitioweb",
+  "type": "mod",
+  "name": "Managed website",
+  "description": "Managed website product: tells the Datandes site platform (midware) when an order is activated, suspended, reactivated or cancelled, and opens the site editor from the service page. Off until staff switch it on in its settings.",
+  "version": "0.1.0",
+  "module_api": 1,
+  "requires": {
+    "php": "8.3"
+  },
+  "service": {
+    "lifecycle": "built-in",
+    "entity": "ClientFence\\Mod\\Servicesitioweb\\Entity\\ServiceSitioweb",
+    "single_unit": true,
+    "order_config": false,
+    "orderable": true
+  },
+  "client_calls": {
+    "editor_url": "productsso"
+  }
+}
